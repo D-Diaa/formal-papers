@@ -1,0 +1,560 @@
+module
+
+public import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+public import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.Legendre
+
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.Topology.Order.IntermediateValue
+
+/-!
+# Complex Jacobi Elliptic Cosine Function
+
+This module defines the complex Jacobi elliptic cosine function `Complex.jacobiCn k z` for real
+modulus `k : ℝ` (`k ^ 2 < 1`) and complex argument `z : ℂ` via the classical Jacobi theta quotient
+(DLMF §22.2.4; Whittaker & Watson §21.6), reducing to `Complex.cos z` at `k = 0`.
+
+## Main declarations
+
+* `Complex.jacobiPeriodRatio`: the pure-imaginary modular parameter
+  `τ(k) = i K'(k) / K(k)` in the upper half-plane for `0 < k ^ 2 < 1`.
+* `Complex.jacobiThetaAux2`, `Complex.jacobiThetaAux4`: auxiliary two-variable theta functions
+  $\vartheta_2(w, \tau)$ and $\vartheta_4(w, \tau)$ built from Mathlib's `jacobiTheta₂`.
+* `Complex.jacobiCn`, `Complex.jacobiCn_def`: the complex Jacobi elliptic cosine $\mathrm{cn}(z, k)$
+  for `k ^ 2 < 1`.
+* `Complex.jacobiCn_zero_modulus`, `Complex.jacobiCn_neg_modulus`, `Complex.jacobiCn_neg`,
+  `Complex.jacobiCn_zero`, `Complex.jacobiCn_legendreK`: degenerate modulus `k = 0`, parity in
+  modulus and argument, normalization $\mathrm{cn}(0, k) = 1$, and quarter-period zero
+  $\mathrm{cn}(K(k), k) = 0$.
+* `Complex.differentiableAt_jacobiCn`, `Complex.exists_norm_jacobiCn_eq`: complex
+  differentiability away from the zero locus of $\vartheta_4(z / (2 K(k)), \tau(k))$ and
+  surjectivity of $z \mapsto \|\mathrm{cn}(z, k)\|$ onto $(0, \infty)$ for every `k ^ 2 < 1`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter Set Topology
+open scoped Real
+
+namespace Complex
+
+/-! ### Auxiliary Theta Functions and Modular Parameter -/
+
+/-- The pure-imaginary period ratio `τ(k) = i K'(k) / K(k)` for modulus `k : ℝ`, where
+`K'(k) = K(√(1 - k²))`. -/
+def jacobiPeriodRatio (k : ℝ) : ℂ :=
+  I * ((TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2)) : ℂ) / (TauCeti.Real.legendreK k : ℂ))
+
+/-- Unfolding identity for `Complex.jacobiPeriodRatio`. -/
+theorem jacobiPeriodRatio_def (k : ℝ) :
+    jacobiPeriodRatio k =
+      I * ((TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2)) : ℂ) /
+        (TauCeti.Real.legendreK k : ℂ)) :=
+  rfl
+
+/-- The auxiliary Jacobi theta function
+`ϑ₂(w, τ) = exp(π i (τ / 4 + w)) * jacobiTheta₂ (w + τ / 2) τ`. -/
+def jacobiThetaAux2 (w τ : ℂ) : ℂ :=
+  exp (Real.pi * I * (τ / 4 + w)) * jacobiTheta₂ (w + τ / 2) τ
+
+/-- Unfolding identity for `Complex.jacobiThetaAux2`. -/
+theorem jacobiThetaAux2_def (w τ : ℂ) :
+    jacobiThetaAux2 w τ = exp (Real.pi * I * (τ / 4 + w)) * jacobiTheta₂ (w + τ / 2) τ :=
+  rfl
+
+/-- The auxiliary Jacobi theta function `ϑ₄(w, τ) = jacobiTheta₂ (w + 1 / 2) τ`. -/
+def jacobiThetaAux4 (w τ : ℂ) : ℂ :=
+  jacobiTheta₂ (w + 1 / 2) τ
+
+/-- Unfolding identity for `Complex.jacobiThetaAux4`. -/
+theorem jacobiThetaAux4_def (w τ : ℂ) :
+    jacobiThetaAux4 w τ = jacobiTheta₂ (w + 1 / 2) τ :=
+  rfl
+
+/-- **The complex Jacobi elliptic cosine** `cn(z, k)` for real modulus `k` with `k ^ 2 < 1`:
+equals `Complex.cos z` at `k = 0`, the theta-function quotient
+`(ϑ₄(0, τ) / ϑ₂(0, τ)) * (ϑ₂(z / (2 K(k)), τ) / ϑ₄(z / (2 K(k)), τ))` with
+`τ = jacobiPeriodRatio k` for `0 < k ^ 2 < 1`, and `0` for `1 ≤ k ^ 2`. -/
+def jacobiCn (k : ℝ) (z : ℂ) : ℂ :=
+  if k = 0 then cos z
+  else if k ^ 2 < 1 then
+    (jacobiThetaAux4 0 (jacobiPeriodRatio k) / jacobiThetaAux2 0 (jacobiPeriodRatio k)) *
+      (jacobiThetaAux2 (z / (2 * (TauCeti.Real.legendreK k : ℂ))) (jacobiPeriodRatio k) /
+        jacobiThetaAux4 (z / (2 * (TauCeti.Real.legendreK k : ℂ))) (jacobiPeriodRatio k))
+  else 0
+
+/-- Unfolding identity for `Complex.jacobiCn`. -/
+theorem jacobiCn_def (k : ℝ) (z : ℂ) :
+    jacobiCn k z =
+      if k = 0 then cos z
+      else if k ^ 2 < 1 then
+        (jacobiThetaAux4 0 (jacobiPeriodRatio k) / jacobiThetaAux2 0 (jacobiPeriodRatio k)) *
+          (jacobiThetaAux2 (z / (2 * (TauCeti.Real.legendreK k : ℂ))) (jacobiPeriodRatio k) /
+            jacobiThetaAux4 (z / (2 * (TauCeti.Real.legendreK k : ℂ))) (jacobiPeriodRatio k))
+      else 0 :=
+  rfl
+
+/-! ### Positivity, Zeros, and Symmetries of Auxiliary Theta Functions -/
+
+private lemma complementary_sq_lt_one {k : ℝ} (hk0 : k ≠ 0) (hk : k ^ 2 < 1) :
+    (Real.sqrt (1 - k ^ 2)) ^ 2 < 1 := by
+  have h1 : 0 ≤ 1 - k ^ 2 := by linarith
+  rw [Real.sq_sqrt h1]
+  have hk2 : 0 < k ^ 2 := sq_pos_of_ne_zero hk0
+  linarith
+
+private lemma jacobiPeriodRatio_im_pos {k : ℝ} (hk0 : k ≠ 0) (hk : k ^ 2 < 1) :
+    0 < (jacobiPeriodRatio k).im := by
+  rw [jacobiPeriodRatio_def]
+  have hK : 0 < TauCeti.Real.legendreK k := TauCeti.Real.legendreK_pos hk
+  have hK' : 0 < TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2)) :=
+    TauCeti.Real.legendreK_pos (complementary_sq_lt_one hk0 hk)
+  have hdiv : ((TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2)) : ℂ) /
+      (TauCeti.Real.legendreK k : ℂ)) =
+      ((TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2)) / TauCeti.Real.legendreK k : ℝ) : ℂ) := by
+    push_cast; rfl
+  rw [hdiv]
+  simp only [mul_im, I_re, ofReal_im, mul_zero, I_im, ofReal_re, one_mul, zero_add]
+  exact div_pos hK' hK
+
+private lemma jacobiPeriodRatio_eq_I_mul_im {k : ℝ} :
+    jacobiPeriodRatio k = I * ((jacobiPeriodRatio k).im : ℂ) := by
+  rw [jacobiPeriodRatio_def]
+  have hdiv : ((TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2)) : ℂ) /
+      (TauCeti.Real.legendreK k : ℂ)) =
+      ((TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2)) / TauCeti.Real.legendreK k : ℝ) : ℂ) := by
+    push_cast; rfl
+  rw [hdiv]
+  simp only [mul_im, I_re, ofReal_im, mul_zero, I_im, ofReal_re, one_mul, zero_add]
+
+private lemma jacobiTheta₂_imag_pos {y t : ℝ} (ht : 0 < t) :
+    0 < (jacobiTheta₂ (I * (y : ℂ)) (I * (t : ℂ))).re ∧
+      (jacobiTheta₂ (I * (y : ℂ)) (I * (t : ℂ))).im = 0 := by
+  have hτ : 0 < (I * (t : ℂ)).im := by simp [ht]
+  have hsum := hasSum_jacobiTheta₂_term (I * (y : ℂ)) hτ
+  have hterm (n : ℤ) :
+      jacobiTheta₂_term n (I * (y : ℂ)) (I * (t : ℂ)) =
+        (Real.exp (-2 * Real.pi * (n : ℝ) * y - Real.pi * (n : ℝ) ^ 2 * t) : ℂ) := by
+    simp only [jacobiTheta₂_term, ofReal_exp]
+    congr 1
+    push_cast
+    calc
+      (2 : ℂ) * (Real.pi : ℂ) * I * (n : ℂ) * (I * (y : ℂ)) +
+          (Real.pi : ℂ) * I * (n : ℂ) ^ 2 * (I * (t : ℂ)) =
+        (2 : ℂ) * (Real.pi : ℂ) * (n : ℂ) * (y : ℂ) * (I * I) +
+          (Real.pi : ℂ) * (n : ℂ) ^ 2 * (t : ℂ) * (I * I) := by ring
+      _ = (-2 : ℂ) * (Real.pi : ℂ) * (n : ℂ) * (y : ℂ) -
+          (Real.pi : ℂ) * (n : ℂ) ^ 2 * (t : ℂ) := by
+        rw [I_mul_I]; ring
+  have hsum' : HasSum (fun n : ℤ ↦
+      (Real.exp (-2 * Real.pi * (n : ℝ) * y - Real.pi * (n : ℝ) ^ 2 * t) : ℂ))
+      (jacobiTheta₂ (I * (y : ℂ)) (I * (t : ℂ))) := by
+    simpa only [hterm] using hsum
+  have hsummable_real : Summable (fun n : ℤ ↦
+      Real.exp (-2 * Real.pi * (n : ℝ) * y - Real.pi * (n : ℝ) ^ 2 * t)) := by
+    have hnorm := hsum'.summable.norm
+    simpa only [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le] using hnorm
+  have hre_eq : (jacobiTheta₂ (I * (y : ℂ)) (I * (t : ℂ))).re =
+      ∑' n : ℤ, Real.exp (-2 * Real.pi * (n : ℝ) * y - Real.pi * (n : ℝ) ^ 2 * t) := by
+    rw [← hsum'.tsum_eq, Complex.re_tsum hsum'.summable]
+    simp only [ofReal_re]
+  have him_eq : (jacobiTheta₂ (I * (y : ℂ)) (I * (t : ℂ))).im = 0 := by
+    rw [← hsum'.tsum_eq, Complex.im_tsum hsum'.summable]
+    simp only [ofReal_im, tsum_zero]
+  refine ⟨?_, him_eq⟩
+  rw [hre_eq]
+  exact hsummable_real.tsum_pos (fun n ↦ (Real.exp_pos _).le) 0 (Real.exp_pos _)
+
+private lemma jacobiThetaAux2_imag_ne_zero {y t : ℝ} (ht : 0 < t) :
+    jacobiThetaAux2 (I * (y : ℂ)) (I * (t : ℂ)) ≠ 0 := by
+  rw [jacobiThetaAux2_def]
+  refine mul_ne_zero (exp_ne_zero _) ?_
+  have hw : I * (y : ℂ) + I * (t : ℂ) / 2 = I * ((y + t / 2 : ℝ) : ℂ) := by
+    push_cast; ring
+  rw [hw]
+  intro h0
+  have hpos := (jacobiTheta₂_imag_pos (y := y + t / 2) ht).1
+  rw [h0, zero_re] at hpos
+  exact lt_irrefl 0 hpos
+
+private lemma jacobiThetaAux2_zero_ne_zero {t : ℝ} (ht : 0 < t) :
+    jacobiThetaAux2 0 (I * (t : ℂ)) ≠ 0 := by
+  simpa using jacobiThetaAux2_imag_ne_zero (y := 0) ht
+
+private lemma jacobiThetaAux4_real_ne_zero {x t : ℝ} (ht : 0 < t) :
+    jacobiThetaAux4 (x : ℂ) (I * (t : ℂ)) ≠ 0 := by
+  rw [jacobiThetaAux4_def, jacobiTheta₂_functional_equation]
+  have h1 : (-I * (I * (t : ℂ))) ^ (1 / 2 : ℂ) ≠ 0 := by
+    have hprod : -I * (I * (t : ℂ)) = (t : ℂ) := by
+      calc
+        -I * (I * (t : ℂ)) = -(I * I) * (t : ℂ) := by ring
+        _ = (t : ℂ) := by rw [I_mul_I]; ring
+    rw [hprod, cpow_def_of_ne_zero (ofReal_ne_zero.mpr ht.ne')]
+    exact exp_ne_zero _
+  refine mul_ne_zero (mul_ne_zero (div_ne_zero one_ne_zero h1) (exp_ne_zero _)) ?_
+  have harg : ((x : ℂ) + 1 / 2) / (I * (t : ℂ)) = I * ((-(x + 1 / 2) / t : ℝ) : ℂ) := by
+    have ht' : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
+    push_cast
+    field_simp [ht', I_ne_zero]
+    rw [I_sq]
+    ring
+  have htau : -1 / (I * (t : ℂ)) = I * ((1 / t : ℝ) : ℂ) := by
+    have ht' : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
+    push_cast
+    field_simp [ht', I_ne_zero]
+    rw [I_sq]
+  rw [harg, htau]
+  intro h0
+  have hpos := (jacobiTheta₂_imag_pos (y := -(x + 1 / 2) / t) (div_pos zero_lt_one ht)).1
+  rw [h0, zero_re] at hpos
+  exact lt_irrefl 0 hpos
+
+private lemma jacobiThetaAux4_zero_ne_zero {t : ℝ} (ht : 0 < t) :
+    jacobiThetaAux4 0 (I * (t : ℂ)) ≠ 0 := by
+  simpa using jacobiThetaAux4_real_ne_zero (x := 0) ht
+
+private lemma jacobiThetaAux2_neg (w τ : ℂ) :
+    jacobiThetaAux2 (-w) τ = jacobiThetaAux2 w τ := by
+  rw [jacobiThetaAux2_def, jacobiThetaAux2_def]
+  have hshift : -w + τ / 2 = -(w + τ / 2) + τ := by ring
+  rw [hshift, jacobiTheta₂_add_left', jacobiTheta₂_neg_left, ← mul_assoc, ← exp_add]
+  congr 2
+  ring
+
+private lemma jacobiThetaAux4_neg (w τ : ℂ) :
+    jacobiThetaAux4 (-w) τ = jacobiThetaAux4 w τ := by
+  rw [jacobiThetaAux4_def, jacobiThetaAux4_def]
+  have hshift : -w + 1 / 2 = -(w + 1 / 2) + 1 := by ring
+  rw [hshift, jacobiTheta₂_add_left, jacobiTheta₂_neg_left]
+
+private lemma jacobiThetaAux2_half (τ : ℂ) :
+    jacobiThetaAux2 (1 / 2) τ = 0 := by
+  rw [jacobiThetaAux2_def]
+  suffices h0 : jacobiTheta₂ (1 / 2 + τ / 2) τ = 0 by rw [h0, mul_zero]
+  rcases le_or_gt τ.im 0 with hτ | hτ
+  · exact jacobiTheta₂_undef _ hτ
+  · set σ : ℤ ≃ ℤ :=
+      { toFun := fun n ↦ -1 - n
+        invFun := fun n ↦ -1 - n
+        left_inv := fun n ↦ by ring
+        right_inv := fun n ↦ by ring }
+    have hpair (n : ℤ) :
+        jacobiTheta₂_term (σ n) (1 / 2 + τ / 2) τ = -jacobiTheta₂_term n (1 / 2 + τ / 2) τ := by
+      simp only [σ, Equiv.coe_fn_mk, jacobiTheta₂_term]
+      have hexp :
+          2 * (Real.pi : ℂ) * I * ((-1 - n : ℤ) : ℂ) * (1 / 2 + τ / 2) +
+            (Real.pi : ℂ) * I * ((-1 - n : ℤ) : ℂ) ^ 2 * τ =
+          (2 * (Real.pi : ℂ) * I * (n : ℂ) * (1 / 2 + τ / 2) +
+            (Real.pi : ℂ) * I * (n : ℂ) ^ 2 * τ) -
+            (2 * (n : ℂ) + 1) * ((Real.pi : ℂ) * I) := by
+        push_cast; ring
+      rw [hexp, sub_eq_add_neg, exp_add]
+      have hsign : exp (-((2 * (n : ℂ) + 1) * ((Real.pi : ℂ) * I))) = -1 := by
+        have h1 : -((2 * (n : ℂ) + 1) * ((Real.pi : ℂ) * I)) =
+            (-n : ℤ) * (2 * (Real.pi : ℂ) * I) - (Real.pi : ℂ) * I := by
+          push_cast; ring
+        rw [h1, sub_eq_add_neg, exp_add, exp_int_mul_two_pi_mul_I, one_mul, exp_neg,
+          exp_pi_mul_I, inv_neg, inv_one]
+      rw [hsign, mul_neg_one]
+    have htsum : jacobiTheta₂ (1 / 2 + τ / 2) τ = -jacobiTheta₂ (1 / 2 + τ / 2) τ := by
+      conv_lhs => rw [jacobiTheta₂, ← σ.tsum_eq]
+      conv_rhs => rw [jacobiTheta₂]
+      rw [← tsum_neg]
+      exact tsum_congr hpair
+    have hadd : jacobiTheta₂ (1 / 2 + τ / 2) τ + jacobiTheta₂ (1 / 2 + τ / 2) τ = 0 :=
+      add_eq_zero_iff_eq_neg.mpr htsum
+    rw [← two_mul] at hadd
+    exact (mul_eq_zero.mp hadd).resolve_left two_ne_zero
+
+private lemma jacobiThetaAux4_half_tau (τ : ℂ) :
+    jacobiThetaAux4 (τ / 2) τ = 0 := by
+  rw [jacobiThetaAux4_def]
+  have hcomm : τ / 2 + 1 / 2 = 1 / 2 + τ / 2 := add_comm _ _
+  rw [hcomm]
+  have h2 := jacobiThetaAux2_half τ
+  rw [jacobiThetaAux2_def] at h2
+  exact (mul_eq_zero.mp h2).resolve_left (exp_ne_zero _)
+
+/-! ### Basic Identities, Values, and Symmetries of `Complex.jacobiCn` -/
+
+/-- At modulus `k = 0`, `Complex.jacobiCn 0 z = Complex.cos z`. -/
+@[simp]
+theorem jacobiCn_zero_modulus (z : ℂ) : jacobiCn 0 z = cos z := by
+  simp [jacobiCn_def]
+
+/-- `Complex.jacobiCn` is even in the modulus `k`. -/
+@[simp]
+theorem jacobiCn_neg_modulus (k : ℝ) (z : ℂ) : jacobiCn (-k) z = jacobiCn k z := by
+  rw [jacobiCn_def, jacobiCn_def]
+  have h0 : (-k = 0) ↔ (k = 0) := neg_eq_zero
+  have hsq : (-k) ^ 2 = k ^ 2 := neg_sq k
+  have hK : TauCeti.Real.legendreK (-k) = TauCeti.Real.legendreK k :=
+    TauCeti.Real.legendreK_neg k
+  have hτ : jacobiPeriodRatio (-k) = jacobiPeriodRatio k := by
+    simp only [jacobiPeriodRatio_def, hsq, hK]
+  simp only [h0, hsq, hK, hτ]
+
+/-- `Complex.jacobiCn` is even in the argument `z`. -/
+@[simp]
+theorem jacobiCn_neg (k : ℝ) (z : ℂ) : jacobiCn k (-z) = jacobiCn k z := by
+  rw [jacobiCn_def, jacobiCn_def]
+  split_ifs with hk0 hk
+  · exact cos_neg z
+  · have hdiv :
+        -z / (2 * (TauCeti.Real.legendreK k : ℂ)) =
+          -(z / (2 * (TauCeti.Real.legendreK k : ℂ))) :=
+      neg_div _ _
+    rw [hdiv, jacobiThetaAux2_neg, jacobiThetaAux4_neg]
+  · rfl
+
+/-- Normalization at the origin: `Complex.jacobiCn k 0 = 1` for every modulus `k`
+with `k ^ 2 < 1`. -/
+@[simp]
+theorem jacobiCn_zero {k : ℝ} (hk : k ^ 2 < 1) : jacobiCn k 0 = 1 := by
+  rw [jacobiCn_def]
+  split_ifs with hk0
+  · exact cos_zero
+  · have ht : 0 < (jacobiPeriodRatio k).im := jacobiPeriodRatio_im_pos hk0 hk
+    have hτ : jacobiPeriodRatio k = I * ((jacobiPeriodRatio k).im : ℂ) :=
+      jacobiPeriodRatio_eq_I_mul_im
+    have h2 : jacobiThetaAux2 0 (jacobiPeriodRatio k) ≠ 0 := by
+      rw [hτ]; exact jacobiThetaAux2_zero_ne_zero ht
+    have h4 : jacobiThetaAux4 0 (jacobiPeriodRatio k) ≠ 0 := by
+      rw [hτ]; exact jacobiThetaAux4_zero_ne_zero ht
+    rw [zero_div]
+    field_simp [h2, h4]
+
+/-- Quarter-period zero: `Complex.jacobiCn k (TauCeti.Real.legendreK k) = 0` for every modulus `k`
+with `k ^ 2 < 1`. -/
+@[simp]
+theorem jacobiCn_legendreK {k : ℝ} (hk : k ^ 2 < 1) :
+    jacobiCn k (TauCeti.Real.legendreK k : ℂ) = 0 := by
+  rw [jacobiCn_def]
+  split_ifs with hk0
+  · subst hk0
+    rw [TauCeti.Real.legendreK_zero, ofReal_div, ofReal_ofNat, cos_pi_div_two]
+  · have hK : (TauCeti.Real.legendreK k : ℂ) ≠ 0 :=
+      ofReal_ne_zero.mpr (TauCeti.Real.legendreK_pos hk).ne'
+    have hdiv : (TauCeti.Real.legendreK k : ℂ) / (2 * (TauCeti.Real.legendreK k : ℂ)) = 1 / 2 := by
+      field_simp [hK]
+    rw [hdiv, jacobiThetaAux2_half, zero_div, mul_zero]
+
+/-! ### Complex Differentiability and Level-Curve Surjectivity -/
+
+/-- For `0 < k ^ 2 < 1`, `Complex.jacobiCn k` is complex-differentiable at every `z : ℂ` where
+`jacobiThetaAux4 (z / (2 * K(k))) (jacobiPeriodRatio k) ≠ 0`. -/
+theorem differentiableAt_jacobiCn {k : ℝ} (hk0 : k ≠ 0) (hk : k ^ 2 < 1) {z : ℂ}
+    (hz : jacobiThetaAux4 (z / (2 * (TauCeti.Real.legendreK k : ℂ))) (jacobiPeriodRatio k) ≠ 0) :
+    DifferentiableAt ℂ (jacobiCn k) z := by
+  have hfun : jacobiCn k = fun w : ℂ ↦
+      (jacobiThetaAux4 0 (jacobiPeriodRatio k) / jacobiThetaAux2 0 (jacobiPeriodRatio k)) *
+        (jacobiThetaAux2 (w / (2 * (TauCeti.Real.legendreK k : ℂ))) (jacobiPeriodRatio k) /
+          jacobiThetaAux4 (w / (2 * (TauCeti.Real.legendreK k : ℂ))) (jacobiPeriodRatio k)) := by
+    ext w
+    rw [jacobiCn_def]
+    split_ifs <;> simp_all
+  rw [hfun]
+  have hτ : 0 < (jacobiPeriodRatio k).im := jacobiPeriodRatio_im_pos hk0 hk
+  have hlin : Differentiable ℂ (fun w : ℂ ↦ w / (2 * (TauCeti.Real.legendreK k : ℂ))) :=
+    differentiable_id.div_const _
+  have hθ2 : Differentiable ℂ (fun w : ℂ ↦ jacobiThetaAux2 w (jacobiPeriodRatio k)) := by
+    intro w
+    rw [show (fun u ↦ jacobiThetaAux2 u (jacobiPeriodRatio k)) =
+        fun u ↦ exp (Real.pi * I * (jacobiPeriodRatio k / 4 + u)) *
+          jacobiTheta₂ (u + jacobiPeriodRatio k / 2) (jacobiPeriodRatio k) from
+      funext (fun u ↦ jacobiThetaAux2_def u _)]
+    refine DifferentiableAt.mul ?_ ?_
+    · exact ((differentiableAt_const _).add differentiableAt_id).const_mul _ |>.cexp
+    · exact (differentiableAt_jacobiTheta₂_fst _ hτ).comp w
+        (differentiableAt_id.add (differentiableAt_const _))
+  have hθ4 : Differentiable ℂ (fun w : ℂ ↦ jacobiThetaAux4 w (jacobiPeriodRatio k)) := by
+    intro w
+    rw [show (fun u ↦ jacobiThetaAux4 u (jacobiPeriodRatio k)) =
+        fun u ↦ jacobiTheta₂ (u + 1 / 2) (jacobiPeriodRatio k) from
+      funext (fun u ↦ jacobiThetaAux4_def u _)]
+    exact (differentiableAt_jacobiTheta₂_fst _ hτ).comp w
+      (differentiableAt_id.add (differentiableAt_const _))
+  exact ((hθ2.comp hlin z).div (hθ4.comp hlin z) hz).const_mul _
+
+private lemma exists_norm_cos_eq {c : ℝ} (hc : 0 < c) :
+    ∃ z : ℂ, ‖cos z‖ = c := by
+  by_cases hc1 : c ≤ 1
+  · have hcont : ContinuousOn (fun x : ℝ ↦ ‖cos (x : ℂ)‖) (Icc 0 (Real.pi / 2)) :=
+      (Complex.continuous_cos.comp Complex.continuous_ofReal).norm.continuousOn
+    have h0 : ‖cos ((0 : ℝ) : ℂ)‖ = 1 := by simp
+    have h1 : ‖cos ((Real.pi / 2 : ℝ) : ℂ)‖ = 0 := by simp [cos_pi_div_two]
+    have hmem : c ∈ Icc ‖cos ((Real.pi / 2 : ℝ) : ℂ)‖ ‖cos ((0 : ℝ) : ℂ)‖ := by
+      rw [h0, h1]; exact ⟨hc.le, hc1⟩
+    obtain ⟨x, _, hx⟩ := intermediate_value_Icc' (half_pos Real.pi_pos).le hcont hmem
+    exact ⟨(x : ℂ), hx⟩
+  · push Not at hc1
+    obtain ⟨N, hN⟩ := exists_nat_gt (2 * c)
+    have hN0 : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
+    generalize (N : ℝ) = xN at hN hN0
+    have hcont : ContinuousOn (fun y : ℝ ↦ ‖cos (I * (y : ℂ))‖) (Icc 0 xN) :=
+      (Complex.continuous_cos.comp
+        (continuous_const.mul Complex.continuous_ofReal)).norm.continuousOn
+    have hy0 : ‖cos (I * ((0 : ℝ) : ℂ))‖ = 1 := by simp
+    have hyN : c < ‖cos (I * (xN : ℂ))‖ := by
+      have hcosN : cos (I * (xN : ℂ)) = (Real.cosh xN : ℂ) := by
+        rw [mul_comm, Complex.cos_mul_I, Complex.ofReal_cosh]
+      rw [hcosN, norm_real, Real.norm_of_nonneg (Real.cosh_pos xN).le]
+      have hexp : xN + 1 ≤ Real.exp xN := Real.add_one_le_exp xN
+      have hpos : 0 < Real.exp (-xN) := Real.exp_pos (-xN)
+      rw [Real.cosh_eq]
+      linarith
+    have hmem : c ∈ Icc ‖cos (I * ((0 : ℝ) : ℂ))‖ ‖cos (I * (xN : ℂ))‖ := by
+      rw [hy0]; exact ⟨hc1.le, hyN.le⟩
+    obtain ⟨y, _, hy⟩ := intermediate_value_Icc hN0 hcont hmem
+    exact ⟨I * (y : ℂ), hy⟩
+
+/-- **Norm level-set surjectivity**: for every real modulus `k` with `k ^ 2 < 1` and every
+positive real number `c > 0`, there exists `z : ℂ` (away from the poles of `jacobiCn k`) such that
+`‖Complex.jacobiCn k z‖ = c`. -/
+theorem exists_norm_jacobiCn_eq {k c : ℝ} (hk : k ^ 2 < 1) (hc : 0 < c) :
+    ∃ z : ℂ, ‖jacobiCn k z‖ = c := by
+  by_cases hk0 : k = 0
+  · subst hk0
+    simpa [jacobiCn_zero_modulus] using exists_norm_cos_eq hc
+  have hK_pos : 0 < TauCeti.Real.legendreK k := TauCeti.Real.legendreK_pos hk
+  have hK'_pos : 0 < TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2)) :=
+    TauCeti.Real.legendreK_pos (complementary_sq_lt_one hk0 hk)
+  have ht_pos : 0 < (jacobiPeriodRatio k).im := jacobiPeriodRatio_im_pos hk0 hk
+  have hτ_eq : jacobiPeriodRatio k = I * ((jacobiPeriodRatio k).im : ℂ) :=
+    jacobiPeriodRatio_eq_I_mul_im
+  by_cases hc1 : c ≤ 1
+  · have hcont : ContinuousOn (fun x : ℝ ↦ ‖jacobiCn k (x : ℂ)‖)
+        (Icc 0 (TauCeti.Real.legendreK k)) := by
+      refine ContinuousOn.norm fun x _ ↦ ?_
+      have hd : DifferentiableAt ℂ (jacobiCn k) (x : ℂ) := by
+        refine differentiableAt_jacobiCn hk0 hk ?_
+        have harg : (x : ℂ) / (2 * (TauCeti.Real.legendreK k : ℂ)) =
+            ((x / (2 * TauCeti.Real.legendreK k) : ℝ) : ℂ) := by
+          push_cast; rfl
+        rw [harg, hτ_eq]
+        exact jacobiThetaAux4_real_ne_zero ht_pos
+      exact (hd.continuousAt.comp Complex.continuous_ofReal.continuousAt).continuousWithinAt
+    have h0 : ‖jacobiCn k ((0 : ℝ) : ℂ)‖ = 1 := by simp [jacobiCn_zero hk]
+    have h1 : ‖jacobiCn k (TauCeti.Real.legendreK k : ℂ)‖ = 0 := by simp [jacobiCn_legendreK hk]
+    have hmem : c ∈ Icc ‖jacobiCn k (TauCeti.Real.legendreK k : ℂ)‖ ‖jacobiCn k ((0 : ℝ) : ℂ)‖ := by
+      rw [h0, h1]; exact ⟨hc.le, hc1⟩
+    obtain ⟨x, _, hx⟩ := intermediate_value_Icc' hK_pos.le hcont hmem
+    exact ⟨(x : ℂ), hx⟩
+  · push Not at hc1
+    set K : ℝ := TauCeti.Real.legendreK k
+    set K' : ℝ := TauCeti.Real.legendreK (Real.sqrt (1 - k ^ 2))
+    set τ : ℂ := jacobiPeriodRatio k
+    let C₀ : ℂ := jacobiThetaAux4 0 τ / jacobiThetaAux2 0 τ
+    let num : ℝ → ℂ := fun y ↦ jacobiThetaAux2 (I * ((y / (2 * K) : ℝ) : ℂ)) τ
+    let den : ℝ → ℂ := fun y ↦ jacobiThetaAux4 (I * ((y / (2 * K) : ℝ) : ℂ)) τ
+    have harg_cont : Continuous (fun y : ℝ ↦ I * ((y / (2 * K) : ℝ) : ℂ)) :=
+      continuous_const.mul (Complex.continuous_ofReal.comp (continuous_id.div_const (2 * K)))
+    have hnum_cont : Continuous num := by
+      have hexp_cont : Continuous (fun y : ℝ ↦
+          exp (Real.pi * I * (τ / 4 + I * ((y / (2 * K) : ℝ) : ℂ)))) :=
+        Complex.continuous_exp.comp
+          (continuous_const.mul (continuous_const.add harg_cont))
+      have hth_cont : Continuous (fun y : ℝ ↦
+          jacobiTheta₂ (I * ((y / (2 * K) : ℝ) : ℂ) + τ / 2) τ) :=
+        (continuous_iff_continuousAt.mpr fun w ↦
+          (differentiableAt_jacobiTheta₂_fst w ht_pos).continuousAt).comp
+          (harg_cont.add continuous_const)
+      exact hexp_cont.mul hth_cont
+    have hden_cont : Continuous den :=
+      (continuous_iff_continuousAt.mpr fun w ↦
+        (differentiableAt_jacobiTheta₂_fst w ht_pos).continuousAt).comp
+        (harg_cont.add continuous_const)
+    have hK'_eq : I * ((K' / (2 * K) : ℝ) : ℂ) = τ / 2 := by
+      simp only [τ, jacobiPeriodRatio_def, K, K']
+      push_cast; ring
+    have hden_K' : den K' = 0 := by
+      dsimp only [den]
+      rw [hK'_eq]
+      exact jacobiThetaAux4_half_tau τ
+    let S : Set ℝ := Icc 0 K' ∩ {y : ℝ | den y = 0}
+    have hS_compact : IsCompact S :=
+      isCompact_Icc.inter_right (isClosed_singleton.preimage hden_cont)
+    have hS_ne : S.Nonempty := ⟨K', ⟨hK'_pos.le, le_rfl⟩, hden_K'⟩
+    set y_star : ℝ := sInf S
+    have hy_star_mem : y_star ∈ S := hS_compact.sInf_mem hS_ne
+    have hy_star_den : den y_star = 0 := hy_star_mem.2
+    have hy_star_pos : 0 < y_star := by
+      refine lt_of_le_of_ne hy_star_mem.1.1 (fun h0 ↦ ?_)
+      have hden0 : den 0 = 0 := h0 ▸ hy_star_den
+      dsimp only [den] at hden0
+      rw [zero_div, ofReal_zero, mul_zero, hτ_eq] at hden0
+      exact jacobiThetaAux4_zero_ne_zero ht_pos hden0
+    have hden_ne_of_lt : ∀ y ∈ Ico 0 y_star, den y ≠ 0 := by
+      intro y hy hdeny
+      have hyS : y ∈ S := ⟨⟨hy.1, hy.2.le.trans hy_star_mem.1.2⟩, hdeny⟩
+      exact not_lt_of_ge (csInf_le hS_compact.bddBelow hyS) hy.2
+    have hC0_ne : C₀ ≠ 0 := by
+      dsimp only [C₀]
+      refine div_ne_zero ?_ ?_
+      · rw [hτ_eq]; exact jacobiThetaAux4_zero_ne_zero ht_pos
+      · rw [hτ_eq]; exact jacobiThetaAux2_zero_ne_zero ht_pos
+    have hnum_star_ne : num y_star ≠ 0 := by
+      dsimp only [num]
+      rw [hτ_eq]
+      exact jacobiThetaAux2_imag_ne_zero ht_pos
+    set M : ℝ := ‖C₀ * num y_star‖
+    have hM_pos : 0 < M := norm_pos_iff.mpr (mul_ne_zero hC0_ne hnum_star_ne)
+    have hnum_nhds : ∀ᶠ y in 𝓝 y_star, M / 2 ≤ ‖C₀ * num y‖ := by
+      have hcont : ContinuousAt (fun y : ℝ ↦ ‖C₀ * num y‖) y_star :=
+        (continuous_const.mul hnum_cont).norm.continuousAt
+      exact hcont.eventually (Ici_mem_nhds (by linarith))
+    have hden_nhds : ∀ᶠ y in 𝓝 y_star, ‖den y‖ < (M / 2) / (c + 1) := by
+      have hcont : ContinuousAt (fun y : ℝ ↦ ‖den y‖) y_star := hden_cont.norm.continuousAt
+      have hpos_rhs : 0 < (M / 2) / (c + 1) := div_pos (by linarith) (by linarith)
+      have hlt0 : ‖den y_star‖ < (M / 2) / (c + 1) := by
+        rw [hy_star_den, norm_zero]; exact hpos_rhs
+      exact hcont.eventually (Iio_mem_nhds hlt0)
+    obtain ⟨δ, hδ_pos, hδ_ball⟩ := Metric.eventually_nhds_iff.mp (hnum_nhds.and hden_nhds)
+    set δ' : ℝ := min (δ / 2) (y_star / 2)
+    have hδ'_pos : 0 < δ' := lt_min (by linarith) (by linarith)
+    set y₁ : ℝ := y_star - δ'
+    have hy₁_pos : 0 < y₁ := by
+      have : δ' ≤ y_star / 2 := min_le_right _ _
+      dsimp only [y₁]; linarith
+    have hy₁_lt : y₁ < y_star := by dsimp only [y₁]; linarith
+    have hy₁_dist : dist y₁ y_star < δ := by
+      rw [Real.dist_eq, abs_of_neg (by dsimp only [y₁]; linarith)]
+      have : δ' ≤ δ / 2 := min_le_left _ _
+      dsimp only [y₁]; linarith
+    obtain ⟨hnum_y₁, hden_y₁_lt⟩ := hδ_ball hy₁_dist
+    have hden_y₁_ne : den y₁ ≠ 0 := hden_ne_of_lt y₁ ⟨hy₁_pos.le, hy₁_lt⟩
+    have harg_eq (y : ℝ) :
+        (I * (y : ℂ)) / (2 * (K : ℂ)) = I * ((y / (2 * K) : ℝ) : ℂ) := by
+      push_cast; ring
+    have hval_eq (y : ℝ) :
+        jacobiCn k (I * (y : ℂ)) = C₀ * (num y / den y) := by
+      rw [jacobiCn_def]
+      split_ifs
+      dsimp only [C₀, num, den, τ, K]
+      rw [harg_eq]
+    have hy₁_gt : c < ‖jacobiCn k (I * (y₁ : ℂ))‖ := by
+      rw [hval_eq, ← mul_div_assoc, norm_div]
+      have hden_pos : 0 < ‖den y₁‖ := norm_pos_iff.mpr hden_y₁_ne
+      have hmul : (c + 1) * ‖den y₁‖ < M / 2 := by
+        have := (lt_div_iff₀ (by linarith : (0 : ℝ) < c + 1)).mp hden_y₁_lt
+        linarith
+      have hdiv : c + 1 < ‖C₀ * num y₁‖ / ‖den y₁‖ :=
+        (lt_div_iff₀ hden_pos).mpr (lt_of_lt_of_le hmul hnum_y₁)
+      linarith
+    have hcont_Icc : ContinuousOn (fun y : ℝ ↦ ‖jacobiCn k (I * (y : ℂ))‖) (Icc 0 y₁) := by
+      have hcongr : EqOn (fun y : ℝ ↦ ‖jacobiCn k (I * (y : ℂ))‖)
+          (fun y : ℝ ↦ ‖C₀ * (num y / den y)‖) (Icc 0 y₁) :=
+        fun y _ ↦ congrArg norm (hval_eq y)
+      refine ContinuousOn.congr ?_ hcongr
+      refine ContinuousOn.norm (continuousOn_const.mul ?_)
+      exact hnum_cont.continuousOn.div hden_cont.continuousOn fun y hy ↦
+        hden_ne_of_lt y ⟨hy.1, lt_of_le_of_lt hy.2 hy₁_lt⟩
+    have hy0 : ‖jacobiCn k (I * ((0 : ℝ) : ℂ))‖ = 1 := by simp [jacobiCn_zero hk]
+    have hmem : c ∈ Icc ‖jacobiCn k (I * ((0 : ℝ) : ℂ))‖ ‖jacobiCn k (I * (y₁ : ℂ))‖ := by
+      rw [hy0]; exact ⟨hc1.le, hy₁_gt.le⟩
+    obtain ⟨y, _, hy⟩ := intermediate_value_Icc hy₁_pos.le hcont_Icc hmem
+    exact ⟨I * (y : ℂ), hy⟩
+
+end Complex

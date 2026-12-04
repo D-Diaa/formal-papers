@@ -1,0 +1,759 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Analysis.Complex.BallBergman.Basic
+public import TauCeti.MeasureTheory.Function.Lp.Multiplication
+
+/-!
+# Bergman Toeplitz Operators on $\mathbb{B}^n$
+
+Constructs the bounded symbol multiplication operator `Complex.ballWeightedL2Mul n ν` on
+`Complex.BallWeightedL2 n ν` and its Bergman compression, the canonical Bergman Toeplitz operator
+`Complex.ballToeplitz n ν` on `Complex.BallBergmanSpace n ν` ($\mathcal{A}_\nu^2(\mathbb{B}^n)$),
+for essentially bounded symbols $a \in L^\infty(\mathbb{B}^n, \mathrm{d}v_\nu)$. Establishes the
+sesquilinear integral form, operator-norm contractivity, linearity, identity and scalar-symbol
+laws, Hilbert-space adjoint and $\ast$-algebra compatibility, unitary covariance under
+$\mathbf{U}(n)$, ergonomic bounded-symbol constructors, diagonalization in the normalized monomial
+Hilbert basis for polytorus-invariant symbols, and non-commutativity of $T_z$ and $T_{\bar z}$ on
+the unweighted Bergman space $\mathcal{A}_0^2(\mathbb{B}^1)$ of the unit disk.
+
+## Main declarations
+
+* `Complex.ballWeightedL2Mul`, `Complex.coeFn_ballWeightedL2Mul`,
+  `Complex.norm_ballWeightedL2Mul_le`: bounded multiplication map
+  $L^\infty(\mathbb{B}^n, \mathrm{d}v_\nu) \to \mathcal{B}(L^2(\mathbb{B}^n, \mathrm{d}v_\nu))$.
+* `Complex.ballToeplitz`, `Complex.inner_ballToeplitz_eq_integral`,
+  `Complex.inner_ballToeplitz_eq_integral_representative`, `Complex.norm_ballToeplitz_le`,
+  `Complex.ballToeplitz_one`, `Complex.adjoint_ballToeplitz`, `Complex.star_ballToeplitz`,
+  `Complex.isSelfAdjoint_ballToeplitz_of_isSelfAdjoint`: Bergman Toeplitz operator
+  $T_a = \mathbb{P}_\nu M_a|_{\mathcal{A}_\nu^2(\mathbb{B}^n)}$ and its core algebraic, norm,
+  integral, and adjoint API.
+* `Complex.ballSymbolUnitaryEquiv`, `Complex.ballUnitaryEquiv_conj_ballToeplitz`: isometric
+  $\mathbf{U}(n)$-action on $L^\infty(\mathbb{B}^n, \mathrm{d}v_\nu)$ and unitary covariance
+  $\pi_\nu(U) T_a \pi_\nu(U^{-1}) = T_{a \circ U^{-1}}$.
+* `Complex.ballSymbolOfBdd`, `Complex.ballToeplitzOfBdd`,
+  `Complex.ballToeplitz_ballBergmanBasis_of_polytorus_invariant`: bounded-function symbol
+  constructor and exact monomial diagonalization of $T_a$ for polytorus-invariant symbols.
+* `Complex.ballCoordSymbol`, `Complex.not_commute_ballToeplitz_disk_coord`,
+  `Complex.exists_not_commute_ballToeplitz_disk`: coordinate Toeplitz operators and
+  non-commutativity $T_{\bar z} T_z 1 = \frac{1}{2} \ne 0 = T_z T_{\bar z} 1$ on
+  $\mathcal{A}_0^2(\mathbb{B}^1)$.
+-/
+
+public section
+
+noncomputable section
+
+open Filter InnerProductSpace MeasureTheory Metric Set
+open scoped ENNReal
+
+namespace Complex
+
+/-! ### Section 1: Weighted $L^2$ Multiplication and Bergman Toeplitz Compression -/
+
+section MultiplicationAndToeplitz
+
+/-- Bounded complex-linear map sending an essentially bounded symbol
+`a : Lp ℂ ∞ (ballBergmanMeasure n ν)` to the pointwise multiplication operator $M_a$ on
+`BallWeightedL2 n ν`. -/
+def ballWeightedL2Mul (n : ℕ) (ν : ℝ) :
+    Lp ℂ ∞ (ballBergmanMeasure n ν) →L[ℂ] BallWeightedL2 n ν →L[ℂ] BallWeightedL2 n ν :=
+  LinearMap.mkContinuous
+    { toFun a := Lp.multiplicationOperator a
+      map_add' a b := Lp.multiplicationOperator_add a b
+      map_smul' c a := by simp only [Lp.multiplicationOperator_smul, RingHom.id_apply] }
+    1 fun a ↦ (one_mul ‖a‖).symm ▸ Lp.norm_multiplicationOperator_le (E := ℂ) a
+
+/-- Definitional unfolding of `Complex.ballWeightedL2Mul`. -/
+theorem ballWeightedL2Mul_def {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ballWeightedL2Mul n ν a = Lp.multiplicationOperator a := by rfl
+
+/-- Applying `ballWeightedL2Mul n ν a` to `u : BallWeightedL2 n ν` equals `a • u`. -/
+theorem ballWeightedL2Mul_apply {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u : BallWeightedL2 n ν) : ballWeightedL2Mul n ν a u = a • u := by
+  rw [ballWeightedL2Mul_def]; exact Lp.multiplicationOperator_apply a u
+
+/-- `ballWeightedL2Mul n ν a u` agrees `ballBergmanMeasure n ν`-almost everywhere with the
+pointwise product `fun z ↦ a z * u z`. -/
+theorem coeFn_ballWeightedL2Mul {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u : BallWeightedL2 n ν) :
+    (ballWeightedL2Mul n ν a u : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν]
+      fun z ↦ a z * u z := by
+  rw [ballWeightedL2Mul_def]; simpa only [smul_eq_mul] using Lp.multiplicationOperator_ae a u
+
+/-- The operator norm of `ballWeightedL2Mul n ν a` on `BallWeightedL2 n ν` is bounded above by the
+essential supremum norm `‖a‖`. -/
+theorem norm_ballWeightedL2Mul_le {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ‖ballWeightedL2Mul n ν a‖ ≤ ‖a‖ := by
+  rw [ballWeightedL2Mul_def]; exact Lp.norm_multiplicationOperator_le a
+
+/-- Pointwise norm estimate `‖ballWeightedL2Mul n ν a u‖ ≤ ‖a‖ * ‖u‖` on `BallWeightedL2 n ν`. -/
+theorem norm_ballWeightedL2Mul_apply_le {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u : BallWeightedL2 n ν) : ‖ballWeightedL2Mul n ν a u‖ ≤ ‖a‖ * ‖u‖ := by
+  rw [ballWeightedL2Mul_def]; exact Lp.norm_multiplicationOperator_apply_le a u
+
+/-- Unit symbol acts as the identity on `BallWeightedL2 n ν`. -/
+@[simp]
+theorem ballWeightedL2Mul_one (n : ℕ) (ν : ℝ) :
+    ballWeightedL2Mul n ν 1 = ContinuousLinearMap.id ℂ (BallWeightedL2 n ν) := by
+  rw [ballWeightedL2Mul_def]
+  simpa using Lp.multiplicationOperator_algebraMap (E := ℂ) (μ := ballBergmanMeasure n ν) (1 : ℂ)
+
+/-- Composition of ambient multiplication operators multiplies their symbols. -/
+@[simp]
+theorem ballWeightedL2Mul_comp {n : ℕ} {ν : ℝ} (a b : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ballWeightedL2Mul n ν a ∘L ballWeightedL2Mul n ν b = ballWeightedL2Mul n ν (a * b) := by
+  simp only [ballWeightedL2Mul_def, Lp.multiplicationOperator_comp_multiplicationOperator]
+
+/-- Hilbert-space adjoint of `ballWeightedL2Mul n ν a` equals `ballWeightedL2Mul n ν (star a)`. -/
+@[simp]
+theorem adjoint_ballWeightedL2Mul {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ContinuousLinearMap.adjoint (ballWeightedL2Mul n ν a) = ballWeightedL2Mul n ν (star a) := by
+  simp only [ballWeightedL2Mul_def, Lp.adjoint_multiplicationOperator]
+
+private lemma norm_compress_ballWeightedL2Mul_le {n : ℕ} {ν : ℝ}
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ‖ballBergmanProjection n ν ∘L ballWeightedL2Mul n ν a ∘L
+      (ballBergmanSubspace n ν).subtypeL‖ ≤ ‖a‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg a) fun u ↦ ?_
+  calc ‖ballBergmanProjection n ν (ballWeightedL2Mul n ν a u.1)‖
+      ≤ ‖ballWeightedL2Mul n ν a u.1‖ := norm_ballBergmanProjection_le _
+    _ ≤ ‖a‖ * ‖u.1‖ := norm_ballWeightedL2Mul_apply_le a u.1
+    _ = ‖a‖ * ‖u‖ := rfl
+
+/-- Canonical Bergman Toeplitz operator map
+$a \mapsto T_a = \mathbb{P}_\nu M_a|_{\mathcal{A}_\nu^2(\mathbb{B}^n)}$ on `BallBergmanSpace n ν`
+for essentially bounded symbols `a : Lp ℂ ∞ (ballBergmanMeasure n ν)`. -/
+def ballToeplitz (n : ℕ) (ν : ℝ) :
+    Lp ℂ ∞ (ballBergmanMeasure n ν) →L[ℂ] BallBergmanSpace n ν →L[ℂ] BallBergmanSpace n ν :=
+  LinearMap.mkContinuous
+    { toFun a := ballBergmanProjection n ν ∘L ballWeightedL2Mul n ν a ∘L
+        (ballBergmanSubspace n ν).subtypeL
+      map_add' a b := by
+        simp only [map_add, ContinuousLinearMap.add_comp, ContinuousLinearMap.comp_add]
+      map_smul' c a := by
+        simp only [map_smul, ContinuousLinearMap.smul_comp, ContinuousLinearMap.comp_smul,
+          RingHom.id_apply] }
+    1 fun a ↦ (one_mul ‖a‖).symm ▸ norm_compress_ballWeightedL2Mul_le a
+
+/-- Operator-level definitional formula for `Complex.ballToeplitz`. -/
+theorem ballToeplitz_def {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ballToeplitz n ν a = ballBergmanProjection n ν ∘L ballWeightedL2Mul n ν a ∘L
+      (ballBergmanSubspace n ν).subtypeL := by rfl
+
+/-- Pointwise evaluation formula for `Complex.ballToeplitz`: $T_a u = \mathbb{P}_\nu(M_a u)$. -/
+theorem ballToeplitz_apply {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u : BallBergmanSpace n ν) :
+    ballToeplitz n ν a u = ballBergmanProjection n ν (ballWeightedL2Mul n ν a u.1) := by rfl
+
+/-- Ambient `BallWeightedL2` coercion of `ballToeplitz n ν a u` via `Submodule.starProjection`. -/
+theorem coe_ballToeplitz_apply {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u : BallBergmanSpace n ν) :
+    (ballToeplitz n ν a u : BallWeightedL2 n ν) =
+      (ballBergmanSubspace n ν).starProjection (ballWeightedL2Mul n ν a u.1) := by
+  rw [ballToeplitz_apply, ballBergmanProjection_def, Submodule.coe_orthogonalProjectionOnto_apply]
+
+/-- `ballToeplitz n ν a u = 0` iff `ballWeightedL2Mul n ν a u.1 ∈ (ballBergmanSubspace n ν)ᗮ`. -/
+theorem ballToeplitz_apply_eq_zero_iff {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u : BallBergmanSpace n ν) :
+    ballToeplitz n ν a u = 0 ↔ ballWeightedL2Mul n ν a u.1 ∈ (ballBergmanSubspace n ν)ᗮ := by
+  rw [ballToeplitz_apply, ballBergmanProjection_eq_zero_iff]
+
+/-- Inner product against `ballToeplitz n ν a u` equals the ambient $L^2(\mathrm{d}v_\nu)$ inner
+product against `ballWeightedL2Mul n ν a u.1`. -/
+theorem inner_ballToeplitz {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u v : BallBergmanSpace n ν) :
+    ⟪v, ballToeplitz n ν a u⟫_ℂ = ⟪v.1, ballWeightedL2Mul n ν a u.1⟫_ℂ := by
+  rw [ballToeplitz_apply, inner_ballBergmanProjection_right]
+
+/-- Sesquilinear integral representation of `ballToeplitz`:
+$\langle v, T_a u \rangle_\nu = \int_{\mathbb{B}^n} \overline{v(z)} \, a(z) u(z) \,
+\mathrm{d}v_\nu(z)$. -/
+theorem inner_ballToeplitz_eq_integral {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u v : BallBergmanSpace n ν) :
+    ⟪v, ballToeplitz n ν a u⟫_ℂ =
+      ∫ z, star (v.1 z) * (a z * u.1 z) ∂ballBergmanMeasure n ν := by
+  rw [inner_ballToeplitz, L2.inner_def]
+  refine integral_congr_ae ((coeFn_ballWeightedL2Mul a u.1).mono fun z hz ↦ ?_)
+  dsimp only; rw [hz, RCLike.inner_apply, ← Complex.star_def, mul_comm]
+
+/-- Sesquilinear integral representation of `ballToeplitz` in terms of the canonical holomorphic
+representatives `u.representative` and `v.representative`. -/
+theorem inner_ballToeplitz_eq_integral_representative {n : ℕ} {ν : ℝ}
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) (u v : BallBergmanSpace n ν) :
+    ⟪v, ballToeplitz n ν a u⟫_ℂ =
+      ∫ z, star (v.representative z) * (a z * u.representative z) ∂ballBergmanMeasure n ν := by
+  rw [inner_ballToeplitz_eq_integral]
+  refine integral_congr_ae
+    ((v.coeFn_ae_eq_representative.and u.coeFn_ae_eq_representative).mono fun z ⟨hv, hu⟩ ↦ ?_)
+  dsimp only at hv hu ⊢; rw [hv, hu]
+
+/-- Explicit weighted Lebesgue set-integral representation of $\langle v, T_a u \rangle_\nu$ over
+`Metric.ball 0 1` for `-1 < ν` in terms of `u.representative` and `v.representative`. -/
+theorem inner_ballToeplitz_eq_setIntegral_representative {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) (u v : BallBergmanSpace n ν) :
+    ⟪v, ballToeplitz n ν a u⟫_ℂ =
+      ∫ z in ball (0 : EuclideanSpace ℂ (Fin n)) 1,
+        (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) •
+          (star (v.representative z) * (a z * u.representative z)) := by
+  rw [inner_ballToeplitz_eq_integral_representative, integral_ballBergmanMeasure_eq hν]
+
+/-- Operator-norm contractivity of Bergman Toeplitz compression: `‖ballToeplitz n ν a‖ ≤ ‖a‖`. -/
+theorem norm_ballToeplitz_le {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ‖ballToeplitz n ν a‖ ≤ ‖a‖ := by
+  rw [ballToeplitz_def]; exact norm_compress_ballWeightedL2Mul_le a
+
+/-- Pointwise Bergman norm estimate `‖ballToeplitz n ν a u‖ ≤ ‖a‖ * ‖u‖`. -/
+theorem norm_ballToeplitz_apply_le {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν))
+    (u : BallBergmanSpace n ν) : ‖ballToeplitz n ν a u‖ ≤ ‖a‖ * ‖u‖ :=
+  (ContinuousLinearMap.le_opNorm (ballToeplitz n ν a) u).trans
+    (mul_le_mul_of_nonneg_right (norm_ballToeplitz_le a) (norm_nonneg u))
+
+/-- Zero symbol yields the zero Toeplitz operator. -/
+theorem ballToeplitz_zero (n : ℕ) (ν : ℝ) : ballToeplitz n ν 0 = 0 :=
+  map_zero (ballToeplitz n ν)
+
+/-- Unit symbol yields the identity operator on `BallBergmanSpace n ν`. -/
+@[simp]
+theorem ballToeplitz_one (n : ℕ) (ν : ℝ) :
+    ballToeplitz n ν 1 = ContinuousLinearMap.id ℂ (BallBergmanSpace n ν) := by
+  ext u
+  rw [ballToeplitz_apply, ballWeightedL2Mul_one, ContinuousLinearMap.id_apply,
+    ballBergmanProjection_coe, ContinuousLinearMap.id_apply]
+
+/-- Additivity of `ballToeplitz` in the symbol. -/
+theorem ballToeplitz_add {n : ℕ} {ν : ℝ} (a b : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ballToeplitz n ν (a + b) = ballToeplitz n ν a + ballToeplitz n ν b :=
+  map_add (ballToeplitz n ν) a b
+
+/-- Complex scalar homogeneity of `ballToeplitz` in the symbol. -/
+theorem ballToeplitz_smul {n : ℕ} {ν : ℝ} (c : ℂ) (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ballToeplitz n ν (c • a) = c • ballToeplitz n ν a :=
+  map_smul (ballToeplitz n ν) c a
+
+/-- Scalar symbols in `algebraMap ℂ (Lp ℂ ∞ (ballBergmanMeasure n ν))` act by scalar multiples of
+the identity on `BallBergmanSpace n ν`. -/
+@[simp]
+theorem ballToeplitz_algebraMap {n : ℕ} {ν : ℝ} (c : ℂ) :
+    ballToeplitz n ν (algebraMap ℂ (Lp ℂ ∞ (ballBergmanMeasure n ν)) c) =
+      c • ContinuousLinearMap.id ℂ (BallBergmanSpace n ν) := by
+  rw [Algebra.algebraMap_eq_smul_one, ballToeplitz_smul, ballToeplitz_one]
+
+/-- For `-1 < ν`, a constant symbol `Lp.const ∞ (ballBergmanMeasure n ν) c` acts on
+`BallBergmanSpace n ν` by scalar multiplication by `c`. -/
+@[simp]
+theorem ballToeplitz_const (n : ℕ) (ν : ℝ) [Fact (-1 < ν)] (c : ℂ) :
+    ballToeplitz n ν (Lp.const ∞ (ballBergmanMeasure n ν) c) =
+      c • ContinuousLinearMap.id ℂ (BallBergmanSpace n ν) := by
+  have h : Lp.const ∞ (ballBergmanMeasure n ν) c =
+      algebraMap ℂ (Lp ℂ ∞ (ballBergmanMeasure n ν)) c := by
+    simpa using (Lp.algebraMap_eq_const (R := ℂ) (𝕜 := ℂ) (μ := ballBergmanMeasure n ν) c).symm
+  rw [h, ballToeplitz_algebraMap]
+
+/-- Hilbert-space adjoint of `ballToeplitz n ν a` equals `ballToeplitz n ν (star a)`. -/
+@[simp]
+theorem adjoint_ballToeplitz {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ContinuousLinearMap.adjoint (ballToeplitz n ν a) = ballToeplitz n ν (star a) := by
+  refine ((ContinuousLinearMap.eq_adjoint_iff _ _).mpr fun u v ↦ ?_).symm
+  rw [inner_ballToeplitz, ← inner_conj_symm, inner_ballToeplitz, inner_conj_symm,
+    ← ContinuousLinearMap.adjoint_inner_right, adjoint_ballWeightedL2Mul, star_star]
+
+/-- Star involution of `ballToeplitz n ν a` in the $C^\ast$-algebra of bounded operators on
+`BallBergmanSpace n ν` equals `ballToeplitz n ν (star a)`. -/
+@[simp]
+theorem star_ballToeplitz {n : ℕ} {ν : ℝ} (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    star (ballToeplitz n ν a) = ballToeplitz n ν (star a) :=
+  adjoint_ballToeplitz a
+
+/-- Real-valued (self-adjoint) essentially bounded symbols induce self-adjoint Bergman Toeplitz
+operators. -/
+theorem isSelfAdjoint_ballToeplitz_of_isSelfAdjoint {n : ℕ} {ν : ℝ}
+    {a : Lp ℂ ∞ (ballBergmanMeasure n ν)} (ha : IsSelfAdjoint a) :
+    IsSelfAdjoint (ballToeplitz n ν a) := by
+  rw [IsSelfAdjoint, star_ballToeplitz, ha.star_eq]
+
+end MultiplicationAndToeplitz
+
+/-! ### Section 2: Unitary Covariance of Bergman Toeplitz Operators under $\mathbf{U}(n)$ -/
+
+section UnitaryCovariance
+
+/-- Isometric complex-linear action $a \mapsto a \circ U^{-1}$ of a unitary transformation
+`U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)` on essentially bounded symbols
+`Lp ℂ ∞ (ballBergmanMeasure n ν)`. -/
+def ballSymbolUnitaryEquiv (n : ℕ) (ν : ℝ)
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    Lp ℂ ∞ (ballBergmanMeasure n ν) ≃ₗᵢ[ℂ] Lp ℂ ∞ (ballBergmanMeasure n ν) :=
+  let f := Lp.compMeasurePreservingₗᵢ ℂ U.symm (measurePreserving_ballBergmanMeasure U.symm ν)
+  let g := Lp.compMeasurePreservingₗᵢ ℂ U (measurePreserving_ballBergmanMeasure U ν)
+  LinearIsometryEquiv.ofLinearIsometry f g.toLinearMap
+    (LinearMap.ext fun a ↦ by
+      change Lp.compMeasurePreserving U.symm _ (Lp.compMeasurePreserving U _ a) = a
+      rw [← Lp.compMeasurePreserving_comp_apply]; simp [U.self_comp_symm])
+    (LinearMap.ext fun a ↦ by
+      change Lp.compMeasurePreserving U _ (Lp.compMeasurePreserving U.symm _ a) = a
+      rw [← Lp.compMeasurePreserving_comp_apply]; simp [U.symm_comp_self])
+
+/-- Definitional unfolding of `Complex.ballSymbolUnitaryEquiv` via `Lp.compMeasurePreserving`. -/
+theorem ballSymbolUnitaryEquiv_def {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ballSymbolUnitaryEquiv n ν U a =
+      Lp.compMeasurePreserving U.symm (measurePreserving_ballBergmanMeasure U.symm ν) a := by rfl
+
+/-- `ballSymbolUnitaryEquiv n ν U a` agrees `ballBergmanMeasure n ν`-almost everywhere with
+`a ∘ U.symm`. -/
+theorem coeFn_ballSymbolUnitaryEquiv {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    (ballSymbolUnitaryEquiv n ν U a : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν]
+      a ∘ U.symm := by
+  rw [ballSymbolUnitaryEquiv_def]
+  exact Lp.coeFn_compMeasurePreserving a (measurePreserving_ballBergmanMeasure U.symm ν)
+
+/-- Identity unitary transformation acts trivially on `Lp ℂ ∞ (ballBergmanMeasure n ν)`. -/
+@[simp]
+theorem ballSymbolUnitaryEquiv_refl (n : ℕ) (ν : ℝ) :
+    ballSymbolUnitaryEquiv n ν (LinearIsometryEquiv.refl ℂ (EuclideanSpace ℂ (Fin n))) =
+      LinearIsometryEquiv.refl ℂ (Lp ℂ ∞ (ballBergmanMeasure n ν)) := by
+  ext a : 1; change Lp.compMeasurePreserving id _ a = a; simp
+
+/-- Composition compatibility of `ballSymbolUnitaryEquiv`. -/
+@[simp]
+theorem ballSymbolUnitaryEquiv_trans {n : ℕ} {ν : ℝ}
+    (U₁ U₂ : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    ballSymbolUnitaryEquiv n ν (U₁.trans U₂) =
+      (ballSymbolUnitaryEquiv n ν U₁).trans (ballSymbolUnitaryEquiv n ν U₂) := by
+  ext a : 1
+  change Lp.compMeasurePreserving (U₁.symm ∘ U₂.symm) _ a =
+    Lp.compMeasurePreserving U₂.symm _ (Lp.compMeasurePreserving U₁.symm _ a)
+  rw [Lp.compMeasurePreserving_comp_apply]
+
+/-- Inverse of `ballSymbolUnitaryEquiv n ν U` is `ballSymbolUnitaryEquiv n ν U.symm`. -/
+@[simp]
+theorem ballSymbolUnitaryEquiv_symm {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    (ballSymbolUnitaryEquiv n ν U).symm = ballSymbolUnitaryEquiv n ν U.symm := by
+  ext : 1; rfl
+
+/-- `ballSymbolUnitaryEquiv` commutes with pointwise conjugation `star`. -/
+@[simp]
+theorem ballSymbolUnitaryEquiv_star {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ballSymbolUnitaryEquiv n ν U (star a) = star (ballSymbolUnitaryEquiv n ν U a) := by
+  apply Lp.ext
+  have hcomp := (measurePreserving_ballBergmanMeasure U.symm ν).quasiMeasurePreserving.ae_eq_comp
+    (Lp.coeFn_star a)
+  filter_upwards [coeFn_ballSymbolUnitaryEquiv U (star a), hcomp,
+    Lp.coeFn_star (ballSymbolUnitaryEquiv n ν U a),
+    coeFn_ballSymbolUnitaryEquiv U a] with z h1 h2 h3 h4
+  dsimp only [Function.comp_apply, Pi.star_apply] at h1 h2 h3 h4 ⊢; rw [h1, h2, h3, h4]
+
+/-- `ballSymbolUnitaryEquiv` preserves pointwise multiplication in `Lp ℂ ∞`. -/
+@[simp]
+theorem ballSymbolUnitaryEquiv_mul {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (a b : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    ballSymbolUnitaryEquiv n ν U (a * b) =
+      ballSymbolUnitaryEquiv n ν U a * ballSymbolUnitaryEquiv n ν U b := by
+  apply Lp.ext
+  have hcomp := (measurePreserving_ballBergmanMeasure U.symm ν).quasiMeasurePreserving.ae_eq_comp
+    (Lp.coeFn_mul a b)
+  filter_upwards [coeFn_ballSymbolUnitaryEquiv U (a * b), hcomp,
+    Lp.coeFn_mul (ballSymbolUnitaryEquiv n ν U a) (ballSymbolUnitaryEquiv n ν U b),
+    coeFn_ballSymbolUnitaryEquiv U a, coeFn_ballSymbolUnitaryEquiv U b] with z h1 h2 h3 h4 h5
+  dsimp only [Function.comp_apply, Pi.mul_apply] at h1 h2 h3 h4 h5 ⊢; rw [h1, h2, h3, h4, h5]
+
+/-- `ballSymbolUnitaryEquiv` fixes the unit symbol `1`. -/
+@[simp]
+theorem ballSymbolUnitaryEquiv_one {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    ballSymbolUnitaryEquiv n ν U 1 = 1 := by
+  apply Lp.ext
+  have hcomp := (measurePreserving_ballBergmanMeasure U.symm ν).quasiMeasurePreserving.ae_eq_comp
+    (Lp.coeFn_one (E := ℂ) (μ := ballBergmanMeasure n ν))
+  filter_upwards [coeFn_ballSymbolUnitaryEquiv U 1, hcomp,
+    Lp.coeFn_one (E := ℂ) (μ := ballBergmanMeasure n ν)] with z h1 h2 h3
+  dsimp only [Function.comp_apply, Pi.one_apply] at h1 h2 h3 ⊢; rw [h1, h2, h3]
+
+/-- Equivariance of ambient multiplication `ballWeightedL2Mul` under the unitary action of
+$\mathbf{U}(n)$. -/
+theorem ballWeightedL2UnitaryEquiv_ballWeightedL2Mul {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) (v : BallWeightedL2 n ν) :
+    ballWeightedL2UnitaryEquiv n ν U (ballWeightedL2Mul n ν a v) =
+      ballWeightedL2Mul n ν (ballSymbolUnitaryEquiv n ν U a)
+        (ballWeightedL2UnitaryEquiv n ν U v) := by
+  apply Lp.ext
+  have hcomp := (measurePreserving_ballBergmanMeasure U.symm ν).quasiMeasurePreserving.ae_eq_comp
+    (coeFn_ballWeightedL2Mul a v)
+  filter_upwards [coeFn_ballWeightedL2UnitaryEquiv U (ballWeightedL2Mul n ν a v), hcomp,
+    coeFn_ballWeightedL2Mul (ballSymbolUnitaryEquiv n ν U a) (ballWeightedL2UnitaryEquiv n ν U v),
+    coeFn_ballSymbolUnitaryEquiv U a, coeFn_ballWeightedL2UnitaryEquiv U v] with z h1 h2 h3 h4 h5
+  dsimp only [Function.comp_apply] at h1 h2 h3 h4 h5 ⊢; rw [h1, h2, h3, h4, h5]
+
+/-- Pointwise unitary intertwining identity
+$\pi_\nu(U)(T_a u) = T_{a \circ U^{-1}}(\pi_\nu(U) u)$. -/
+theorem ballUnitaryEquiv_ballToeplitz {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) (u : BallBergmanSpace n ν) :
+    ballUnitaryEquiv n ν U (ballToeplitz n ν a u) =
+      ballToeplitz n ν (ballSymbolUnitaryEquiv n ν U a) (ballUnitaryEquiv n ν U u) := by
+  rw [ballToeplitz_apply, ← ballBergmanProjection_ballWeightedL2UnitaryEquiv,
+    ballWeightedL2UnitaryEquiv_ballWeightedL2Mul, ← coe_ballUnitaryEquiv_apply,
+    ballToeplitz_apply]
+
+/-- Pointwise unitary conjugation identity
+$\pi_\nu(U) T_a \pi_\nu(U^{-1}) u = T_{a \circ U^{-1}} u$. -/
+theorem ballUnitaryEquiv_ballToeplitz_symm {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) (u : BallBergmanSpace n ν) :
+    ballUnitaryEquiv n ν U (ballToeplitz n ν a (ballUnitaryEquiv n ν U.symm u)) =
+      ballToeplitz n ν (ballSymbolUnitaryEquiv n ν U a) u := by
+  rw [ballUnitaryEquiv_ballToeplitz, ← ballUnitaryEquiv_symm, LinearIsometryEquiv.apply_symm_apply]
+
+/-- Unitary covariance of Bergman Toeplitz operators under $\mathbf{U}(n)$:
+$\pi_\nu(U) \circ T_a \circ \pi_\nu(U^{-1}) = T_{a \circ U^{-1}}$. -/
+theorem ballUnitaryEquiv_conj_ballToeplitz {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (a : Lp ℂ ∞ (ballBergmanMeasure n ν)) :
+    (ballUnitaryEquiv n ν U).toLinearIsometry.toContinuousLinearMap ∘L
+      ballToeplitz n ν a ∘L
+        (ballUnitaryEquiv n ν U.symm).toLinearIsometry.toContinuousLinearMap =
+      ballToeplitz n ν (ballSymbolUnitaryEquiv n ν U a) := by
+  ext u : 1; exact ballUnitaryEquiv_ballToeplitz_symm U a u
+
+end UnitaryCovariance
+
+/-! ### Section 3: Bounded-Function Constructor and Polytorus-Invariant Monomial Diagonalization -/
+
+section PolytorusDiagonalization
+
+/-- Ergonomic constructor building an essentially bounded Bergman Toeplitz symbol in
+`Lp ℂ ∞ (ballBergmanMeasure n ν)` from a measurable function `a` with `∀ᵐ z, ‖a z‖ ≤ C`. -/
+def ballSymbolOfBdd {n : ℕ} {ν : ℝ} (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ}
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) : Lp ℂ ∞ (ballBergmanMeasure n ν) :=
+  (memLp_top_of_bound ha C hC).toLp a
+
+/-- Definitional unfolding of `Complex.ballSymbolOfBdd`. -/
+theorem ballSymbolOfBdd_def {n : ℕ} {ν : ℝ} (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ}
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) :
+    ballSymbolOfBdd a ha hC = (memLp_top_of_bound ha C hC).toLp a := by rfl
+
+/-- `ballSymbolOfBdd a ha hC` agrees almost everywhere with `a` under `ballBergmanMeasure n ν`. -/
+theorem coeFn_ballSymbolOfBdd {n : ℕ} {ν : ℝ} (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ}
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) :
+    (ballSymbolOfBdd a ha hC : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν] a := by
+  rw [ballSymbolOfBdd_def]; exact (memLp_top_of_bound ha C hC).coeFn_toLp
+
+/-- For `0 ≤ C`, the $L^\infty$ norm of `ballSymbolOfBdd a ha hC` is at most `C`. -/
+theorem norm_ballSymbolOfBdd_le {n : ℕ} {ν : ℝ} (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) : ‖ballSymbolOfBdd a ha hC‖ ≤ C := by
+  rw [ballSymbolOfBdd_def, Lp.norm_toLp]
+  have hle : eLpNorm a ∞ (ballBergmanMeasure n ν) ≤ ENNReal.ofReal C := by
+    simpa using eLpNorm_le_of_ae_bound (p := ∞) ha hC
+  exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq (ENNReal.toReal_ofReal hC0)
+
+/-- Ergonomic Bergman Toeplitz operator constructor associated directly with an almost-everywhere
+bounded measurable function `a : EuclideanSpace ℂ (Fin n) → ℂ`. -/
+def ballToeplitzOfBdd {n : ℕ} {ν : ℝ} (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ}
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) :
+    BallBergmanSpace n ν →L[ℂ] BallBergmanSpace n ν :=
+  ballToeplitz n ν (ballSymbolOfBdd a ha hC)
+
+/-- Definitional unfolding of `Complex.ballToeplitzOfBdd`. -/
+theorem ballToeplitzOfBdd_def {n : ℕ} {ν : ℝ} (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ}
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) :
+    ballToeplitzOfBdd a ha hC = ballToeplitz n ν (ballSymbolOfBdd a ha hC) := by rfl
+
+/-- Sesquilinear integral formula for `ballToeplitzOfBdd a ha hC` using raw `Lp` representatives. -/
+theorem inner_ballToeplitzOfBdd_eq_integral {n : ℕ} {ν : ℝ} (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ}
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) (u v : BallBergmanSpace n ν) :
+    ⟪v, ballToeplitzOfBdd a ha hC u⟫_ℂ =
+      ∫ z, star (v.1 z) * (a z * u.1 z) ∂ballBergmanMeasure n ν := by
+  rw [ballToeplitzOfBdd_def, inner_ballToeplitz_eq_integral]
+  refine integral_congr_ae ((coeFn_ballSymbolOfBdd a ha hC).mono fun z hz ↦ ?_)
+  dsimp only at hz ⊢; rw [hz]
+
+/-- Sesquilinear integral formula for `ballToeplitzOfBdd a ha hC` using canonical holomorphic
+representatives. -/
+theorem inner_ballToeplitzOfBdd_eq_integral_representative {n : ℕ} {ν : ℝ}
+    (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ}
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) (u v : BallBergmanSpace n ν) :
+    ⟪v, ballToeplitzOfBdd a ha hC u⟫_ℂ =
+      ∫ z, star (v.representative z) * (a z * u.representative z) ∂ballBergmanMeasure n ν := by
+  rw [ballToeplitzOfBdd_def, inner_ballToeplitz_eq_integral_representative]
+  refine integral_congr_ae ((coeFn_ballSymbolOfBdd a ha hC).mono fun z hz ↦ ?_)
+  dsimp only at hz ⊢; rw [hz]
+
+/-- Operator-norm bound `‖ballToeplitzOfBdd a ha hC‖ ≤ C` for `0 ≤ C`. -/
+theorem norm_ballToeplitzOfBdd_le {n : ℕ} {ν : ℝ} (a : EuclideanSpace ℂ (Fin n) → ℂ)
+    (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν)) {C : ℝ} (hC0 : 0 ≤ C)
+    (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C) : ‖ballToeplitzOfBdd a ha hC‖ ≤ C := by
+  rw [ballToeplitzOfBdd_def]
+  exact (norm_ballToeplitz_le _).trans (norm_ballSymbolOfBdd_le a ha hC0 hC)
+
+/-- Matrix-entry formula for `ballToeplitz n ν (ha.toLp a)` in the monomial Hilbert basis
+`ballBergmanBasis n hν` when `a` is polytorus-invariant: off-diagonal entries vanish and diagonal
+entries equal
+$\omega_{\nu,\alpha,(n)}^2 \int_{\mathbb{B}^n} a(z)|z^\alpha|^2\,\mathrm{d}v_\nu(z)$. -/
+theorem inner_ballBergmanBasis_ballToeplitz_of_polytorus_invariant {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    {a : EuclideanSpace ℂ (Fin n) → ℂ} (ha : MemLp a ∞ (ballBergmanMeasure n ν))
+    (hinv : ∀ (θ : Fin n → ℝ) (z : EuclideanSpace ℂ (Fin n)), a (polytorusEquiv θ z) = a z)
+    (α β : Fin n → ℕ) :
+    ⟪ballBergmanBasis n hν β, ballToeplitz n ν (ha.toLp a) (ballBergmanBasis n hν α)⟫_ℂ =
+      if β = α then
+        (ballBergmanNormFactor n ν α : ℂ) ^ 2 *
+          ∫ z, a z * ((‖ballMonomial α z‖ ^ 2 : ℝ) : ℂ) ∂ballBergmanMeasure n ν
+      else 0 := by
+  rw [inner_ballToeplitz_eq_integral, ballBergmanBasis_apply, ballBergmanBasis_apply]
+  have hcongr :
+      ∫ z, star ((ballBergmanMonomial n ν β).1 z) *
+          ((ha.toLp a) z * (ballBergmanMonomial n ν α).1 z) ∂ballBergmanMeasure n ν =
+        ((ballBergmanNormFactor n ν β : ℂ) * (ballBergmanNormFactor n ν α : ℂ)) *
+          ∫ z, star (ballMonomial β z) * (a z * ballMonomial α z) ∂ballBergmanMeasure n ν := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae
+      (((coeFn_ballBergmanMonomial hν β).and
+        (ha.coeFn_toLp.and (coeFn_ballBergmanMonomial hν α))).mono fun z ⟨hβ, ha_eq, hα⟩ ↦ ?_)
+    dsimp only at hβ ha_eq hα ⊢
+    rw [hβ, ha_eq, hα, star_mul, Complex.star_def, Complex.conj_ofReal]; ring
+  rw [hcongr]
+  split_ifs with hβα
+  · subst hβα; rw [← sq]; congr 1
+    refine integral_congr_ae (Eventually.of_forall fun z ↦ ?_)
+    dsimp only
+    calc star (ballMonomial β z) * (a z * ballMonomial β z)
+        = a z * (star (ballMonomial β z) * ballMonomial β z) := by ring
+      _ = a z * ((‖ballMonomial β z‖ ^ 2 : ℝ) : ℂ) := by
+          rw [Complex.star_def, Complex.conj_mul', Complex.ofReal_pow]
+  · have hzero :
+        ∫ z, star (ballMonomial β z) * (a z * ballMonomial α z) ∂ballBergmanMeasure n ν = 0 := by
+      by_cases hint : Integrable (fun z ↦ star (ballMonomial β z) * (a z * ballMonomial α z))
+          (ballBergmanMeasure n ν)
+      · exact integral_star_ballMonomial_mul_of_polytorus_invariant hinv hβα hint
+      · exact integral_undef hint
+    rw [hzero, mul_zero]
+
+/-- Polytorus-invariant bounded symbols are diagonalized by the normalized monomial Hilbert basis
+`ballBergmanBasis n hν`: for every multi-index `α : Fin n → ℕ`, `ballBergmanBasis n hν α` is an
+eigenvector of `ballToeplitz n ν (ha.toLp a)` with eigenvalue
+$\omega_{\nu,\alpha,(n)}^2 \int_{\mathbb{B}^n} a(z) |z^\alpha|^2 \, \mathrm{d}v_\nu(z)$. -/
+theorem ballToeplitz_ballBergmanBasis_of_polytorus_invariant {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    {a : EuclideanSpace ℂ (Fin n) → ℂ} (ha : MemLp a ∞ (ballBergmanMeasure n ν))
+    (hinv : ∀ (θ : Fin n → ℝ) (z : EuclideanSpace ℂ (Fin n)), a (polytorusEquiv θ z) = a z)
+    (α : Fin n → ℕ) :
+    ballToeplitz n ν (ha.toLp a) (ballBergmanBasis n hν α) =
+      ((ballBergmanNormFactor n ν α : ℂ) ^ 2 *
+        ∫ z, a z * ((‖ballMonomial α z‖ ^ 2 : ℝ) : ℂ) ∂ballBergmanMeasure n ν) •
+        ballBergmanBasis n hν α := by
+  classical
+  refine (ballBergmanBasis n hν).repr.injective ?_; ext β
+  rw [HilbertBasis.repr_apply_apply, HilbertBasis.repr_apply_apply,
+    inner_ballBergmanBasis_ballToeplitz_of_polytorus_invariant hν ha hinv α β,
+    inner_smul_right, orthonormal_iff_ite.mp (ballBergmanBasis n hν).orthonormal β α]
+  split_ifs <;> simp
+
+/-- Normalized-monomial phrasing of `ballToeplitz_ballBergmanBasis_of_polytorus_invariant`. -/
+theorem ballToeplitz_ballBergmanMonomial_of_polytorus_invariant {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    {a : EuclideanSpace ℂ (Fin n) → ℂ} (ha : MemLp a ∞ (ballBergmanMeasure n ν))
+    (hinv : ∀ (θ : Fin n → ℝ) (z : EuclideanSpace ℂ (Fin n)), a (polytorusEquiv θ z) = a z)
+    (α : Fin n → ℕ) :
+    ballToeplitz n ν (ha.toLp a) (ballBergmanMonomial n ν α) =
+      ((ballBergmanNormFactor n ν α : ℂ) ^ 2 *
+        ∫ z, a z * ((‖ballMonomial α z‖ ^ 2 : ℝ) : ℂ) ∂ballBergmanMeasure n ν) •
+        ballBergmanMonomial n ν α := by
+  simpa only [ballBergmanBasis_apply] using
+    ballToeplitz_ballBergmanBasis_of_polytorus_invariant hν ha hinv α
+
+/-- `ballToeplitzOfBdd` phrasing of `ballToeplitz_ballBergmanBasis_of_polytorus_invariant`. -/
+theorem ballToeplitzOfBdd_ballBergmanBasis_of_polytorus_invariant {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (a : EuclideanSpace ℂ (Fin n) → ℂ) (ha : AEStronglyMeasurable a (ballBergmanMeasure n ν))
+    {C : ℝ} (hC : ∀ᵐ z ∂ballBergmanMeasure n ν, ‖a z‖ ≤ C)
+    (hinv : ∀ (θ : Fin n → ℝ) (z : EuclideanSpace ℂ (Fin n)), a (polytorusEquiv θ z) = a z)
+    (α : Fin n → ℕ) :
+    ballToeplitzOfBdd a ha hC (ballBergmanBasis n hν α) =
+      ((ballBergmanNormFactor n ν α : ℂ) ^ 2 *
+        ∫ z, a z * ((‖ballMonomial α z‖ ^ 2 : ℝ) : ℂ) ∂ballBergmanMeasure n ν) •
+        ballBergmanBasis n hν α := by
+  rw [ballToeplitzOfBdd_def, ballSymbolOfBdd_def]
+  exact ballToeplitz_ballBergmanBasis_of_polytorus_invariant hν (memLp_top_of_bound ha C hC) hinv α
+
+end PolytorusDiagonalization
+
+/-! ### Section 4: Coordinate Symbols and Non-Commutativity on the Unit Disk $\mathbb{B}^1$ -/
+
+section DiskNonCommutativity
+
+/-- Coordinate symbol $z \mapsto z_i$ in `Lp ℂ ∞ (ballBergmanMeasure n ν)` for `i : Fin n`. -/
+def ballCoordSymbol (n : ℕ) (ν : ℝ) (i : Fin n) : Lp ℂ ∞ (ballBergmanMeasure n ν) :=
+  ballSymbolOfBdd (fun z : EuclideanSpace ℂ (Fin n) ↦ z i)
+    (PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin n ↦ ℂ) i).continuous.aestronglyMeasurable
+    ((ae_mem_ball_ballBergmanMeasure n ν).mono fun z hz ↦
+      (PiLp.norm_apply_le z i).trans (mem_ball_zero_iff.mp hz).le)
+
+/-- Definitional unfolding of `Complex.ballCoordSymbol`. -/
+theorem ballCoordSymbol_def (n : ℕ) (ν : ℝ) (i : Fin n) :
+    ballCoordSymbol n ν i =
+      ballSymbolOfBdd (fun z : EuclideanSpace ℂ (Fin n) ↦ z i)
+        (PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin n ↦ ℂ) i).continuous.aestronglyMeasurable
+        ((ae_mem_ball_ballBergmanMeasure n ν).mono fun z hz ↦
+          (PiLp.norm_apply_le z i).trans (mem_ball_zero_iff.mp hz).le) := by rfl
+
+/-- `ballCoordSymbol n ν i` evaluates almost everywhere to `fun z ↦ z i`. -/
+theorem coeFn_ballCoordSymbol (n : ℕ) (ν : ℝ) (i : Fin n) :
+    (ballCoordSymbol n ν i : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν]
+      fun z ↦ z i := by
+  rw [ballCoordSymbol_def]; exact coeFn_ballSymbolOfBdd _ _ _
+
+/-- On the unweighted Bergman space $\mathcal{A}_0^2(\mathbb{B}^1)$ of the unit disk,
+$T_{\bar z_0} T_{z_0} 1 = \frac{1}{2} \cdot 1$. -/
+theorem ballToeplitz_disk_star_coord_comp_coord_one :
+    ballToeplitz 1 0 (star (ballCoordSymbol 1 0 0))
+      (ballToeplitz 1 0 (ballCoordSymbol 1 0 0) (ballBergmanMonomial 1 0 0)) =
+      (1 / 2 : ℂ) • ballBergmanMonomial 1 0 0 := by
+  have hν0 : (-1 : ℝ) < 0 := by norm_num
+  have := isProbabilityMeasure_ballBergmanMeasure (n := 1) hν0
+  let α₁ : Fin 1 → ℕ := fun _ ↦ 1
+  have hω₀ : ballBergmanNormFactor 1 0 0 = 1 := ballBergmanNormFactor_zero hν0
+  have hω₁_ne : (ballBergmanNormFactor 1 0 α₁ : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (ballBergmanNormFactor_pos hν0 α₁).ne'
+  have hTz_mul : ballWeightedL2Mul 1 0 (ballCoordSymbol 1 0 0) (ballBergmanMonomial 1 0 0).1 =
+      ((ballBergmanNormFactor 1 0 α₁ : ℂ)⁻¹ • ballBergmanMonomial 1 0 α₁).1 := by
+    rw [Submodule.coe_smul]; apply Lp.ext
+    filter_upwards [coeFn_ballWeightedL2Mul (ballCoordSymbol 1 0 0) (ballBergmanMonomial 1 0 0).1,
+      coeFn_ballCoordSymbol 1 0 0, coeFn_ballBergmanMonomial hν0 0,
+      Lp.coeFn_smul (ballBergmanNormFactor 1 0 α₁ : ℂ)⁻¹ (ballBergmanMonomial 1 0 α₁).1,
+      coeFn_ballBergmanMonomial hν0 α₁] with z hmul hz he0 hsmul he1
+    rw [hmul, hz, he0, hω₀, Complex.ofReal_one, one_mul, ballMonomial_zero, mul_one,
+      hsmul, Pi.smul_apply, he1, smul_eq_mul, inv_mul_cancel_left₀ hω₁_ne, ballMonomial_def]
+    simp [α₁]
+  have hTz : ballToeplitz 1 0 (ballCoordSymbol 1 0 0) (ballBergmanMonomial 1 0 0) =
+      (ballBergmanNormFactor 1 0 α₁ : ℂ)⁻¹ • ballBergmanMonomial 1 0 α₁ := by
+    rw [ballToeplitz_apply, hTz_mul, ballBergmanProjection_coe]
+  let a_rad : EuclideanSpace ℂ (Fin 1) → ℂ := fun z ↦ ((‖ballMonomial α₁ z‖ ^ 2 : ℝ) : ℂ)
+  have ha_meas : AEStronglyMeasurable a_rad (ballBergmanMeasure 1 0) :=
+    (Complex.continuous_ofReal.comp ((continuous_ballMonomial α₁).norm.pow 2)).aestronglyMeasurable
+  have ha_bdd : ∀ᵐ z ∂ballBergmanMeasure 1 0, ‖a_rad z‖ ≤ 1 := by
+    filter_upwards [ae_mem_ball_ballBergmanMeasure 1 0] with z hz
+    have hm1 : ‖ballMonomial α₁ z‖ ≤ 1 := by
+      simpa [ballMonomial_def, α₁] using (PiLp.norm_apply_le z 0).trans (mem_ball_zero_iff.mp hz).le
+    dsimp [a_rad]; rw [Complex.norm_real, Real.norm_of_nonneg (sq_nonneg _)]
+    exact pow_le_one₀ (norm_nonneg _) hm1
+  have ha_mem : MemLp a_rad ∞ (ballBergmanMeasure 1 0) := memLp_top_of_bound ha_meas 1 ha_bdd
+  have ha_inv : ∀ (θ : Fin 1 → ℝ) (z : EuclideanSpace ℂ (Fin 1)),
+      a_rad (polytorusEquiv θ z) = a_rad z := fun θ z ↦ by
+    dsimp [a_rad]; congr 2; simp [ballMonomial_def, α₁, Complex.norm_exp_ofReal_mul_I]
+  have hmul_eq : ballWeightedL2Mul 1 0 (star (ballCoordSymbol 1 0 0))
+      ((ballBergmanNormFactor 1 0 α₁ : ℂ)⁻¹ • ballBergmanMonomial 1 0 α₁).1 =
+      ballWeightedL2Mul 1 0 (ha_mem.toLp a_rad) (ballBergmanMonomial 1 0 0).1 := by
+    rw [Submodule.coe_smul]; apply Lp.ext
+    filter_upwards [coeFn_ballWeightedL2Mul (star (ballCoordSymbol 1 0 0))
+        ((ballBergmanNormFactor 1 0 α₁ : ℂ)⁻¹ • (ballBergmanMonomial 1 0 α₁).1),
+      Lp.coeFn_star (ballCoordSymbol 1 0 0), coeFn_ballCoordSymbol 1 0 0,
+      Lp.coeFn_smul (ballBergmanNormFactor 1 0 α₁ : ℂ)⁻¹ (ballBergmanMonomial 1 0 α₁).1,
+      coeFn_ballBergmanMonomial hν0 α₁,
+      coeFn_ballWeightedL2Mul (ha_mem.toLp a_rad) (ballBergmanMonomial 1 0 0).1,
+      ha_mem.coeFn_toLp, coeFn_ballBergmanMonomial hν0 0]
+      with z hm1 hst hz hsm he1 hm2 hrad he0
+    rw [hm1, hst, Pi.star_apply, hz, hsm, Pi.smul_apply, he1, smul_eq_mul,
+      inv_mul_cancel_left₀ hω₁_ne, hm2, hrad, he0, hω₀, Complex.ofReal_one, one_mul,
+      ballMonomial_zero, mul_one]
+    have hm1_z : ballMonomial α₁ z = z 0 := by simp [ballMonomial_def, α₁]
+    dsimp [a_rad]; rw [hm1_z, Complex.conj_mul', Complex.ofReal_pow]
+  have hstep : ballToeplitz 1 0 (star (ballCoordSymbol 1 0 0))
+      ((ballBergmanNormFactor 1 0 α₁ : ℂ)⁻¹ • ballBergmanMonomial 1 0 α₁) =
+      ballToeplitz 1 0 (ha_mem.toLp a_rad) (ballBergmanMonomial 1 0 0) := by
+    rw [ballToeplitz_apply, hmul_eq, ← ballToeplitz_apply]
+  rw [hTz, hstep, ballToeplitz_ballBergmanMonomial_of_polytorus_invariant hν0 ha_mem ha_inv 0]
+  congr 1
+  have hint_eq : ∫ z, a_rad z * ((‖ballMonomial 0 z‖ ^ 2 : ℝ) : ℂ) ∂ballBergmanMeasure 1 0 =
+      ((∫ z, ‖ballMonomial α₁ z‖ ^ 2 ∂ballBergmanMeasure 1 0 : ℝ) : ℂ) := by
+    rw [← integral_complex_ofReal]
+    refine integral_congr_ae (Eventually.of_forall fun z ↦ ?_)
+    dsimp [a_rad]; simp [ballMonomial_zero]
+  have hmoment : ∫ z, ‖ballMonomial α₁ z‖ ^ 2 ∂ballBergmanMeasure 1 0 = 1 / 2 := by
+    rw [integral_norm_sq_ballMonomial hν0 α₁]
+    have hG2 : Real.Gamma 2 = 1 := by
+      rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.Gamma_add_one one_ne_zero, Real.Gamma_one, mul_one]
+    have hG3 : Real.Gamma 3 = 2 := by
+      rw [show (3 : ℝ) = 2 + 1 by norm_num, Real.Gamma_add_one two_ne_zero, hG2, mul_one]
+    simp only [α₁, Finset.prod_const, Finset.sum_const, Finset.card_fin, pow_one,
+      Nat.factorial_one, Nat.cast_one, smul_eq_mul, mul_one]
+    norm_num [hG2, hG3]
+  rw [hω₀, Complex.ofReal_one, one_pow, one_mul, hint_eq, hmoment]; push_cast; rfl
+
+/-- On the unweighted Bergman space $\mathcal{A}_0^2(\mathbb{B}^1)$ of the unit disk,
+$T_{z_0} T_{\bar z_0} 1 = 0$. -/
+theorem ballToeplitz_disk_coord_comp_star_coord_one :
+    ballToeplitz 1 0 (ballCoordSymbol 1 0 0)
+      (ballToeplitz 1 0 (star (ballCoordSymbol 1 0 0)) (ballBergmanMonomial 1 0 0)) = 0 := by
+  have hν0 : (-1 : ℝ) < 0 := by norm_num
+  suffices hzero :
+      ballToeplitz 1 0 (star (ballCoordSymbol 1 0 0)) (ballBergmanMonomial 1 0 0) = 0 by
+    rw [hzero, map_zero]
+  refine (ballBergmanBasis 1 hν0).repr.injective ?_; ext β
+  rw [HilbertBasis.repr_apply_apply, map_zero, lp.coeFn_zero, Pi.zero_apply,
+    inner_ballToeplitz_eq_integral, ballBergmanBasis_apply]
+  let α₁ : Fin 1 → ℕ := fun _ ↦ 1
+  have hcongr :
+      ∫ z, star ((ballBergmanMonomial 1 0 β).1 z) *
+          ((star (ballCoordSymbol 1 0 0) : Lp ℂ ∞ (ballBergmanMeasure 1 0)) z *
+            (ballBergmanMonomial 1 0 0).1 z) ∂ballBergmanMeasure 1 0 =
+        (ballBergmanNormFactor 1 0 β : ℂ) *
+          ∫ z, star (ballMonomial (β + α₁) z) * ballMonomial 0 z ∂ballBergmanMeasure 1 0 := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae
+      (((coeFn_ballBergmanMonomial hν0 β).and
+        ((Lp.coeFn_star (ballCoordSymbol 1 0 0)).and
+          ((coeFn_ballCoordSymbol 1 0 0).and (coeFn_ballBergmanMonomial hν0 0)))).mono
+        fun z ⟨hβ, hst, hz, he0⟩ ↦ ?_)
+    dsimp only at hβ hst hz he0 ⊢
+    rw [hβ, hst, Pi.star_apply, hz, he0, ballBergmanNormFactor_zero hν0, Complex.ofReal_one,
+      one_mul, ballMonomial_add, star_mul, star_mul, Complex.star_def, Complex.conj_ofReal]
+    have hm1 : ballMonomial α₁ z = z 0 := by simp [ballMonomial_def, α₁]
+    rw [hm1]; ring
+  have hne : β + α₁ ≠ 0 := fun h ↦ by have h0 := congr_fun h 0; simp [α₁] at h0
+  rw [hcongr, integral_star_ballMonomial_mul_eq_zero hν0 hne, mul_zero]
+
+/-- On $\mathcal{A}_0^2(\mathbb{B}^1)$, the coordinate Bergman Toeplitz operator $T_{z_0}$ and its
+adjoint $T_{\bar z_0}$ do not commute (in particular, $T_{z_0}$ is hyponormal/subnormal rather than
+normal). -/
+theorem not_commute_ballToeplitz_disk_coord :
+    ¬ Commute (ballToeplitz 1 0 (ballCoordSymbol 1 0 0))
+      (ballToeplitz 1 0 (star (ballCoordSymbol 1 0 0))) := by
+  intro hcomm
+  have heval := DFunLike.congr_fun hcomm.eq (ballBergmanMonomial 1 0 0)
+  change ballToeplitz 1 0 (ballCoordSymbol 1 0 0)
+      (ballToeplitz 1 0 (star (ballCoordSymbol 1 0 0)) (ballBergmanMonomial 1 0 0)) =
+    ballToeplitz 1 0 (star (ballCoordSymbol 1 0 0))
+      (ballToeplitz 1 0 (ballCoordSymbol 1 0 0) (ballBergmanMonomial 1 0 0)) at heval
+  rw [ballToeplitz_disk_coord_comp_star_coord_one,
+    ballToeplitz_disk_star_coord_comp_coord_one] at heval
+  have hν0 : (-1 : ℝ) < 0 := by norm_num
+  exact smul_ne_zero (by norm_num) (ballBergmanMonomial_zero_ne_zero hν0) heval.symm
+
+/-- Non-commutativity of Bergman Toeplitz operators on the unit disk $\mathbb{B}^1$: there exist
+bounded symbols $a, b \in L^\infty(\mathbb{B}^1, \mathrm{d}v_0)$ whose Bergman Toeplitz operators
+$T_a, T_b$ on `BallBergmanSpace 1 0` do not commute. -/
+theorem exists_not_commute_ballToeplitz_disk :
+    ∃ a b : Lp ℂ ∞ (ballBergmanMeasure 1 0),
+      ¬ Commute (ballToeplitz 1 0 a) (ballToeplitz 1 0 b) :=
+  ⟨ballCoordSymbol 1 0 0, star (ballCoordSymbol 1 0 0), not_commute_ballToeplitz_disk_coord⟩
+
+end DiskNonCommutativity
+
+end Complex

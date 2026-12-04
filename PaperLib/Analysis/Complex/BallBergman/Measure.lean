@@ -1,0 +1,1278 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Analysis.Complex.BallBergman.Simplex
+
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
+
+/-!
+# Weighted Bergman Probability Measures and Block-Radial Moments on $\mathbb{B}^n$
+
+Constructs the normalized weighted Bergman measure `Complex.ballBergmanMeasure n ν`
+($\mathrm{d}v_\nu(z) = c_{n,\nu} (1 - |z|^2)^\nu\,\mathrm{d}\mathcal{V}(z)$, $\nu > -1$) on the
+open Euclidean unit ball `Metric.ball (0 : EuclideanSpace ℂ (Fin n)) 1`, proving unitary
+invariance, coordinatewise polar pushforward to `Complex.stdOpenSimplex n`, polytorus-invariant
+monomial orthogonality, exact monomial $L^2(\mathrm{d}v_\nu)$ moments and unit total probability
+mass, the general block-radial expectation formula over arbitrary partitions of
+$\{0, \dots, n - 1\}$, and the slice Fubini decomposition on $\mathbb{C}^{n_1 + n_2}$.
+
+## Main declarations
+
+* `Complex.ballBergmanConst`, `Complex.ballBergmanMeasure`,
+  `Complex.measurePreserving_ballBergmanMeasure`,
+  `Complex.integral_comp_linearIsometryEquiv_ballBergmanMeasure`:
+  normalization constant $c_{n,\nu}$, weighted ball measure $\mathrm{d}v_\nu$, density/integrability
+  API, and unitary invariance.
+* `Complex.map_norm_sq_euclideanSpace_volume`, `Complex.map_norm_sq_ball_volume`,
+  `Complex.ballMonomial`, `Complex.ballBergmanNormFactor`, `Complex.polytorusEquiv`,
+  `Complex.integral_star_ballMonomial_mul_of_polytorus_invariant`,
+  `Complex.integral_star_ballMonomial_mul_eq_zero`, `Complex.integral_norm_sq_ballMonomial`,
+  `Complex.ballBergmanMeasure_univ`, `Complex.isProbabilityMeasure_ballBergmanMeasure`:
+  coordinatewise polar pushforward, analytic monomials $z^\alpha$, normalization factor
+  $\omega_{\nu,\alpha,(n)}$, polytorus-invariant orthogonality, exact $L^2(\mathrm{d}v_\nu)$
+  squared norms, and unit probability mass.
+* `Complex.integral_blockRadial_mul_norm_sq_ballMonomial_eq_stdOpenSimplex`,
+  `Complex.integral_blockRadial_mul_norm_sq_ballMonomial_eq_reinhardtBallBase`,
+  `Complex.euclideanFinAddEquiv`, `Complex.integral_ballBergmanMeasure_add`:
+  block-radial monomial expectation formulas on $\Delta_m$ and $\tau(\mathbb{B}^m)$, coordinate
+  splitting equivalence on `Fin (n₁ + n₂)`, and slice Fubini integration.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory Metric Set Topology
+open scoped ENNReal Real Function
+
+namespace Complex
+
+/-! ### Section 1: Normalization Constant and Weighted Ball Measure -/
+
+section BallBergmanMeasure
+
+/-- Normalization constant $c_{n,\nu} = \frac{\Gamma(n + \nu + 1)}{\pi^n \Gamma(\nu + 1)}$ for the
+weighted Bergman probability measure on the open unit ball in $\mathbb{C}^n$. -/
+def ballBergmanConst (n : ℕ) (ν : ℝ) : ℝ :=
+  Real.Gamma ((n : ℝ) + ν + 1) / (Real.pi ^ n * Real.Gamma (ν + 1))
+
+/-- Definitional unfolding of `Complex.ballBergmanConst`. -/
+theorem ballBergmanConst_def (n : ℕ) (ν : ℝ) :
+    ballBergmanConst n ν = Real.Gamma ((n : ℝ) + ν + 1) / (Real.pi ^ n * Real.Gamma (ν + 1)) := rfl
+
+/-- In dimension `0`, `ballBergmanConst 0 ν = 1` for `-1 < ν`. -/
+@[simp]
+theorem ballBergmanConst_zero_dim {ν : ℝ} (hν : -1 < ν) : ballBergmanConst 0 ν = 1 := by
+  rw [ballBergmanConst_def, Nat.cast_zero, zero_add, pow_zero, one_mul,
+    div_self (Real.Gamma_pos_of_pos (by linarith)).ne']
+
+/-- For `-1 < ν`, `ballBergmanConst n ν` is strictly positive. -/
+theorem ballBergmanConst_pos {n : ℕ} {ν : ℝ} (hν : -1 < ν) : 0 < ballBergmanConst n ν :=
+  div_pos (Real.Gamma_pos_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) n]))
+    (mul_pos (pow_pos Real.pi_pos n) (Real.Gamma_pos_of_pos (by linarith)))
+
+/-- Dimension-stepping recurrence for `Complex.ballBergmanConst`. -/
+theorem ballBergmanConst_succ (n : ℕ) {ν : ℝ} (hν : -1 < ν) :
+    ballBergmanConst (n + 1) ν = ((n : ℝ) + ν + 1) / Real.pi * ballBergmanConst n ν := by
+  have hn : (n : ℝ) + ν + 1 ≠ 0 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+  rw [ballBergmanConst_def, ballBergmanConst_def, Nat.cast_add, Nat.cast_one,
+    show (n : ℝ) + 1 + ν + 1 = ((n : ℝ) + ν + 1) + 1 by ring, Real.Gamma_add_one hn, pow_succ]
+  ring
+
+/-- Normalized weighted Bergman measure
+$\mathrm{d}v_\nu(z) = c_{n,\nu} (1 - |z|^2)^\nu\,\mathrm{d}\mathcal{V}(z)$ restricted to the open
+unit ball `Metric.ball (0 : EuclideanSpace ℂ (Fin n)) 1`. -/
+def ballBergmanMeasure (n : ℕ) (ν : ℝ) : Measure (EuclideanSpace ℂ (Fin n)) :=
+  (volume.restrict (ball (0 : EuclideanSpace ℂ (Fin n)) 1)).withDensity
+    (fun z ↦ ENNReal.ofReal (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν))
+
+/-- Definitional unfolding of `Complex.ballBergmanMeasure`. -/
+theorem ballBergmanMeasure_def (n : ℕ) (ν : ℝ) :
+    ballBergmanMeasure n ν =
+      (volume.restrict (ball (0 : EuclideanSpace ℂ (Fin n)) 1)).withDensity
+        (fun z ↦ ENNReal.ofReal (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν)) := rfl
+
+private lemma measurable_ballBergmanDensity (n : ℕ) (ν : ℝ) :
+    Measurable (fun z : EuclideanSpace ℂ (Fin n) ↦
+      ENNReal.ofReal (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν)) :=
+  (measurable_const.mul
+    ((continuous_const.sub (continuous_norm.pow 2)).measurable.pow_const ν)).ennreal_ofReal
+
+private lemma one_sub_norm_sq_pos_of_mem_ball {n : ℕ} {z : EuclideanSpace ℂ (Fin n)}
+    (hz : z ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1) : 0 < 1 - ‖z‖ ^ 2 := by
+  have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp hz; nlinarith [norm_nonneg z]
+
+/-- Almost every point under `ballBergmanMeasure n ν` belongs to the open unit ball. -/
+theorem ae_mem_ball_ballBergmanMeasure (n : ℕ) (ν : ℝ) :
+    ∀ᵐ z ∂ballBergmanMeasure n ν, z ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1 :=
+  (withDensity_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_ball)
+
+/-- Almost every point under `ballBergmanMeasure n ν` satisfies `‖z‖ < 1`. -/
+theorem ae_norm_lt_one_ballBergmanMeasure (n : ℕ) (ν : ℝ) :
+    ∀ᵐ z ∂ballBergmanMeasure n ν, ‖z‖ < 1 :=
+  (ae_mem_ball_ballBergmanMeasure n ν).mono fun _ hz ↦ mem_ball_zero_iff.mp hz
+
+/-- Any function continuous on the open unit ball is `AEStronglyMeasurable` with respect to
+`ballBergmanMeasure n ν`. -/
+theorem aestronglyMeasurable_ballBergmanMeasure_of_continuousOn {E : Type*}
+    [NormedAddCommGroup E] {n : ℕ} {ν : ℝ} {g : EuclideanSpace ℂ (Fin n) → E}
+    (hg : ContinuousOn g (ball (0 : EuclideanSpace ℂ (Fin n)) 1)) :
+    AEStronglyMeasurable g (ballBergmanMeasure n ν) :=
+  (hg.aestronglyMeasurable measurableSet_ball).mono_ac (withDensity_absolutelyContinuous _ _)
+
+/-- For `-1 < ν`, Bochner integration against `ballBergmanMeasure n ν` equals integration over
+`Metric.ball 0 1` weighted by `ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν`. -/
+theorem integral_ballBergmanMeasure_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ} {ν : ℝ} (hν : -1 < ν) (g : EuclideanSpace ℂ (Fin n) → E) :
+    ∫ z, g z ∂ballBergmanMeasure n ν =
+      ∫ z in ball (0 : EuclideanSpace ℂ (Fin n)) 1,
+        (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) • g z := by
+  rw [ballBergmanMeasure_def,
+    integral_withDensity_eq_integral_toReal_smul (measurable_ballBergmanDensity n ν)
+      (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+  exact setIntegral_congr_fun measurableSet_ball fun z hz ↦ by
+    rw [ENNReal.toReal_ofReal (mul_nonneg (ballBergmanConst_pos hν).le
+      (Real.rpow_nonneg (one_sub_norm_sq_pos_of_mem_ball hz).le _))]
+
+/-- For `-1 < ν`, integrability against `ballBergmanMeasure n ν` is equivalent to `IntegrableOn` of
+`z ↦ (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) • g z` on `Metric.ball 0 1`. -/
+theorem integrable_ballBergmanMeasure_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ} {ν : ℝ} (hν : -1 < ν) {g : EuclideanSpace ℂ (Fin n) → E} :
+    Integrable g (ballBergmanMeasure n ν) ↔
+      IntegrableOn (fun z ↦ (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) • g z)
+        (ball (0 : EuclideanSpace ℂ (Fin n)) 1) volume := by
+  rw [ballBergmanMeasure_def,
+    integrable_withDensity_iff_integrable_smul' (measurable_ballBergmanDensity n ν)
+      (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top), IntegrableOn]
+  refine integrable_congr ((ae_restrict_mem measurableSet_ball).mono fun z hz ↦ ?_)
+  dsimp only
+  rw [ENNReal.toReal_ofReal (mul_nonneg (ballBergmanConst_pos hν).le
+    (Real.rpow_nonneg (one_sub_norm_sq_pos_of_mem_ball hz).le _))]
+
+/-- Every complex linear isometric equivalence on `EuclideanSpace ℂ (Fin n)` preserves
+`ballBergmanMeasure n ν`. -/
+theorem measurePreserving_ballBergmanMeasure {n : ℕ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) (ν : ℝ) :
+    MeasurePreserving U (ballBergmanMeasure n ν) (ballBergmanMeasure n ν) := by
+  let UR : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℂ (Fin n) :=
+    { U.toLinearEquiv.restrictScalars ℝ with norm_map' := U.norm_map }
+  have hU_meas : Measurable U := U.continuous.measurable
+  have hU_ball : MeasurePreserving U
+      (volume.restrict (ball (0 : EuclideanSpace ℂ (Fin n)) 1))
+      (volume.restrict (ball (0 : EuclideanSpace ℂ (Fin n)) 1)) := by
+    refine ⟨hU_meas, Measure.ext fun s hs ↦ ?_⟩
+    rw [Measure.map_apply hU_meas hs, Measure.restrict_apply (hU_meas hs),
+      Measure.restrict_apply hs,
+      show U ⁻¹' s ∩ ball 0 1 = U ⁻¹' (s ∩ ball 0 1) by ext z; simp]
+    exact UR.measurePreserving.measure_preimage (hs.inter measurableSet_ball).nullMeasurableSet
+  refine ⟨hU_meas, Measure.ext fun s hs ↦ ?_⟩
+  rw [Measure.map_apply hU_meas hs, ballBergmanMeasure_def,
+    withDensity_apply _ (hU_meas hs), withDensity_apply _ hs,
+    ← lintegral_indicator (hU_meas hs), ← lintegral_indicator hs,
+    ← hU_ball.lintegral_comp_emb U.toHomeomorph.measurableEmbedding
+      (s.indicator fun z ↦ ENNReal.ofReal (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν))]
+  refine lintegral_congr fun z ↦ ?_
+  by_cases hz : U z ∈ s
+  · rw [indicator_of_mem (mem_preimage.mpr hz), indicator_of_mem hz, U.norm_map]
+  · rw [indicator_of_notMem (mem_preimage.not.mpr hz), indicator_of_notMem hz]
+
+/-- Unitary invariance of Bochner integrals against `ballBergmanMeasure n ν`. -/
+theorem integral_comp_linearIsometryEquiv_ballBergmanMeasure {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {n : ℕ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) (ν : ℝ)
+    (g : EuclideanSpace ℂ (Fin n) → E) :
+    ∫ z, g (U z) ∂ballBergmanMeasure n ν = ∫ z, g z ∂ballBergmanMeasure n ν :=
+  (measurePreserving_ballBergmanMeasure U ν).integral_comp U.toHomeomorph.measurableEmbedding g
+
+end BallBergmanMeasure
+
+/-! ### Section 2: Coordinatewise Polar Pushforward, Monomials, Orthogonality, and Moments -/
+
+section PolarAndOrthogonality
+
+private lemma volume_preserving_ofLp_complex (n : ℕ) :
+    MeasurePreserving (MeasurableEquiv.toLp 2 (Fin n → ℂ)).symm volume volume := by
+  let e1 : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
+    { toFun := fun z ↦ WithLp.toLp 2 (Sum.elim (fun i ↦ (z i).re) (fun i ↦ (z i).im))
+      invFun := fun x ↦ WithLp.toLp 2 (fun i ↦ ⟨x (Sum.inl i), x (Sum.inr i)⟩)
+      map_add' := fun _ _ ↦ by ext s; cases s <;> simp
+      map_smul' := fun _ _ ↦ by ext s; cases s <;> simp
+      left_inv := fun _ ↦ by ext i; simp
+      right_inv := fun _ ↦ by ext s; cases s <;> simp
+      norm_map' := fun z ↦ by
+        rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.real_norm_sq_eq,
+          EuclideanSpace.norm_sq_eq, Fintype.sum_sum_type, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Complex.sq_norm, Complex.normSq_apply]
+        change (z i).re ^ 2 + (z i).im ^ 2 = (z i).re * (z i).re + (z i).im * (z i).im; ring }
+  let e2 := MeasurableEquiv.sumPiEquivProdPi (fun _ : Fin n ⊕ Fin n ↦ ℝ)
+  let e3 := (MeasurableEquiv.arrowProdEquivProdArrow ℝ ℝ (Fin n)).symm
+  let e4 := MeasurableEquiv.piCongrRight (fun _ : Fin n ↦ Complex.measurableEquivRealProd.symm)
+  have hmp : MeasurePreserving
+      (e1.toMeasurableEquiv.trans <|
+        (MeasurableEquiv.toLp 2 (Fin n ⊕ Fin n → ℝ)).symm.trans <| e2.trans <| e3.trans e4)
+      volume volume :=
+    e1.measurePreserving.trans <|
+      (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin n ⊕ Fin n)).trans <|
+        (volume_measurePreserving_sumPiEquivProdPi (fun _ : Fin n ⊕ Fin n ↦ ℝ)).trans <|
+          (volume_measurePreserving_arrowProdEquivProdArrow ℝ ℝ (Fin n)).symm.trans <|
+            volume_preserving_pi (fun _ : Fin n ↦ Complex.volume_preserving_equiv_real_prod.symm)
+  convert hmp using 1; ext z i : 2; apply Complex.ext <;> rfl
+
+private lemma map_norm_sq_complex_volume :
+    (volume : Measure ℂ).map (fun z : ℂ ↦ ‖z‖ ^ 2) =
+      Real.toNNReal Real.pi • volume.restrict (Ioi (0 : ℝ)) := by
+  have hmeas_sq : Measurable (fun z : ℂ ↦ ‖z‖ ^ 2) := (continuous_norm.pow 2).measurable
+  refine Measure.ext fun s hs ↦ ?_
+  rw [Measure.map_apply hmeas_sq hs, ← lintegral_indicator_one (hs.preimage hmeas_sq),
+    ← Complex.lintegral_comp_polarCoord_symm,
+    show polarCoord.target = Ioi (0 : ℝ) ×ˢ Ioo (-Real.pi) Real.pi from rfl,
+    Measure.volume_eq_prod, ← Measure.prod_restrict, lintegral_prod]
+  · have hinner : ∀ r : ℝ,
+        ∫⁻ θ in Ioo (-Real.pi) Real.pi,
+            ENNReal.ofReal r •
+              ((fun z : ℂ ↦ ‖z‖ ^ 2) ⁻¹' s).indicator 1 (Complex.polarCoord.symm (r, θ)) =
+          ENNReal.ofReal (2 * Real.pi * r) * s.indicator 1 (r ^ 2) := fun r ↦ by
+      have hcongr : ∀ θ : ℝ,
+          ENNReal.ofReal r •
+              ((fun z : ℂ ↦ ‖z‖ ^ 2) ⁻¹' s).indicator 1 (Complex.polarCoord.symm (r, θ)) =
+            ENNReal.ofReal r * s.indicator 1 (r ^ 2) := fun θ ↦ by
+        rw [smul_eq_mul]; congr 1
+        by_cases hrs : r ^ 2 ∈ s
+        · have hmem : Complex.polarCoord.symm (r, θ) ∈ (fun z : ℂ ↦ ‖z‖ ^ 2) ⁻¹' s := by
+            simpa [mem_preimage, Complex.norm_polarCoord_symm, sq_abs] using hrs
+          rw [indicator_of_mem hmem, indicator_of_mem hrs]; rfl
+        · have hmem : Complex.polarCoord.symm (r, θ) ∉ (fun z : ℂ ↦ ‖z‖ ^ 2) ⁻¹' s := by
+            simpa [mem_preimage, Complex.norm_polarCoord_symm, sq_abs] using hrs
+          rw [indicator_of_notMem hmem, indicator_of_notMem hrs]
+      simp_rw [hcongr, lintegral_const, Measure.restrict_apply_univ, Real.volume_Ioo,
+        sub_neg_eq_add, ← two_mul]
+      by_cases hr : 0 ≤ r
+      · rw [mul_right_comm, ← ENNReal.ofReal_mul hr, mul_comm r]
+      · simp [ENNReal.ofReal_of_nonpos (le_of_not_ge hr),
+          ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonneg_of_nonpos Real.two_pi_pos.le
+            (le_of_not_ge hr))]
+    simp_rw [hinner]
+    let sqR : ℝ → ℝ := fun r ↦ r ^ 2
+    let f' : ℝ → ℝ →L[ℝ] ℝ := fun r ↦ (2 * r) • ContinuousLinearMap.id ℝ ℝ
+    have hfderiv : ∀ r ∈ Ioi (0 : ℝ), HasFDerivWithinAt sqR (f' r) (Ioi (0 : ℝ)) r := fun r _ ↦ by
+      refine HasFDerivAt.hasFDerivWithinAt ?_
+      convert (hasDerivAt_pow 2 r).hasFDerivAt using 1; ext; simp [f', mul_comm]
+    have hinj : InjOn sqR (Ioi (0 : ℝ)) := fun r₁ hr₁ r₂ hr₂ heq ↦ by
+      have h1 : 0 < r₁ := hr₁; have h2 : 0 < r₂ := hr₂; have hsq : r₁ ^ 2 = r₂ ^ 2 := heq
+      nlinarith [sq_nonneg (r₁ - r₂)]
+    have himg : sqR '' Ioi (0 : ℝ) = Ioi (0 : ℝ) := by
+      ext t; exact ⟨fun ⟨r, hr, h⟩ ↦ h ▸ pow_pos hr 2,
+        fun ht ↦ ⟨Real.sqrt t, Real.sqrt_pos.mpr ht, Real.sq_sqrt ht.le⟩⟩
+    have hdet_eq : ∀ r : ℝ, (f' r).det = 2 * r := fun r ↦ by
+      dsimp only [f']
+      rw [ContinuousLinearMap.det, ContinuousLinearMap.toLinearMap_smul, LinearMap.det_smul,
+        ContinuousLinearMap.coe_id, LinearMap.det_id, Module.finrank_self, pow_one, mul_one]
+    rw [smul_apply, ENNReal.smul_def, smul_eq_mul, ← ENNReal.ofReal, ← lintegral_indicator_one hs]
+    conv_rhs =>
+      rw [← himg,
+        lintegral_image_eq_lintegral_abs_det_fderiv_mul volume measurableSet_Ioi hfderiv hinj]
+    simp_rw [hdet_eq]
+    have hmeas_rhs : Measurable (fun r : ℝ ↦ ENNReal.ofReal |2 * r| * s.indicator 1 (sqR r)) :=
+      ((continuous_const.mul continuous_id).abs.measurable.ennreal_ofReal).mul
+        ((measurable_const.indicator hs).comp (measurable_id.pow_const 2))
+    rw [← lintegral_indicator measurableSet_Ioi]
+    conv_rhs =>
+      rw [← lintegral_const_mul _ hmeas_rhs, ← lintegral_indicator measurableSet_Ioi]
+    refine lintegral_congr fun r ↦ ?_
+    by_cases hr : r ∈ Ioi (0 : ℝ)
+    · dsimp only [sqR]
+      rw [indicator_of_mem hr, indicator_of_mem hr, abs_of_pos (mul_pos two_pos hr), ← mul_assoc,
+        ← ENNReal.ofReal_mul Real.pi_pos.le]
+      congr 1; congr 1; ring
+    · rw [indicator_of_notMem hr, indicator_of_notMem hr]
+  · refine (measurable_fst.ennreal_ofReal.smul ((measurable_const.indicator
+      (hs.preimage hmeas_sq)).comp ?_)).aemeasurable
+    exact Complex.measurableEquivRealProd.symm.measurable.comp continuous_polarCoord_symm.measurable
+
+/-- Pushforward of Lebesgue `volume` on `EuclideanSpace ℂ (Fin n)` under coordinatewise squared
+moduli `z ↦ (fun i ↦ ‖z i‖ ^ 2)` equals `π ^ n` times Lebesgue `volume` on the open positive
+orthant `{ρ : Fin n → ℝ | ∀ i, 0 < ρ i}`. -/
+theorem map_norm_sq_euclideanSpace_volume (n : ℕ) :
+    (volume : Measure (EuclideanSpace ℂ (Fin n))).map (fun z (i : Fin n) ↦ ‖z i‖ ^ 2) =
+      ENNReal.ofReal (Real.pi ^ n) • volume.restrict {ρ : Fin n → ℝ | ∀ i, 0 < ρ i} := by
+  have hpi_map : (volume : Measure (Fin n → ℂ)).map (fun z (i : Fin n) ↦ ‖z i‖ ^ 2) =
+      ENNReal.ofReal (Real.pi ^ n) • volume.restrict {ρ : Fin n → ℝ | ∀ i, 0 < ρ i} := by
+    have hsf : ∀ _ : Fin n, SigmaFinite ((volume : Measure ℂ).map (fun z : ℂ ↦ ‖z‖ ^ 2)) :=
+      fun _ ↦ by rw [map_norm_sq_complex_volume]; infer_instance
+    change (Measure.pi fun _ : Fin n ↦ (volume : Measure ℂ)).map
+        (fun z (i : Fin n) ↦ (fun w : ℂ ↦ ‖w‖ ^ 2) (z i)) = _
+    rw [Measure.pi_map_pi (hμ := hsf) (fun _ ↦ (continuous_norm.pow 2).measurable.aemeasurable)]
+    simp_rw [map_norm_sq_complex_volume]
+    rw [show {ρ : Fin n → ℝ | ∀ i, 0 < ρ i} = Set.univ.pi fun _ ↦ Ioi (0 : ℝ) by ext ρ; simp,
+      show (volume : Measure (Fin n → ℝ)) = Measure.pi fun _ ↦ volume from rfl,
+      Measure.restrict_pi_pi]
+    refine Measure.pi_eq fun s _ ↦ ?_
+    simp_rw [smul_apply, Measure.pi_pi]
+    simp only [ENNReal.smul_def, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_fin,
+      smul_eq_mul, ENNReal.ofReal_pow Real.pi_pos.le]; rfl
+  have hmeas_pi : Measurable (fun z : Fin n → ℂ ↦ fun i : Fin n ↦ ‖z i‖ ^ 2) :=
+    measurable_pi_iff.mpr fun i ↦ ((continuous_apply i).norm.pow 2).measurable
+  have hmap_eq : (volume : Measure (EuclideanSpace ℂ (Fin n))).map (fun z (i : Fin n) ↦ ‖z i‖ ^ 2) =
+      ((volume : Measure (EuclideanSpace ℂ (Fin n))).map
+        (MeasurableEquiv.toLp 2 (Fin n → ℂ)).symm).map (fun z (i : Fin n) ↦ ‖z i‖ ^ 2) := by
+    rw [Measure.map_map hmeas_pi (MeasurableEquiv.toLp 2 (Fin n → ℂ)).symm.measurable]; rfl
+  rw [hmap_eq, (volume_preserving_ofLp_complex n).map_eq, hpi_map]
+
+/-- Pushforward of `volume.restrict (Metric.ball 0 1)` on `EuclideanSpace ℂ (Fin n)` under
+`z ↦ (fun i ↦ ‖z i‖ ^ 2)` equals `π ^ n` times `volume.restrict (stdOpenSimplex n)`. -/
+theorem map_norm_sq_ball_volume (n : ℕ) :
+    (volume.restrict (ball (0 : EuclideanSpace ℂ (Fin n)) 1)).map (fun z (i : Fin n) ↦ ‖z i‖ ^ 2) =
+      ENNReal.ofReal (Real.pi ^ n) • volume.restrict (stdOpenSimplex n) := by
+  let φ : EuclideanSpace ℂ (Fin n) → (Fin n → ℝ) := fun z i ↦ ‖z i‖ ^ 2
+  have hφ_meas : Measurable φ := measurable_pi_iff.mpr fun i ↦
+    ((PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin n ↦ ℂ) i).continuous.norm.pow 2).measurable
+  let H : Set (Fin n → ℝ) := {ρ | ∑ i, ρ i < 1}
+  have hH_meas : MeasurableSet H :=
+    measurableSet_Iio.preimage (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i)
+  have hpre : φ ⁻¹' H = ball (0 : EuclideanSpace ℂ (Fin n)) 1 := by
+    ext z; simp [H, φ, ← sq_lt_one_iff₀ (norm_nonneg z), EuclideanSpace.norm_sq_eq]
+  have hset_eq : H ∩ {ρ : Fin n → ℝ | ∀ i, 0 < ρ i} = stdOpenSimplex n := by
+    ext ρ; simp [H, mem_stdOpenSimplex_iff, and_comm]
+  refine Measure.ext fun s hs ↦ ?_
+  rw [Measure.map_apply hφ_meas hs, Measure.restrict_apply (hs.preimage hφ_meas), ← hpre,
+    ← Set.preimage_inter, ← Measure.map_apply hφ_meas (hs.inter hH_meas),
+    map_norm_sq_euclideanSpace_volume n, smul_apply, smul_apply,
+    Measure.restrict_apply (hs.inter hH_meas), Measure.restrict_apply hs, Set.inter_assoc, hset_eq]
+
+/-- Analytic monomial $z^\alpha = \prod_{i=1}^n z_i^{\alpha_i}$ on `EuclideanSpace ℂ (Fin n)`. -/
+def ballMonomial {n : ℕ} (α : Fin n → ℕ) (z : EuclideanSpace ℂ (Fin n)) : ℂ :=
+  ∏ i, (z i) ^ (α i)
+
+/-- Definitional unfolding of `Complex.ballMonomial`. -/
+theorem ballMonomial_def {n : ℕ} (α : Fin n → ℕ) (z : EuclideanSpace ℂ (Fin n)) :
+    ballMonomial α z = ∏ i, (z i) ^ (α i) := rfl
+
+@[simp]
+theorem ballMonomial_zero {n : ℕ} (z : EuclideanSpace ℂ (Fin n)) :
+    ballMonomial (0 : Fin n → ℕ) z = 1 := by simp [ballMonomial]
+
+theorem ballMonomial_add {n : ℕ} (α β : Fin n → ℕ) (z : EuclideanSpace ℂ (Fin n)) :
+    ballMonomial (α + β) z = ballMonomial α z * ballMonomial β z := by
+  simp [ballMonomial, pow_add, Finset.prod_mul_distrib]
+
+/-- Every analytic monomial `ballMonomial α` is complex differentiable on
+`EuclideanSpace ℂ (Fin n)`. -/
+theorem differentiable_ballMonomial {n : ℕ} (α : Fin n → ℕ) :
+    Differentiable ℂ (ballMonomial α) := by
+  rw [show ballMonomial α = fun z : EuclideanSpace ℂ (Fin n) ↦
+    ∏ i : Fin n, (PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin n ↦ ℂ) i z) ^ (α i) from rfl]
+  fun_prop
+
+/-- Every analytic monomial `ballMonomial α` is continuous on `EuclideanSpace ℂ (Fin n)`. -/
+theorem continuous_ballMonomial {n : ℕ} (α : Fin n → ℕ) :
+    Continuous (ballMonomial α) :=
+  (differentiable_ballMonomial α).continuous
+
+/-- Monomial normalization factor
+$\omega_{\nu,\alpha,(n)} = \sqrt{\frac{\Gamma(n+|\alpha|+\nu+1)}{\alpha!\,\Gamma(n+\nu+1)}}$
+making `ballBergmanNormFactor n ν α • ballMonomial α` a unit vector in $L^2(\mathrm{d}v_\nu)$. -/
+def ballBergmanNormFactor (n : ℕ) (ν : ℝ) (α : Fin n → ℕ) : ℝ :=
+  Real.sqrt (Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1) /
+    (((∏ i, (α i).factorial : ℕ) : ℝ) * Real.Gamma ((n : ℝ) + ν + 1)))
+
+/-- Definitional unfolding of `Complex.ballBergmanNormFactor`. -/
+theorem ballBergmanNormFactor_def (n : ℕ) (ν : ℝ) (α : Fin n → ℕ) :
+    ballBergmanNormFactor n ν α =
+      Real.sqrt (Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1) /
+        (((∏ i, (α i).factorial : ℕ) : ℝ) * Real.Gamma ((n : ℝ) + ν + 1))) := rfl
+
+/-- For `-1 < ν`, `ballBergmanNormFactor n ν α` is strictly positive. -/
+theorem ballBergmanNormFactor_pos {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) :
+    0 < ballBergmanNormFactor n ν α := by
+  rw [ballBergmanNormFactor_def, Real.sqrt_pos]
+  exact div_pos (Real.Gamma_pos_of_pos (by
+      linarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) (∑ i, α i)]))
+    (mul_pos (Nat.cast_pos.mpr (Finset.prod_pos fun i _ ↦ Nat.factorial_pos (α i)))
+      (Real.Gamma_pos_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) n])))
+
+@[simp]
+theorem ballBergmanNormFactor_zero {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    ballBergmanNormFactor n ν (0 : Fin n → ℕ) = 1 := by
+  have hn1 : 0 < (n : ℝ) + ν + 1 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+  rw [ballBergmanNormFactor_def]
+  simp [div_self (Real.Gamma_pos_of_pos hn1).ne']
+
+/-- Square of `ballBergmanNormFactor n ν α` for `-1 < ν`. -/
+theorem ballBergmanNormFactor_sq {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) :
+    (ballBergmanNormFactor n ν α) ^ 2 =
+      Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1) /
+        (((∏ i, (α i).factorial : ℕ) : ℝ) * Real.Gamma ((n : ℝ) + ν + 1)) := by
+  have hn1 : 0 < (n : ℝ) + ν + 1 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+  have hn2 : 0 < (n : ℝ) + (∑ i, α i : ℕ) + ν + 1 := by
+    linarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) (∑ i, α i)]
+  have hfac : (0 : ℝ) ≤ ((∏ i, (α i).factorial : ℕ) : ℝ) := Nat.cast_nonneg _
+  exact Real.sq_sqrt (div_nonneg (Real.Gamma_pos_of_pos hn2).le
+    (mul_nonneg hfac (Real.Gamma_pos_of_pos hn1).le))
+
+/-- Diagonal polytorus rotation `z ↦ (e^{i θ_1} z_1, …, e^{i θ_n} z_n)` as a complex linear
+isometric equivalence on `EuclideanSpace ℂ (Fin n)`. -/
+def polytorusEquiv {n : ℕ} (θ : Fin n → ℝ) :
+    EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n) where
+  toFun z := WithLp.toLp 2 (fun i ↦ Complex.exp ((θ i : ℂ) * Complex.I) * z i)
+  invFun z := WithLp.toLp 2 (fun i ↦ Complex.exp (((-θ i : ℝ) : ℂ) * Complex.I) * z i)
+  map_add' z w := by ext i; simp [mul_add]
+  map_smul' c z := by ext i; simp [mul_left_comm]
+  left_inv z := by
+    ext i; simp only [← mul_assoc, ← Complex.exp_add,
+      show ((-θ i : ℝ) : ℂ) * Complex.I + (θ i : ℂ) * Complex.I = 0 by push_cast; ring,
+      Complex.exp_zero, one_mul]
+  right_inv z := by
+    ext i; simp only [← mul_assoc, ← Complex.exp_add,
+      show (θ i : ℂ) * Complex.I + ((-θ i : ℝ) : ℂ) * Complex.I = 0 by push_cast; ring,
+      Complex.exp_zero, one_mul]
+  norm_map' z := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq,
+      EuclideanSpace.norm_sq_eq]
+    exact Finset.sum_congr rfl fun i _ ↦ by simp [Complex.norm_exp_ofReal_mul_I]
+
+@[simp, grind =]
+theorem polytorusEquiv_apply {n : ℕ} (θ : Fin n → ℝ) (z : EuclideanSpace ℂ (Fin n)) (i : Fin n) :
+    polytorusEquiv θ z i = Complex.exp ((θ i : ℂ) * Complex.I) * z i := rfl
+
+/-- Polytorus-invariant orthogonality of distinct monomials: if `a` is polytorus-invariant and
+`star (ballMonomial α) * (a * ballMonomial β)` is integrable against `ballBergmanMeasure n ν`, then
+for `α ≠ β` its integral vanishes. -/
+theorem integral_star_ballMonomial_mul_of_polytorus_invariant {n : ℕ} {ν : ℝ}
+    {a : EuclideanSpace ℂ (Fin n) → ℂ}
+    (ha : ∀ (θ : Fin n → ℝ) (z : EuclideanSpace ℂ (Fin n)),
+      a (WithLp.toLp 2 fun i ↦ Complex.exp ((θ i : ℂ) * Complex.I) * z i) = a z)
+    {α β : Fin n → ℕ} (hαβ : α ≠ β)
+    (hint : Integrable (fun z ↦ star (ballMonomial α z) * (a z * ballMonomial β z))
+      (ballBergmanMeasure n ν)) :
+    ∫ z, star (ballMonomial α z) * (a z * ballMonomial β z) ∂ballBergmanMeasure n ν = 0 := by
+  obtain ⟨i₀, hi₀⟩ : ∃ i, α i ≠ β i := Function.ne_iff.mp hαβ
+  have hdiff : ((β i₀ : ℝ) - (α i₀ : ℝ)) ≠ 0 := sub_ne_zero.mpr (Nat.cast_injective.ne hi₀.symm)
+  let θ : Fin n → ℝ := fun i ↦ if i = i₀ then Real.pi / ((β i₀ : ℝ) - (α i₀ : ℝ)) else 0
+  let F : EuclideanSpace ℂ (Fin n) → ℂ :=
+    fun z ↦ star (ballMonomial α z) * (a z * ballMonomial β z)
+  have hF_rot : ∀ z, F (polytorusEquiv θ z) = -F z := fun z ↦ by
+    have ha_eq : a (polytorusEquiv θ z) = a z := ha θ z
+    have hmon : star (ballMonomial α (polytorusEquiv θ z)) *
+        ballMonomial β (polytorusEquiv θ z) =
+        -(star (ballMonomial α z) * ballMonomial β z) := by
+      simp only [ballMonomial_def, star_prod, ← Finset.prod_mul_distrib, polytorusEquiv_apply]
+      have hfactor : ∀ i : Fin n,
+          star ((Complex.exp ((θ i : ℂ) * Complex.I) * z i) ^ α i) *
+            (Complex.exp ((θ i : ℂ) * Complex.I) * z i) ^ β i =
+          (if i = i₀ then -1 else 1) * (star (z i ^ α i) * z i ^ β i) := fun i ↦ by
+        by_cases hi : i = i₀
+        · subst hi
+          have hexp : star (Complex.exp ((θ i : ℂ) * Complex.I) ^ α i) *
+              Complex.exp ((θ i : ℂ) * Complex.I) ^ β i = -1 := by
+            rw [star_pow, Complex.star_def, ← Complex.exp_conj, map_mul, Complex.conj_ofReal,
+              Complex.conj_I, mul_neg, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul,
+              ← Complex.exp_add]
+            have harg : (α i : ℂ) * -((θ i : ℂ) * Complex.I) +
+                (β i : ℂ) * ((θ i : ℂ) * Complex.I) = Real.pi * Complex.I := by
+              simp only [θ, ↓reduceIte]
+              have hdiff_c : ((β i : ℂ) - (α i : ℂ)) ≠ 0 := by exact_mod_cast hdiff
+              push_cast; field_simp [hdiff_c]; ring
+            rw [harg, Complex.exp_pi_mul_I]
+          simp only [↓reduceIte, mul_pow, star_mul]
+          calc star (z i ^ α i) * star (Complex.exp ((θ i : ℂ) * Complex.I) ^ α i) *
+                (Complex.exp ((θ i : ℂ) * Complex.I) ^ β i * z i ^ β i)
+              = (star (Complex.exp ((θ i : ℂ) * Complex.I) ^ α i) *
+                  Complex.exp ((θ i : ℂ) * Complex.I) ^ β i) *
+                  (star (z i ^ α i) * z i ^ β i) := by ring
+            _ = -1 * (star (z i ^ α i) * z i ^ β i) := by rw [hexp]
+        · simp [θ, hi]
+      simp_rw [hfactor, Finset.prod_mul_distrib]
+      rw [Finset.prod_ite_eq' Finset.univ i₀ (fun _ ↦ (-1 : ℂ))]
+      simp
+    dsimp only [F]; rw [ha_eq, ← mul_left_comm (a z), hmon, mul_neg, mul_left_comm (a z)]
+  have hint_rot : Integrable (fun z ↦ F (polytorusEquiv θ z)) (ballBergmanMeasure n ν) :=
+    (measurePreserving_ballBergmanMeasure (polytorusEquiv θ) ν).integrable_comp_of_integrable hint
+  have hadd := integral_add hint hint_rot
+  rw [show (fun z ↦ F z + F (polytorusEquiv θ z)) = fun _ ↦ (0 : ℂ) by
+      ext z; rw [hF_rot z, add_neg_cancel],
+    integral_zero, integral_comp_linearIsometryEquiv_ballBergmanMeasure (polytorusEquiv θ) ν F,
+    ← two_mul] at hadd
+  exact (mul_eq_zero.mp hadd.symm).resolve_left two_ne_zero
+
+/-- Exact $L^2(\mathrm{d}v_\nu)$ squared norm of `ballMonomial α`:
+$\int_{\mathbb{B}^n} |z^\alpha|^2\,\mathrm{d}v_\nu(z) =
+\frac{\alpha!\,\Gamma(n + \nu + 1)}{\Gamma(n + |\alpha| + \nu + 1)}$. -/
+theorem integral_norm_sq_ballMonomial {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) :
+    ∫ z, ‖ballMonomial α z‖ ^ 2 ∂ballBergmanMeasure n ν =
+      (((∏ i, (α i).factorial : ℕ) : ℝ) * Real.Gamma ((n : ℝ) + ν + 1)) /
+        Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1) := by
+  let φ : EuclideanSpace ℂ (Fin n) → (Fin n → ℝ) := fun z i ↦ ‖z i‖ ^ 2
+  have hφ_meas : Measurable φ := measurable_pi_iff.mpr fun i ↦
+    ((PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin n ↦ ℂ) i).continuous.norm.pow 2).measurable
+  rw [integral_ballBergmanMeasure_eq hν]
+  have hcomp : ∀ z : EuclideanSpace ℂ (Fin n),
+      (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) • (‖ballMonomial α z‖ ^ 2) =
+        ballBergmanConst n ν * ((1 - ∑ i, φ z i) ^ ν * ∏ i, (φ z i) ^ (α i)) := fun z ↦ by
+    rw [smul_eq_mul, mul_assoc, EuclideanSpace.norm_sq_eq, ballMonomial_def, Complex.norm_prod,
+      ← Finset.prod_pow]
+    congr 2; exact Finset.prod_congr rfl fun i _ ↦ by rw [norm_pow, pow_right_comm]
+  simp_rw [hcomp]
+  let F : (Fin n → ℝ) → ℝ := fun ρ ↦
+    ballBergmanConst n ν * ((1 - ∑ i, ρ i) ^ ν * ∏ i, (ρ i) ^ (α i))
+  have hF_meas : Measurable F :=
+    measurable_const.mul (((measurable_const.sub
+      (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i)).pow_const ν).mul
+      (Finset.measurable_prod _ fun i _ ↦ (measurable_pi_apply i).pow_const (α i)))
+  change ∫ z, F (φ z) ∂(volume.restrict (ball (0 : EuclideanSpace ℂ (Fin n)) 1)) = _
+  rw [← integral_map hφ_meas.aemeasurable hF_meas.aestronglyMeasurable,
+    map_norm_sq_ball_volume n, integral_smul_measure,
+    ENNReal.toReal_ofReal (pow_nonneg Real.pi_pos.le n), smul_eq_mul]
+  have hcongr : ∀ ρ ∈ stdOpenSimplex n,
+      F ρ = ballBergmanConst n ν *
+        ((1 - ∑ i, ρ i) ^ ((ν + 1) - 1) * ∏ i, (ρ i) ^ (((α i : ℝ) + 1) - 1)) := fun ρ _ ↦ by
+    dsimp only [F]; rw [add_sub_cancel_right]; congr 2
+    exact Finset.prod_congr rfl fun i _ ↦ by rw [add_sub_cancel_right, Real.rpow_natCast]
+  rw [setIntegral_congr_fun (measurableSet_stdOpenSimplex n) hcongr, integral_const_mul,
+    setIntegral_stdOpenSimplex_dirichlet (by linarith : 0 < ν + 1) (fun i ↦ by positivity),
+    ballBergmanConst_def]
+  have hprod_G : (∏ i : Fin n, Real.Gamma ((α i : ℝ) + 1)) = ((∏ i, (α i).factorial : ℕ) : ℝ) := by
+    rw [Nat.cast_prod]
+    exact Finset.prod_congr rfl fun i _ ↦ by exact_mod_cast Real.Gamma_nat_eq_factorial (α i)
+  have hsum_β : ν + 1 + ∑ i : Fin n, ((α i : ℝ) + 1) = (n : ℝ) + (∑ i, α i : ℕ) + ν + 1 := by
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, mul_one,
+      Nat.cast_sum]; ring
+  rw [hprod_G, hsum_β]
+  have hpi_ne : Real.pi ^ n ≠ 0 := (pow_pos Real.pi_pos n).ne'
+  have hG1_ne : Real.Gamma (ν + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hGn_ne : Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1) ≠ 0 :=
+    (Real.Gamma_pos_of_pos (by
+      linarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) (∑ i, α i)])).ne'
+  field_simp [hpi_ne, hG1_ne, hGn_ne]
+
+/-- Total mass of `ballBergmanMeasure n ν` on `Set.univ` is `1` for `-1 < ν`. -/
+theorem ballBergmanMeasure_univ {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    ballBergmanMeasure n ν Set.univ = 1 := by
+  let φ : EuclideanSpace ℂ (Fin n) → (Fin n → ℝ) := fun z i ↦ ‖z i‖ ^ 2
+  have hφ_meas : Measurable φ := measurable_pi_iff.mpr fun i ↦
+    ((PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin n ↦ ℂ) i).continuous.norm.pow 2).measurable
+  let w : (Fin n → ℝ) → ℝ≥0∞ := fun ρ ↦
+    ENNReal.ofReal (ballBergmanConst n ν * (1 - ∑ i, ρ i) ^ ν)
+  have hw_meas : Measurable w :=
+    (measurable_const.mul ((measurable_const.sub
+      (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i)).pow_const ν)).ennreal_ofReal
+  rw [ballBergmanMeasure_def, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+  have hcomp : (fun z : EuclideanSpace ℂ (Fin n) ↦
+      ENNReal.ofReal (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν)) = fun z ↦ w (φ z) := by
+    ext z; simp [w, φ, EuclideanSpace.norm_sq_eq]
+  rw [hcomp, ← lintegral_map hw_meas hφ_meas, map_norm_sq_ball_volume n, lintegral_smul_measure]
+  have hcongr : ∀ ρ ∈ stdOpenSimplex n,
+      w ρ = ENNReal.ofReal (ballBergmanConst n ν) *
+        ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ((ν + 1) - 1) * ∏ i : Fin n, ρ i ^ ((1 : ℝ) - 1)) := by
+    intro ρ _; dsimp only [w]
+    simp only [add_sub_cancel_right, sub_self, Real.rpow_zero, Finset.prod_const_one, mul_one]
+    exact ENNReal.ofReal_mul (ballBergmanConst_pos hν).le
+  have hmeas_dir : Measurable (fun ρ : Fin n → ℝ ↦
+      ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ((ν + 1) - 1) * ∏ i : Fin n, ρ i ^ ((1 : ℝ) - 1))) :=
+    (((measurable_const.sub (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i)).pow_const
+      _).mul (Finset.measurable_prod _ fun i _ ↦
+        (measurable_pi_apply i).pow_const _)).ennreal_ofReal
+  rw [setLIntegral_congr_fun (measurableSet_stdOpenSimplex n) hcongr,
+    ← lintegral_indicator (measurableSet_stdOpenSimplex n)]
+  simp_rw [indicator_const_mul]
+  rw [lintegral_const_mul _ (hmeas_dir.indicator (measurableSet_stdOpenSimplex n)),
+    lintegral_indicator (measurableSet_stdOpenSimplex n),
+    setLIntegral_stdOpenSimplex_dirichlet (by linarith : 0 < ν + 1) (fun _ ↦ one_pos)]
+  simp only [Real.Gamma_one, Finset.prod_const_one, mul_one, Finset.sum_const, Finset.card_fin,
+    nsmul_eq_mul, smul_eq_mul, ← mul_assoc,
+    ← ENNReal.ofReal_mul (pow_nonneg Real.pi_pos.le n),
+    ← ENNReal.ofReal_mul (mul_nonneg (pow_nonneg Real.pi_pos.le n) (ballBergmanConst_pos hν).le)]
+  rw [ballBergmanConst_def]
+  have hpi_ne : Real.pi ^ n ≠ 0 := (pow_pos Real.pi_pos n).ne'
+  have hG1_ne : Real.Gamma (ν + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hGn_ne : Real.Gamma ((n : ℝ) + ν + 1) ≠ 0 :=
+    (Real.Gamma_pos_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) n])).ne'
+  have hval : Real.pi ^ n * (Real.Gamma ((n : ℝ) + ν + 1) / (Real.pi ^ n * Real.Gamma (ν + 1))) *
+      (Real.Gamma (ν + 1) / Real.Gamma (ν + 1 + (n : ℝ))) = 1 := by
+    rw [show ν + 1 + (n : ℝ) = (n : ℝ) + ν + 1 by ring]
+    field_simp [hpi_ne, hG1_ne, hGn_ne]
+  rw [hval, ENNReal.ofReal_one]
+
+/-- For `-1 < ν`, `ballBergmanMeasure n ν` is a Borel probability measure. -/
+theorem isProbabilityMeasure_ballBergmanMeasure {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    IsProbabilityMeasure (ballBergmanMeasure n ν) :=
+  ⟨ballBergmanMeasure_univ hν⟩
+
+/-- Typeclass instance making `ballBergmanMeasure n ν` a probability measure under
+`[Fact (-1 < ν)]`. -/
+instance instIsProbabilityMeasureBallBergmanMeasure (n : ℕ) (ν : ℝ) [Fact (-1 < ν)] :
+    IsProbabilityMeasure (ballBergmanMeasure n ν) :=
+  isProbabilityMeasure_ballBergmanMeasure Fact.out
+
+/-- Distinct analytic monomials are orthogonal in $L^2(\mathrm{d}v_\nu)$ for `-1 < ν`. -/
+theorem integral_star_ballMonomial_mul_eq_zero {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    {α β : Fin n → ℕ} (hαβ : α ≠ β) :
+    ∫ z, star (ballMonomial α z) * ballMonomial β z ∂ballBergmanMeasure n ν = 0 := by
+  have hprob : IsProbabilityMeasure (ballBergmanMeasure n ν) :=
+    isProbabilityMeasure_ballBergmanMeasure hν
+  have hcont : Continuous (fun z : EuclideanSpace ℂ (Fin n) ↦
+      star (ballMonomial α z) * ballMonomial β z) :=
+    (continuous_ballMonomial α).star.mul (continuous_ballMonomial β)
+  have hconst_int : Integrable (fun _ : EuclideanSpace ℂ (Fin n) ↦ (1 : ℝ))
+      (ballBergmanMeasure n ν) :=
+    @integrable_const _ _ _ (ballBergmanMeasure n ν) _ inferInstance (1 : ℝ)
+  have hint : Integrable (fun z ↦ star (ballMonomial α z) * (1 * ballMonomial β z))
+      (ballBergmanMeasure n ν) := by
+    refine Integrable.mono' hconst_int (by simpa using hcont.aestronglyMeasurable)
+      ((ae_mem_ball_ballBergmanMeasure n ν).mono fun z hz ↦ ?_)
+    have hle : ∀ γ : Fin n → ℕ, ‖ballMonomial γ z‖ ≤ 1 := fun γ ↦ by
+      rw [ballMonomial_def, Complex.norm_prod]
+      refine Finset.prod_le_one₀ (fun i _ ↦ norm_nonneg _) fun i _ ↦ ?_
+      rw [norm_pow]
+      exact pow_le_one₀ (norm_nonneg _)
+        ((PiLp.norm_apply_le z i).trans (mem_ball_zero_iff.mp hz).le)
+    rw [one_mul, norm_mul, norm_star]
+    calc ‖ballMonomial α z‖ * ‖ballMonomial β z‖
+        ≤ 1 * 1 := mul_le_mul (hle α) (hle β) (norm_nonneg _) zero_le_one
+      _ = 1 := one_mul 1
+  simpa using integral_star_ballMonomial_mul_of_polytorus_invariant (a := fun _ ↦ 1)
+    (fun _ _ ↦ rfl) hαβ hint
+
+end PolarAndOrthogonality
+
+/-! ### Section 3: Block-Radial Expectation Formula and Slice Fubini Integration -/
+
+section BlockRadialAndSlice
+
+private lemma map_blockSum_pi_gammaIoiMeasure {n m : ℕ} {B : Fin m → Finset (Fin n)}
+    (hB_ne : ∀ j, (B j).Nonempty) (hB_disj : Pairwise (Disjoint on B)) (β : Fin n → ℝ)
+    (hβ : ∀ i, 0 < β i) :
+    (Measure.pi fun i : ↥(Finset.univ.biUnion B) ↦ gammaIoiMeasure (β i.1)).map
+        (fun x j ↦ ∑ i : ↥(B j),
+          x ⟨i.1, Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ j, i.2⟩⟩) =
+      (∏ j, ENNReal.ofReal ((∏ i : ↥(B j), Real.Gamma (β i.1)) /
+          Real.Gamma (∑ i : ↥(B j), β i.1))) •
+        Measure.pi (fun j : Fin m ↦ gammaIoiMeasure (∑ i : ↥(B j), β i.1)) := by
+  have hm_mp : ∀ (k : ℕ) (Bk : Fin k → Finset (Fin n)),
+      Pairwise (Disjoint on Bk) →
+      ∃ e : (↥(Finset.univ.biUnion Bk) → ℝ) ≃ᵐ ((j : Fin k) → (↥(Bk j) → ℝ)),
+        (∀ x j (i : ↥(Bk j)),
+          e x j i = x ⟨i.1, Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ j, i.2⟩⟩) ∧
+        MeasurePreserving e
+          (Measure.pi fun i : ↥(Finset.univ.biUnion Bk) ↦ gammaIoiMeasure (β i.1))
+          (Measure.pi fun j ↦ Measure.pi fun i : ↥(Bk j) ↦ gammaIoiMeasure (β i.1)) := by
+    intro k; induction k with
+    | zero =>
+      intro Bk _
+      have hempty : IsEmpty ↥(Finset.univ.biUnion Bk) := by
+        refine ⟨fun ⟨i, hi⟩ ↦ ?_⟩
+        obtain ⟨j, _, _⟩ := Finset.mem_biUnion.mp hi
+        exact Fin.elim0 j
+      let e0 : (↥(Finset.univ.biUnion Bk) → ℝ) ≃ᵐ ((j : Fin 0) → (↥(Bk j) → ℝ)) :=
+        { toFun := fun _ j ↦ Fin.elim0 j
+          invFun := fun _ i ↦ (hempty.false i).elim
+          left_inv := fun x ↦ by ext i; exact (hempty.false i).elim
+          right_inv := fun y ↦ by ext j; exact Fin.elim0 j
+          measurable_toFun := measurable_pi_iff.mpr fun j ↦ Fin.elim0 j
+          measurable_invFun := measurable_pi_iff.mpr fun i ↦ (hempty.false i).elim }
+      refine ⟨e0, fun _ j ↦ Fin.elim0 j, ⟨e0.measurable, ?_⟩⟩
+      rw [Measure.pi_of_empty, Measure.pi_of_empty, Measure.map_dirac' e0.measurable]
+      rfl
+    | succ k ih =>
+      intro Bk hBk
+      let U : Finset (Fin n) := Finset.univ.biUnion Bk
+      let U' : Finset (Fin n) := Finset.univ.biUnion (Fin.tail Bk)
+      have hdisj0 : Disjoint (Bk 0) U' :=
+        (Finset.disjoint_biUnion_right (Bk 0) Finset.univ (Fin.tail Bk)).mpr fun j _ ↦
+          hBk (Fin.succ_ne_zero j).symm
+      have hU_eq : Bk 0 ∪ U' = U := by ext i; simp [U, U', Fin.exists_fin_succ, Fin.tail]
+      let eCast : ↥(Bk 0 ∪ U') ≃ ↥U := Equiv.subtypeEquivRight fun i ↦ by rw [hU_eq]
+      let meCast : (↥U → ℝ) ≃ᵐ (↥(Bk 0 ∪ U') → ℝ) :=
+        MeasurableEquiv.piCongrLeft (fun _ ↦ ℝ) eCast.symm
+      have hmpCast : MeasurePreserving meCast
+          (Measure.pi fun i : ↥U ↦ gammaIoiMeasure (β i.1))
+          (Measure.pi fun i : ↥(Bk 0 ∪ U') ↦ gammaIoiMeasure (β (eCast i).1)) :=
+        measurePreserving_piCongrLeft
+          (fun i : ↥(Bk 0 ∪ U') ↦ gammaIoiMeasure (β (eCast i).1)) eCast.symm
+      let meUnion := (MeasurableEquiv.piFinsetUnion (fun _ : Fin n ↦ ℝ) hdisj0).symm
+      have hmpUnion := (measurePreserving_piFinsetUnion hdisj0 (fun i ↦ gammaIoiMeasure (β i))).symm
+        (MeasurableEquiv.piFinsetUnion (fun _ : Fin n ↦ ℝ) hdisj0)
+      obtain ⟨e', he'_app, hmp'⟩ :=
+        ih (Fin.tail Bk) (fun j₁ j₂ hne ↦ hBk ((Fin.succ_injective _).ne hne))
+      let meProd := (MeasurableEquiv.refl (↥(Bk 0) → ℝ)).prodCongr e'
+      let meSucc : (↥(Bk 0) → ℝ) × ((j : Fin k) → ↥(Fin.tail Bk j) → ℝ) ≃ᵐ
+          ((j : Fin (k + 1)) → ↥(Bk j) → ℝ) :=
+        (MeasurableEquiv.piFinSuccAbove (fun j : Fin (k + 1) ↦ (↥(Bk j) → ℝ)) 0).symm
+      have hmpSucc : MeasurePreserving meSucc
+          ((Measure.pi fun i : ↥(Bk 0) ↦ gammaIoiMeasure (β i.1)).prod
+            (Measure.pi fun j : Fin k ↦ Measure.pi fun i : ↥(Fin.tail Bk j) ↦
+              gammaIoiMeasure (β i.1)))
+          (Measure.pi fun j : Fin (k + 1) ↦ Measure.pi fun i : ↥(Bk j) ↦ gammaIoiMeasure (β i.1)) :=
+        (measurePreserving_piFinSuccAbove
+          (fun j : Fin (k + 1) ↦ Measure.pi fun i : ↥(Bk j) ↦ gammaIoiMeasure (β i.1)) 0).symm
+      let meFin : (↥U → ℝ) ≃ᵐ ((j : Fin (k + 1)) → (↥(Bk j) → ℝ)) :=
+        meCast.trans (meUnion.trans (meProd.trans meSucc))
+      refine ⟨meFin, fun x j ↦ ?_,
+        hmpCast.trans (hmpUnion.trans (((MeasurePreserving.id _).prod hmp').trans hmpSucc))⟩
+      refine Fin.cases (fun i0 ↦ ?_) (fun j' isucc ↦ ?_) j
+      · have hpi := congr_fun (MeasurableEquiv.apply_symm_apply
+            (MeasurableEquiv.piFinsetUnion (fun _ : Fin n ↦ ℝ) hdisj0) (meCast x))
+            ⟨i0.1, Finset.mem_union_left U' i0.2⟩
+        have hleft := Equiv.piFinsetUnion_left (fun _ : Fin n ↦ ℝ) hdisj0
+          (f := (meUnion (meCast x)).1) (g := (meUnion (meCast x)).2) i0.2
+          (Finset.mem_union_left U' i0.2)
+        have hpi' : (meUnion (meCast x)).1 i0 =
+            meCast x ⟨i0.1, Finset.mem_union_left U' i0.2⟩ := hleft.symm.trans hpi
+        change (meProd (meUnion (meCast x))).1 i0 = _
+        rw [show (meProd (meUnion (meCast x))).1 = (meUnion (meCast x)).1 from rfl, hpi']
+        simp [meCast, eCast, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply]; rfl
+      · have hpi := congr_fun (MeasurableEquiv.apply_symm_apply
+            (MeasurableEquiv.piFinsetUnion (fun _ : Fin n ↦ ℝ) hdisj0) (meCast x))
+            ⟨isucc.1, Finset.mem_union_right (Bk 0)
+              (Finset.mem_biUnion.mpr ⟨j', Finset.mem_univ j', isucc.2⟩)⟩
+        have hright := Equiv.piFinsetUnion_right (fun _ : Fin n ↦ ℝ) hdisj0
+          (f := (meUnion (meCast x)).1) (g := (meUnion (meCast x)).2)
+          (Finset.mem_biUnion.mpr ⟨j', Finset.mem_univ j', isucc.2⟩)
+          (Finset.mem_union_right (Bk 0)
+            (Finset.mem_biUnion.mpr ⟨j', Finset.mem_univ j', isucc.2⟩))
+        have hpi' : (meUnion (meCast x)).2
+            ⟨isucc.1, Finset.mem_biUnion.mpr ⟨j', Finset.mem_univ j', isucc.2⟩⟩ =
+            meCast x ⟨isucc.1, Finset.mem_union_right (Bk 0)
+              (Finset.mem_biUnion.mpr ⟨j', Finset.mem_univ j', isucc.2⟩)⟩ := hright.symm.trans hpi
+        change e' (meUnion (meCast x)).2 j' isucc = _
+        have he' := he'_app (meUnion (meCast x)).2 j' isucc
+        rw [he', hpi']
+        simp [meCast, eCast, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply]; rfl
+  obtain ⟨eB, heB_app, hmpB⟩ := hm_mp m B hB_disj
+  have hne_sub : ∀ j : Fin m, Nonempty ↥(B j) := fun j ↦ (hB_ne j).coe_sort
+  have hcomp_sum : (fun (x : ↥(Finset.univ.biUnion B) → ℝ) (j : Fin m) ↦
+      ∑ i : ↥(B j), x ⟨i.1, Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ j, i.2⟩⟩) =
+      (fun (y : (j : Fin m) → (↥(B j) → ℝ)) (j : Fin m) ↦ ∑ i : ↥(B j), y j i) ∘ eB := by
+    ext x j; simp [heB_app]
+  have hsum_meas : Measurable (fun (y : (j : Fin m) → (↥(B j) → ℝ)) (j : Fin m) ↦
+      ∑ i : ↥(B j), y j i) :=
+    measurable_pi_iff.mpr fun j ↦ Finset.measurable_sum _ fun i _ ↦
+      (measurable_pi_apply i).comp (measurable_pi_apply j)
+  have hsf_blk : ∀ j : Fin m, SigmaFinite
+      ((Measure.pi fun i : ↥(B j) ↦ gammaIoiMeasure (β i.1)).map
+        (fun z : ↥(B j) → ℝ ↦ ∑ i, z i)) := by
+    intro j
+    let c_j : NNReal :=
+      ((∏ i : ↥(B j), Real.Gamma (β i.1)) / Real.Gamma (∑ i : ↥(B j), β i.1)).toNNReal
+    have heq_j : (Measure.pi fun i : ↥(B j) ↦ gammaIoiMeasure (β i.1)).map
+        (fun z : ↥(B j) → ℝ ↦ ∑ i, z i) = c_j • gammaIoiMeasure (∑ i : ↥(B j), β i.1) := by
+      rw [map_sum_pi_gammaIoiMeasure (fun i : ↥(B j) ↦ hβ i.1), ENNReal.smul_def]; rfl
+    rw [heq_j]; infer_instance
+  rw [hcomp_sum, ← Measure.map_map hsum_meas eB.measurable, hmpB.map_eq,
+    Measure.pi_map_pi (hμ := hsf_blk)
+      (fun j ↦ (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i).aemeasurable)]
+  simp_rw [map_sum_pi_gammaIoiMeasure (fun i : ↥(B _) ↦ hβ i.1)]
+  have hsf_rhs : ∀ j : Fin m, SigmaFinite
+      (ENNReal.ofReal ((∏ i : ↥(B j), Real.Gamma (β i.1)) /
+          Real.Gamma (∑ i : ↥(B j), β i.1)) •
+        gammaIoiMeasure (∑ i : ↥(B j), β i.1)) := fun j ↦ by
+    let c_j : NNReal :=
+      ((∏ i : ↥(B j), Real.Gamma (β i.1)) / Real.Gamma (∑ i : ↥(B j), β i.1)).toNNReal
+    have heq : ENNReal.ofReal ((∏ i : ↥(B j), Real.Gamma (β i.1)) /
+        Real.Gamma (∑ i : ↥(B j), β i.1)) • gammaIoiMeasure (∑ i : ↥(B j), β i.1) =
+        c_j • gammaIoiMeasure (∑ i : ↥(B j), β i.1) := rfl
+    rw [heq]; infer_instance
+  refine Measure.pi_eq fun s _ ↦ ?_
+  rw [smul_apply, @Measure.pi_pi _ _ _ _ _ (fun _ ↦ inferInstance)]
+  simp_rw [smul_apply, smul_eq_mul, Finset.prod_mul_distrib]
+
+private lemma map_blockSum_simplex_weighted {n m : ℕ} {B : Fin m → Finset (Fin n)}
+    (hB_ne : ∀ j, (B j).Nonempty) (hB_disj : Pairwise (Disjoint on B))
+    (hB_union : Finset.univ.biUnion B = Finset.univ) (ν : ℝ) (α : Fin n → ℕ) :
+    ((volume.restrict (stdOpenSimplex n)).withDensity
+        (fun ρ ↦ ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ν * ∏ i, (ρ i) ^ (α i)))).map
+        (fun ρ j ↦ ∑ i ∈ B j, ρ i) =
+      ENNReal.ofReal (((∏ i, (α i).factorial : ℕ) : ℝ) /
+          ∏ j, (((B j).card - 1 + ∑ i ∈ B j, α i).factorial : ℝ)) •
+        (volume.restrict (stdOpenSimplex m)).withDensity (fun σ ↦
+          ENNReal.ofReal ((1 - ∑ j, σ j) ^ ν *
+            ∏ j, (σ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1))) := by
+  let ψ : (Fin n → ℝ) → (Fin m → ℝ) := fun ρ j ↦ ∑ i ∈ B j, ρ i
+  have hψ_meas : Measurable ψ :=
+    measurable_pi_iff.mpr fun j ↦ Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i
+  let eU : ↥(Finset.univ.biUnion B) ≃ Fin n :=
+    (Equiv.subtypeEquivRight fun i ↦ by
+      simp [hB_union]).trans (Equiv.Set.univ (Fin n))
+  let meU : (Fin n → ℝ) ≃ᵐ (↥(Finset.univ.biUnion B) → ℝ) :=
+    MeasurableEquiv.piCongrLeft (fun _ ↦ ℝ) eU.symm
+  have hmpU : MeasurePreserving meU
+      (Measure.pi fun i : Fin n ↦ gammaIoiMeasure ((α i : ℝ) + 1))
+      (Measure.pi fun i : ↥(Finset.univ.biUnion B) ↦ gammaIoiMeasure ((α i.1 : ℝ) + 1)) := by
+    have hfun : (fun i : ↥(Finset.univ.biUnion B) ↦ gammaIoiMeasure ((α i.1 : ℝ) + 1)) =
+        fun i ↦ gammaIoiMeasure ((α (eU i) : ℝ) + 1) := rfl
+    rw [hfun]
+    exact measurePreserving_piCongrLeft
+      (fun i : ↥(Finset.univ.biUnion B) ↦ gammaIoiMeasure ((α (eU i) : ℝ) + 1)) eU.symm
+  let ψU : (↥(Finset.univ.biUnion B) → ℝ) → (Fin m → ℝ) := fun x j ↦
+    ∑ i : ↥(B j), x ⟨i.1, Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ j, i.2⟩⟩
+  have hψU_meas : Measurable ψU :=
+    measurable_pi_iff.mpr fun j ↦ Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply _
+  have hψ_comp : ψ = ψU ∘ meU := by
+    ext ρ j; simp only [ψ, ψU, Function.comp_apply, ← Finset.sum_coe_sort (B j) ρ]
+    exact Finset.sum_congr rfl fun ⟨i, hi⟩ _ ↦ by
+      simp [meU, eU, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply]
+  have hmap_orth : ((volume.restrict {ρ : Fin n → ℝ | ∀ i, 0 < ρ i}).withDensity
+      (fun ρ ↦ ENNReal.ofReal (∏ i, (ρ i) ^ (α i)))).map ψ =
+      ENNReal.ofReal (((∏ i, (α i).factorial : ℕ) : ℝ) /
+          ∏ j, (((B j).card - 1 + ∑ i ∈ B j, α i).factorial : ℝ)) •
+        (volume.restrict {σ : Fin m → ℝ | ∀ j, 0 < σ j}).withDensity (fun σ ↦
+          ENNReal.ofReal (∏ j, (σ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1))) := by
+    have hdens_n : (volume.restrict {ρ : Fin n → ℝ | ∀ i, 0 < ρ i}).withDensity
+        (fun ρ ↦ ENNReal.ofReal (∏ i, (ρ i) ^ (α i))) =
+        Measure.pi (fun i : Fin n ↦ gammaIoiMeasure ((α i : ℝ) + 1)) := by
+      rw [pi_gammaIoiMeasure_eq_withDensity]
+      refine withDensity_congr_ae (Eventually.of_forall fun ρ ↦
+        congr_arg ENNReal.ofReal (Finset.prod_congr rfl fun i _ ↦ ?_))
+      rw [add_sub_cancel_right, Real.rpow_natCast]
+    have hdens_m : Measure.pi (fun j : Fin m ↦
+        gammaIoiMeasure (∑ i : ↥(B j), ((α i.1 : ℝ) + 1))) =
+        (volume.restrict {σ : Fin m → ℝ | ∀ j, 0 < σ j}).withDensity (fun σ ↦
+          ENNReal.ofReal (∏ j, (σ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1))) := by
+      rw [pi_gammaIoiMeasure_eq_withDensity]
+      refine withDensity_congr_ae (Eventually.of_forall fun σ ↦
+        congr_arg ENNReal.ofReal (Finset.prod_congr rfl fun j _ ↦ ?_))
+      have hcard : 1 ≤ (B j).card := (hB_ne j).card_pos
+      have hsum_j : (∑ i : ↥(B j), ((α i.1 : ℝ) + 1)) - 1 =
+          (((∑ i ∈ B j, α i) + (B j).card - 1 : ℕ) : ℝ) := by
+        have hle : 1 ≤ ∑ i ∈ B j, α i + (B j).card := Nat.le_add_left_of_le hcard
+        rw [Finset.sum_coe_sort (B j) (fun i ↦ (α i : ℝ) + 1), Finset.sum_add_distrib,
+          Finset.sum_const, nsmul_eq_mul, mul_one, ← Nat.cast_sum,
+          Nat.cast_sub hle, Nat.cast_add, Nat.cast_one]
+      rw [hsum_j, Real.rpow_natCast]
+    rw [hdens_n, hψ_comp, ← Measure.map_map hψU_meas meU.measurable, hmpU.map_eq,
+      map_blockSum_pi_gammaIoiMeasure hB_ne hB_disj (fun i ↦ (α i : ℝ) + 1) (fun _ ↦ by positivity),
+      hdens_m]
+    congr 1
+    have hprod_nn : ∀ j : Fin m,
+        0 ≤ (∏ i : ↥(B j), Real.Gamma ((α i.1 : ℝ) + 1)) /
+          Real.Gamma (∑ i : ↥(B j), ((α i.1 : ℝ) + 1)) := fun j ↦
+      div_nonneg (Finset.prod_nonneg fun i _ ↦ (Real.Gamma_pos_of_pos (by positivity)).le)
+        (Real.Gamma_pos_of_pos (by
+          have := (hB_ne j).coe_sort
+          exact Finset.sum_pos (fun i _ ↦ by positivity) Finset.univ_nonempty)).le
+    rw [← ENNReal.ofReal_prod_of_nonneg fun j _ ↦ hprod_nn j, Finset.prod_div_distrib]
+    congr 1
+    have hnum : (∏ j : Fin m, ∏ i : ↥(B j), Real.Gamma ((α i.1 : ℝ) + 1)) =
+        ((∏ i : Fin n, (α i).factorial : ℕ) : ℝ) := by
+      have h1 : ∀ j : Fin m, (∏ i : ↥(B j), Real.Gamma ((α i.1 : ℝ) + 1)) =
+          ((∏ i ∈ B j, (α i).factorial : ℕ) : ℝ) := fun j ↦ by
+        rw [Finset.prod_coe_sort (B j) (fun i ↦ Real.Gamma ((α i : ℝ) + 1)), Nat.cast_prod]
+        exact Finset.prod_congr rfl fun i _ ↦ by exact_mod_cast Real.Gamma_nat_eq_factorial (α i)
+      simp_rw [h1, ← Nat.cast_prod]; congr 1
+      rw [← Finset.prod_biUnion (fun j₁ _ j₂ _ hne ↦ hB_disj hne), hB_union]
+    have hden : (∏ j : Fin m, Real.Gamma (∑ i : ↥(B j), ((α i.1 : ℝ) + 1))) =
+        ∏ j : Fin m, (((B j).card - 1 + ∑ i ∈ B j, α i).factorial : ℝ) := by
+      refine Finset.prod_congr rfl fun j _ ↦ ?_
+      have hcard : 1 ≤ (B j).card := (hB_ne j).card_pos
+      have hsj : (∑ i : ↥(B j), ((α i.1 : ℝ) + 1)) =
+          (((B j).card - 1 + ∑ i ∈ B j, α i : ℕ) : ℝ) + 1 := by
+        rw [Finset.sum_coe_sort (B j) (fun i ↦ (α i : ℝ) + 1), Finset.sum_add_distrib,
+          Finset.sum_const, nsmul_eq_mul, mul_one, ← Nat.cast_sum, Nat.cast_add,
+          Nat.cast_sub hcard, Nat.cast_one]
+        ring
+      rw [hsj]; exact_mod_cast Real.Gamma_nat_eq_factorial ((B j).card - 1 + ∑ i ∈ B j, α i)
+    rw [hnum, hden]
+  have hsum_ψ : ∀ ρ : Fin n → ℝ, ∑ j, ψ ρ j = ∑ i, ρ i := fun ρ ↦ by
+    dsimp only [ψ]; rw [← Finset.sum_biUnion (fun j₁ _ j₂ _ hne ↦ hB_disj hne), hB_union]
+  have horth_n_meas : MeasurableSet {ρ : Fin n → ℝ | ∀ i, 0 < ρ i} := by
+    have hq : {ρ : Fin n → ℝ | ∀ i, 0 < ρ i} = ⋂ i, (fun ρ : Fin n → ℝ ↦ ρ i) ⁻¹' Ioi 0 := by
+      ext ρ; simp
+    rw [hq]; exact MeasurableSet.iInter fun i ↦ measurableSet_Ioi.preimage (measurable_pi_apply i)
+  have horth_m_meas : MeasurableSet {σ : Fin m → ℝ | ∀ j, 0 < σ j} := by
+    have hq : {σ : Fin m → ℝ | ∀ j, 0 < σ j} = ⋂ j, (fun σ : Fin m → ℝ ↦ σ j) ⁻¹' Ioi 0 := by
+      ext σ; simp
+    rw [hq]; exact MeasurableSet.iInter fun j ↦ measurableSet_Ioi.preimage (measurable_pi_apply j)
+  refine Measure.ext fun s hs ↦ ?_
+  let w_m : (Fin m → ℝ) → ℝ≥0∞ :=
+    (s ∩ {σ | ∑ j, σ j < 1}).indicator (fun σ ↦ ENNReal.ofReal ((1 - ∑ j, σ j) ^ ν))
+  have hwm_meas : Measurable w_m :=
+    ((measurable_const.sub (Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j)).pow_const
+      ν).ennreal_ofReal.indicator
+      (hs.inter (measurableSet_Iio.preimage
+        (Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j)))
+  rw [Measure.map_apply hψ_meas hs, withDensity_apply _ (hs.preimage hψ_meas),
+    Measure.restrict_restrict (hs.preimage hψ_meas), smul_apply, smul_eq_mul,
+    withDensity_apply _ hs, Measure.restrict_restrict hs]
+  have hLHS : (∫⁻ ρ in ψ ⁻¹' s ∩ stdOpenSimplex n,
+        ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ν * ∏ i, (ρ i) ^ (α i))) =
+      ∫⁻ ρ, w_m (ψ ρ) ∂(volume.restrict {ρ : Fin n → ℝ | ∀ i, 0 < ρ i}).withDensity
+        (fun ρ ↦ ENNReal.ofReal (∏ i, (ρ i) ^ (α i))) := by
+    have h1 : (∫⁻ ρ, (w_m ∘ ψ) ρ ∂(volume.restrict {ρ : Fin n → ℝ | ∀ i, 0 < ρ i}).withDensity
+          (fun ρ ↦ ENNReal.ofReal (∏ i, (ρ i) ^ (α i)))) =
+        ∫⁻ ρ in {ρ : Fin n → ℝ | ∀ i, 0 < ρ i},
+          ENNReal.ofReal (∏ i, (ρ i) ^ (α i)) * w_m (ψ ρ) :=
+      lintegral_withDensity_eq_lintegral_mul _
+        ((Finset.measurable_prod (Finset.univ : Finset (Fin n)) fun i _ ↦
+          (measurable_pi_apply i).pow_const (α i)).ennreal_ofReal) (hwm_meas.comp hψ_meas)
+    change _ = ∫⁻ ρ, (w_m ∘ ψ) ρ ∂(volume.restrict {ρ : Fin n → ℝ | ∀ i, 0 < ρ i}).withDensity
+      (fun ρ ↦ ENNReal.ofReal (∏ i, (ρ i) ^ (α i)))
+    rw [h1, ← lintegral_indicator ((hs.preimage hψ_meas).inter (measurableSet_stdOpenSimplex n)),
+      ← lintegral_indicator horth_n_meas]
+    refine lintegral_congr fun ρ ↦ ?_
+    dsimp only [w_m]
+    by_cases hρ_pos : ρ ∈ {x : Fin n → ℝ | ∀ i, 0 < x i}
+    · rw [indicator_of_mem hρ_pos]
+      by_cases hρ_s : ψ ρ ∈ s ∧ ∑ i, ρ i < 1
+      · have h1 : ρ ∈ ψ ⁻¹' s ∩ stdOpenSimplex n := ⟨hρ_s.1, ⟨hρ_pos, hρ_s.2⟩⟩
+        have h2 : ψ ρ ∈ s ∩ {σ | ∑ j, σ j < 1} :=
+          ⟨hρ_s.1, by rw [mem_ofPred_eq, hsum_ψ]; exact hρ_s.2⟩
+        have hnn_p : 0 ≤ ∏ i : Fin n, (ρ i) ^ (α i) :=
+          Finset.prod_nonneg fun i _ ↦ pow_nonneg (hρ_pos i).le _
+        rw [indicator_of_mem h1, indicator_of_mem h2, hsum_ψ, ← ENNReal.ofReal_mul hnn_p, mul_comm]
+      · have h1 : ρ ∉ ψ ⁻¹' s ∩ stdOpenSimplex n := fun h ↦ hρ_s ⟨h.1, h.2.2⟩
+        have h2 : ψ ρ ∉ s ∩ {σ | ∑ j, σ j < 1} := fun h ↦
+          hρ_s ⟨h.1, by rw [← hsum_ψ]; exact h.2⟩
+        rw [indicator_of_notMem h1, indicator_of_notMem h2, mul_zero]
+    · have h1 : ρ ∉ ψ ⁻¹' s ∩ stdOpenSimplex n := fun h ↦ hρ_pos h.2.1
+      rw [indicator_of_notMem h1, indicator_of_notMem hρ_pos]
+  rw [hLHS, ← lintegral_map hwm_meas hψ_meas, hmap_orth, lintegral_smul_measure, smul_eq_mul]
+  congr 1
+  have h2 : (∫⁻ σ, w_m σ ∂(volume.restrict {σ : Fin m → ℝ | ∀ j, 0 < σ j}).withDensity
+        (fun σ ↦ ENNReal.ofReal (∏ j, (σ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1)))) =
+      ∫⁻ σ in {σ : Fin m → ℝ | ∀ j, 0 < σ j},
+        ENNReal.ofReal (∏ j, (σ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1)) * w_m σ :=
+    lintegral_withDensity_eq_lintegral_mul _
+      ((Finset.measurable_prod (Finset.univ : Finset (Fin m)) fun j _ ↦
+        (measurable_pi_apply j).pow_const ((∑ i ∈ B j, α i) + (B j).card - 1)).ennreal_ofReal)
+      hwm_meas
+  rw [h2, ← lintegral_indicator horth_m_meas,
+    ← lintegral_indicator (hs.inter (measurableSet_stdOpenSimplex m))]
+  refine lintegral_congr fun σ ↦ ?_
+  dsimp only [w_m]
+  by_cases hσ_pos : σ ∈ {x : Fin m → ℝ | ∀ j, 0 < x j}
+  · rw [indicator_of_mem hσ_pos]
+    by_cases hσ_s : σ ∈ s ∧ ∑ j, σ j < 1
+    · have h2' : σ ∈ s ∩ stdOpenSimplex m := ⟨hσ_s.1, ⟨hσ_pos, hσ_s.2⟩⟩
+      have h3' : σ ∈ s ∩ {σ | ∑ j, σ j < 1} := ⟨hσ_s.1, hσ_s.2⟩
+      have hnn_p : 0 ≤ ∏ j : Fin m, (σ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1) :=
+        Finset.prod_nonneg fun j _ ↦ pow_nonneg (hσ_pos j).le _
+      rw [indicator_of_mem h3', indicator_of_mem h2', ← ENNReal.ofReal_mul hnn_p, mul_comm]
+    · have h2' : σ ∉ s ∩ stdOpenSimplex m := fun h ↦ hσ_s ⟨h.1, h.2.2⟩
+      have h3' : σ ∉ s ∩ {σ | ∑ j, σ j < 1} := fun h ↦ hσ_s ⟨h.1, h.2⟩
+      rw [indicator_of_notMem h3', indicator_of_notMem h2', mul_zero]
+  · have h2' : σ ∉ s ∩ stdOpenSimplex m := fun h ↦ hσ_pos h.2.1
+    rw [indicator_of_notMem hσ_pos, indicator_of_notMem h2']
+
+/-- **Block-Radial Expectation Formula (Simplex Form)**: for any partition
+`B : Fin m → Finset (Fin n)` into nonempty blocks, `-1 < ν`, `α : Fin n → ℕ`, and measurable
+`g : (Fin m → ℝ) → ℂ` bounded on `stdOpenSimplex m`, the normalized monomial expectation of
+`g (r_{(1)}(z), …, r_{(m)}(z))` equals the weighted Dirichlet simplex integral over
+`stdOpenSimplex m`. -/
+theorem integral_blockRadial_mul_norm_sq_ballMonomial_eq_stdOpenSimplex {n m : ℕ}
+    {B : Fin m → Finset (Fin n)} (hB_ne : ∀ j, (B j).Nonempty)
+    (hB_disj : Pairwise (Disjoint on B)) (hB_union : Finset.univ.biUnion B = Finset.univ)
+    {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) {g : (Fin m → ℝ) → ℂ} (hg_meas : Measurable g)
+    (hg_bdd : ∃ C, ∀ ρ ∈ stdOpenSimplex m, ‖g (fun j ↦ Real.sqrt (ρ j))‖ ≤ C) :
+    (ballBergmanNormFactor n ν α : ℂ) ^ 2 *
+        ∫ z, g (fun j ↦ Real.sqrt (∑ i ∈ B j, ‖z i‖ ^ 2)) * (‖ballMonomial α z‖ ^ 2 : ℂ)
+          ∂ballBergmanMeasure n ν =
+      ((Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1) /
+          (Real.Gamma (ν + 1) *
+            ∏ j, (((B j).card - 1 + ∑ i ∈ B j, α i).factorial : ℝ)) : ℝ) : ℂ) *
+        ∫ ρ in stdOpenSimplex m, g (fun j ↦ Real.sqrt (ρ j)) *
+          (((1 - ∑ j, ρ j) ^ ν * ∏ j, (ρ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1) : ℝ) : ℂ) := by
+  obtain ⟨C, hC⟩ := hg_bdd
+  have _hint_rhs := integrableOn_stdOpenSimplex_of_bdd hν
+    (fun j ↦ (∑ i ∈ B j, α i) + (B j).card - 1)
+    ((hg_meas.comp (measurable_pi_iff.mpr fun j ↦ (measurable_pi_apply j).sqrt))
+      |>.aestronglyMeasurable) hC
+  let φ : EuclideanSpace ℂ (Fin n) → (Fin n → ℝ) := fun z i ↦ ‖z i‖ ^ 2
+  have hφ_meas : Measurable φ := measurable_pi_iff.mpr fun i ↦
+    ((PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin n ↦ ℂ) i).continuous.norm.pow 2).measurable
+  let ψ : (Fin n → ℝ) → (Fin m → ℝ) := fun ρ j ↦ ∑ i ∈ B j, ρ i
+  have hψ_meas : Measurable ψ :=
+    measurable_pi_iff.mpr fun j ↦ Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i
+  let gSqrt : (Fin m → ℝ) → ℂ := fun σ ↦ g (fun j ↦ Real.sqrt (σ j))
+  have hgSqrt_meas : Measurable gSqrt :=
+    hg_meas.comp (measurable_pi_iff.mpr fun j ↦ (measurable_pi_apply j).sqrt)
+  rw [integral_ballBergmanMeasure_eq hν]
+  have hpt : ∀ z : EuclideanSpace ℂ (Fin n),
+      (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) •
+        (g (fun j ↦ Real.sqrt (∑ i ∈ B j, ‖z i‖ ^ 2)) * (‖ballMonomial α z‖ ^ 2 : ℂ)) =
+      (ballBergmanConst n ν : ℂ) *
+        ((((1 - ∑ i, φ z i) ^ ν * ∏ i, (φ z i) ^ (α i) : ℝ) : ℂ) * gSqrt (ψ (φ z))) := fun z ↦ by
+    have hmon : ‖ballMonomial α z‖ ^ 2 = ∏ i : Fin n, (φ z i) ^ (α i) := by
+      rw [ballMonomial_def, Complex.norm_prod, ← Finset.prod_pow]
+      exact Finset.prod_congr rfl fun i _ ↦ by rw [norm_pow, pow_right_comm]
+    rw [Complex.real_smul, EuclideanSpace.norm_sq_eq, ← ofReal_pow, hmon]; push_cast; ring
+  simp_rw [hpt, integral_const_mul]
+  let F_n : (Fin n → ℝ) → ℂ := fun ρ ↦
+    (((1 - ∑ i, ρ i) ^ ν * ∏ i, (ρ i) ^ (α i) : ℝ) : ℂ) * gSqrt (ψ ρ)
+  have hFn_meas : Measurable F_n :=
+    (continuous_ofReal.measurable.comp (((measurable_const.sub
+      (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i)).pow_const ν).mul
+      (Finset.measurable_prod _ fun i _ ↦ (measurable_pi_apply i).pow_const (α i)))).mul
+      (hgSqrt_meas.comp hψ_meas)
+  have hwd_n := integral_withDensity_eq_integral_toReal_smul
+    (f := fun ρ : Fin n → ℝ ↦ ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ν * ∏ i, (ρ i) ^ (α i)))
+    (((measurable_const.sub (Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ ↦
+      measurable_pi_apply i)).pow_const ν).mul
+      (Finset.measurable_prod (Finset.univ : Finset (Fin n)) fun i _ ↦
+        (measurable_pi_apply i).pow_const (α i))).ennreal_ofReal
+    (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top) (gSqrt ∘ ψ)
+    (μ := volume.restrict (stdOpenSimplex n))
+  have hmap1 : (∫ z in ball (0 : EuclideanSpace ℂ (Fin n)) 1, F_n (φ z)) =
+      (Real.pi ^ n : ℂ) * ∫ ρ, (gSqrt ∘ ψ) ρ
+        ∂((volume.restrict (stdOpenSimplex n)).withDensity
+          (fun ρ ↦ ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ν * ∏ i, (ρ i) ^ (α i)))) := by
+    rw [← integral_map hφ_meas.aemeasurable hFn_meas.aestronglyMeasurable,
+      map_norm_sq_ball_volume n, integral_smul_measure,
+      ENNReal.toReal_ofReal (pow_nonneg Real.pi_pos.le n), Complex.real_smul, ofReal_pow, hwd_n]
+    congr 1
+    refine setIntegral_congr_fun (measurableSet_stdOpenSimplex n) fun ρ ⟨hpos, hsum⟩ ↦ ?_
+    change F_n ρ = (ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ν * ∏ i, ρ i ^ α i)).toReal • gSqrt (ψ ρ)
+    rw [ENNReal.toReal_ofReal (mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hsum).le _)
+      (Finset.prod_nonneg fun i _ ↦ pow_nonneg (hpos i).le _)), Complex.real_smul]
+  have hd_m_meas : Measurable (fun σ : Fin m → ℝ ↦
+      ENNReal.ofReal ((1 - ∑ j, σ j) ^ ν *
+        ∏ j, (σ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1))) :=
+    (((measurable_const.sub (Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j)).pow_const
+      ν).mul (Finset.measurable_prod _ fun j _ ↦
+        (measurable_pi_apply j).pow_const _)).ennreal_ofReal
+  have hwd_m := integral_withDensity_eq_integral_toReal_smul hd_m_meas
+    (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top) gSqrt
+    (μ := volume.restrict (stdOpenSimplex m))
+  have hmap_wd_m : (∫ ρ, (gSqrt ∘ ψ) ρ
+        ∂((volume.restrict (stdOpenSimplex n)).withDensity
+          (fun ρ ↦ ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ν * ∏ i, (ρ i) ^ (α i))))) =
+      ∫ σ, gSqrt σ ∂(((volume.restrict (stdOpenSimplex n)).withDensity
+        (fun ρ ↦ ENNReal.ofReal ((1 - ∑ i, ρ i) ^ ν * ∏ i, (ρ i) ^ (α i)))).map ψ) :=
+    (integral_map hψ_meas.aemeasurable hgSqrt_meas.aestronglyMeasurable).symm
+  rw [hmap1, hmap_wd_m, map_blockSum_simplex_weighted hB_ne hB_disj hB_union ν α,
+    integral_smul_measure, ENNReal.toReal_ofReal (by positivity), Complex.real_smul, hwd_m]
+  have hcongr_m : (∫ σ in stdOpenSimplex m,
+      (ENNReal.ofReal ((1 - ∑ j, σ j) ^ ν *
+        ∏ j, (σ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1))).toReal • gSqrt σ) =
+      ∫ ρ in stdOpenSimplex m, g (fun j ↦ Real.sqrt (ρ j)) *
+        (((1 - ∑ j, ρ j) ^ ν * ∏ j, (ρ j) ^ ((∑ i ∈ B j, α i) + (B j).card - 1) : ℝ) : ℂ) :=
+    setIntegral_congr_fun (measurableSet_stdOpenSimplex m) fun ρ ⟨hpos, hsum⟩ ↦ by
+      rw [ENNReal.toReal_ofReal (mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hsum).le _)
+        (Finset.prod_nonneg fun j _ ↦ pow_nonneg (hpos j).le _)), Complex.real_smul, mul_comm]
+  rw [hcongr_m, ← mul_assoc, ← mul_assoc, ← mul_assoc]
+  congr 1
+  rw [← ofReal_pow, ballBergmanNormFactor_sq hν α, ballBergmanConst_def]
+  norm_cast
+  have hpi_ne : Real.pi ^ n ≠ 0 := (pow_pos Real.pi_pos n).ne'
+  have hGn_ne : Real.Gamma ((n : ℝ) + ν + 1) ≠ 0 :=
+    (Real.Gamma_pos_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) n])).ne'
+  have hG1_ne : Real.Gamma (ν + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
+  have hfac_ne : ((∏ i, (α i).factorial : ℕ) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun i _ ↦ Nat.factorial_ne_zero (α i))
+  have hBfac_ne : (∏ j, (((B j).card - 1 + ∑ i ∈ B j, α i).factorial : ℝ)) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun j _ ↦ Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  field_simp [hpi_ne, hGn_ne, hG1_ne, hfac_ne, hBfac_ne]
+
+/-- **Block-Radial Expectation Formula (Reinhardt Ball Base Form)**: for any partition
+`B : Fin m → Finset (Fin n)` into nonempty blocks, `-1 < ν`, `α : Fin n → ℕ`, and measurable
+`g : (Fin m → ℝ) → ℂ` bounded on `stdOpenSimplex m`, the normalized monomial expectation equals the
+weighted integral over `reinhardtBallBase m`. -/
+theorem integral_blockRadial_mul_norm_sq_ballMonomial_eq_reinhardtBallBase {n m : ℕ}
+    {B : Fin m → Finset (Fin n)} (hB_ne : ∀ j, (B j).Nonempty)
+    (hB_disj : Pairwise (Disjoint on B)) (hB_union : Finset.univ.biUnion B = Finset.univ)
+    {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) {g : (Fin m → ℝ) → ℂ} (hg_meas : Measurable g)
+    (hg_bdd : ∃ C, ∀ ρ ∈ stdOpenSimplex m, ‖g (fun j ↦ Real.sqrt (ρ j))‖ ≤ C) :
+    (ballBergmanNormFactor n ν α : ℂ) ^ 2 *
+        ∫ z, g (fun j ↦ Real.sqrt (∑ i ∈ B j, ‖z i‖ ^ 2)) * (‖ballMonomial α z‖ ^ 2 : ℂ)
+          ∂ballBergmanMeasure n ν =
+      (((2 : ℝ) ^ m * Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1) /
+          (Real.Gamma (ν + 1) *
+            ∏ j, (((B j).card - 1 + ∑ i ∈ B j, α i).factorial : ℝ)) : ℝ) : ℂ) *
+        ∫ r in reinhardtBallBase m, g (fun j ↦ r j) *
+          (((1 - ‖r‖ ^ 2) ^ ν *
+            ∏ j, (r j) ^ (2 * (∑ i ∈ B j, α i) + 2 * (B j).card - 1) : ℝ) : ℂ) := by
+  rw [integral_blockRadial_mul_norm_sq_ballMonomial_eq_stdOpenSimplex
+    hB_ne hB_disj hB_union hν α hg_meas hg_bdd,
+    ← setIntegral_reinhardtBallBase_eq_stdOpenSimplex ν
+      (fun j ↦ (∑ i ∈ B j, α i) + (B j).card - 1) g]
+  have hexp : ∀ j : Fin m,
+      2 * ((∑ i ∈ B j, α i) + (B j).card - 1) + 1 =
+        2 * (∑ i ∈ B j, α i) + 2 * (B j).card - 1 := fun j ↦ by
+    have := (hB_ne j).card_pos; omega
+  simp_rw [hexp]; push_cast; ring
+
+/-- Continuous $\mathbb{C}$-linear equivalence splitting `EuclideanSpace ℂ (Fin (n₁ + n₂))` into
+`EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂)` via `Fin.castAdd` and `Fin.natAdd`. -/
+def euclideanFinAddEquiv (n₁ n₂ : ℕ) :
+    EuclideanSpace ℂ (Fin (n₁ + n₂)) ≃L[ℂ]
+      EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂) :=
+  let iso : EuclideanSpace ℂ (Fin (n₁ + n₂)) ≃ₗᵢ[ℂ]
+      WithLp 2 (EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂)) :=
+    { toFun := fun z ↦ WithLp.toLp 2
+        (WithLp.toLp 2 (fun i ↦ z (Fin.castAdd n₂ i)),
+          WithLp.toLp 2 (fun j ↦ z (Fin.natAdd n₁ j)))
+      invFun := fun p ↦ WithLp.toLp 2 (Fin.append p.ofLp.1.ofLp p.ofLp.2.ofLp)
+      map_add' := fun _ _ ↦ by
+        apply congr_arg (WithLp.toLp 2)
+        ext <;> rfl
+      map_smul' := fun _ _ ↦ by
+        apply congr_arg (WithLp.toLp 2)
+        ext <;> rfl
+      left_inv := fun z ↦ by
+        ext k; exact Fin.addCases (fun i ↦ Fin.append_left _ _ i) (fun j ↦ Fin.append_right _ _ j) k
+      right_inv := fun p ↦ by
+        apply congr_arg (WithLp.toLp 2)
+        ext : 1
+        · ext i; exact Fin.append_left _ _ i
+        · ext j; exact Fin.append_right _ _ j
+      norm_map' := fun z ↦ by
+        rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), WithLp.prod_norm_sq_eq_of_L2,
+          EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
+          Fin.sum_univ_add]; rfl }
+  iso.toContinuousLinearEquiv.trans
+    (WithLp.prodContinuousLinearEquiv 2 ℂ
+      (EuclideanSpace ℂ (Fin n₁)) (EuclideanSpace ℂ (Fin n₂)))
+
+@[simp, grind =]
+theorem euclideanFinAddEquiv_fst_apply {n₁ n₂ : ℕ} (z : EuclideanSpace ℂ (Fin (n₁ + n₂)))
+    (i : Fin n₁) : (euclideanFinAddEquiv n₁ n₂ z).1 i = z (Fin.castAdd n₂ i) := rfl
+
+@[simp, grind =]
+theorem euclideanFinAddEquiv_snd_apply {n₁ n₂ : ℕ} (z : EuclideanSpace ℂ (Fin (n₁ + n₂)))
+    (j : Fin n₂) : (euclideanFinAddEquiv n₁ n₂ z).2 j = z (Fin.natAdd n₁ j) := rfl
+
+@[simp, grind =]
+theorem euclideanFinAddEquiv_symm_apply_castAdd {n₁ n₂ : ℕ}
+    (p : EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂)) (i : Fin n₁) :
+    (euclideanFinAddEquiv n₁ n₂).symm p (Fin.castAdd n₂ i) = p.1 i :=
+  Fin.append_left p.1.ofLp p.2.ofLp i
+
+@[simp, grind =]
+theorem euclideanFinAddEquiv_symm_apply_natAdd {n₁ n₂ : ℕ}
+    (p : EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂)) (j : Fin n₂) :
+    (euclideanFinAddEquiv n₁ n₂).symm p (Fin.natAdd n₁ j) = p.2 j :=
+  Fin.append_right p.1.ofLp p.2.ofLp j
+
+@[simp, grind =]
+theorem norm_sq_euclideanFinAddEquiv_symm {n₁ n₂ : ℕ}
+    (p : EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂)) :
+    ‖(euclideanFinAddEquiv n₁ n₂).symm p‖ ^ 2 = ‖p.1‖ ^ 2 + ‖p.2‖ ^ 2 := by
+  rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
+    Fin.sum_univ_add]
+  simp only [euclideanFinAddEquiv_symm_apply_castAdd, euclideanFinAddEquiv_symm_apply_natAdd]
+
+@[simp, grind =]
+theorem ballMonomial_euclideanFinAddEquiv_symm {n₁ n₂ : ℕ} (α₁ : Fin n₁ → ℕ) (α₂ : Fin n₂ → ℕ)
+    (p : EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂)) :
+    ballMonomial (Fin.append α₁ α₂) ((euclideanFinAddEquiv n₁ n₂).symm p) =
+      ballMonomial α₁ p.1 * ballMonomial α₂ p.2 := by
+  simp [ballMonomial_def, Fin.prod_univ_add]
+
+/-- `euclideanFinAddEquiv n₁ n₂` preserves Lebesgue `volume`. -/
+theorem measurePreserving_euclideanFinAddEquiv (n₁ n₂ : ℕ) :
+    MeasurePreserving (euclideanFinAddEquiv n₁ n₂) volume volume := by
+  let isoR : EuclideanSpace ℂ (Fin (n₁ + n₂)) ≃ₗᵢ[ℝ]
+      WithLp 2 (EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂)) :=
+    { toFun := fun z ↦ WithLp.toLp 2 (euclideanFinAddEquiv n₁ n₂ z)
+      invFun := fun p ↦ (euclideanFinAddEquiv n₁ n₂).symm p.ofLp
+      map_add' := fun z w ↦ by rw [map_add]; rfl
+      map_smul' := fun c z ↦ by
+        rw [RingHom.id_apply]
+        exact congr_arg (WithLp.toLp 2) ((euclideanFinAddEquiv n₁ n₂).toLinearEquiv.restrictScalars
+          ℝ |>.map_smul c z)
+      left_inv := fun z ↦ (euclideanFinAddEquiv n₁ n₂).symm_apply_apply z
+      right_inv := fun p ↦ congr_arg (WithLp.toLp 2)
+        ((euclideanFinAddEquiv n₁ n₂).apply_symm_apply p.ofLp)
+      norm_map' := fun z ↦ by
+        rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), WithLp.prod_norm_sq_eq_of_L2]
+        change ‖(euclideanFinAddEquiv n₁ n₂ z).1‖ ^ 2 + ‖(euclideanFinAddEquiv n₁ n₂ z).2‖ ^ 2 =
+          ‖z‖ ^ 2
+        rw [← norm_sq_euclideanFinAddEquiv_symm, (euclideanFinAddEquiv n₁ n₂).symm_apply_apply] }
+  exact (WithLp.volume_preserving_ofLp
+    (EuclideanSpace ℂ (Fin n₁)) (EuclideanSpace ℂ (Fin n₂))).comp isoR.measurePreserving
+
+/-- `(euclideanFinAddEquiv n₁ n₂).symm` preserves Lebesgue `volume`. -/
+theorem measurePreserving_euclideanFinAddEquiv_symm (n₁ n₂ : ℕ) :
+    MeasurePreserving (euclideanFinAddEquiv n₁ n₂).symm volume volume :=
+  (measurePreserving_euclideanFinAddEquiv n₁ n₂).symm
+    (euclideanFinAddEquiv n₁ n₂).toHomeomorph.toMeasurableEquiv
+
+/-- **Slice Fubini Formula (Vector-Valued)** splitting `ballBergmanMeasure (n₁ + n₂) ν` across
+`EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂)`. -/
+theorem integral_ballBergmanMeasure_add_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n₁ n₂ : ℕ} {ν : ℝ} (hν : -1 < ν) {F : EuclideanSpace ℂ (Fin (n₁ + n₂)) → E}
+    (hF : Integrable F (ballBergmanMeasure (n₁ + n₂) ν)) :
+    ∫ z, F z ∂ballBergmanMeasure (n₁ + n₂) ν =
+      ballBergmanConst (n₁ + n₂) ν •
+        ∫ z'' in ball (0 : EuclideanSpace ℂ (Fin n₂)) 1,
+          ∫ z' in ball (0 : EuclideanSpace ℂ (Fin n₁)) (Real.sqrt (1 - ‖z''‖ ^ 2)),
+            (1 - ‖z'‖ ^ 2 - ‖z''‖ ^ 2) ^ ν • F ((euclideanFinAddEquiv n₁ n₂).symm (z', z'')) := by
+  have hc_ne : ballBergmanConst (n₁ + n₂) ν ≠ 0 := (ballBergmanConst_pos hν).ne'
+  have hF_on : IntegrableOn
+      (fun z ↦ (ballBergmanConst (n₁ + n₂) ν * (1 - ‖z‖ ^ 2) ^ ν) • F z)
+      (ball (0 : EuclideanSpace ℂ (Fin (n₁ + n₂))) 1) volume :=
+    (integrable_ballBergmanMeasure_iff hν).mp hF
+  have hF_unscaled : IntegrableOn (fun z ↦ (1 - ‖z‖ ^ 2) ^ ν • F z)
+      (ball (0 : EuclideanSpace ℂ (Fin (n₁ + n₂))) 1) volume :=
+    IntegrableOn.congr_fun (hF_on.smul (ballBergmanConst (n₁ + n₂) ν)⁻¹)
+      (fun z _ ↦ by
+        change (ballBergmanConst (n₁ + n₂) ν)⁻¹ •
+          ((ballBergmanConst (n₁ + n₂) ν * (1 - ‖z‖ ^ 2) ^ ν) • F z) = _
+        rw [smul_smul, inv_mul_cancel_left₀ hc_ne])
+      measurableSet_ball
+  let G : EuclideanSpace ℂ (Fin n₁) × EuclideanSpace ℂ (Fin n₂) → E := fun p ↦
+    (ball (0 : EuclideanSpace ℂ (Fin (n₁ + n₂))) 1).indicator
+      (fun z ↦ (1 - ‖z‖ ^ 2) ^ ν • F z) ((euclideanFinAddEquiv n₁ n₂).symm p)
+  have hG_int : Integrable G (volume.prod volume) := by
+    rw [← Measure.volume_eq_prod]
+    exact (measurePreserving_euclideanFinAddEquiv_symm n₁ n₂).integrable_comp_of_integrable
+      ((integrable_indicator_iff measurableSet_ball).mpr hF_unscaled)
+  rw [integral_ballBergmanMeasure_eq hν]
+  have hpull : (∫ z in ball (0 : EuclideanSpace ℂ (Fin (n₁ + n₂))) 1,
+        (ballBergmanConst (n₁ + n₂) ν * (1 - ‖z‖ ^ 2) ^ ν) • F z) =
+      ballBergmanConst (n₁ + n₂) ν •
+        ∫ z in ball (0 : EuclideanSpace ℂ (Fin (n₁ + n₂))) 1, (1 - ‖z‖ ^ 2) ^ ν • F z := by
+    simp_rw [mul_smul, integral_smul]
+  rw [hpull]; congr 1
+  rw [← integral_indicator measurableSet_ball,
+    ← (measurePreserving_euclideanFinAddEquiv_symm n₁ n₂).integral_comp
+      (euclideanFinAddEquiv n₁ n₂).symm.toHomeomorph.measurableEmbedding]
+  change ∫ p, G p = _
+  rw [Measure.volume_eq_prod, integral_prod_symm G hG_int, ← integral_indicator measurableSet_ball]
+  refine integral_congr_ae (Eventually.of_forall fun z'' ↦ ?_)
+  by_cases hz'' : z'' ∈ ball (0 : EuclideanSpace ℂ (Fin n₂)) 1
+  · rw [indicator_of_mem hz'', ← integral_indicator measurableSet_ball]
+    have hpos : 0 < 1 - ‖z''‖ ^ 2 := one_sub_norm_sq_pos_of_mem_ball hz''
+    refine integral_congr_ae (Eventually.of_forall fun z' ↦ ?_)
+    have hmem_iff : (euclideanFinAddEquiv n₁ n₂).symm (z', z'') ∈
+          ball (0 : EuclideanSpace ℂ (Fin (n₁ + n₂))) 1 ↔
+        z' ∈ ball (0 : EuclideanSpace ℂ (Fin n₁)) (Real.sqrt (1 - ‖z''‖ ^ 2)) := by
+      rw [mem_ball_zero_iff, mem_ball_zero_iff,
+        ← sq_lt_one_iff₀ (norm_nonneg _), norm_sq_euclideanFinAddEquiv_symm,
+        ← sq_lt_sq₀ (norm_nonneg z') (Real.sqrt_nonneg _), Real.sq_sqrt hpos.le]
+      exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+    by_cases hz' : z' ∈ ball (0 : EuclideanSpace ℂ (Fin n₁)) (Real.sqrt (1 - ‖z''‖ ^ 2))
+    · dsimp only [G]
+      rw [indicator_of_mem (hmem_iff.mpr hz'), indicator_of_mem hz',
+        norm_sq_euclideanFinAddEquiv_symm, sub_sub]
+    · dsimp only [G]
+      rw [indicator_of_notMem (mt hmem_iff.mp hz'), indicator_of_notMem hz']
+  · rw [indicator_of_notMem hz'']
+    have hzero : ∀ z', G (z', z'') = 0 := fun z' ↦ by
+      have hnot : (euclideanFinAddEquiv n₁ n₂).symm (z', z'') ∉
+          ball (0 : EuclideanSpace ℂ (Fin (n₁ + n₂))) 1 := fun hmem ↦ hz'' (by
+        rw [mem_ball_zero_iff, ← sq_lt_one_iff₀ (norm_nonneg _),
+          norm_sq_euclideanFinAddEquiv_symm] at hmem
+        rw [mem_ball_zero_iff, ← sq_lt_one_iff₀ (norm_nonneg z'')]
+        linarith [sq_nonneg ‖z'‖])
+      exact indicator_of_notMem hnot _
+    simp [hzero]
+
+/-- **Slice Fubini Formula** on `EuclideanSpace ℂ (Fin (n₁ + n₂))` for `ℂ`-valued integrands. -/
+theorem integral_ballBergmanMeasure_add {n₁ n₂ : ℕ} {ν : ℝ} (hν : -1 < ν)
+    {F : EuclideanSpace ℂ (Fin (n₁ + n₂)) → ℂ}
+    (hF : Integrable F (ballBergmanMeasure (n₁ + n₂) ν)) :
+    ∫ z, F z ∂ballBergmanMeasure (n₁ + n₂) ν =
+      (ballBergmanConst (n₁ + n₂) ν : ℂ) *
+        ∫ z'' in ball (0 : EuclideanSpace ℂ (Fin n₂)) 1,
+          ∫ z' in ball (0 : EuclideanSpace ℂ (Fin n₁)) (Real.sqrt (1 - ‖z''‖ ^ 2)),
+            ((1 - ‖z'‖ ^ 2 - ‖z''‖ ^ 2) ^ ν) •
+              F ((euclideanFinAddEquiv n₁ n₂).symm (z', z'')) := by
+  simpa [Complex.real_smul] using integral_ballBergmanMeasure_add_smul hν hF
+
+end BlockRadialAndSlice
+
+end Complex

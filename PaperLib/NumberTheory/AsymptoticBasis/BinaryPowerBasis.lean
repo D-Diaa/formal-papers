@@ -1,0 +1,747 @@
+module
+
+public import PaperLib.NumberTheory.AsymptoticBasis.Basic
+public import PaperLib.NumberTheory.AsymptoticBasis.BinarySupport
+public import PaperLib.NumberTheory.AsymptoticBasis.Radix
+
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Nat.Bitwise
+
+/-!
+# Binary Power Bases and Nathanson's Binary Partition Basis Theorem
+
+This module develops discrete equivalences for minimal and strongly minimal asymptotic additive
+bases together with the theory of binary power bases `W.binaryPowerBasis` (and zero-augmented bases
+`W.binaryPowerBasisZero`) associated with subsets `W ⊆ ℕ`, following Nathanson (1988):
+
+1. **Sumset, minimality, and strong-minimality bridges**: Finset-filter formula
+   `Set.posNatCount_eq_card_filter`, `Fintype` sumset membership (`Set.sum_mem_nsmul`,
+   `Set.sum_fintype_mem_nsmul`), impossibility of order-`0` bases, single-element deletion
+   characterization of minimality, unconditional equivalence of strict (`<`) and non-strict (`≤`)
+   real and discrete strong-minimality thresholds, and `h = 1` sharpness witnesses on `Set.Ici 1`.
+2. **Binary power bases (`Set.binaryPowerBasis`, `Set.binaryPowerBasisZero`)**: definitions,
+   characterization as nonempty finite sums of powers `2 ^ w` (`w ∈ W`), exact coincidence
+   `W.binaryPowerBasis = Nat.gadicSet 2 W` (`Set.binaryPowerBasis_eq_gadicSet_two`), monotonicity,
+   nonemptiness and infinitude equivalences, disjointness from disjoint index sets, and exact
+   prefix-counting formulas on `[1, 2 ^ m - 1]` for a single base and for pairwise disjoint unions.
+3. **Sub-support sum decomposition (`Set.exists_binaryPowerBasisZero_sum_of_bitSupport_subset`)**:
+   lifting `n'.bitSupport ⊆ (∑ l, b l).bitSupport` for `b l ∈ (W (j l)).binaryPowerBasisZero` to
+   summands `b' l ∈ (W (j l)).binaryPowerBasisZero` with `∑ l, b' l = n'` and
+   `(b' l).bitSupport ⊆ (b l).bitSupport`.
+4. **Nathanson's binary partition basis theorem (`Set.mem_nsmul_iUnion_binaryPowerBasis_of_le`,
+   `Set.isAsymptoticAddBasisOfOrder_iUnion_binaryPowerBasis`)**: for `2 ≤ h` and any cover
+   `⋃ i : Fin h, W i = Set.univ`, every integer `n ≥ h` lies in
+   `h • (⋃ i, (W i).binaryPowerBasis)`, so `⋃ i, (W i).binaryPowerBasis` is an asymptotic additive
+   basis of order `h`.
+
+## Main declarations
+
+- `Set.posNatCount_eq_card_filter`, `Set.sum_mem_nsmul`, `Set.sum_fintype_mem_nsmul`,
+  `Set.not_isAsymptoticAddBasisOfOrder_zero`, `Set.isMinimalAsymptoticAddBasisOfOrder_iff_erase`,
+  `Set.infinite_essentialSumset_iff_not_isAsymptoticAddBasisOfOrder_erase`,
+  `Set.isStronglyMinimalAsymptoticAddBasisOfOrder_iff_eventually_le`,
+  `Set.isStronglyMinimalAsymptoticAddBasisOfOrder_iff_nat_le`,
+  `Set.isStronglyMinimalAsymptoticAddBasisOfOrder_one_Ici`,
+  `Set.not_isMinimalAsymptoticAddBasisOfOrder_one_Ici`: counting, deletion, discrete strong
+  minimality, and `h = 1` sharpness lemmas.
+- `Set.binaryPowerBasis`, `Set.binaryPowerBasis_def`, `Set.mem_binaryPowerBasis_iff`,
+  `Set.binaryPowerBasis_eq_finset_sum`, `Set.binaryPowerBasis_eq_gadicSet_two`,
+  `Set.binaryPowerBasisZero`, `Set.binaryPowerBasisZero_def`, `Set.mem_binaryPowerBasisZero_iff`,
+  `Set.zero_notMem_binaryPowerBasis`, `Set.zero_mem_binaryPowerBasisZero`,
+  `Set.subset_binaryPowerBasisZero`,
+  `Set.mem_binaryPowerBasis_iff_mem_binaryPowerBasisZero_and_ne_zero`,
+  `Set.bitSupport_nonempty_of_mem_binaryPowerBasis`,
+  `Set.bitSupport_subset_of_mem_binaryPowerBasis`, `Set.pos_of_mem_binaryPowerBasis`,
+  `Set.two_pow_mem_binaryPowerBasis`, `Set.two_pow_mem_binaryPowerBasis_iff`,
+  `Set.sum_two_pow_mem_binaryPowerBasis`, `Set.sum_two_pow_mem_binaryPowerBasisZero`,
+  `Set.binaryPowerBasis_mono`, `Set.binaryPowerBasisZero_mono`, `Set.binaryPowerBasis_empty`,
+  `Set.binaryPowerBasis_nonempty_iff`, `Set.infinite_binaryPowerBasis_iff`,
+  `Set.disjoint_binaryPowerBasis`, `Set.binaryPowerBasisZero_inter_eq_singleton_zero`,
+  `Set.posNatCount_binaryPowerBasis_two_pow_sub_one`,
+  `Set.posNatCount_iUnion_binaryPowerBasis_two_pow_sub_one`: binary power bases, coincidence with
+  `Nat.gadicSet 2`, disjointness, and dyadic prefix counting.
+- `Set.exists_binaryPowerBasisZero_sum_of_bitSupport_subset`: sub-support inheritance inside
+  binary power bases.
+- `Set.mem_nsmul_iUnion_binaryPowerBasis_of_le`,
+  `Set.isAsymptoticAddBasisOfOrder_iUnion_binaryPowerBasis`: Nathanson's binary partition basis
+  theorem.
+-/
+
+public section
+
+open scoped Function Pointwise
+
+namespace Set
+
+/-! ### 1. Counting, deletion, and discrete strong-minimality bridges -/
+
+section AsymptoticBasisBridges
+
+/-- Finset-filter formula `A.posNatCount n = ((Finset.Icc 1 n).filter (· ∈ A)).card`. -/
+theorem posNatCount_eq_card_filter (A : Set ℕ) (n : ℕ) [DecidablePred (· ∈ A)] :
+    A.posNatCount n = ((Finset.Icc 1 n).filter (· ∈ A)).card := by
+  rw [posNatCount_def, ← Set.ncard_coe_finset]
+  congr 1
+  ext k
+  simp only [Set.mem_inter_iff, Set.mem_Icc, Finset.mem_coe, Finset.mem_filter, Finset.mem_Icc]
+  tauto
+
+/-- Any sum of `h` elements of `A` belongs to `h • A`. -/
+theorem sum_mem_nsmul {h : ℕ} {A : Set ℕ} {f : Fin h → ℕ} (hf : ∀ i, f i ∈ A) :
+    ∑ i, f i ∈ h • A :=
+  (mem_nsmul_iff_exists_fin_sum A h (∑ i, f i)).mpr ⟨f, hf, rfl⟩
+
+/-- Any sum over a finite index type `P` of cardinality `h` with values in `A` belongs to
+`h • A`. -/
+theorem sum_fintype_mem_nsmul {P : Type*} [Fintype P] {h : ℕ} (hP : Fintype.card P = h)
+    {A : Set ℕ} {f : P → ℕ} (hf : ∀ p, f p ∈ A) :
+    ∑ p, f p ∈ h • A := by
+  let e : Fin h ≃ P := (Fintype.equivFinOfCardEq hP).symm
+  have he : ∑ i : Fin h, f (e i) = ∑ p : P, f p := Fintype.sum_equiv e _ _ fun _ ↦ rfl
+  rw [← he]
+  exact sum_mem_nsmul fun i ↦ hf (e i)
+
+/-- No subset `A ⊆ ℕ` is an asymptotic additive basis of order `0`. -/
+theorem not_isAsymptoticAddBasisOfOrder_zero (A : Set ℕ) : ¬ A.IsAsymptoticAddBasisOfOrder 0 := by
+  rw [isAsymptoticAddBasisOfOrder_iff_eventually, Filter.eventually_atTop]
+  rintro ⟨N, hN⟩
+  have h1 := hN (N + 1) (Nat.le_succ N)
+  rw [zero_nsmul, Set.mem_zero] at h1
+  omega
+
+/-- Minimality is equivalent to losing the asymptotic basis property upon deleting any single
+element `a ∈ A`. -/
+theorem isMinimalAsymptoticAddBasisOfOrder_iff_erase {A : Set ℕ} {h : ℕ} :
+    A.IsMinimalAsymptoticAddBasisOfOrder h ↔
+      A.IsAsymptoticAddBasisOfOrder h ∧ ∀ a ∈ A, ¬ (A \ {a}).IsAsymptoticAddBasisOfOrder h := by
+  refine ⟨fun ⟨hA, hmin⟩ ↦ ⟨hA, fun a ha ↦ hmin (A \ {a}) ?_⟩, fun ⟨hA, herase⟩ ↦ ⟨hA, ?_⟩⟩
+  · exact ⟨Set.sdiff_subset, fun hsub ↦ (hsub ha).2 rfl⟩
+  · intro B ⟨hBA, hnotAB⟩ hB
+    obtain ⟨a, haA, haB⟩ := Set.not_subset.mp hnotAB
+    have hBsub : B ⊆ A \ {a} := fun x hxB ↦ ⟨hBA hxB, fun hxa ↦ haB (hxa ▸ hxB)⟩
+    exact herase a haA (hB.mono hBsub)
+
+/-- When `A` is an asymptotic additive basis of order `h`, `A \ {a}` fails to be an asymptotic
+additive basis of order `h` if and only if `A.essentialSumset h a` is infinite. -/
+theorem infinite_essentialSumset_iff_not_isAsymptoticAddBasisOfOrder_erase {A : Set ℕ} {h : ℕ}
+    (hA : A.IsAsymptoticAddBasisOfOrder h) (a : ℕ) :
+    (A.essentialSumset h a).Infinite ↔ ¬ (A \ {a}).IsAsymptoticAddBasisOfOrder h := by
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp (isAsymptoticAddBasisOfOrder_iff_eventually.mp hA)
+  constructor
+  · intro hinf hdel
+    obtain ⟨N₁, hN₁⟩ :=
+      Filter.eventually_atTop.mp (isAsymptoticAddBasisOfOrder_iff_eventually.mp hdel)
+    obtain ⟨n, hnE, hgt⟩ := hinf.exists_gt N₁
+    exact hnE.2 (hN₁ n hgt.le)
+  · intro hnot
+    rw [isAsymptoticAddBasisOfOrder_iff_eventually, Filter.eventually_atTop] at hnot
+    push Not at hnot
+    refine Set.infinite_of_forall_exists_gt fun m ↦ ?_
+    obtain ⟨n, hn_ge, hn_not⟩ := hnot (max m N₀ + 1)
+    have hn_ge_N0 : N₀ ≤ n := le_trans (le_trans (le_max_right m N₀) (Nat.le_succ _)) hn_ge
+    have hn_gt_m : m < n :=
+      lt_of_lt_of_le (lt_of_le_of_lt (le_max_left m N₀) (Nat.lt_succ_self _)) hn_ge
+    exact ⟨n, ⟨hN₀ n hn_ge_N0, hn_not⟩, hn_gt_m⟩
+
+/-- Unconditional equivalence between `Set.IsStronglyMinimalAsymptoticAddBasisOfOrder` (defined
+with strict `<`) and the non-strict `≤` formulation of Nathanson (1988). -/
+theorem isStronglyMinimalAsymptoticAddBasisOfOrder_iff_eventually_le {A : Set ℕ} {h : ℕ} :
+    A.IsStronglyMinimalAsymptoticAddBasisOfOrder h ↔
+      A.IsAsymptoticAddBasisOfOrder h ∧
+        ∀ a ∈ A, ∃ c > (0 : ℝ), ∀ᶠ x : ℝ in Filter.atTop,
+          c * (A.posRealCount x : ℝ) ^ (h - 1) ≤
+            ((A.essentialSumset h a).posRealCount x : ℝ) := by
+  constructor
+  · rintro ⟨hA, hsm⟩
+    refine ⟨hA, fun a ha ↦ ?_⟩
+    obtain ⟨c, hc, hev⟩ := hsm a ha
+    exact ⟨c, hc, hev.mono fun _ hx ↦ hx.le⟩
+  · rintro ⟨hA, hle⟩
+    rcases Nat.eq_zero_or_pos h with rfl | hh
+    · exact (not_isAsymptoticAddBasisOfOrder_zero A hA).elim
+    · exact IsStronglyMinimalAsymptoticAddBasisOfOrder.of_eventually_le hh hA hle
+
+/-- Discrete natural-number threshold equivalence for
+`Set.IsStronglyMinimalAsymptoticAddBasisOfOrder`. -/
+theorem isStronglyMinimalAsymptoticAddBasisOfOrder_iff_nat_le {A : Set ℕ} {h : ℕ} :
+    A.IsStronglyMinimalAsymptoticAddBasisOfOrder h ↔
+      A.IsAsymptoticAddBasisOfOrder h ∧
+        ∀ a ∈ A, ∃ c > (0 : ℝ), ∀ᶠ n : ℕ in Filter.atTop,
+          c * (A.posNatCount n : ℝ) ^ (h - 1) ≤
+            ((A.essentialSumset h a).posNatCount n : ℝ) := by
+  rw [isStronglyMinimalAsymptoticAddBasisOfOrder_iff_eventually_le]
+  refine and_congr_right fun _ ↦ forall₂_congr fun a _ ↦
+    exists_congr fun c ↦ and_congr_right fun _ ↦ ?_
+  constructor
+  · intro hx
+    obtain ⟨X, hX⟩ := Filter.eventually_atTop.mp hx
+    obtain ⟨N, hN⟩ := exists_nat_ge X
+    refine Filter.eventually_atTop.mpr ⟨N, fun n hn ↦ ?_⟩
+    have hxn : X ≤ (n : ℝ) := hN.trans (by exact_mod_cast hn)
+    simpa [posRealCount_natCast] using hX (n : ℝ) hxn
+  · intro hn
+    obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hn
+    refine Filter.eventually_atTop.mpr ⟨(N : ℝ), fun x hx ↦ ?_⟩
+    have hx0 : 0 ≤ x := (Nat.cast_nonneg N).trans hx
+    have hfl : N ≤ ⌊x⌋₊ := (Nat.le_floor_iff hx0).mpr hx
+    rw [posRealCount_eq_posNatCount_floor hx0, posRealCount_eq_posNatCount_floor hx0]
+    exact hN ⌊x⌋₊ hfl
+
+/-- At `h = 1`, `Set.Ici 1` satisfies `IsStronglyMinimalAsymptoticAddBasisOfOrder 1`, witnessing
+sharpness of `2 ≤ h` in
+`IsStronglyMinimalAsymptoticAddBasisOfOrder.isMinimalAsymptoticAddBasisOfOrder`. -/
+theorem isStronglyMinimalAsymptoticAddBasisOfOrder_one_Ici :
+    (Set.Ici (1 : ℕ)).IsStronglyMinimalAsymptoticAddBasisOfOrder 1 := by
+  rw [isStronglyMinimalAsymptoticAddBasisOfOrder_iff_nat_le]
+  refine ⟨isAsymptoticAddBasisOfOrder_Ici 1 le_rfl, fun a ha ↦ ⟨1, zero_lt_one, ?_⟩⟩
+  refine Filter.eventually_atTop.mpr ⟨a, fun n hn ↦ ?_⟩
+  simp only [Nat.sub_self, pow_zero, mul_one]
+  have ha1 : 1 ≤ a := ha
+  have hmem : a ∈ (Set.Ici (1 : ℕ)).essentialSumset 1 a := by
+    rw [mem_essentialSumset_iff, one_nsmul, one_nsmul]
+    exact ⟨ha1, fun hmem ↦ hmem.2 rfl⟩
+  have hsub : {a} ⊆ (Set.Ici (1 : ℕ)).essentialSumset 1 a ∩ Set.Icc 1 n := by
+    intro k hk
+    rcases Set.mem_singleton_iff.mp hk with rfl
+    exact ⟨hmem, ha1, hn⟩
+  have hcard : 1 ≤ ((Set.Ici (1 : ℕ)).essentialSumset 1 a).posNatCount n := by
+    rw [posNatCount_def]
+    calc
+      1 = ({a} : Set ℕ).ncard := (Set.ncard_singleton a).symm
+      _ ≤ ((Set.Ici (1 : ℕ)).essentialSumset 1 a ∩ Set.Icc 1 n).ncard :=
+        Set.ncard_le_ncard hsub ((Set.finite_Icc 1 n).subset Set.inter_subset_right)
+  exact_mod_cast hcard
+
+/-- `Set.Ici 1` is not a minimal asymptotic additive basis of order `1`. -/
+theorem not_isMinimalAsymptoticAddBasisOfOrder_one_Ici :
+    ¬ (Set.Ici (1 : ℕ)).IsMinimalAsymptoticAddBasisOfOrder 1 := by
+  rw [isMinimalAsymptoticAddBasisOfOrder_iff_erase]
+  rintro ⟨_, herase⟩
+  apply herase 1 (by simp)
+  have heq : Set.Ici (1 : ℕ) \ {1} = Set.Ici 2 := by
+    ext n
+    simp only [Set.mem_sdiff, Set.mem_Ici, Set.mem_singleton_iff]
+    omega
+  rw [heq]
+  exact isAsymptoticAddBasisOfOrder_Ici 2 le_rfl
+
+end AsymptoticBasisBridges
+
+/-! ### 2. Binary power bases and elementary properties -/
+
+section BinaryPowerBasis
+
+/-- The binary power basis `A(W)` of all nonzero natural numbers whose binary bit supports are
+contained in `W ⊆ ℕ`. -/
+@[expose]
+def binaryPowerBasis (W : Set ℕ) : Set ℕ :=
+  {n : ℕ | n ≠ 0 ∧ (n.bitSupport : Set ℕ) ⊆ W}
+
+/-- Definitional unfolding of `Set.binaryPowerBasis`. -/
+theorem binaryPowerBasis_def (W : Set ℕ) :
+    W.binaryPowerBasis = {n : ℕ | n ≠ 0 ∧ (n.bitSupport : Set ℕ) ⊆ W} :=
+  rfl
+
+/-- Membership in `W.binaryPowerBasis` means `n ≠ 0` and `(n.bitSupport : Set ℕ) ⊆ W`. -/
+@[simp, grind =]
+theorem mem_binaryPowerBasis_iff {W : Set ℕ} {n : ℕ} :
+    n ∈ W.binaryPowerBasis ↔ n ≠ 0 ∧ (n.bitSupport : Set ℕ) ⊆ W :=
+  Iff.rfl
+
+/-- Characterization of `W.binaryPowerBasis` as sums `∑ w ∈ F, 2 ^ w` over nonempty finite subsets
+`F ⊆ W`. -/
+theorem binaryPowerBasis_eq_finset_sum (W : Set ℕ) :
+    W.binaryPowerBasis =
+      {n : ℕ | ∃ F : Finset ℕ, (F : Set ℕ) ⊆ W ∧ F.Nonempty ∧ ∑ w ∈ F, 2 ^ w = n} := by
+  ext n
+  simp only [mem_binaryPowerBasis_iff, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨hn0, hsub⟩
+    exact ⟨n.bitSupport, hsub, Nat.bitSupport_nonempty_iff.mpr hn0, Nat.sum_two_pow_bitSupport n⟩
+  · rintro ⟨F, hFW, hFne, rfl⟩
+    refine ⟨?_, ?_⟩
+    · rw [← Nat.bitSupport_nonempty_iff, Nat.bitSupport_sum_two_pow]
+      exact hFne
+    · rw [Nat.bitSupport_sum_two_pow]
+      exact hFW
+
+/-- The binary power basis `W.binaryPowerBasis` coincides with the dyadic digit-support set
+`Nat.gadicSet 2 W`. -/
+theorem binaryPowerBasis_eq_gadicSet_two (W : Set ℕ) :
+    W.binaryPowerBasis = Nat.gadicSet 2 W := by
+  ext n
+  rw [mem_binaryPowerBasis_iff, Nat.mem_gadicSet_iff (by decide : 2 ≤ 2)]
+  have hbit : ∀ r : ℕ, n.testBit r = true ↔ Nat.radixDigit 2 r n ≠ 0 := by
+    intro r
+    rw [Nat.testBit_eq_decide_div_mod_eq, Nat.radixDigit_def]
+    rcases Nat.mod_two_eq_zero_or_one (n / 2 ^ r) with h | h <;> simp [h]
+  constructor
+  · rintro ⟨hn0, hsub⟩
+    refine ⟨Nat.pos_of_ne_zero hn0, fun r hr ↦ ?_⟩
+    exact hsub (Nat.mem_bitSupport_iff.mpr ((hbit r).mpr hr))
+  · rintro ⟨hn_pos, hsupp⟩
+    refine ⟨Nat.ne_of_gt hn_pos, fun r hr ↦ ?_⟩
+    exact hsupp r ((hbit r).mp (Nat.mem_bitSupport_iff.mp hr))
+
+/-- The zero-augmented binary power basis `B(W) = A(W) ∪ {0}`. -/
+@[expose]
+def binaryPowerBasisZero (W : Set ℕ) : Set ℕ :=
+  W.binaryPowerBasis ∪ {0}
+
+/-- Definitional unfolding of `Set.binaryPowerBasisZero`. -/
+theorem binaryPowerBasisZero_def (W : Set ℕ) :
+    W.binaryPowerBasisZero = W.binaryPowerBasis ∪ {0} :=
+  rfl
+
+/-- Membership in `W.binaryPowerBasisZero` holds if and only if `(n.bitSupport : Set ℕ) ⊆ W`. -/
+@[simp, grind =]
+theorem mem_binaryPowerBasisZero_iff {W : Set ℕ} {n : ℕ} :
+    n ∈ W.binaryPowerBasisZero ↔ (n.bitSupport : Set ℕ) ⊆ W := by
+  rw [binaryPowerBasisZero_def, Set.mem_union, Set.mem_singleton_iff, mem_binaryPowerBasis_iff]
+  constructor
+  · rintro (⟨_, hsub⟩ | rfl)
+    · exact hsub
+    · simp
+  · intro hsub
+    by_cases hn : n = 0
+    · exact Or.inr hn
+    · exact Or.inl ⟨hn, hsub⟩
+
+/-- `0` never belongs to `W.binaryPowerBasis`. -/
+@[grind .]
+theorem zero_notMem_binaryPowerBasis (W : Set ℕ) : 0 ∉ W.binaryPowerBasis := by
+  simp
+
+/-- `0` always belongs to `W.binaryPowerBasisZero`. -/
+@[grind .]
+theorem zero_mem_binaryPowerBasisZero (W : Set ℕ) : 0 ∈ W.binaryPowerBasisZero := by
+  simp
+
+/-- Every element of `W.binaryPowerBasis` belongs to `W.binaryPowerBasisZero`. -/
+theorem subset_binaryPowerBasisZero (W : Set ℕ) : W.binaryPowerBasis ⊆ W.binaryPowerBasisZero := by
+  rw [binaryPowerBasisZero_def]
+  exact Set.subset_union_left
+
+/-- Equivalence relating membership in `W.binaryPowerBasis` to membership in
+`W.binaryPowerBasisZero` together with `n ≠ 0`. -/
+theorem mem_binaryPowerBasis_iff_mem_binaryPowerBasisZero_and_ne_zero {W : Set ℕ} {n : ℕ} :
+    n ∈ W.binaryPowerBasis ↔ n ∈ W.binaryPowerBasisZero ∧ n ≠ 0 := by
+  simp [and_comm]
+
+/-- Any element of `W.binaryPowerBasis` has nonempty binary bit support. -/
+theorem bitSupport_nonempty_of_mem_binaryPowerBasis {W : Set ℕ} {a : ℕ}
+    (ha : a ∈ W.binaryPowerBasis) : a.bitSupport.Nonempty :=
+  Nat.bitSupport_nonempty_iff.mpr (mem_binaryPowerBasis_iff.mp ha).1
+
+/-- Any element of `W.binaryPowerBasis` has binary bit support contained in `W`. -/
+theorem bitSupport_subset_of_mem_binaryPowerBasis {W : Set ℕ} {a : ℕ}
+    (ha : a ∈ W.binaryPowerBasis) : (a.bitSupport : Set ℕ) ⊆ W :=
+  (mem_binaryPowerBasis_iff.mp ha).2
+
+/-- Every element of `W.binaryPowerBasis` is strictly positive. -/
+theorem pos_of_mem_binaryPowerBasis {W : Set ℕ} {a : ℕ} (ha : a ∈ W.binaryPowerBasis) :
+    0 < a :=
+  Nat.pos_of_ne_zero (mem_binaryPowerBasis_iff.mp ha).1
+
+/-- If `w ∈ W`, then `2 ^ w ∈ W.binaryPowerBasis`. -/
+theorem two_pow_mem_binaryPowerBasis {W : Set ℕ} {w : ℕ} (hw : w ∈ W) :
+    2 ^ w ∈ W.binaryPowerBasis := by
+  rw [mem_binaryPowerBasis_iff]
+  refine ⟨pow_ne_zero w two_ne_zero, ?_⟩
+  simpa using hw
+
+/-- `2 ^ w` belongs to `W.binaryPowerBasis` if and only if `w ∈ W`. -/
+@[grind =]
+theorem two_pow_mem_binaryPowerBasis_iff {W : Set ℕ} {w : ℕ} :
+    2 ^ w ∈ W.binaryPowerBasis ↔ w ∈ W := by
+  simp [mem_binaryPowerBasis_iff]
+
+/-- A sum `∑ w ∈ F, 2 ^ w` over a nonempty finite subset `F ⊆ W` belongs to
+`W.binaryPowerBasis`. -/
+theorem sum_two_pow_mem_binaryPowerBasis {W : Set ℕ} {F : Finset ℕ} (hFW : (F : Set ℕ) ⊆ W)
+    (hne : F.Nonempty) : ∑ w ∈ F, 2 ^ w ∈ W.binaryPowerBasis := by
+  rw [mem_binaryPowerBasis_iff]
+  refine ⟨?_, by simpa using hFW⟩
+  rw [← Nat.bitSupport_nonempty_iff, Nat.bitSupport_sum_two_pow]
+  exact hne
+
+/-- A sum `∑ w ∈ F, 2 ^ w` over any finite subset `F ⊆ W` belongs to `W.binaryPowerBasisZero`. -/
+theorem sum_two_pow_mem_binaryPowerBasisZero {W : Set ℕ} {F : Finset ℕ} (hFW : (F : Set ℕ) ⊆ W) :
+    ∑ w ∈ F, 2 ^ w ∈ W.binaryPowerBasisZero := by
+  rw [mem_binaryPowerBasisZero_iff, Nat.bitSupport_sum_two_pow]
+  exact hFW
+
+/-- Monotonicity of `Set.binaryPowerBasis` with respect to set inclusion. -/
+theorem binaryPowerBasis_mono {W₁ W₂ : Set ℕ} (h : W₁ ⊆ W₂) :
+    W₁.binaryPowerBasis ⊆ W₂.binaryPowerBasis :=
+  fun _ hn ↦ ⟨(mem_binaryPowerBasis_iff.mp hn).1, (mem_binaryPowerBasis_iff.mp hn).2.trans h⟩
+
+/-- Monotonicity of `Set.binaryPowerBasisZero` with respect to set inclusion. -/
+theorem binaryPowerBasisZero_mono {W₁ W₂ : Set ℕ} (h : W₁ ⊆ W₂) :
+    W₁.binaryPowerBasisZero ⊆ W₂.binaryPowerBasisZero :=
+  fun _ hn ↦ mem_binaryPowerBasisZero_iff.mpr ((mem_binaryPowerBasisZero_iff.mp hn).trans h)
+
+/-- The binary power basis of the empty set is empty. -/
+@[simp, grind =]
+theorem binaryPowerBasis_empty : (∅ : Set ℕ).binaryPowerBasis = ∅ := by
+  ext n
+  simp only [mem_binaryPowerBasis_iff, Set.mem_empty_iff_false, iff_false, not_and]
+  intro hn0 hsub
+  obtain ⟨t, ht⟩ := Nat.bitSupport_nonempty_iff.mpr hn0
+  exact Set.notMem_empty t (hsub ht)
+
+/-- `W.binaryPowerBasis` is nonempty if and only if `W` is nonempty. -/
+@[simp, grind =]
+theorem binaryPowerBasis_nonempty_iff {W : Set ℕ} :
+    W.binaryPowerBasis.Nonempty ↔ W.Nonempty := by
+  constructor
+  · rintro ⟨n, hn⟩
+    obtain ⟨w, hw⟩ := bitSupport_nonempty_of_mem_binaryPowerBasis hn
+    exact ⟨w, bitSupport_subset_of_mem_binaryPowerBasis hn hw⟩
+  · rintro ⟨w, hw⟩
+    exact ⟨2 ^ w, two_pow_mem_binaryPowerBasis hw⟩
+
+/-- `W.binaryPowerBasis` is infinite if and only if `W` is infinite. -/
+@[simp, grind =]
+theorem infinite_binaryPowerBasis_iff {W : Set ℕ} :
+    W.binaryPowerBasis.Infinite ↔ W.Infinite := by
+  constructor
+  · intro hinf hfin
+    apply hinf
+    have himg : ((fun F : Finset ℕ ↦ ∑ w ∈ F, 2 ^ w) ''
+        (hfin.toFinset.powerset : Set (Finset ℕ))).Finite :=
+      hfin.toFinset.powerset.finite_toSet.image _
+    refine himg.subset fun n hn ↦ ?_
+    refine ⟨n.bitSupport, ?_, Nat.sum_two_pow_bitSupport n⟩
+    rw [Finset.mem_coe, Finset.mem_powerset]
+    intro w hw
+    exact hfin.mem_toFinset.mpr ((mem_binaryPowerBasis_iff.mp hn).2 hw)
+  · intro hinf
+    have hinj : Function.Injective (fun w : ℕ ↦ 2 ^ w) := by
+      intro a b hab
+      have hsupp : ({a} : Finset ℕ) = {b} := by
+        simpa using congrArg Nat.bitSupport hab
+      exact Finset.singleton_injective hsupp
+    have hsub : (fun w : ℕ ↦ 2 ^ w) '' W ⊆ W.binaryPowerBasis := by
+      rintro _ ⟨w, hw, rfl⟩
+      exact two_pow_mem_binaryPowerBasis hw
+    exact (hinf.image hinj.injOn).mono hsub
+
+/-- Disjoint exponent sets yield disjoint binary power bases. -/
+theorem disjoint_binaryPowerBasis {W₁ W₂ : Set ℕ} (h : Disjoint W₁ W₂) :
+    Disjoint W₁.binaryPowerBasis W₂.binaryPowerBasis := by
+  rw [Set.disjoint_left]
+  intro n hn1 hn2
+  obtain ⟨w, hw⟩ := bitSupport_nonempty_of_mem_binaryPowerBasis hn1
+  exact Set.disjoint_left.mp h ((mem_binaryPowerBasis_iff.mp hn1).2 hw)
+    ((mem_binaryPowerBasis_iff.mp hn2).2 hw)
+
+/-- Disjoint exponent sets yield zero-augmented binary power bases intersecting only at `{0}`. -/
+theorem binaryPowerBasisZero_inter_eq_singleton_zero {W₁ W₂ : Set ℕ} (h : Disjoint W₁ W₂) :
+    W₁.binaryPowerBasisZero ∩ W₂.binaryPowerBasisZero = {0} := by
+  ext n
+  simp only [Set.mem_inter_iff, mem_binaryPowerBasisZero_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨h1, h2⟩
+    rw [← Nat.bitSupport_eq_empty_iff, Finset.eq_empty_iff_forall_notMem]
+    intro w hw
+    exact Set.disjoint_left.mp h (h1 hw) (h2 hw)
+  · rintro rfl
+    simp
+
+/-- Exact prefix counting on `[1, 2 ^ m - 1]` for a single binary power basis:
+`W.binaryPowerBasis.posNatCount (2 ^ m - 1) = 2 ^ (W ∩ Set.Iio m).ncard - 1`. -/
+theorem posNatCount_binaryPowerBasis_two_pow_sub_one (W : Set ℕ) (m : ℕ) :
+    W.binaryPowerBasis.posNatCount (2 ^ m - 1) = 2 ^ (W ∩ Set.Iio m).ncard - 1 := by
+  classical
+  have hfin : (W ∩ Set.Iio m).Finite := (Set.finite_Iio m).subset Set.inter_subset_right
+  let U : Finset ℕ := hfin.toFinset
+  have hU_coe : (U : Set ℕ) = W ∩ Set.Iio m := hfin.coe_toFinset
+  have hncard : (W ∩ Set.Iio m).ncard = U.card := by
+    rw [← hU_coe, Set.ncard_coe_finset]
+  rw [posNatCount_eq_card_filter, hncard]
+  have hpow : 2 ^ U.card - 1 = (U.powerset.erase ∅).card := by
+    rw [Finset.card_erase_of_mem (Finset.empty_mem_powerset U), Finset.card_powerset]
+  rw [hpow]
+  refine Finset.card_bij (fun n _ ↦ n.bitSupport) ?_ ?_ ?_
+  · intro n hn
+    rw [Finset.mem_filter, Finset.mem_Icc, mem_binaryPowerBasis_iff] at hn
+    rcases hn with ⟨⟨_, hnle⟩, hn0, hsub⟩
+    have hnlt : n < 2 ^ m := by
+      have hpos : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+      omega
+    have hrange : n.bitSupport ⊆ Finset.range m :=
+      Nat.lt_two_pow_iff_bitSupport_subset_range.mp hnlt
+    rw [Finset.mem_erase, Finset.mem_powerset]
+    refine ⟨Nat.bitSupport_eq_empty_iff.not.mpr hn0, fun t ht ↦ ?_⟩
+    rw [← Finset.mem_coe, hU_coe]
+    exact ⟨hsub ht, Finset.mem_range.mp (hrange ht)⟩
+  · intro n₁ _ n₂ _ hEq
+    exact Nat.bitSupport_inj.mp hEq
+  · intro F hF
+    rw [Finset.mem_erase, Finset.mem_powerset] at hF
+    rcases hF with ⟨hFne, hFU⟩
+    have hF_nonempty : F.Nonempty := Finset.nonempty_iff_ne_empty.mpr hFne
+    refine ⟨∑ w ∈ F, 2 ^ w, ?_, Nat.bitSupport_sum_two_pow F⟩
+    have hFW : (F : Set ℕ) ⊆ W := by
+      intro w hw
+      have hwU : w ∈ (U : Set ℕ) := hFU hw
+      rw [hU_coe] at hwU
+      exact hwU.1
+    have hFlt : ∀ w ∈ F, w < m := by
+      intro w hw
+      have hwU : w ∈ (U : Set ℕ) := hFU hw
+      rw [hU_coe] at hwU
+      exact hwU.2
+    have hmem : ∑ w ∈ F, 2 ^ w ∈ W.binaryPowerBasis :=
+      sum_two_pow_mem_binaryPowerBasis hFW hF_nonempty
+    have hpos : 1 ≤ ∑ w ∈ F, 2 ^ w :=
+      Nat.pos_of_ne_zero (mem_binaryPowerBasis_iff.mp hmem).1
+    have hlt : ∑ w ∈ F, 2 ^ w < 2 ^ m := Nat.sum_two_pow_lt_two_pow hFlt
+    rw [Finset.mem_filter, Finset.mem_Icc]
+    exact ⟨⟨hpos, by omega⟩, hmem⟩
+
+/-- Exact prefix counting on `[1, 2 ^ m - 1]` for a union of binary power bases over pairwise
+disjoint exponent sets `W : ι → Set ℕ`. -/
+theorem posNatCount_iUnion_binaryPowerBasis_two_pow_sub_one {ι : Type*} [Fintype ι]
+    {W : ι → Set ℕ} (hdisj : Pairwise (Disjoint on W)) (m : ℕ) :
+    (⋃ i, (W i).binaryPowerBasis).posNatCount (2 ^ m - 1) =
+      ∑ i, (2 ^ (W i ∩ Set.Iio m).ncard - 1) := by
+  classical
+  let A : ι → Set ℕ := fun i ↦ (W i).binaryPowerBasis
+  let I : Finset ℕ := Finset.Icc 1 (2 ^ m - 1)
+  have hpart : I.filter (· ∈ ⋃ i, A i) = Finset.univ.biUnion (fun i ↦ I.filter (· ∈ A i)) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_biUnion, Finset.mem_univ, true_and, Set.mem_iUnion]
+    exact ⟨fun ⟨hnI, i, hi⟩ ↦ ⟨i, hnI, hi⟩, fun ⟨i, hnI, hi⟩ ↦ ⟨hnI, i, hi⟩⟩
+  have hdisj_fin : ((Finset.univ : Finset ι) : Set ι).PairwiseDisjoint
+      (fun i ↦ I.filter (· ∈ A i)) := by
+    intro i _ j _ hij
+    dsimp only [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro n hni hnj
+    rw [Finset.mem_filter] at hni hnj
+    exact Set.disjoint_left.mp (disjoint_binaryPowerBasis (hdisj hij)) hni.2 hnj.2
+  calc
+    (⋃ i, (W i).binaryPowerBasis).posNatCount (2 ^ m - 1)
+      = (I.filter (· ∈ ⋃ i, A i)).card := posNatCount_eq_card_filter _ _
+    _ = (Finset.univ.biUnion (fun i ↦ I.filter (· ∈ A i))).card := by rw [hpart]
+    _ = ∑ i : ι, (I.filter (· ∈ A i)).card := Finset.card_biUnion hdisj_fin
+    _ = ∑ i : ι, (A i).posNatCount (2 ^ m - 1) := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        exact (posNatCount_eq_card_filter (A i) (2 ^ m - 1)).symm
+    _ = ∑ i : ι, (2 ^ (W i ∩ Set.Iio m).ncard - 1) := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        exact posNatCount_binaryPowerBasis_two_pow_sub_one (W i) m
+
+end BinaryPowerBasis
+
+/-! ### 3. Sub-support sum decomposition in binary power bases -/
+
+section SubSupportSum
+
+/-- If `b l ∈ (W (j l)).binaryPowerBasisZero` for all `l : Fin q` and
+`n'.bitSupport ⊆ (∑ l, b l).bitSupport`, then there exist `b' l ∈ (W (j l)).binaryPowerBasisZero`
+summing to `n'` with `(b' l).bitSupport ⊆ (b l).bitSupport` for every `l`. -/
+theorem exists_binaryPowerBasisZero_sum_of_bitSupport_subset {ι : Type*} {W : ι → Set ℕ}
+    {q : ℕ} {j : Fin q → ι} {b : Fin q → ℕ}
+    (hb : ∀ l, b l ∈ (W (j l)).binaryPowerBasisZero)
+    {n' : ℕ} (hn' : n'.bitSupport ⊆ (∑ l, b l).bitSupport) :
+    ∃ b' : Fin q → ℕ, (∀ l, b' l ∈ (W (j l)).binaryPowerBasisZero) ∧
+      ∑ l, b' l = n' ∧ ∀ l, (b' l).bitSupport ⊆ (b l).bitSupport := by
+  obtain ⟨b', hb'_sum, hb'_sub⟩ := Nat.exists_bitSupport_subset_sum b hn'
+  refine ⟨b', fun l ↦ ?_, hb'_sum, hb'_sub⟩
+  rw [mem_binaryPowerBasisZero_iff]
+  exact (Finset.coe_subset.mpr (hb'_sub l)).trans (mem_binaryPowerBasisZero_iff.mp (hb l))
+
+end SubSupportSum
+
+/-! ### 4. Nathanson's binary partition basis theorem -/
+
+section NathansonPartitionBasis
+
+private lemma refine_fin_sum_nsmul_binaryPowerBasis {h : ℕ} {W : Fin h → Set ℕ}
+    (c : ℕ → Fin h) (hc : ∀ t, t ∈ W (c t)) (n : ℕ) (hn : h ≤ n) :
+    ∀ (k r : ℕ), k = h - r → 1 ≤ r → r ≤ h →
+      ∀ (b : Fin r → ℕ), (∀ l, b l ∈ ⋃ i, (W i).binaryPowerBasis) →
+        ∑ l, b l = n → n ∈ h • (⋃ i, (W i).binaryPowerBasis) := by
+  let A : Set ℕ := ⋃ i, (W i).binaryPowerBasis
+  intro k
+  induction k with
+  | zero =>
+    intro r hk _ hr_le b hb hsum
+    have hrh : r = h := by omega
+    subst hrh
+    rw [← hsum]
+    exact sum_mem_nsmul hb
+  | succ k ih =>
+    intro r hk hr1 hr_le b hb hsum
+    by_cases hrh : r = h
+    · subst hrh
+      rw [← hsum]
+      exact sum_mem_nsmul hb
+    · have hr_lt : r < h := lt_of_le_of_ne hr_le hrh
+      have hge2 : ∃ l₀ : Fin r, 2 ≤ b l₀ := by
+        by_contra hno
+        push Not at hno
+        have hle1 : ∀ l : Fin r, b l ≤ 1 := fun l ↦ Nat.lt_succ_iff.mp (hno l)
+        have hsum_le : ∑ l : Fin r, b l ≤ r := by
+          calc
+            ∑ l : Fin r, b l ≤ ∑ _l : Fin r, 1 := Finset.sum_le_sum fun l _ ↦ hle1 l
+            _ = r := by simp
+        omega
+      obtain ⟨l₀, hl₀⟩ := hge2
+      have hbl₀ : b l₀ ∈ A := hb l₀
+      rw [Set.mem_iUnion] at hbl₀
+      obtain ⟨i₀, hi₀⟩ := hbl₀
+      have hsplit2 : ∃ x₁ x₂ : ℕ, x₁ ∈ A ∧ x₂ ∈ A ∧ x₁ + x₂ = b l₀ := by
+        have hne_supp : (b l₀).bitSupport.Nonempty :=
+          bitSupport_nonempty_of_mem_binaryPowerBasis hi₀
+        have hcard_pos : 1 ≤ (b l₀).bitSupport.card := Finset.card_pos.mpr hne_supp
+        rcases Nat.eq_or_lt_of_le hcard_pos with hcard1 | hcard_gt
+        · obtain ⟨t, ht⟩ := Finset.card_eq_one.mp hcard1.symm
+          have hbl₀_eq : b l₀ = 2 ^ t := by
+            rw [← Nat.sum_two_pow_bitSupport (b l₀), ht, Finset.sum_singleton]
+          have ht_pos : 1 ≤ t := by
+            by_contra ht0
+            have hteq : t = 0 := by omega
+            rw [hteq, pow_zero] at hbl₀_eq
+            omega
+          let x : ℕ := 2 ^ (t - 1)
+          have hxA : x ∈ A := Set.mem_iUnion.mpr ⟨c (t - 1), two_pow_mem_binaryPowerBasis (hc _)⟩
+          refine ⟨x, x, hxA, hxA, ?_⟩
+          rw [hbl₀_eq]
+          have hts : t = (t - 1) + 1 := by omega
+          conv_rhs => rw [hts, pow_succ, mul_two]
+        · obtain ⟨t, ht⟩ := hne_supp
+          let x₁ : ℕ := 2 ^ t
+          let x₂ : ℕ := b l₀ - 2 ^ t
+          have hx₁A : x₁ ∈ A := by
+            refine Set.mem_iUnion.mpr ⟨i₀, two_pow_mem_binaryPowerBasis ?_⟩
+            exact bitSupport_subset_of_mem_binaryPowerBasis hi₀ ht
+          have hle_sub : 2 ^ t ≤ b l₀ := by
+            have hsub : {t} ⊆ (b l₀).bitSupport := Finset.singleton_subset_iff.mpr ht
+            simpa using Nat.sum_two_pow_le_of_subset_bitSupport hsub
+          have hx₂_supp : x₂.bitSupport = (b l₀).bitSupport \ {t} := by
+            have hsub : {t} ⊆ (b l₀).bitSupport := Finset.singleton_subset_iff.mpr ht
+            simpa [x₂] using Nat.bitSupport_sub_sum_two_pow hsub
+          have hx₂_ne : x₂ ≠ 0 := by
+            rw [← Nat.bitSupport_nonempty_iff, hx₂_supp, ← Finset.erase_eq]
+            rw [← Finset.card_pos, Finset.card_erase_of_mem ht]
+            omega
+          have hx₂A : x₂ ∈ A := by
+            refine Set.mem_iUnion.mpr ⟨i₀, mem_binaryPowerBasis_iff.mpr ⟨hx₂_ne, ?_⟩⟩
+            rw [hx₂_supp]
+            intro u hu
+            rw [Finset.mem_coe, Finset.mem_sdiff] at hu
+            exact bitSupport_subset_of_mem_binaryPowerBasis hi₀ hu.1
+          exact ⟨x₁, x₂, hx₁A, hx₂A, by omega⟩
+      obtain ⟨x₁, x₂, hx₁A, hx₂A, hx_sum⟩ := hsplit2
+      let b' : Fin (r + 1) → ℕ := Fin.snoc (fun l : Fin r ↦ if l = l₀ then x₁ else b l) x₂
+      have hb' : ∀ l : Fin (r + 1), b' l ∈ A := by
+        intro l
+        refine Fin.lastCases ?_ (fun j ↦ ?_) l
+        · simpa [b'] using hx₂A
+        · simp only [b', Fin.snoc_castSucc]
+          split_ifs
+          · exact hx₁A
+          · exact hb j
+      have hsum' : ∑ l : Fin (r + 1), b' l = n := by
+        have hcast : ∑ l : Fin (r + 1), b' l =
+            (∑ l : Fin r, if l = l₀ then x₁ else b l) + x₂ := by
+          rw [Fin.sum_univ_castSucc]
+          simp [b']
+        have hsplit_sum : ∑ l : Fin r, (if l = l₀ then x₁ else b l) =
+            x₁ + ∑ l ∈ Finset.univ.erase l₀, b l := by
+          rw [← Finset.add_sum_erase Finset.univ (fun l ↦ if l = l₀ then x₁ else b l)
+            (Finset.mem_univ l₀)]
+          simp only [↓reduceIte, add_right_inj]
+          refine Finset.sum_congr rfl fun l hl ↦ ?_
+          simp [(Finset.mem_erase.mp hl).1]
+        have horig_sum : b l₀ + ∑ l ∈ Finset.univ.erase l₀, b l = n := by
+          rw [Finset.add_sum_erase Finset.univ b (Finset.mem_univ l₀), hsum]
+        rw [hcast, hsplit_sum]
+        omega
+      exact ih (r + 1) (by omega) (by omega) hr_lt b' hb' hsum'
+
+/-- **Nathanson's binary partition basis theorem (explicit threshold)**: if `2 ≤ h` and
+`⋃ i : Fin h, W i = Set.univ`, then every integer `n ≥ h` lies in
+`h • (⋃ i, (W i).binaryPowerBasis)`. -/
+theorem mem_nsmul_iUnion_binaryPowerBasis_of_le {h : ℕ} (hh : 2 ≤ h) {W : Fin h → Set ℕ}
+    (hcov : ⋃ i, W i = Set.univ) {n : ℕ} (hn : h ≤ n) :
+    n ∈ h • (⋃ i, (W i).binaryPowerBasis) := by
+  classical
+  have hcov_mem : ∀ t : ℕ, ∃ i : Fin h, t ∈ W i := fun t ↦ by
+    have ht : t ∈ ⋃ i, W i := hcov.symm ▸ Set.mem_univ t
+    exact Set.mem_iUnion.mp ht
+  let c : ℕ → Fin h := fun t ↦ Classical.choose (hcov_mem t)
+  have hc : ∀ t : ℕ, t ∈ W (c t) := fun t ↦ Classical.choose_spec (hcov_mem t)
+  let F : Fin h → Finset ℕ := fun i ↦ n.bitSupport.filter (fun t ↦ c t = i)
+  have hF_disj : ((Finset.univ : Finset (Fin h)) : Set (Fin h)).PairwiseDisjoint F := by
+    intro i _ j _ hij
+    dsimp only [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro t hti htj
+    rw [Finset.mem_filter] at hti htj
+    exact hij (hti.2.symm.trans htj.2)
+  have hF_union : Finset.univ.biUnion F = n.bitSupport := by
+    ext t
+    simp only [F, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter]
+    exact ⟨fun ⟨_, ht, _⟩ ↦ ht, fun ht ↦ ⟨c t, ht, rfl⟩⟩
+  let I : Finset (Fin h) := Finset.univ.filter (fun i ↦ (F i).Nonempty)
+  let g : Fin h → ℕ := fun i ↦ ∑ t ∈ F i, 2 ^ t
+  have hg_sum_univ : ∑ i : Fin h, g i = n := by
+    calc
+      ∑ i : Fin h, g i
+        = ∑ t ∈ Finset.univ.biUnion F, 2 ^ t := (Finset.sum_biUnion hF_disj).symm
+      _ = ∑ t ∈ n.bitSupport, 2 ^ t := by rw [hF_union]
+      _ = n := Nat.sum_two_pow_bitSupport n
+  have hg_sum_I : ∑ i ∈ I, g i = n := by
+    rw [← hg_sum_univ]
+    refine Finset.sum_subset (Finset.subset_univ I) fun i _ hiI ↦ ?_
+    rw [Finset.mem_filter] at hiI
+    have hFi : F i = ∅ := Finset.not_nonempty_iff_eq_empty.mp fun hne ↦ hiI ⟨Finset.mem_univ i, hne⟩
+    simp [g, hFi]
+  let r : ℕ := I.card
+  have hr1 : 1 ≤ r := by
+    rw [Finset.one_le_card]
+    by_contra hI_empty
+    rw [Finset.not_nonempty_iff_eq_empty] at hI_empty
+    rw [hI_empty, Finset.sum_empty] at hg_sum_I
+    omega
+  have hr_le : r ≤ h := by
+    calc
+      r = I.card := rfl
+      _ ≤ (Finset.univ : Finset (Fin h)).card := Finset.card_le_univ I
+      _ = h := Fintype.card_fin h
+  let e : Fin r ≃ I := (Fintype.equivFinOfCardEq (Fintype.card_coe I : Fintype.card I = r)).symm
+  let b : Fin r → ℕ := fun l ↦ g (e l).1
+  have hb : ∀ l : Fin r, b l ∈ ⋃ i, (W i).binaryPowerBasis := by
+    intro l
+    refine Set.mem_iUnion.mpr ⟨(e l).1, sum_two_pow_mem_binaryPowerBasis ?_ ?_⟩
+    · intro t ht
+      rw [Finset.mem_coe, Finset.mem_filter] at ht
+      rw [← ht.2]
+      exact hc t
+    · have hlI : (e l).1 ∈ I := (e l).2
+      exact (Finset.mem_filter.mp hlI).2
+  have hsum_b : ∑ l : Fin r, b l = n := by
+    calc
+      ∑ l : Fin r, b l
+        = ∑ i : I, g i.1 := Fintype.sum_equiv e _ (fun i ↦ g i.1) (fun _ ↦ rfl)
+      _ = ∑ i ∈ I, g i := Finset.sum_coe_sort I g
+      _ = n := hg_sum_I
+  exact refine_fin_sum_nsmul_binaryPowerBasis c hc n hn (h - r) r rfl hr1 hr_le b hb hsum_b
+
+/-- **Nathanson's binary partition basis theorem**: for any `2 ≤ h` and cover
+`⋃ i : Fin h, W i = Set.univ`, the union `⋃ i, (W i).binaryPowerBasis` is an asymptotic additive
+basis of order `h`. -/
+theorem isAsymptoticAddBasisOfOrder_iUnion_binaryPowerBasis {h : ℕ} (hh : 2 ≤ h)
+    {W : Fin h → Set ℕ} (hcov : ⋃ i, W i = Set.univ) :
+    (⋃ i, (W i).binaryPowerBasis).IsAsymptoticAddBasisOfOrder h := by
+  rw [isAsymptoticAddBasisOfOrder_iff_eventually, Filter.eventually_atTop]
+  exact ⟨h, fun _ hn ↦ mem_nsmul_iUnion_binaryPowerBasis_of_le hh hcov hn⟩
+
+end NathansonPartitionBasis
+
+end Set

@@ -1,0 +1,904 @@
+module
+
+public import PaperLib.Analysis.Fourier.PeriodicSobolev.VectorValued
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Group.Measure
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.Prod
+import TauCeti.Analysis.Fourier.Monomial
+import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
+
+/-!
+# Monotone Positivity and Energy Identity for Vector-Valued Periodic Sobolev Spaces
+
+This module proves the two advanced functional-analytic principles for the vector-valued periodic
+Sobolev spaces `UnitAddTorus.PeriodicSobolevVec d L m E`:
+
+1. **Translation difference-quotient monotone positivity for $-\Delta$**:
+   if `u : PeriodicSobolevVec d L 2 E` and `g : Lp E 2 (periodicBoxMeasure d L)` satisfy
+   `0 ≤ ⟪g (x + h) - g x, u.val (x + h) - u.val x⟫_ℝ` a.e. for every torus shift
+   `h : UnitAddTorus (Fin d)`, then `0 ≤ ⟪g, -(periodicLaplacianVecL d L 0 E u).toL2⟫_ℝ`, with
+   corollary for monotone Nemytskii compositions `g = G ∘ u.val`.
+
+2. **Time-evolution Dirichlet energy identity**:
+   for any `H¹_per`-valued trajectory `Q : ℝ → Lp E 2 (periodicBoxMeasure d L)` with
+   interval-integrable derivative `Q'` satisfying `Q t = Q a + ∫ s in a..t, Q' s` on `[a, b]` and
+   uniformly $L^2$-bounded Laplacian a.e. on `(a, b]`,
+   $\frac{1}{2}(\mathcal{E}_{\nabla}(Q(b)) - \mathcal{E}_{\nabla}(Q(a))) =
+   \int_a^b \langle Q'(t), -\Delta Q(t)\rangle_{L^2}\,\mathrm{d}t$.
+
+## Main declarations
+
+* `UnitAddTorus.inner_neg_periodicLaplacianVecL_nonneg_of_monotone`,
+  `UnitAddTorus.inner_neg_periodicLaplacianVecL_nonneg_of_monotone_comp`:
+  translation difference-quotient monotone positivity principles for $-\Delta$.
+* `UnitAddTorus.half_periodicGradEnergyVec_sub_eq_integral`:
+  time-evolution Dirichlet energy identity on `[a, b]`.
+* `UnitAddTorus.exists_nontrivial_monotone_and_energy_witness`:
+  concrete nontrivial positive/negative witnesses on `PeriodicSobolevVec 1 1 2 ℝ` for monotone
+  positivity and time-evolution energy balance.
+-/
+
+public section
+
+noncomputable section
+
+open Complex Filter MeasureTheory Metric Set Topology
+open scoped ComplexConjugate ENNReal InnerProductSpace NNReal
+
+namespace UnitAddTorus
+
+/-! ### 1. Translation Difference-Quotient Monotone Positivity for $-\Delta$ -/
+
+section MonotoneLaplacian
+
+variable {d : ℕ} {L : ℝ} [hL : Fact (0 < L)]
+
+private theorem measurePreserving_add_right_vol (h : UnitAddTorus (Fin d)) :
+    MeasurePreserving (fun x : UnitAddTorus (Fin d) ↦ x + h) volume volume := by
+  have : (volume : Measure (UnitAddTorus (Fin d))).IsAddRightInvariant := by
+    rw [TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle]; infer_instance
+  exact MeasureTheory.measurePreserving_add_right volume h
+
+omit hL in
+private theorem measurePreserving_add_right_periodic (h : UnitAddTorus (Fin d)) :
+    MeasurePreserving (fun x : UnitAddTorus (Fin d) ↦ x + h)
+      (periodicBoxMeasure d L) (periodicBoxMeasure d L) := by
+  have hmp := measurePreserving_add_right_vol h
+  refine ⟨hmp.measurable, ?_⟩
+  ext s hs
+  rw [periodicBoxMeasure_def, Measure.map_apply hmp.measurable hs, smul_apply,
+    smul_apply, ← Measure.map_apply hmp.measurable hs, hmp.map_eq]
+
+private def lpTranslate {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (h : UnitAddTorus (Fin d)) :
+    Lp F 2 (periodicBoxMeasure d L) →L[ℝ] Lp F 2 (periodicBoxMeasure d L) :=
+  (Lp.compMeasurePreservingₗᵢ (p := 2) (E := F) (𝕜 := ℝ) (fun x : UnitAddTorus (Fin d) ↦ x + h)
+    (measurePreserving_add_right_periodic h)).toContinuousLinearMap
+
+omit hL in
+private theorem coeFn_lpTranslate {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (h : UnitAddTorus (Fin d)) (u : Lp F 2 (periodicBoxMeasure d L)) :
+    (lpTranslate h u : UnitAddTorus (Fin d) → F) =ᵐ[periodicBoxMeasure d L] fun x ↦ u (x + h) :=
+  Lp.coeFn_compMeasurePreserving u (measurePreserving_add_right_periodic h)
+
+omit hL in
+private theorem inner_lpTranslate_left {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    (h : UnitAddTorus (Fin d)) (u v : Lp F 2 (periodicBoxMeasure d L)) :
+    ⟪lpTranslate h u, v⟫_ℝ = ⟪u, lpTranslate (-h) v⟫_ℝ := by
+  rw [L2.inner_def, L2.inner_def]
+  have h1 : ∫ x, ⟪lpTranslate h u x, v x⟫_ℝ ∂(periodicBoxMeasure d L) =
+      ∫ x, ⟪u (x + h), v x⟫_ℝ ∂(periodicBoxMeasure d L) :=
+    integral_congr_ae ((coeFn_lpTranslate h u).mono fun x hx ↦ by dsimp only; rw [hx])
+  have h2 : ∫ x, ⟪u x, lpTranslate (-h) v x⟫_ℝ ∂(periodicBoxMeasure d L) =
+      ∫ x, ⟪u x, v (x + -h)⟫_ℝ ∂(periodicBoxMeasure d L) :=
+    integral_congr_ae ((coeFn_lpTranslate (-h) v).mono fun x hx ↦ by dsimp only; rw [hx])
+  rw [h1, h2]
+  let e : UnitAddTorus (Fin d) ≃ᵐ UnitAddTorus (Fin d) := MeasurableEquiv.addRight h
+  have hmp : MeasurePreserving e (periodicBoxMeasure d L) (periodicBoxMeasure d L) :=
+    measurePreserving_add_right_periodic h
+  rw [← hmp.integral_comp' (g := fun y ↦ ⟪u y, v (y + -h)⟫_ℝ)]
+  exact integral_congr_ae (Eventually.of_forall fun x ↦ by simp [e])
+
+private theorem centralDiff_symm_fourier_coeff (j : Fin d) (δ : ℝ)
+    (f : Lp ℝ 2 (periodicBoxMeasure d L)) (k : Fin d → ℤ) :
+    let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+    let w : Lp ℝ 2 (periodicBoxMeasure d L) := lpTranslate h f + lpTranslate (-h) f - (2 : ℝ) • f
+    torusCosCoeff w k =
+        (-4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2) * torusCosCoeff f k ∧
+      torusSinCoeff w k =
+        (-4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2) * torusSinCoeff f k := by
+  intro h w
+  have htr_mF (s : UnitAddTorus (Fin d)) :
+      let tf := lpTranslate s f
+      ((torusCosCoeff tf k : ℝ) : ℂ) + ((torusSinCoeff tf k : ℝ) : ℂ) * I =
+        mFourier k s * (((torusCosCoeff f k : ℝ) : ℂ) + ((torusSinCoeff f k : ℝ) : ℂ) * I) := by
+    intro tf
+    have hcoeff (u : Lp ℝ 2 (periodicBoxMeasure d L)) :
+        ((torusCosCoeff u k : ℝ) : ℂ) + ((torusSinCoeff u k : ℝ) : ℂ) * I =
+          ∫ x : UnitAddTorus (Fin d), mFourier (-k) x * ((u x : ℝ) : ℂ) := by
+      have hu_vol := integrable_volume_of_lp_periodic (hL := hL.out) u
+      have hint : Integrable (fun x : UnitAddTorus (Fin d) ↦ mFourier (-k) x * ((u x : ℝ) : ℂ)) :=
+        (Complex.ofRealCLM.integrable_comp hu_vol).bdd_smul 1
+          (mFourier (-k)).continuous.aestronglyMeasurable
+          (Eventually.of_forall fun x ↦ (norm_mFourier_apply (-k) x).le)
+      apply Complex.ext
+      · simp only [add_re, ofReal_re, mul_I_re, ofReal_im, neg_zero, add_zero]
+        change torusCosCoeff u k = Complex.reCLM (∫ x, mFourier (-k) x * ((u x : ℝ) : ℂ))
+        rw [← Complex.reCLM.integral_comp_comm hint, torusCosCoeff_def]
+        exact integral_congr_ae (Eventually.of_forall fun x ↦ by simp [Complex.mul_re])
+      · simp only [add_im, ofReal_im, mul_I_im, ofReal_re, zero_add]
+        change torusSinCoeff u k = Complex.imCLM (∫ x, mFourier (-k) x * ((u x : ℝ) : ℂ))
+        rw [← Complex.imCLM.integral_comp_comm hint, torusSinCoeff_def]
+        exact integral_congr_ae (Eventually.of_forall fun x ↦ by simp [Complex.mul_im])
+    rw [hcoeff tf, hcoeff f, ← integral_const_mul]
+    have hae := (ae_periodicBoxMeasure_iff hL.out).1 (coeFn_lpTranslate s f)
+    have hstep1 : ∫ x, mFourier (-k) x * ((tf x : ℝ) : ℂ) =
+        ∫ x, mFourier (-k) x * ((f (x + s) : ℝ) : ℂ) :=
+      integral_congr_ae (hae.mono fun x hx ↦ by dsimp only; rw [hx])
+    rw [hstep1]
+    let e : UnitAddTorus (Fin d) ≃ᵐ UnitAddTorus (Fin d) := MeasurableEquiv.addRight s
+    have hmp : MeasurePreserving e volume volume := measurePreserving_add_right_vol s
+    rw [← hmp.integral_comp' (g := fun y ↦ mFourier k s * (mFourier (-k) y * ((f y : ℝ) : ℂ)))]
+    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
+    have hmf : mFourier k s * mFourier (-k) (x + s) = mFourier (-k) x := by
+      rw [mFourier_apply_add, ← mul_assoc, mul_comm (mFourier k s), mul_assoc, ← mFourier_add,
+        add_neg_cancel, mFourier_zero]; simp
+    change mFourier (-k) x * ((f (x + s) : ℝ) : ℂ) =
+      mFourier k s * (mFourier (-k) (x + s) * ((f (x + s) : ℝ) : ℂ))
+    calc mFourier (-k) x * ((f (x + s) : ℝ) : ℂ)
+        = (mFourier k s * mFourier (-k) (x + s)) * ((f (x + s) : ℝ) : ℂ) := by rw [hmf]
+      _ = _ := by ring
+  let c : ℝ := -4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2
+  have hphase : mFourier k h + mFourier k (-h) - 2 = (c : ℂ) := by
+    have hmFh : mFourier k h = Complex.exp (2 * Real.pi * I * ((k j : ℂ) * ((δ / L : ℝ) : ℂ))) := by
+      have hcoe : h = fun i ↦ ((Function.update (0 : Fin d → ℝ) j (δ / L) i : ℝ) : UnitAddCircle) :=
+        funext fun i ↦ by by_cases hij : i = j <;> simp [h, hij]
+      rw [hcoe, TauCeti.UnitAddTorus.mFourier_coe_apply]; congr 1; congr 1
+      rw [Finset.sum_eq_single j (fun i _ hij ↦ by simp [hij])
+        (fun hj ↦ absurd (Finset.mem_univ j) hj)]
+      simp
+    have hmFnh : mFourier k (-h) = conj (mFourier k h) := by
+      have hadd := mFourier_apply_add k h (-h)
+      rw [add_neg_cancel, show mFourier k (0 : UnitAddTorus (Fin d)) = 1 by simp [mFourier]] at hadd
+      have h2 : mFourier (-k) h * mFourier k h = 1 := by
+        rw [← mFourier_add, neg_add_cancel, mFourier_zero]; rfl
+      have hne : mFourier k h ≠ 0 := fun hz ↦ by rw [hz, mul_zero] at h2; exact zero_ne_one h2
+      have heq : mFourier (-k) h = mFourier k (-h) :=
+        mul_right_cancel₀ hne (by rw [h2, mul_comm, ← hadd])
+      rw [← heq, mFourier_neg]
+    rw [hmFnh, hmFh]
+    set θ : ℝ := Real.pi * (k j : ℝ) * δ / L
+    rw [show 2 * Real.pi * I * ((k j : ℂ) * ((δ / L : ℝ) : ℂ)) = (2 * θ : ℝ) * I by
+        dsimp only [θ]; push_cast; ring,
+      Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+    apply Complex.ext
+    · simp only [map_add, map_mul, conj_ofReal, conj_I, sub_re, add_re, ofReal_re, mul_I_re,
+        ofReal_im, neg_zero, add_zero, mul_neg, neg_re, Complex.re_ofNat]
+      dsimp only [c, θ]; linarith [Real.cos_two_mul' θ, Real.sin_sq_add_cos_sq θ]
+    · simp only [map_add, map_mul, conj_ofReal, conj_I, sub_im, add_im, ofReal_im, mul_I_im,
+        ofReal_re, zero_add, mul_neg, neg_im, Complex.im_ofNat, add_neg_cancel, sub_self]
+  have hw_c : ((torusCosCoeff w k : ℝ) : ℂ) + ((torusSinCoeff w k : ℝ) : ℂ) * I =
+      (c : ℂ) * (((torusCosCoeff f k : ℝ) : ℂ) + ((torusSinCoeff f k : ℝ) : ℂ) * I) := by
+    have hcos : torusCosCoeff w k =
+        torusCosCoeff (lpTranslate h f) k + torusCosCoeff (lpTranslate (-h) f) k -
+          2 * torusCosCoeff f k := by
+      dsimp only [w]
+      rw [torusCosCoeff_sub_periodic hL.out, torusCosCoeff_add_periodic hL.out,
+        torusCosCoeff_smul_periodic hL.out]
+    have hsin : torusSinCoeff w k =
+        torusSinCoeff (lpTranslate h f) k + torusSinCoeff (lpTranslate (-h) f) k -
+          2 * torusSinCoeff f k := by
+      dsimp only [w]
+      rw [torusSinCoeff_sub_periodic hL.out, torusSinCoeff_add_periodic hL.out,
+        torusSinCoeff_smul_periodic hL.out]
+    rw [hcos, hsin, ← hphase]
+    have h1 := htr_mF h; have h2 := htr_mF (-h)
+    push_cast; linear_combination h1 + h2
+  have hre := congrArg Complex.re hw_c
+  have him := congrArg Complex.im hw_c
+  simp only [add_re, add_im, ofReal_re, ofReal_im, Complex.mul_re, Complex.mul_im, I_re, I_im,
+    mul_zero, mul_one, sub_zero, zero_add, add_zero, zero_mul] at hre him
+  exact ⟨hre, him⟩
+
+private theorem tendsto_centralDiff_to_secondPartial (j : Fin d) (u : PeriodicSobolev d L 2) :
+    Tendsto (fun n : ℕ ↦
+      let δ : ℝ := 1 / ((n : ℝ) + 1)
+      let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+      (δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val))
+      atTop (𝓝 (periodicSecondPartialL d L 0 j j u).toL2) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hsq : Tendsto (fun n : ℕ ↦
+      let δ : ℝ := 1 / ((n : ℝ) + 1)
+      let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+      ‖(δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val) -
+        (periodicSecondPartialL d L 0 j j u).toL2‖ ^ 2) atTop (𝓝 0) := by
+    let F : ℕ → (Fin d → ℤ) → ℝ := fun n k ↦
+      let δ : ℝ := 1 / ((n : ℝ) + 1)
+      let ω : ℝ := 2 * Real.pi * (k j : ℝ) / L
+      let μ : ℝ := -4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2 / δ ^ 2
+      L ^ d * ((μ + ω ^ 2) ^ 2 * (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2))
+    have hnorm_eq (n : ℕ) :
+        let δ : ℝ := 1 / ((n : ℝ) + 1)
+        let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+        ‖(δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val) -
+          (periodicSecondPartialL d L 0 j j u).toL2‖ ^ 2 = ∑' k : Fin d → ℤ, F n k := by
+      intro δ h
+      rw [PeriodicSobolev.toL2_apply, ← (hasSum_norm_sq_periodicBoxMeasure hL.out _).tsum_eq]
+      refine tsum_congr fun k ↦ ?_
+      have hcd := centralDiff_symm_fourier_coeff (L := L) j δ u.val k
+      rw [torusCosCoeff_sub_periodic hL.out, torusSinCoeff_sub_periodic hL.out,
+        torusCosCoeff_smul_periodic hL.out, torusSinCoeff_smul_periodic hL.out,
+        hcd.1, hcd.2, torusCosCoeff_periodicSecondPartialL, torusSinCoeff_periodicSecondPartialL]
+      dsimp only [F]; ring
+    simp_rw [hnorm_eq]
+    let bound : (Fin d → ℤ) → ℝ := fun k ↦
+      4 * L ^ d * ((1 + periodicFreqSq L k) ^ 2 *
+        (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2))
+    have hbound_sum : Summable bound :=
+      ((memPeriodicSobolev_iff L 2 u.val).1 u.mem).mul_left (4 * L ^ d)
+    have hpt_lim (k : Fin d → ℤ) : Tendsto (fun n ↦ F n k) atTop (𝓝 0) := by
+      have hμ_lim : Tendsto (fun n : ℕ ↦
+          -4 * Real.sin (Real.pi * (k j : ℝ) * (1 / ((n : ℝ) + 1)) / L) ^ 2 /
+            (1 / ((n : ℝ) + 1)) ^ 2)
+          atTop (𝓝 (-(2 * Real.pi * (k j : ℝ) / L) ^ 2)) := by
+        by_cases hkj : k j = 0
+        · simp [hkj]
+        · let α : ℝ := Real.pi * (k j : ℝ) / L
+          have hα : α ≠ 0 := div_ne_zero (mul_ne_zero Real.pi_ne_zero (Int.cast_ne_zero.2 hkj))
+            hL.out.ne'
+          have hδ_zero : Tendsto (fun n : ℕ ↦ α * (1 / ((n : ℝ) + 1))) atTop (𝓝[≠] 0) := by
+            rw [tendsto_nhdsWithin_iff]
+            refine ⟨by simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul α,
+              Eventually.of_forall fun n ↦ ?_⟩
+            simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+            exact mul_ne_zero hα (by positivity)
+          have hscaled := ((Real.tendsto_sin_div_nhdsNE_zero.comp hδ_zero).pow 2).const_mul
+            (-4 * α ^ 2)
+          have heq_lim : -4 * α ^ 2 * 1 ^ 2 = -(2 * Real.pi * (k j : ℝ) / L) ^ 2 := by
+            dsimp [α]; ring
+          rw [heq_lim] at hscaled
+          refine hscaled.congr fun n ↦ ?_
+          dsimp only [Function.comp_apply]
+          have hδne : (1 / ((n : ℝ) + 1)) ≠ 0 := by positivity
+          rw [show Real.pi * (k j : ℝ) * (1 / ((n : ℝ) + 1)) / L = α * (1 / ((n : ℝ) + 1)) by
+            dsimp [α]; ring]
+          field_simp [hα, hδne]
+      have h2 := (((hμ_lim.add_const ((2 * Real.pi * (k j : ℝ) / L) ^ 2)).pow 2).mul_const
+        (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2)).const_mul (L ^ d)
+      simpa only [F, neg_add_cancel, zero_pow two_ne_zero, zero_mul, mul_zero] using h2
+    have hpt_bd (n : ℕ) (k : Fin d → ℤ) : ‖F n k‖ ≤ bound k := by
+      dsimp only [F, bound]
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (pow_nonneg hL.out.le d) (by positivity))]
+      let δ : ℝ := 1 / ((n : ℝ) + 1); have hδpos : 0 < δ := by positivity
+      let ω : ℝ := 2 * Real.pi * (k j : ℝ) / L
+      have hsin_le : |Real.sin (Real.pi * (k j : ℝ) * δ / L)| ≤
+          |Real.pi * (k j : ℝ) * δ / L| := by
+        simpa [Real.sin_zero] using Real.abs_sin_sub_sin_le (Real.pi * (k j : ℝ) * δ / L) 0
+      have hμ_abs : |-4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2 / δ ^ 2| ≤ ω ^ 2 := by
+        rw [abs_div, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_pow, sq_abs,
+          abs_of_pos (sq_pos_of_pos hδpos)]
+        have hsq := pow_le_pow_left₀ (abs_nonneg _) hsin_le 2
+        rw [sq_abs, sq_abs] at hsq
+        calc 4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2 / δ ^ 2
+            ≤ 4 * (Real.pi * (k j : ℝ) * δ / L) ^ 2 / δ ^ 2 :=
+              div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq (by norm_num)) (sq_nonneg δ)
+          _ = ω ^ 2 := by dsimp [ω]; field_simp [hL.out.ne', hδpos.ne']; ring
+      have hsum_sq : (-4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2 / δ ^ 2 + ω ^ 2) ^ 2 ≤
+          4 * ω ^ 4 := by
+        have h1 : |-4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2 / δ ^ 2 + ω ^ 2| ≤
+            2 * ω ^ 2 := by
+          calc _ ≤ |-4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2 / δ ^ 2| + |ω ^ 2| :=
+                abs_add_le _ _
+            _ ≤ ω ^ 2 + ω ^ 2 := by rw [abs_of_nonneg (sq_nonneg ω)]; linarith
+            _ = 2 * ω ^ 2 := by ring
+        have hsq := pow_le_pow_left₀ (abs_nonneg _) h1 2; rw [sq_abs] at hsq; linarith
+      have hω4 : ω ^ 4 ≤ (1 + periodicFreqSq L k) ^ 2 := by
+        have hle : ω ^ 2 ≤ periodicFreqSq L k := by
+          rw [periodicFreqSq_def]
+          exact Finset.single_le_sum (f := fun r : Fin d ↦ (2 * Real.pi * (k r : ℝ) / L) ^ 2)
+            (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)
+        have hsq := pow_le_pow_left₀ (sq_nonneg ω) (by linarith : ω ^ 2 ≤ 1 + periodicFreqSq L k) 2
+        rwa [← pow_mul] at hsq
+      have hcs0 : 0 ≤ torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2 := by positivity
+      calc L ^ d * ((-4 * Real.sin (Real.pi * (k j : ℝ) * δ / L) ^ 2 / δ ^ 2 + ω ^ 2) ^ 2 *
+              (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2))
+          ≤ L ^ d * ((4 * (1 + periodicFreqSq L k) ^ 2) *
+              (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2)) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hsum_sq.trans
+              (mul_le_mul_of_nonneg_left hω4 (by norm_num))) hcs0) (pow_nonneg hL.out.le d)
+        _ = _ := by ring
+    simpa only [tsum_zero] using tendsto_tsum_of_dominated_convergence hbound_sum hpt_lim
+      (Eventually.of_forall hpt_bd)
+  have hsqrt : Tendsto (fun n : ℕ ↦
+      Real.sqrt (let δ : ℝ := 1 / ((n : ℝ) + 1)
+        let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+        ‖(δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val) -
+          (periodicSecondPartialL d L 0 j j u).toL2‖ ^ 2)) atTop (𝓝 (Real.sqrt 0)) :=
+    (Real.continuous_sqrt.tendsto 0).comp hsq
+  rw [Real.sqrt_zero] at hsqrt
+  exact hsqrt.congr fun n ↦ Real.sqrt_sq (norm_nonneg _)
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+private theorem tendsto_centralDiff_to_secondPartialVec (j : Fin d)
+    (u : PeriodicSobolevVec d L 2 E) :
+    Tendsto (fun n : ℕ ↦
+      let δ : ℝ := 1 / ((n : ℝ) + 1)
+      let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+      (δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val))
+      atTop (𝓝 (periodicSecondPartialVecL d L 0 E j j u).toL2) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hcoord_tr (h : UnitAddTorus (Fin d)) (r : Fin (Module.finrank ℝ E)) :
+      lpCoordL d L E r (lpTranslate h u.val) =
+        lpTranslate h (PeriodicSobolevVec.coord r u).val := by
+    apply Lp.ext
+    filter_upwards [coeFn_lpCoordL r (lpTranslate h u.val), coeFn_lpTranslate h u.val,
+      coeFn_lpTranslate h (PeriodicSobolevVec.coord r u).val,
+      (measurePreserving_add_right_periodic h).quasiMeasurePreserving.ae
+        (coeFn_lpCoordL r u.val)] with x h1 h2 h3 h4
+    rw [h1, h2, h3, PeriodicSobolevVec.val_coord]; exact h4.symm
+  have hsq : Tendsto (fun n : ℕ ↦
+      let δ : ℝ := 1 / ((n : ℝ) + 1)
+      let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+      ‖(δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val) -
+        (periodicSecondPartialVecL d L 0 E j j u).toL2‖ ^ 2) atTop (𝓝 0) := by
+    have hfun : (fun n : ℕ ↦
+        let δ : ℝ := 1 / ((n : ℝ) + 1)
+        let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+        ‖(δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val) -
+          (periodicSecondPartialVecL d L 0 E j j u).toL2‖ ^ 2) =
+        fun n : ℕ ↦ ∑ r : Fin (Module.finrank ℝ E),
+          let δ : ℝ := 1 / ((n : ℝ) + 1)
+          let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+          ‖(δ ^ 2)⁻¹ • (lpTranslate h (PeriodicSobolevVec.coord r u).val +
+              lpTranslate (-h) (PeriodicSobolevVec.coord r u).val -
+              (2 : ℝ) • (PeriodicSobolevVec.coord r u).val) -
+            (periodicSecondPartialL d L 0 j j (PeriodicSobolevVec.coord r u)).toL2‖ ^ 2 := by
+      funext n; dsimp only; rw [norm_sq_lp_eq_sum_lpCoordL]
+      refine Finset.sum_congr rfl fun r _ ↦ ?_
+      rw [map_sub, map_smul, map_sub, map_add, map_smul, hcoord_tr, hcoord_tr,
+        PeriodicSobolevVec.toL2_apply, ← PeriodicSobolevVec.val_coord,
+        ← PeriodicSobolevVec.val_coord r (periodicSecondPartialVecL d L 0 E j j u),
+        coord_periodicSecondPartialVecL, PeriodicSobolev.toL2_apply]
+    rw [hfun, show (0 : ℝ) = ∑ _r : Fin (Module.finrank ℝ E), (0 : ℝ) by simp]
+    refine tendsto_finsetSum Finset.univ fun r _ ↦ ?_
+    have h1 := (tendsto_iff_norm_sub_tendsto_zero.1
+      (tendsto_centralDiff_to_secondPartial j (PeriodicSobolevVec.coord r u))).pow 2
+    simpa only [zero_pow two_ne_zero] using h1
+  have hsqrt : Tendsto (fun n : ℕ ↦
+      Real.sqrt (let δ : ℝ := 1 / ((n : ℝ) + 1)
+        let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+        ‖(δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val) -
+          (periodicSecondPartialVecL d L 0 E j j u).toL2‖ ^ 2)) atTop (𝓝 (Real.sqrt 0)) :=
+    (Real.continuous_sqrt.tendsto 0).comp hsq
+  rw [Real.sqrt_zero] at hsqrt
+  exact hsqrt.congr fun n ↦ Real.sqrt_sq (norm_nonneg _)
+
+/-- **Translation difference-quotient monotone positivity for $-\Delta$**:
+if `u : PeriodicSobolevVec d L 2 E` and `g : Lp E 2 (periodicBoxMeasure d L)` satisfy
+`0 ≤ ⟪g (x + h) - g x, u.val (x + h) - u.val x⟫_ℝ` a.e. for every shift `h`, then
+`0 ≤ ⟪g, -(periodicLaplacianVecL d L 0 E u).toL2⟫_ℝ`. -/
+theorem inner_neg_periodicLaplacianVecL_nonneg_of_monotone (u : PeriodicSobolevVec d L 2 E)
+    (g : Lp E 2 (periodicBoxMeasure d L))
+    (hmono : ∀ h : UnitAddTorus (Fin d),
+      ∀ᵐ x ∂(periodicBoxMeasure d L), 0 ≤ ⟪g (x + h) - g x, u.val (x + h) - u.val x⟫_ℝ) :
+    0 ≤ ⟪g, -(periodicLaplacianVecL d L 0 E u).toL2⟫_ℝ := by
+  have hshift_nonneg (h : UnitAddTorus (Fin d)) :
+      0 ≤ ⟪g, -((lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val))⟫_ℝ := by
+    have hpair : 0 ≤ ⟪lpTranslate h g - g, lpTranslate h u.val - u.val⟫_ℝ := by
+      rw [L2.inner_def]
+      refine integral_nonneg_of_ae ?_
+      filter_upwards [Lp.coeFn_sub (lpTranslate h g) g, Lp.coeFn_sub (lpTranslate h u.val) u.val,
+        coeFn_lpTranslate h g, coeFn_lpTranslate h u.val, hmono h] with x hsg hsu htg htu hm
+      rw [hsg, hsu, Pi.sub_apply, Pi.sub_apply, htg, htu]; exact hm
+    have hexpand : ⟪lpTranslate h g - g, lpTranslate h u.val - u.val⟫_ℝ =
+        ⟪g, -((lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val))⟫_ℝ := by
+      have h1 : ⟪lpTranslate h g, lpTranslate h u.val⟫_ℝ = ⟪g, u.val⟫_ℝ := by
+        rw [inner_lpTranslate_left, show lpTranslate (-h) (lpTranslate h u.val) = u.val by
+          apply Lp.ext
+          filter_upwards [coeFn_lpTranslate (-h) (lpTranslate h u.val),
+            (measurePreserving_add_right_periodic (-h)).quasiMeasurePreserving.ae
+              (coeFn_lpTranslate h u.val)] with x hx1 hx2
+          rw [hx1, hx2, add_assoc, neg_add_cancel, add_zero]]
+      have h2 := inner_lpTranslate_left h g u.val
+      simp only [inner_sub_left, inner_sub_right, inner_neg_right, inner_add_right,
+        inner_smul_right, h1, h2]; ring
+    linarith
+  have hterm_nonneg (j : Fin d) : 0 ≤ ⟪g, -(periodicSecondPartialVecL d L 0 E j j u).toL2⟫_ℝ := by
+    have htend : Tendsto (fun n : ℕ ↦
+        let δ : ℝ := 1 / ((n : ℝ) + 1)
+        let h : UnitAddTorus (Fin d) := Function.update 0 j ((δ / L : ℝ) : UnitAddCircle)
+        ⟪g, -((δ ^ 2)⁻¹ • (lpTranslate h u.val + lpTranslate (-h) u.val - (2 : ℝ) • u.val))⟫_ℝ)
+        atTop (𝓝 ⟪g, -(periodicSecondPartialVecL d L 0 E j j u).toL2⟫_ℝ) :=
+      ((innerSL ℝ g).continuous.comp continuous_neg).continuousAt.tendsto.comp
+        (tendsto_centralDiff_to_secondPartialVec j u)
+    refine ge_of_tendsto htend (Eventually.of_forall fun n ↦ ?_)
+    dsimp only; rw [← smul_neg, inner_smul_right]
+    exact mul_nonneg (by positivity) (hshift_nonneg _)
+  have hlap_eq : (periodicLaplacianVecL d L 0 E u).toL2 =
+      ∑ j : Fin d, (periodicSecondPartialVecL d L 0 E j j u).toL2 := by
+    rw [← map_sum]; congr 1
+    rw [← PeriodicSobolevVec.ofCoords_coord (periodicLaplacianVecL d L 0 E u),
+      ← PeriodicSobolevVec.ofCoords_coord (∑ j : Fin d, periodicSecondPartialVecL d L 0 E j j u)]
+    congr 1; funext r
+    have hsum_c : PeriodicSobolevVec.coord r
+          (∑ j : Fin d, periodicSecondPartialVecL d L 0 E j j u) =
+        ∑ j : Fin d, periodicSecondPartialL d L 0 j j (PeriodicSobolevVec.coord r u) := by
+      rw [← PeriodicSobolevVec.coordCLM_apply, map_sum]
+      exact Finset.sum_congr rfl fun j _ ↦ by
+        rw [PeriodicSobolevVec.coordCLM_apply, coord_periodicSecondPartialVecL]
+    rw [coord_periodicLaplacianVecL, hsum_c]
+    exact (sum_periodicSecondPartialL_eq_periodicLaplacianL (PeriodicSobolevVec.coord r u)).symm
+  rw [hlap_eq, ← Finset.sum_neg_distrib, inner_sum]
+  exact Finset.sum_nonneg fun j _ ↦ hterm_nonneg j
+
+/-- Corollary for monotone Nemytskii compositions: if `G : E → E` is monotone on a set `S ⊆ E`
+containing the essential range of `u.val` and `g = G ∘ u.val` almost everywhere, then
+`0 ≤ ⟪g, -(periodicLaplacianVecL d L 0 E u).toL2⟫_ℝ`. -/
+theorem inner_neg_periodicLaplacianVecL_nonneg_of_monotone_comp (u : PeriodicSobolevVec d L 2 E)
+    (g : Lp E 2 (periodicBoxMeasure d L)) (S : Set E) (G : E → E)
+    (hG : ∀ a ∈ S, ∀ b ∈ S, 0 ≤ ⟪G a - G b, a - b⟫_ℝ)
+    (hS : ∀ᵐ x ∂(periodicBoxMeasure d L), u.val x ∈ S)
+    (hg : ∀ᵐ x ∂(periodicBoxMeasure d L), g x = G (u.val x)) :
+    0 ≤ ⟪g, -(periodicLaplacianVecL d L 0 E u).toL2⟫_ℝ := by
+  refine inner_neg_periodicLaplacianVecL_nonneg_of_monotone u g fun h ↦ ?_
+  have hmp := (measurePreserving_add_right_periodic (d := d) (L := L) h).quasiMeasurePreserving
+  filter_upwards [hS, hmp.ae hS, hg, hmp.ae hg] with x hxS hxhS hxg hxhg
+  rw [hxhg, hxg]; exact hG _ hxhS _ hxS
+
+end MonotoneLaplacian
+
+/-! ### 2. Time-Evolution Dirichlet Energy Identity -/
+
+section TimeEvolutionEnergy
+
+variable {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {E : Type*} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+private theorem intervalIntegrable_clm_comp {F G : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G] {a b : ℝ} (hab : a ≤ b)
+    (φ : F →L[ℝ] G) {f : ℝ → F} (hf : IntervalIntegrable f volume a b) :
+    IntervalIntegrable (fun t ↦ φ (f t)) volume a b := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab] at hf ⊢
+  exact φ.integrable_comp hf
+
+private theorem intervalIntegrable_mul_of_continuousOn {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
+    (hf : ContinuousOn f (Set.Icc a b)) (hg : IntervalIntegrable g volume a b) :
+    IntervalIntegrable (fun t ↦ f t * g t) volume a b := by
+  obtain ⟨C, hC⟩ := (isCompact_Icc.image_of_continuousOn hf).isBounded.subset_closedBall 0
+  have hint := (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).1 hg
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
+  refine (hint.norm.const_mul (max C 0)).mono'
+    (((hf.mono Set.Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc).mul
+      hint.aestronglyMeasurable) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+  rw [Real.norm_eq_abs, abs_mul]
+  have hft : |f t| ≤ C := by simpa [Real.dist_eq] using hC ⟨t, Set.Ioc_subset_Icc_self ht, rfl⟩
+  exact mul_le_mul_of_nonneg_right (hft.trans (le_max_left C 0)) (abs_nonneg _)
+
+private theorem scalar_half_sq_sub_eq_integral {a b : ℝ} (hab : a ≤ b) {f f' : ℝ → ℝ}
+    (hf' : IntervalIntegrable f' volume a b)
+    (hFTC : ∀ t ∈ Set.Icc a b, f t = f a + ∫ s in a..t, f' s) :
+    (1 / 2 : ℝ) * (f b ^ 2 - f a ^ 2) = ∫ t in a..b, f t * f' t := by
+  have hf_cont : ContinuousOn f (Set.Icc a b) := by
+    have hprim : ContinuousOn (fun t ↦ ∫ s in a..t, f' s) (Set.Icc a b) := by
+      have h := intervalIntegral.continuousOn_primitive_interval' hf' Set.left_mem_uIcc
+      rwa [Set.uIcc_of_le hab] at h
+    exact (continuousOn_const.add hprim).congr hFTC
+  have hint_f' : IntegrableOn f' (Set.Ioc a b) volume :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).1 hf'
+  have hff'_int := intervalIntegrable_mul_of_continuousOn hab hf_cont hf'
+  let μ := volume.restrict (Set.Ioc a b)
+  have hprod : Integrable (fun p : ℝ × ℝ ↦ f' p.1 * f' p.2) (μ.prod μ) := hint_f'.mul_prod hint_f'
+  let T : Set (ℝ × ℝ) := {p | p.1 ≤ p.2}
+  have hT_meas : MeasurableSet T := measurableSet_le measurable_fst measurable_snd
+  have hT_int : Integrable (T.indicator fun p : ℝ × ℝ ↦ f' p.1 * f' p.2) (μ.prod μ) :=
+    hprod.indicator hT_meas
+  have hsymm : ∫ p, T.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p ∂(μ.prod μ) =
+      ∫ p, {q : ℝ × ℝ | q.2 ≤ q.1}.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p ∂(μ.prod μ) := by
+    rw [integral_prod _ hT_int, integral_prod_symm _ (hprod.indicator
+      (measurableSet_le measurable_snd measurable_fst))]
+    refine integral_congr_ae (Eventually.of_forall fun x ↦ integral_congr_ae
+      (Eventually.of_forall fun y ↦ ?_))
+    by_cases hxy : x ≤ y <;> simp [T, hxy, mul_comm]
+  have hdiag_zero : (μ.prod μ) {p : ℝ × ℝ | p.1 = p.2} = 0 := by
+    have hd_meas : MeasurableSet {p : ℝ × ℝ | p.1 = p.2} :=
+      measurableSet_eq_fun measurable_fst measurable_snd
+    rw [Measure.prod_apply hd_meas]
+    refine (lintegral_eq_zero_iff (measurable_measure_prodMk_left hd_meas)).2
+      (Eventually.of_forall fun x ↦ ?_)
+    have hpre : Prod.mk x ⁻¹' {p : ℝ × ℝ | p.1 = p.2} = {x} := by ext y; simp [eq_comm]
+    change μ (Prod.mk x ⁻¹' {p : ℝ × ℝ | p.1 = p.2}) = 0
+    rw [hpre]; simp [μ]
+  have hadd_sq : 2 * ∫ p, T.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p ∂(μ.prod μ) =
+      (∫ s in a..b, f' s) ^ 2 := by
+    have hsum : ∫ p, T.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p ∂(μ.prod μ) +
+        ∫ p, {q : ℝ × ℝ | q.2 ≤ q.1}.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p ∂(μ.prod μ) =
+        ∫ p, f' p.1 * f' p.2 ∂(μ.prod μ) := by
+      rw [← integral_add hT_int (hprod.indicator (measurableSet_le measurable_snd measurable_fst))]
+      refine integral_congr_ae ?_
+      have hne : ∀ᵐ p ∂(μ.prod μ), p.1 ≠ p.2 := by
+        rw [ae_iff]; simpa only [Classical.not_not] using hdiag_zero
+      filter_upwards [hne] with p hp
+      rcases lt_or_gt_of_ne hp with hlt | hgt
+      · simp [T, hlt.le, not_le.2 hlt]
+      · simp [T, hgt.le, not_le.2 hgt]
+    calc 2 * ∫ p, T.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p ∂(μ.prod μ)
+        = ∫ p, T.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p ∂(μ.prod μ) +
+            ∫ p, {q : ℝ × ℝ | q.2 ≤ q.1}.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p
+              ∂(μ.prod μ) := by rw [two_mul, hsymm]
+      _ = ∫ p, f' p.1 * f' p.2 ∂(μ.prod μ) := hsum
+      _ = (∫ s in a..b, f' s) ^ 2 := by
+          rw [integral_prod_mul, ← sq, intervalIntegral.integral_of_le hab]
+  have hT_eval : ∫ p, T.indicator (fun q : ℝ × ℝ ↦ f' q.1 * f' q.2) p ∂(μ.prod μ) =
+      ∫ t in a..b, (∫ s in a..t, f' s) * f' t := by
+    rw [integral_prod_symm _ hT_int, intervalIntegral.integral_of_le hab]
+    refine integral_congr_ae ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    rw [intervalIntegral.integral_of_le ht.1.le, ← integral_mul_const,
+      ← integral_indicator measurableSet_Ioc, ← integral_indicator measurableSet_Ioc]
+    refine integral_congr_ae (Eventually.of_forall fun s ↦ ?_)
+    by_cases hs1 : s ∈ Set.Ioc a t
+    · have hs2 : s ∈ Set.Ioc a b := ⟨hs1.1, hs1.2.trans ht.2⟩
+      simp [T, hs1, hs2, hs1.2]
+    · by_cases hs2 : s ∈ Set.Ioc a b
+      · have hnt : ¬ s ≤ t := fun hle ↦ hs1 ⟨hs2.1, hle⟩
+        simp [T, hs1, hs2, hnt]
+      · simp [hs1, hs2]
+  have hsplit_int : ∫ t in a..b, f t * f' t =
+      (f a * ∫ t in a..b, f' t) + ∫ t in a..b, (∫ s in a..t, f' s) * f' t := by
+    have h1 : IntervalIntegrable (fun t ↦ f a * f' t) volume a b := hf'.const_mul (f a)
+    have h2 : IntervalIntegrable (fun t ↦ (∫ s in a..t, f' s) * f' t) volume a b := by
+      refine (hff'_int.sub h1).congr_ae ?_
+      filter_upwards [ae_restrict_mem measurableSet_uIoc] with t ht
+      rw [Set.uIoc_of_le hab] at ht
+      rw [hFTC t (Set.Ioc_subset_Icc_self ht)]; ring
+    rw [← intervalIntegral.integral_const_mul (f a), ← intervalIntegral.integral_add h1 h2]
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards with t ht
+    rw [Set.uIoc_of_le hab] at ht
+    rw [hFTC t (Set.Ioc_subset_Icc_self ht)]; ring
+  have hfb : f b = f a + ∫ s in a..b, f' s := hFTC b (Set.right_mem_Icc.2 hab)
+  have h1 : (1 / 2 : ℝ) * (f b ^ 2 - f a ^ 2) =
+      f a * (∫ s in a..b, f' s) + (1 / 2 : ℝ) * (∫ s in a..b, f' s) ^ 2 := by rw [hfb]; ring
+  rw [h1, hsplit_int, ← hT_eval]; linarith [hadd_sq]
+
+private theorem tendsto_freqBox_atTop :
+    Tendsto (fun N : ℕ ↦ Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(N : ℤ)) (N : ℤ))
+      atTop atTop := by
+  rw [Filter.tendsto_atTop_atTop]; intro S
+  refine ⟨S.sup (fun k ↦ Finset.univ.sup fun i : Fin d ↦ (k i).natAbs), fun N hN k hk ↦ ?_⟩
+  simp only [Fintype.mem_piFinset, Finset.mem_Icc]; intro i
+  have hle : (k i).natAbs ≤ N :=
+    ((Finset.le_sup (f := fun j : Fin d ↦ (k j).natAbs) (Finset.mem_univ i)).trans
+      (Finset.le_sup (f := fun j : Fin d → ℤ ↦ Finset.univ.sup fun r : Fin d ↦ (j r).natAbs)
+        hk)).trans hN
+  exact abs_le.1 (by rw [← Int.natCast_natAbs]; exact_mod_cast hle)
+
+private theorem intervalIntegrable_finset_sum {ι : Type} {a b : ℝ} (s : Finset ι)
+    (g : ι → ℝ → ℝ) (hg : ∀ i ∈ s, IntervalIntegrable (g i) volume a b) :
+    IntervalIntegrable (fun t ↦ ∑ i ∈ s, g i t) volume a b := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert x s hx ih =>
+    simpa only [Finset.sum_insert hx] using
+      (hg x (Finset.mem_insert_self x s)).add (ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi))
+
+/-- **Time-evolution Dirichlet energy identity** for trajectories in
+`Lp E 2 (periodicBoxMeasure d L)`:
+if `Q'` is interval-integrable on `[a, b]` (`a ≤ b`) with `Q t = Q a + ∫ s in a..t, Q' s` for all
+`t ∈ [a, b]`, `Q t ∈ H¹_per([0, L]^d; E)` for all `t ∈ [a, b]`, and for a.e. `t ∈ (a, b]` we have
+`Q t ∈ H²_per([0, L]^d; E)` with uniformly bounded Laplacian
+`‖(periodicLaplacianVecL d L 0 E ⟨Q t, _⟩).toL2‖ ≤ M`, then
+`(1 / 2) * (periodicGradEnergyVec d L ⟨Q b, _⟩ - periodicGradEnergyVec d L ⟨Q a, _⟩) =
+  ∫ t in a..b, ⟪Q' t, -(Δ Q)(t)⟫_ℝ`. -/
+theorem half_periodicGradEnergyVec_sub_eq_integral {a b : ℝ} (hab : a ≤ b)
+    (Q Q' : ℝ → Lp E 2 (periodicBoxMeasure d L))
+    (hQ'_int : IntervalIntegrable Q' volume a b)
+    (hFTC : ∀ t ∈ Set.Icc a b, Q t = Q a + ∫ s in a..t, Q' s)
+    (hH1 : ∀ t ∈ Set.Icc a b, MemPeriodicSobolevVec d L 1 (Q t))
+    (M : ℝ)
+    (hH2 : ∀ᵐ t ∂(volume.restrict (Set.Ioc a b)),
+      ∃ h : MemPeriodicSobolevVec d L 2 (Q t),
+        ‖(periodicLaplacianVecL d L 0 E ⟨Q t, h⟩).toL2‖ ≤ M) :
+    let lapVal : ℝ → Lp E 2 (periodicBoxMeasure d L) := fun t ↦
+      by classical exact if h : MemPeriodicSobolevVec d L 2 (Q t) then
+        (periodicLaplacianVecL d L 0 E ⟨Q t, h⟩).toL2 else 0
+    (1 / 2 : ℝ) *
+        (periodicGradEnergyVec d L ⟨Q b, hH1 b (Set.right_mem_Icc.2 hab)⟩ -
+          periodicGradEnergyVec d L ⟨Q a, hH1 a (Set.left_mem_Icc.2 hab)⟩) =
+      ∫ t in a..b, ⟪Q' t, -lapVal t⟫_ℝ := by
+  classical
+  intro lapVal
+  have hQ_cont : ContinuousOn Q (Set.Icc a b) := by
+    have hprim : ContinuousOn (fun t ↦ ∫ s in a..t, Q' s) (Set.Icc a b) := by
+      have h := intervalIntegral.continuousOn_primitive_interval' hQ'_int Set.left_mem_uIcc
+      rwa [Set.uIcc_of_le hab] at h
+    exact (continuousOn_const.add hprim).congr hFTC
+  let box : ℕ → Finset (Fin d → ℤ) := fun N ↦
+    Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(N : ℤ)) (N : ℤ)
+  let toH0 : Lp ℝ 2 (periodicBoxMeasure d L) →L[ℝ] PeriodicSobolev d L 0 :=
+    LinearMap.mkContinuous
+      { toFun := fun f ↦ ⟨f, memPeriodicSobolev_zero_order hL.out f⟩
+        map_add' := fun _ _ ↦ rfl
+        map_smul' := fun _ _ ↦ rfl }
+      1 fun f ↦ by
+        rw [one_mul]
+        change ‖(⟨f, memPeriodicSobolev_zero_order hL.out f⟩ : PeriodicSobolev d L 0)‖ ≤ ‖f‖
+        rw [PeriodicSobolev.norm_zero_order, PeriodicSobolev.toL2_apply]
+  let cosL (r : Fin (Module.finrank ℝ E)) (k : Fin d → ℤ) :
+      Lp E 2 (periodicBoxMeasure d L) →L[ℝ] ℝ :=
+    (PeriodicSobolev.cosCoeffCLM (d := d) (L := L) (m := 0) k).comp (toH0.comp (lpCoordL d L E r))
+  let sinL (r : Fin (Module.finrank ℝ E)) (k : Fin d → ℤ) :
+      Lp E 2 (periodicBoxMeasure d L) →L[ℝ] ℝ :=
+    (PeriodicSobolev.sinCoeffCLM (d := d) (L := L) (m := 0) k).comp (toH0.comp (lpCoordL d L E r))
+  have hcosL_eq (r : Fin (Module.finrank ℝ E)) (k : Fin d → ℤ)
+      (u : Lp E 2 (periodicBoxMeasure d L)) :
+      cosL r k u = torusCosCoeff (lpCoordL d L E r u) k := by
+    change PeriodicSobolev.cosCoeffCLM k (toH0 (lpCoordL d L E r u)) = _
+    rw [PeriodicSobolev.cosCoeffCLM_apply]; rfl
+  have hsinL_eq (r : Fin (Module.finrank ℝ E)) (k : Fin d → ℤ)
+      (u : Lp E 2 (periodicBoxMeasure d L)) :
+      sinL r k u = torusSinCoeff (lpCoordL d L E r u) k := by
+    change PeriodicSobolev.sinCoeffCLM k (toH0 (lpCoordL d L E r u)) = _
+    rw [PeriodicSobolev.sinCoeffCLM_apply]; rfl
+  have hmode_id (φ : Lp E 2 (periodicBoxMeasure d L) →L[ℝ] ℝ) :
+      (1 / 2 : ℝ) * (φ (Q b) ^ 2 - φ (Q a) ^ 2) = ∫ t in a..b, φ (Q t) * φ (Q' t) :=
+    scalar_half_sq_sub_eq_integral (f := fun t ↦ φ (Q t)) (f' := fun t ↦ φ (Q' t)) hab
+      (intervalIntegrable_clm_comp hab φ hQ'_int) fun t ht ↦ by
+        have hsub : IntervalIntegrable Q' volume a t :=
+          hQ'_int.mono_set (Set.uIcc_subset_uIcc_left (Set.uIcc_of_le hab ▸ ht))
+        rw [hFTC t ht, map_add, φ.intervalIntegral_comp_comm hsub]
+  have hphi_int (φ : Lp E 2 (periodicBoxMeasure d L) →L[ℝ] ℝ) :
+      IntervalIntegrable (fun t ↦ φ (Q t) * φ (Q' t)) volume a b :=
+    intervalIntegrable_mul_of_continuousOn hab (φ.continuous.comp_continuousOn hQ_cont)
+      (intervalIntegrable_clm_comp hab φ hQ'_int)
+  let E_N (N : ℕ) (t : ℝ) : ℝ :=
+    ∑ r : Fin (Module.finrank ℝ E), ∑ k ∈ box N,
+      L ^ d * periodicFreqSq L k * (cosL r k (Q t) ^ 2 + sinL r k (Q t) ^ 2)
+  let I_N (N : ℕ) (t : ℝ) : ℝ :=
+    ∑ r : Fin (Module.finrank ℝ E), ∑ k ∈ box N,
+      L ^ d * periodicFreqSq L k * (cosL r k (Q t) * cosL r k (Q' t) +
+        sinL r k (Q t) * sinL r k (Q' t))
+  have hpair_int (r : Fin (Module.finrank ℝ E)) (k : Fin d → ℤ) :
+      IntervalIntegrable (fun t ↦ L ^ d * periodicFreqSq L k *
+        (cosL r k (Q t) * cosL r k (Q' t) + sinL r k (Q t) * sinL r k (Q' t))) volume a b :=
+    ((hphi_int (cosL r k)).add (hphi_int (sinL r k))).const_mul _
+  have htrunc_id (N : ℕ) : (1 / 2 : ℝ) * (E_N N b - E_N N a) = ∫ t in a..b, I_N N t := by
+    have hsum_int (r : Fin (Module.finrank ℝ E)) :
+        ∫ t in a..b, ∑ k ∈ box N, L ^ d * periodicFreqSq L k *
+            (cosL r k (Q t) * cosL r k (Q' t) + sinL r k (Q t) * sinL r k (Q' t)) =
+          ∑ k ∈ box N, (1 / 2 : ℝ) * (L ^ d * periodicFreqSq L k *
+            ((cosL r k (Q b) ^ 2 + sinL r k (Q b) ^ 2) -
+              (cosL r k (Q a) ^ 2 + sinL r k (Q a) ^ 2))) := by
+      rw [intervalIntegral.integral_finsetSum fun k _ ↦ hpair_int r k]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [intervalIntegral.integral_const_mul,
+        intervalIntegral.integral_add (hphi_int (cosL r k)) (hphi_int (sinL r k)),
+        ← hmode_id (cosL r k), ← hmode_id (sinL r k)]; ring
+    have hsum_box (r : Fin (Module.finrank ℝ E)) :
+        IntervalIntegrable (fun t ↦ ∑ k ∈ box N, L ^ d * periodicFreqSq L k *
+          (cosL r k (Q t) * cosL r k (Q' t) + sinL r k (Q t) * sinL r k (Q' t))) volume a b :=
+      intervalIntegrable_finset_sum (box N) _ fun k _ ↦ hpair_int r k
+    dsimp only [E_N, I_N]
+    rw [intervalIntegral.integral_finsetSum fun r _ ↦ hsum_box r]
+    simp_rw [hsum_int]
+    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun r _ ↦ ?_
+    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun k _ ↦ by ring
+  have hE_lim (t : ℝ) (ht : t ∈ Set.Icc a b) :
+      Tendsto (fun N : ℕ ↦ E_N N t) atTop (𝓝 (periodicGradEnergyVec d L ⟨Q t, hH1 t ht⟩)) := by
+    rw [periodicGradEnergyVec_def]
+    refine tendsto_finsetSum Finset.univ fun r _ ↦ ?_
+    have h1 := (hasSum_periodicGradEnergy (PeriodicSobolevVec.coord r ⟨Q t, hH1 t ht⟩)).comp
+      (tendsto_freqBox_atTop (d := d))
+    refine h1.congr fun N ↦ Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [hcosL_eq, hsinL_eq, PeriodicSobolevVec.val_coord]
+  have hLHS_lim : Tendsto (fun N : ℕ ↦ (1 / 2 : ℝ) * (E_N N b - E_N N a)) atTop
+      (𝓝 ((1 / 2 : ℝ) *
+        (periodicGradEnergyVec d L ⟨Q b, hH1 b (Set.right_mem_Icc.2 hab)⟩ -
+          periodicGradEnergyVec d L ⟨Q a, hH1 a (Set.left_mem_Icc.2 hab)⟩))) :=
+    ((hE_lim b (Set.right_mem_Icc.2 hab)).sub (hE_lim a (Set.left_mem_Icc.2 hab))).const_mul _
+  have hRHS_lim : Tendsto (fun N : ℕ ↦ ∫ t in a..b, I_N N t) atTop
+      (𝓝 (∫ t in a..b, ⟪Q' t, -lapVal t⟫_ℝ)) := by
+    simp_rw [intervalIntegral.integral_of_le hab]
+    have hmeas (N : ℕ) : AEStronglyMeasurable (I_N N) (volume.restrict (Set.Ioc a b)) := by
+      have hint : IntervalIntegrable (I_N N) volume a b :=
+        intervalIntegrable_finset_sum Finset.univ _ fun r _ ↦
+          intervalIntegrable_finset_sum (box N) _ fun k _ ↦ hpair_int r k
+      exact ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab).1 hint).aestronglyMeasurable
+    have hbound_int : Integrable (fun t ↦ M * ‖Q' t‖) (volume.restrict (Set.Ioc a b)) :=
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab).1 hQ'_int).norm.const_mul M
+    have hbound_ae (N : ℕ) : ∀ᵐ t ∂(volume.restrict (Set.Ioc a b)), ‖I_N N t‖ ≤ M * ‖Q' t‖ := by
+      filter_upwards [hH2] with t ⟨h2, hlapM⟩
+      let u2 : PeriodicSobolevVec d L 2 E := ⟨Q t, h2⟩
+      have hcs : |I_N N t| ≤
+          Real.sqrt (∑ r : Fin (Module.finrank ℝ E), ∑ k ∈ box N,
+              L ^ d * periodicFreqSq L k ^ 2 * (cosL r k (Q t) ^ 2 + sinL r k (Q t) ^ 2)) *
+          Real.sqrt (∑ r : Fin (Module.finrank ℝ E), ∑ k ∈ box N,
+              L ^ d * (cosL r k (Q' t) ^ 2 + sinL r k (Q' t) ^ 2)) := by
+        have hpt (r : Fin (Module.finrank ℝ E)) (k : Fin d → ℤ) :
+            |L ^ d * periodicFreqSq L k *
+              (cosL r k (Q t) * cosL r k (Q' t) + sinL r k (Q t) * sinL r k (Q' t))| ≤
+            Real.sqrt (L ^ d * periodicFreqSq L k ^ 2 * (cosL r k (Q t) ^ 2 + sinL r k (Q t) ^ 2)) *
+            Real.sqrt (L ^ d * (cosL r k (Q' t) ^ 2 + sinL r k (Q' t) ^ 2)) := by
+          have hsq : (L ^ d * periodicFreqSq L k *
+                (cosL r k (Q t) * cosL r k (Q' t) + sinL r k (Q t) * sinL r k (Q' t))) ^ 2 ≤
+              (L ^ d * periodicFreqSq L k ^ 2 * (cosL r k (Q t) ^ 2 + sinL r k (Q t) ^ 2)) *
+              (L ^ d * (cosL r k (Q' t) ^ 2 + sinL r k (Q' t) ^ 2)) := by
+            have hlag : (cosL r k (Q t) * cosL r k (Q' t) + sinL r k (Q t) * sinL r k (Q' t)) ^ 2 ≤
+                (cosL r k (Q t) ^ 2 + sinL r k (Q t) ^ 2) *
+                (cosL r k (Q' t) ^ 2 + sinL r k (Q' t) ^ 2) := by
+              nlinarith [sq_nonneg (cosL r k (Q t) * sinL r k (Q' t) -
+                sinL r k (Q t) * cosL r k (Q' t))]
+            nlinarith [sq_nonneg (L ^ d * periodicFreqSq L k)]
+          rw [← Real.sqrt_mul (mul_nonneg (mul_nonneg (pow_nonneg hL.out.le d) (sq_nonneg _))
+            (by positivity)), ← Real.sqrt_sq_eq_abs]
+          exact Real.sqrt_le_sqrt hsq
+        have h1 : |I_N N t| ≤ ∑ r : Fin (Module.finrank ℝ E), ∑ k ∈ box N,
+            Real.sqrt (L ^ d * periodicFreqSq L k ^ 2 * (cosL r k (Q t) ^ 2 + sinL r k (Q t) ^ 2)) *
+            Real.sqrt (L ^ d * (cosL r k (Q' t) ^ 2 + sinL r k (Q' t) ^ 2)) :=
+          (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun r _ ↦
+            (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ ↦ hpt r k))
+        refine h1.trans ?_
+        let S := (Finset.univ : Finset (Fin (Module.finrank ℝ E))) ×ˢ box N
+        let aFn : Fin (Module.finrank ℝ E) × (Fin d → ℤ) → ℝ := fun p ↦
+          Real.sqrt (L ^ d * periodicFreqSq L p.2 ^ 2 *
+            (cosL p.1 p.2 (Q t) ^ 2 + sinL p.1 p.2 (Q t) ^ 2))
+        let bFn : Fin (Module.finrank ℝ E) × (Fin d → ℤ) → ℝ := fun p ↦
+          Real.sqrt (L ^ d * (cosL p.1 p.2 (Q' t) ^ 2 + sinL p.1 p.2 (Q' t) ^ 2))
+        have hcs_sq : (∑ p ∈ S, aFn p * bFn p) ^ 2 ≤ (∑ p ∈ S, aFn p ^ 2) * (∑ p ∈ S, bFn p ^ 2) :=
+          Finset.sum_mul_sq_le_sq_mul_sq (s := S) (f := aFn) (g := bFn)
+        have hprod : ∑ p ∈ S, aFn p * bFn p ≤
+            Real.sqrt (∑ p ∈ S, aFn p ^ 2) * Real.sqrt (∑ p ∈ S, bFn p ^ 2) := by
+          rw [← Real.sqrt_mul (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
+            ← Real.sqrt_sq (Finset.sum_nonneg fun p _ ↦
+              mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))]
+          exact Real.sqrt_le_sqrt hcs_sq
+        rw [Finset.sum_product, Finset.sum_product, Finset.sum_product] at hprod
+        refine hprod.trans_eq ?_
+        congr 2
+        · exact Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun k _ ↦
+            Real.sq_sqrt (mul_nonneg (mul_nonneg (pow_nonneg hL.out.le d) (sq_nonneg _))
+              (add_nonneg (sq_nonneg _) (sq_nonneg _)))
+        · exact Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun k _ ↦
+            Real.sq_sqrt (mul_nonneg (pow_nonneg hL.out.le d)
+              (add_nonneg (sq_nonneg _) (sq_nonneg _)))
+      have hlap_le : ∑ r : Fin (Module.finrank ℝ E), ∑ k ∈ box N,
+          L ^ d * periodicFreqSq L k ^ 2 * (cosL r k (Q t) ^ 2 + sinL r k (Q t) ^ 2) ≤
+          ‖(periodicLaplacianVecL d L 0 E u2).toL2‖ ^ 2 := by
+        rw [PeriodicSobolevVec.toL2_apply, norm_sq_lp_eq_sum_lpCoordL]
+        refine Finset.sum_le_sum fun r _ ↦ ?_
+        have hts := hasSum_norm_sq_periodicBoxMeasure hL.out
+          (periodicLaplacianL d L 0 (PeriodicSobolevVec.coord r u2)).val
+        rw [← PeriodicSobolevVec.val_coord, coord_periodicLaplacianVecL, ← hts.tsum_eq]
+        refine (Finset.sum_congr rfl fun k _ ↦ ?_).trans_le
+          (hts.summable.sum_le_tsum (box N) fun k _ ↦
+            mul_nonneg (pow_nonneg hL.out.le d) (by positivity))
+        rw [torusCosCoeff_periodicLaplacianL, torusSinCoeff_periodicLaplacianL, hcosL_eq, hsinL_eq,
+          PeriodicSobolevVec.val_coord]; dsimp only [u2]; ring
+      have hQ'_le : ∑ r : Fin (Module.finrank ℝ E), ∑ k ∈ box N,
+          L ^ d * (cosL r k (Q' t) ^ 2 + sinL r k (Q' t) ^ 2) ≤ ‖Q' t‖ ^ 2 := by
+        rw [norm_sq_lp_eq_sum_lpCoordL]
+        refine Finset.sum_le_sum fun r _ ↦ ?_
+        have hts := hasSum_norm_sq_periodicBoxMeasure hL.out (lpCoordL d L E r (Q' t))
+        rw [← hts.tsum_eq]
+        refine (Finset.sum_congr rfl fun k _ ↦ by rw [hcosL_eq, hsinL_eq]).trans_le
+          (hts.summable.sum_le_tsum (box N) fun k _ ↦
+            mul_nonneg (pow_nonneg hL.out.le d) (by positivity))
+      rw [Real.norm_eq_abs]
+      calc |I_N N t| ≤ _ := hcs
+        _ ≤ Real.sqrt (‖(periodicLaplacianVecL d L 0 E u2).toL2‖ ^ 2) * Real.sqrt (‖Q' t‖ ^ 2) :=
+            mul_le_mul (Real.sqrt_le_sqrt hlap_le) (Real.sqrt_le_sqrt hQ'_le)
+              (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+        _ = ‖(periodicLaplacianVecL d L 0 E u2).toL2‖ * ‖Q' t‖ := by
+            rw [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)]
+        _ ≤ M * ‖Q' t‖ := mul_le_mul_of_nonneg_right hlapM (norm_nonneg _)
+    have hpt_lim : ∀ᵐ t ∂(volume.restrict (Set.Ioc a b)),
+        Tendsto (fun N : ℕ ↦ I_N N t) atTop (𝓝 ⟪Q' t, -lapVal t⟫_ℝ) := by
+      filter_upwards [hH2] with t ⟨h2, _⟩
+      have hlap_eq : lapVal t = (periodicLaplacianVecL d L 0 E ⟨Q t, h2⟩).toL2 := by
+        simp only [lapVal, h2, ↓reduceDIte]
+      rw [hlap_eq, PeriodicSobolevVec.toL2_apply, inner_lp_eq_sum_lpCoordL]
+      refine tendsto_finsetSum Finset.univ fun r _ ↦ ?_
+      have hhs := hasSum_inner_periodicBoxMeasure hL.out (lpCoordL d L E r (Q' t))
+        (lpCoordL d L E r (-(periodicLaplacianVecL d L 0 E ⟨Q t, h2⟩).val))
+      have hhs' : HasSum (fun k : Fin d → ℤ ↦ L ^ d * periodicFreqSq L k *
+          (cosL r k (Q t) * cosL r k (Q' t) + sinL r k (Q t) * sinL r k (Q' t)))
+          ⟪lpCoordL d L E r (Q' t),
+            lpCoordL d L E r (-(periodicLaplacianVecL d L 0 E ⟨Q t, h2⟩).val)⟫_ℝ := by
+        refine hhs.congr_fun fun k ↦ ?_
+        rw [map_neg, torusCosCoeff_neg_periodic hL.out, torusSinCoeff_neg_periodic hL.out,
+          ← PeriodicSobolevVec.val_coord, coord_periodicLaplacianVecL,
+          torusCosCoeff_periodicLaplacianL, torusSinCoeff_periodicLaplacianL,
+          hcosL_eq, hcosL_eq, hsinL_eq, hsinL_eq, PeriodicSobolevVec.val_coord]; ring
+      exact hhs'.comp (tendsto_freqBox_atTop (d := d))
+    exact tendsto_integral_of_dominated_convergence (fun t ↦ M * ‖Q' t‖) hmeas hbound_int
+      hbound_ae hpt_lim
+  exact tendsto_nhds_unique hLHS_lim (hRHS_lim.congr fun N ↦ (htrunc_id N).symm)
+
+end TimeEvolutionEnergy
+
+/-! ### 3. Concrete Nontrivial Monotone and Energy-Identity Witnesses -/
+
+section Witnesses
+
+/-- Concrete nontrivial witnesses on `PeriodicSobolevVec 1 1 2 ℝ` for monotone positivity of `-Δ`
+(positive for identity map `g = u`, negative when `g = -u` for nonconstant `u`) and non-triviality
+of the time-evolution Dirichlet energy identity (`Q(t) = t • u`). -/
+theorem exists_nontrivial_monotone_and_energy_witness :
+    ∃ (u : PeriodicSobolevVec 1 1 2 ℝ),
+      0 < ⟪u.val, -(periodicLaplacianVecL 1 1 0 ℝ u).toL2⟫_ℝ ∧
+      0 ≤ ⟪u.val, -(periodicLaplacianVecL 1 1 0 ℝ u).toL2⟫_ℝ ∧
+      ¬ (0 ≤ ⟪-u.val, -(periodicLaplacianVecL 1 1 0 ℝ u).toL2⟫_ℝ) ∧
+      (1 / 2 : ℝ) *
+        (periodicGradEnergyVec 1 1
+            ⟨(1 : ℝ) • u.val, (u.mem.smul zero_lt_one 1).of_le (by omega)⟩ -
+          periodicGradEnergyVec 1 1
+            ⟨(0 : ℝ) • u.val, (u.mem.smul zero_lt_one 0).of_le (by omega)⟩) =
+        ∫ t in (0 : ℝ)..1, t * ⟪u.val, -(periodicLaplacianVecL 1 1 0 ℝ u).toL2⟫_ℝ := by
+  classical
+  have : Fact ((0 : ℝ) < 1) := ⟨zero_lt_one⟩
+  obtain ⟨sPos, _, _, _, _, _, hsPos_grad, _, _, _, _, _, _⟩ :=
+    PeriodicSobolev.exists_nontrivial_partial_and_constant_witness
+  have hdim : 0 < Module.finrank ℝ ℝ := by simp
+  let r0 : Fin (Module.finrank ℝ ℝ) := ⟨0, hdim⟩
+  let u : PeriodicSobolevVec 1 1 2 ℝ := PeriodicSobolevVec.singleCLM r0 sPos
+  have hu_pos : 0 < ⟪u.val, -(periodicLaplacianVecL 1 1 0 ℝ u).toL2⟫_ℝ := by
+    have hval : u.val = (u.toLower (m₁ := 1) (by omega)).toL2 := by
+      rw [PeriodicSobolevVec.toL2_apply, PeriodicSobolevVec.val_toLower]
+    rw [hval, real_inner_comm,
+      inner_neg_periodicLaplacianVecL_eq_sum_gradInner u (u.toLower (by omega))]
+    have hgrad_self (w : PeriodicSobolev 1 1 1) :
+        periodicGradInner 1 1 w w = periodicGradEnergy 1 1 w := by
+      rw [periodicGradInner_def, periodicGradEnergy_def]
+      exact tsum_congr fun k ↦ by ring
+    have hterm : 0 < periodicGradInner 1 1 ((PeriodicSobolevVec.coord r0 u).toLower (by omega))
+        (PeriodicSobolevVec.coord r0 (u.toLower (m₁ := 1) (by omega))) := by
+      have hc0 : PeriodicSobolevVec.coord r0 u = sPos := by
+        simp [u, PeriodicSobolevVec.coord_singleCLM]
+      rw [PeriodicSobolevVec.coord_toLower, hgrad_self, hc0]
+      exact hsPos_grad
+    exact lt_of_lt_of_le hterm (Finset.single_le_sum (f := fun r ↦
+      periodicGradInner 1 1 ((PeriodicSobolevVec.coord r u).toLower (by omega))
+        (PeriodicSobolevVec.coord r (u.toLower (m₁ := 1) (by omega))))
+      (fun r _ ↦ by
+        rw [PeriodicSobolevVec.coord_toLower, hgrad_self]
+        exact periodicGradEnergy_nonneg _)
+      (Finset.mem_univ r0))
+  have hu_ge : 0 ≤ ⟪u.val, -(periodicLaplacianVecL 1 1 0 ℝ u).toL2⟫_ℝ :=
+    inner_neg_periodicLaplacianVecL_nonneg_of_monotone_comp u u.val Set.univ id
+      (fun a _ b _ ↦ real_inner_self_nonneg) (Eventually.of_forall fun _ ↦ Set.mem_univ _)
+      (Eventually.of_forall fun _ ↦ rfl)
+  have hu_neg : ¬ (0 ≤ ⟪-u.val, -(periodicLaplacianVecL 1 1 0 ℝ u).toL2⟫_ℝ) := by
+    rw [inner_neg_left]; linarith
+  have hQ_id := half_periodicGradEnergyVec_sub_eq_integral (d := 1) (L := 1) (E := ℝ)
+    zero_le_one (fun t ↦ t • u.val) (fun _ ↦ u.val) intervalIntegrable_const
+    (fun t _ ↦ by simp [intervalIntegral.integral_const])
+    (fun t _ ↦ (u.mem.smul zero_lt_one t).of_le (by omega))
+    ‖(periodicLaplacianVecL 1 1 0 ℝ u).toL2‖
+    (by
+      rw [ae_restrict_iff' measurableSet_Ioc]
+      refine Eventually.of_forall fun t ht ↦ ?_
+      refine ⟨u.mem.smul zero_lt_one t, ?_⟩
+      have hut : (⟨t • u.val, u.mem.smul zero_lt_one t⟩ : PeriodicSobolevVec 1 1 2 ℝ) = t • u :=
+        PeriodicSobolevVec.ext rfl
+      rw [hut, map_smul, map_smul, norm_smul, Real.norm_eq_abs]
+      have ht_abs : |t| ≤ 1 := abs_le.2 ⟨by linarith [ht.1], ht.2⟩
+      exact mul_le_of_le_one_left (norm_nonneg _) ht_abs)
+  refine ⟨u, hu_pos, hu_ge, hu_neg, ?_⟩
+  refine hQ_id.trans (intervalIntegral.integral_congr_ae (Eventually.of_forall fun t _ ↦ ?_))
+  have hmem : MemPeriodicSobolevVec 1 1 2 (t • u.val) := u.mem.smul zero_lt_one t
+  have hut : (⟨t • u.val, hmem⟩ : PeriodicSobolevVec 1 1 2 ℝ) = t • u := PeriodicSobolevVec.ext rfl
+  simp only [hmem, ↓reduceDIte, hut, map_smul, ← smul_neg, inner_smul_right]
+
+end Witnesses
+
+end UnitAddTorus

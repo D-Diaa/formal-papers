@@ -1,0 +1,1022 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import PaperLib.Analysis.GradientFlow.SerfatyConvergence.OrtnerSlope
+
+import TauCeti.Analysis.GradientFlow.MaximalSlope.Convergence
+import TauCeti.Topology.Instances.ENNReal
+
+/-!
+# Serfaty's Γ-Convergence Theorem for Hilbert Gradient Flows
+
+This module proves Serfaty's `Γ`-convergence theorem for Hilbert gradient flows together with its
+streamlined corollary for uniformly `λ`-geodesically convex energies, plus a quadratic example
+and an ill-prepared initial-data counterexample on `ℝ`.
+
+## Main declarations
+
+* `GradientFlow.serfaty_gamma_convergence_gradientFlow`: general Serfaty `Γ`-convergence theorem on
+  `[0, T]` with `(S1)` (`f ∈ L¹(0, T)`) and `(S2)` (`C ≥ 0`), proving vanishing energy excess on
+  `[0, T]`, strong subdifferential gradient flow equation and energy identity for `v`, and `L²`
+  convergence of `‖deriv (u n)‖` and `g n`.
+* `GradientFlow.serfaty_gamma_convergence_of_geodesicallyConvex`: streamlined corollary for
+  uniformly `λ`-geodesically convex `E n` `Γ`-converging to `F` with
+  `IsEVISolution lam (E n) (u n)` and well-prepared initial data.
+* `GradientFlow.exists_positive_witness_serfaty_convergence` and
+  `GradientFlow.exists_negative_witness_serfaty_ill_prepared`: quadratic example and ill-prepared
+  initial-data counterexample on `ℝ`.
+-/
+
+public section
+
+noncomputable section
+
+open Filter MeasureTheory Set Topology Real TauCeti
+open scoped ENNReal NNReal RealInnerProductSpace Interval
+
+namespace GradientFlow
+
+section SerfatyTheorem
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+
+/-- **Serfaty's `Γ`-convergence theorem for Hilbert gradient flows.** -/
+theorem serfaty_gamma_convergence_gradientFlow {lam T C : ℝ} (hT : 0 ≤ T) (hC : 0 ≤ C)
+    {E : ℕ → H → EReal} {F : H → EReal} (hF : IsProper F) (hF_lsc : LowerSemicontinuous F)
+    (hF_gc : GeodesicallyConvex lam F) {u : ℕ → ℝ → H} {v : ℝ → H} {g : ℕ → ℝ → ℝ}
+    {f : ℝ → ℝ} (hv_ac : AbsolutelyContinuousOnInterval v 0 T)
+    (hF_dom : ∀ t ∈ Icc 0 T, F (v t) ≠ ⊤)
+    (hE_fin : ∀ n, ∀ t ∈ Icc 0 T, E n (u n t) ≠ ⊤ ∧ E n (u n t) ≠ ⊥)
+    (hliminf : ∀ t ∈ Icc 0 T, F (v t) ≤ liminf (fun n ↦ E n (u n t)) atTop)
+    (hwell : Tendsto (fun n ↦ E n (u n 0)) atTop (𝓝 (F (v 0))))
+    (hEDI : ∀ n, ∀ t ∈ Icc 0 T,
+      (E n (u n t)).toReal +
+        ((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) + (∫ s in 0..t, (g n s) ^ 2)) / 2 ≤
+          (E n (u n 0)).toReal)
+    (hf_nn : ∀ t ∈ Icc 0 T, 0 ≤ f t)
+    (hf_int : IntervalIntegrable f volume 0 T)
+    (hfD_int : IntervalIntegrable (fun s ↦ f s * energyExcessReal E F u v s) volume 0 T)
+    (hCD_int : IntervalIntegrable (fun s ↦ C * energyExcessReal E F u v s) volume 0 T)
+    (hV_fin : ∫⁻ t in Ioc 0 T, metricDerivative v t ^ (2 : ℝ) < ∞)
+    (hS_fin : ∫⁻ t in Ioc 0 T, descendingSlope F (v t) ^ (2 : ℝ) < ∞)
+    (hS1 : ∀ t ∈ Icc 0 T,
+      (∫⁻ s in Ioc 0 t, metricDerivative v s ^ (2 : ℝ)).toReal ≤
+        (liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..t, ‖deriv (u n) s‖ ^ 2)) atTop).toReal +
+          2 * ∫ s in 0..t, f s * energyExcessReal E F u v s)
+    (hS2 : ∀ t ∈ Icc 0 T,
+      (∫⁻ s in Ioc 0 t, descendingSlope F (v s) ^ (2 : ℝ)).toReal ≤
+        (liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..t, (g n s) ^ 2)) atTop).toReal +
+          2 * ∫ s in 0..t, C * energyExcessReal E F u v s) :
+    (∀ t ∈ Icc 0 T, energyExcess E F u v t = 0 ∧
+      Tendsto (fun n ↦ E n (u n t)) atTop (𝓝 (F (v t)))) ∧
+    (∀ᵐ t ∂volume.restrict (Ioo 0 T),
+      HasDerivAt v (-minimalSubgradient lam F (v t)) t ∧
+      HasDerivAt (fun s ↦ (F (v s)).toReal) (-‖minimalSubgradient lam F (v t)‖ ^ 2) t) ∧
+    (IntervalIntegrable (fun t ↦ ‖deriv v t‖ ^ 2) volume 0 T ∧
+      IntervalIntegrable (fun t ↦ ‖minimalSubgradient lam F (v t)‖ ^ 2) volume 0 T ∧
+      ∫ t in 0..T, (‖deriv v t‖ ^ 2 + ‖minimalSubgradient lam F (v t)‖ ^ 2) =
+        2 * ((F (v 0)).toReal - (F (v T)).toReal)) ∧
+    Tendsto (fun n ↦ ∫ t in 0..T, ‖deriv (u n) t‖ ^ 2) atTop
+      (𝓝 (∫ t in 0..T, ‖deriv v t‖ ^ 2)) ∧
+    Tendsto (fun n ↦ ∫ t in 0..T, (g n t) ^ 2) atTop
+      (𝓝 (∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2)) := by
+  set D : ℝ → ℝ := fun t ↦ energyExcessReal E F u v t
+  have hD_nn (t : ℝ) (ht : t ∈ Icc 0 T) : 0 ≤ D t :=
+    energyExcessReal_nonneg_of_le_liminf (hliminf t ht) (hF_dom t ht) (hF.ne_bot _)
+  have h0_toReal : Tendsto (fun n ↦ (E n (u n 0)).toReal) atTop (𝓝 (F (v 0)).toReal) :=
+    (EReal.tendsto_toReal (hF_dom 0 ⟨le_rfl, hT⟩) (hF.ne_bot _)).comp hwell
+  obtain ⟨hF_ac, hderiv_le, hchain⟩ :=
+    chainRule_dissipation_le_of_geodesicallyConvex hF hF_lsc hF_gc hT hv_ac hF_dom hV_fin hS_fin
+  have hInt_nn (t : ℝ) (ht : t ∈ Icc 0 T) (n : ℕ) : 0 ≤ ∫ s in 0..t, ‖deriv (u n) s‖ ^ 2 :=
+    intervalIntegral.integral_nonneg ht.1 fun _ _ ↦ sq_nonneg _
+  have hG_nn (t : ℝ) (ht : t ∈ Icc 0 T) (n : ℕ) : 0 ≤ ∫ s in 0..t, (g n s) ^ 2 :=
+    intervalIntegral.integral_nonneg ht.1 fun _ _ ↦ sq_nonneg _
+  have hExcess_fin (t : ℝ) (ht : t ∈ Icc 0 T) :
+      energyExcess E F u v t ≠ ⊤ ∧ energyExcess E F u v t ≠ ⊥ := by
+    have hnn := energyExcess_nonneg_of_le_liminf (hliminf t ht) (hF_dom t ht) (hF.ne_bot _)
+    refine ⟨?_, ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) hnn⟩
+    have hle_top : ∀ n, E n (u n t) ≤ E n (u n 0) := fun n ↦ by
+      have h1 := hEDI n t ht
+      have h2 := div_nonneg (add_nonneg (hInt_nn t ht n) (hG_nn t ht n)) zero_le_two
+      rw [← EReal.coe_toReal (hE_fin n t ht).1 (hE_fin n t ht).2,
+        ← EReal.coe_toReal (hE_fin n 0 ⟨le_rfl, hT⟩).1 (hE_fin n 0 ⟨le_rfl, hT⟩).2,
+        EReal.coe_le_coe_iff]; linarith
+    have hsup : limsup (fun n ↦ E n (u n t)) atTop ≤ F (v 0) :=
+      (limsup_le_limsup (Eventually.of_forall hle_top)).trans_eq hwell.limsup_eq
+    rw [energyExcess_def, ← EReal.coe_toReal (hF_dom t ht) (hF.ne_bot _), limsup_sub_coe_ereal]
+    exact ne_top_of_le_ne_top (by
+      rw [← EReal.coe_toReal (hF_dom 0 ⟨le_rfl, hT⟩) (hF.ne_bot _), ← EReal.coe_sub]
+      exact EReal.coe_ne_top _) (EReal.sub_le_sub hsup le_rfl)
+  have hsum_bdd (t : ℝ) (ht : t ∈ Icc 0 T) :
+      ∀ᶠ n in atTop, (∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) + (∫ s in 0..t, (g n s) ^ 2) ≤
+        2 * ((F (v 0)).toReal - (F (v t)).toReal + 2) := by
+    have hlo : ∀ᶠ n in atTop, (F (v t)).toReal - 1 < (E n (u n t)).toReal := by
+      have hlt : (((F (v t)).toReal - 1 : ℝ) : EReal) < liminf (fun n ↦ E n (u n t)) atTop :=
+        (EReal.coe_lt_coe_iff.2 (sub_one_lt _)).trans_le <|
+          (EReal.coe_toReal (hF_dom t ht) (hF.ne_bot _)).le.trans (hliminf t ht)
+      filter_upwards [eventually_lt_of_lt_liminf hlt] with n hn
+      rwa [← EReal.coe_toReal (hE_fin n t ht).1 (hE_fin n t ht).2, EReal.coe_lt_coe_iff] at hn
+    filter_upwards [hlo, h0_toReal.eventually (gt_mem_nhds (lt_add_one _))] with n hn_lo hn_hi
+    linarith [hEDI n t ht]
+  have hD_bound (t : ℝ) (ht : t ∈ Icc 0 T) : D t ≤ ∫ s in 0..t, (f s + C) * D s := by
+    set L_v := (liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..t, ‖deriv (u n) s‖ ^ 2)) atTop).toReal
+    set L_g := (liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..t, (g n s) ^ 2)) atTop).toReal
+    set L_tot := (liminf (fun n ↦ ENNReal.ofReal ((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+        (∫ s in 0..t, (g n s) ^ 2))) atTop).toReal
+    have hadd_L : L_v + L_g ≤ L_tot :=
+      toReal_liminf_ofReal_add_le_liminf (hInt_nn t ht) (hG_nn t ht) (hsum_bdd t ht)
+    have htot_ne_top : liminf (fun n ↦ ENNReal.ofReal ((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+        (∫ s in 0..t, (g n s) ^ 2))) atTop ≠ ⊤ :=
+      ne_top_of_le_ne_top ENNReal.ofReal_ne_top <|
+        (liminf_le_liminf ((hsum_bdd t ht).mono fun _ h ↦ ENNReal.ofReal_le_ofReal h)).trans_eq
+          (liminf_const _)
+    have hD_add_L : D t + L_tot / 2 ≤ (F (v 0)).toReal - (F (v t)).toReal := by
+      have hcast : ((L_tot / 2 : ℝ) : EReal) =
+          liminf (fun n ↦ ((((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+            (∫ s in 0..t, (g n s) ^ 2)) / 2 : ℝ) : EReal)) atTop := by
+        have h1 : (ENNReal.ofReal (L_tot / 2) : ℝ≥0∞) =
+            liminf (fun n ↦ ENNReal.ofReal (((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+              (∫ s in 0..t, (g n s) ^ 2)) / 2)) atTop := by
+          have hmono : Monotone fun x : ℝ≥0∞ ↦ x / 2 := fun _ _ h ↦ ENNReal.div_le_div_right h 2
+          have hmap := hmono.map_liminf_of_continuousAt (F := atTop)
+            (fun n ↦ ENNReal.ofReal ((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+              (∫ s in 0..t, (g n s) ^ 2))) (ENNReal.continuous_div_const 2 two_ne_zero).continuousAt
+          rw [ENNReal.ofReal_div_of_pos zero_lt_two, ENNReal.ofReal_ofNat,
+            ENNReal.ofReal_toReal htot_ne_top, hmap]
+          refine liminf_congr (Eventually.of_forall fun n ↦ ?_)
+          change ENNReal.ofReal ((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) + (∫ s in 0..t, (g n s) ^ 2)) /
+            2 = _
+          rw [ENNReal.ofReal_div_of_pos zero_lt_two, ENNReal.ofReal_ofNat]
+        have h2 := EReal.coe_ennreal_strictMono.monotone.map_liminf_of_continuousAt (F := atTop)
+          (fun n ↦ ENNReal.ofReal (((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+            (∫ s in 0..t, (g n s) ^ 2)) / 2)) continuous_coe_ennreal_ereal.continuousAt
+        rw [← h1, EReal.coe_ennreal_ofReal,
+          max_eq_left (div_nonneg ENNReal.toReal_nonneg zero_le_two)] at h2
+        rw [h2]
+        refine liminf_congr (Eventually.of_forall fun n ↦ ?_)
+        change (ENNReal.ofReal (((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+          (∫ s in 0..t, (g n s) ^ 2)) / 2) : EReal) = _
+        rw [EReal.coe_ennreal_ofReal, max_eq_left (div_nonneg
+          (add_nonneg (hInt_nn t ht n) (hG_nn t ht n)) zero_le_two)]
+      have hereal : energyExcess E F u v t + ((L_tot / 2 : ℝ) : EReal) ≤
+          ((F (v 0)).toReal - (F (v t)).toReal : ℝ) := by
+        rw [energyExcess_def, hcast]
+        calc limsup (fun n ↦ E n (u n t) - F (v t)) atTop +
+              liminf (fun n ↦ ((((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+                (∫ s in 0..t, (g n s) ^ 2)) / 2 : ℝ) : EReal)) atTop
+            ≤ limsup (fun n ↦ (E n (u n t) - F (v t)) +
+                ((((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+                  (∫ s in 0..t, (g n s) ^ 2)) / 2 : ℝ) : EReal)) atTop := EReal.le_limsup_add
+          _ ≤ limsup (fun n ↦ E n (u n 0) - F (v t)) atTop :=
+              limsup_le_limsup (Eventually.of_forall fun n ↦ by
+                rw [← EReal.coe_toReal (hE_fin n t ht).1 (hE_fin n t ht).2,
+                  ← EReal.coe_toReal (hE_fin n 0 ⟨le_rfl, hT⟩).1 (hE_fin n 0 ⟨le_rfl, hT⟩).2,
+                  ← EReal.coe_toReal (hF_dom t ht) (hF.ne_bot _), ← EReal.coe_sub, ← EReal.coe_add,
+                  ← EReal.coe_sub, EReal.coe_le_coe_iff]
+                linarith [hEDI n t ht])
+          _ = ((F (v 0)).toReal - (F (v t)).toReal : ℝ) := by
+              conv_lhs => rw [← EReal.coe_toReal (hF_dom t ht) (hF.ne_bot _)]
+              rw [limsup_sub_coe_ereal, hwell.limsup_eq]
+              conv_lhs => rw [← EReal.coe_toReal (hF_dom 0 ⟨le_rfl, hT⟩) (hF.ne_bot _)]
+              rw [← EReal.coe_sub]
+      rw [← coe_energyExcessReal_eq (hExcess_fin t ht).1 (hExcess_fin t ht).2,
+        ← EReal.coe_add, EReal.coe_le_coe_iff] at hereal
+      exact hereal
+    have hch := hchain 0 ⟨le_rfl, hT⟩ t ht ht.1
+    have hS1t := hS1 t ht
+    have hS2t := hS2 t ht
+    have hsub_uIcc : uIcc 0 t ⊆ uIcc 0 T := by
+      rw [uIcc_of_le ht.1, uIcc_of_le hT]; exact Icc_subset_Icc le_rfl ht.2
+    have hsplit_int : ∫ s in 0..t, (f s + C) * D s =
+        (∫ s in 0..t, f s * D s) + ∫ s in 0..t, C * D s := by
+      rw [← intervalIntegral.integral_add
+        (hfD_int.mono_set hsub_uIcc) (hCD_int.mono_set hsub_uIcc)]
+      exact intervalIntegral.integral_congr fun s _ ↦ by ring
+    rw [hsplit_int]; linarith
+  have hk_int : IntervalIntegrable (fun s ↦ f s + C) volume 0 T :=
+    hf_int.add intervalIntegrable_const
+  have hkg_int : IntervalIntegrable (fun s ↦ (f s + C) * D s) volume 0 T :=
+    (hfD_int.add hCD_int).congr fun s _ ↦ by ring
+  have hD_zero : ∀ t ∈ Icc 0 T, D t = 0 :=
+    gronwall_zero_of_le_integral hT hD_nn (fun t ht ↦ add_nonneg (hf_nn t ht) hC) hk_int hkg_int
+      hD_bound
+  have hExcess_zero : ∀ t ∈ Icc 0 T, energyExcess E F u v t = 0 ∧
+      Tendsto (fun n ↦ E n (u n t)) atTop (𝓝 (F (v t))) := fun t ht ↦ by
+    have h0 : energyExcess E F u v t = 0 := by
+      rw [← coe_energyExcessReal_eq (hExcess_fin t ht).1 (hExcess_fin t ht).2,
+        show energyExcessReal E F u v t = 0 from hD_zero t ht, EReal.coe_zero]
+    exact ⟨h0, (energyExcess_eq_zero_iff_tendsto (hliminf t ht) (hF_dom t ht) (hF.ne_bot _)).1 h0⟩
+  have hT_mem : T ∈ Icc 0 T := ⟨hT, le_rfl⟩
+  have hInt_fD_zero : ∫ s in 0..T, f s * energyExcessReal E F u v s = 0 := by
+    have hcongr : ∫ s in 0..T, f s * energyExcessReal E F u v s = ∫ _s in 0..T, (0 : ℝ) :=
+      intervalIntegral.integral_congr fun s hs ↦ by
+        rw [uIcc_of_le hT] at hs; simp [show energyExcessReal E F u v s = 0 from hD_zero s hs]
+    rw [hcongr, intervalIntegral.integral_zero]
+  have hInt_CD_zero : ∫ s in 0..T, C * energyExcessReal E F u v s = 0 := by
+    have hcongr : ∫ s in 0..T, C * energyExcessReal E F u v s = ∫ _s in 0..T, (0 : ℝ) :=
+      intervalIntegral.integral_congr fun s hs ↦ by
+        rw [uIcc_of_le hT] at hs; simp [show energyExcessReal E F u v s = 0 from hD_zero s hs]
+    rw [hcongr, intervalIntegral.integral_zero]
+  set LvT := (liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, ‖deriv (u n) s‖ ^ 2)) atTop).toReal
+  set LgT := (liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, (g n s) ^ 2)) atTop).toReal
+  have hS1T : (∫⁻ s in Ioc 0 T, metricDerivative v s ^ (2 : ℝ)).toReal ≤ LvT := by
+    simpa [LvT, hInt_fD_zero] using hS1 T hT_mem
+  have hS2T : (∫⁻ s in Ioc 0 T, descendingSlope F (v s) ^ (2 : ℝ)).toReal ≤ LgT := by
+    simpa [LgT, hInt_CD_zero] using hS2 T hT_mem
+  have hT_toReal : Tendsto (fun n ↦ (E n (u n T)).toReal) atTop (𝓝 (F (v T)).toReal) :=
+    (EReal.tendsto_toReal (hF_dom T hT_mem) (hF.ne_bot _)).comp (hExcess_zero T hT_mem).2
+  have hlimsup_sum : limsup (fun n ↦ ENNReal.ofReal ((∫ s in 0..T, ‖deriv (u n) s‖ ^ 2) +
+      (∫ s in 0..T, (g n s) ^ 2))) atTop ≤
+      ENNReal.ofReal (2 * ((F (v 0)).toReal - (F (v T)).toReal)) := by
+    have hlim_rhs : Tendsto (fun n ↦ ENNReal.ofReal (2 * ((E n (u n 0)).toReal -
+        (E n (u n T)).toReal))) atTop
+        (𝓝 (ENNReal.ofReal (2 * ((F (v 0)).toReal - (F (v T)).toReal)))) :=
+      (ENNReal.continuous_ofReal.tendsto _).comp ((h0_toReal.sub hT_toReal).const_mul 2)
+    rw [← hlim_rhs.limsup_eq]
+    exact limsup_le_limsup (Eventually.of_forall fun n ↦
+      ENNReal.ofReal_le_ofReal (by linarith [hEDI n T hT_mem]))
+  have hchT := hchain 0 ⟨le_rfl, hT⟩ T hT_mem hT
+  have hFT_le_F0 : 0 ≤ (F (v 0)).toReal - (F (v T)).toReal :=
+    sub_nonneg.2 <| EReal.toReal_le_toReal
+      ((hliminf T hT_mem).trans <| (liminf_le_liminf (Eventually.of_forall fun n ↦ by
+        rw [← EReal.coe_toReal (hE_fin n T hT_mem).1 (hE_fin n T hT_mem).2,
+          ← EReal.coe_toReal (hE_fin n 0 ⟨le_rfl, hT⟩).1 (hE_fin n 0 ⟨le_rfl, hT⟩).2,
+          EReal.coe_le_coe_iff]
+        linarith [hEDI n T hT_mem, hInt_nn T hT_mem n, hG_nn T hT_mem n])).trans_eq hwell.liminf_eq)
+      (hF.ne_bot _) (hF_dom 0 ⟨le_rfl, hT⟩)
+  have hliminf_sum_le : (liminf (fun n ↦ ENNReal.ofReal ((∫ s in 0..T, ‖deriv (u n) s‖ ^ 2) +
+      (∫ s in 0..T, (g n s) ^ 2))) atTop).toReal ≤ 2 * ((F (v 0)).toReal - (F (v T)).toReal) := by
+    have h1 := (liminf_le_limsup (f := atTop) (u := fun n ↦
+      ENNReal.ofReal ((∫ s in 0..T, ‖deriv (u n) s‖ ^ 2) + (∫ s in 0..T, (g n s) ^ 2)))).trans
+      hlimsup_sum
+    have h2 := ENNReal.toReal_mono ENNReal.ofReal_ne_top h1
+    rwa [ENNReal.toReal_ofReal (by linarith)] at h2
+  have hadd_T := toReal_liminf_ofReal_add_le_liminf (hInt_nn T hT_mem) (hG_nn T hT_mem)
+    (hsum_bdd T hT_mem)
+  have hEq_chain : ((∫⁻ r in Ioc 0 T, metricDerivative v r ^ (2 : ℝ)).toReal +
+      (∫⁻ r in Ioc 0 T, descendingSlope F (v r) ^ (2 : ℝ)).toReal) / 2 =
+      (F (v 0)).toReal - (F (v T)).toReal := by linarith
+  have hEq_Lv : (∫⁻ s in Ioc 0 T, metricDerivative v s ^ (2 : ℝ)).toReal = LvT := by linarith
+  have hEq_Lg : (∫⁻ s in Ioc 0 T, descendingSlope F (v s) ^ (2 : ℝ)).toReal = LgT := by linarith
+  have hF_diff_ae : ∀ᵐ t ∂volume.restrict (Ioo 0 T),
+      descendingSlope F (v t) ≠ ⊤ ∧
+      metricDerivative v t = descendingSlope F (v t) ∧
+      HasDerivAt (fun s ↦ (F (v s)).toReal) (-(descendingSlope F (v t)).toReal ^ 2) t := by
+    have hmax_int : IntegrableOn (fun r ↦ max (-deriv (fun z ↦ (F (v z)).toReal) r) 0)
+        (Ioc 0 T) volume := hF_ac.intervalIntegrable_deriv.neg.1.sup integrableOn_zero
+    have hftc : (F (v 0)).toReal - (F (v T)).toReal =
+        ∫ r in Ioc 0 T, -deriv (fun z ↦ (F (v z)).toReal) r := by
+      rw [← intervalIntegral.integral_of_le hT, intervalIntegral.integral_neg,
+        hF_ac.integral_deriv_eq_sub]; ring
+    have hcongr_max : (∫⁻ r in Ioc 0 T,
+        ENNReal.ofReal (max (-deriv (fun z ↦ (F (v z)).toReal) r) 0)) =
+        ∫⁻ r in Ioc 0 T, ENNReal.ofReal (-deriv (fun z ↦ (F (v z)).toReal) r) :=
+      lintegral_congr fun r ↦ by
+        rcases le_total 0 (-deriv (fun z ↦ (F (v z)).toReal) r) with h | h
+        · rw [max_eq_left h]
+        · rw [max_eq_right h, ENNReal.ofReal_zero, ENNReal.ofReal_of_nonpos h]
+    have hge1 : ENNReal.ofReal ((F (v 0)).toReal - (F (v T)).toReal) ≤
+        ∫⁻ r in Ioc 0 T, ENNReal.ofReal (-deriv (fun z ↦ (F (v z)).toReal) r) := by
+      rw [hftc, ← hcongr_max, ← ofReal_integral_eq_lintegral_ofReal hmax_int
+        (Eventually.of_forall fun _ ↦ le_max_right _ _)]
+      exact ENNReal.ofReal_le_ofReal (integral_mono hF_ac.intervalIntegrable_deriv.neg.1 hmax_int
+        fun _ ↦ le_max_left _ _)
+    have hrhs_eq : (∫⁻ r in Ioc 0 T, (metricDerivative v r ^ (2 : ℝ) / 2 +
+          descendingSlope F (v r) ^ (2 : ℝ) / 2)) =
+        ENNReal.ofReal ((F (v 0)).toReal - (F (v T)).toReal) := by
+      have hmeas_m := uIoc_of_le hT ▸ hv_ac.aemeasurable_metricDerivative
+      rw [lintegral_add_left' ((hmeas_m.pow_const 2).div_const 2) _]
+      have h1 : ∫⁻ r in Ioc 0 T, metricDerivative v r ^ (2 : ℝ) / 2 =
+          (∫⁻ r in Ioc 0 T, metricDerivative v r ^ (2 : ℝ)) / 2 := by
+        simp_rw [div_eq_mul_inv]; exact lintegral_mul_const'' _ (hmeas_m.pow_const 2)
+      have h2 : ∫⁻ r in Ioc 0 T, descendingSlope F (v r) ^ (2 : ℝ) / 2 =
+          (∫⁻ r in Ioc 0 T, descendingSlope F (v r) ^ (2 : ℝ)) / 2 := by
+        simp_rw [div_eq_mul_inv]; exact lintegral_mul_const' _ _ (ENNReal.inv_ne_top.2 two_ne_zero)
+      rw [h1, h2, ← ENNReal.add_div, ← ENNReal.ofReal_toReal hV_fin.ne,
+        ← ENNReal.ofReal_toReal hS_fin.ne,
+        ← ENNReal.ofReal_add ENNReal.toReal_nonneg ENNReal.toReal_nonneg,
+        ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_div_of_pos zero_lt_two, hEq_chain]
+    have hY_eq : (∫⁻ r in Ioc 0 T, ENNReal.ofReal (-deriv (fun z ↦ (F (v z)).toReal) r)) =
+        ∫⁻ r in Ioc 0 T, (metricDerivative v r ^ (2 : ℝ) / 2 +
+          descendingSlope F (v r) ^ (2 : ℝ) / 2) :=
+      le_antisymm ((lintegral_mono_ae hderiv_le).trans (lintegral_mono fun r ↦ by
+        simpa only [mul_comm, ENNReal.ofReal_ofNat] using
+          ENNReal.young_inequality (metricDerivative v r) (descendingSlope F (v r))
+            Real.HolderConjugate.two_two)) (hrhs_eq ▸ hge1)
+    have hneg_deriv_nn : ∀ᵐ r ∂volume.restrict (Ioc 0 T),
+        0 ≤ -deriv (fun z ↦ (F (v z)).toReal) r := by
+      have hmax_eq : ∫ r in Ioc 0 T, max (-deriv (fun z ↦ (F (v z)).toReal) r) 0 =
+          ∫ r in Ioc 0 T, -deriv (fun z ↦ (F (v z)).toReal) r := by
+        have hof : ENNReal.ofReal (∫ r in Ioc 0 T, max (-deriv (fun z ↦ (F (v z)).toReal) r) 0) =
+            ENNReal.ofReal ((F (v 0)).toReal - (F (v T)).toReal) := by
+          rw [ofReal_integral_eq_lintegral_ofReal hmax_int
+            (Eventually.of_forall fun _ ↦ le_max_right _ _), hcongr_max, hY_eq, hrhs_eq]
+        rw [← hftc]
+        exact (ENNReal.ofReal_eq_ofReal_iff (integral_nonneg fun _ ↦ le_max_right _ _)
+          hFT_le_F0).1 hof
+      have hae_max := (integral_eq_iff_of_ae_le hF_ac.intervalIntegrable_deriv.neg.1 hmax_int
+        (Eventually.of_forall fun _ ↦ le_max_left _ _)).1 hmax_eq.symm
+      filter_upwards [hae_max] with r hr
+      change -deriv (fun z ↦ (F (v z)).toReal) r =
+        max (-deriv (fun z ↦ (F (v z)).toReal) r) 0 at hr
+      rw [hr]; exact le_max_right _ _
+    have hfin_lhs : ∫⁻ r in Ioc 0 T, ENNReal.ofReal (-deriv (fun z ↦ (F (v z)).toReal) r) ≠ ∞ := by
+      rw [hY_eq, hrhs_eq]; exact ENNReal.ofReal_ne_top
+    have hae_eq_Y : (fun r ↦ ENNReal.ofReal (-deriv (fun z ↦ (F (v z)).toReal) r)) =ᵐ[
+        volume.restrict (Ioc 0 T)] fun r ↦ metricDerivative v r ^ (2 : ℝ) / 2 +
+          descendingSlope F (v r) ^ (2 : ℝ) / 2 := by
+      refine ae_eq_of_ae_le_of_lintegral_le ?_ hfin_lhs ?_ hY_eq.ge
+      · filter_upwards [hderiv_le] with r hr
+        exact hr.trans (by
+          simpa only [mul_comm, ENNReal.ofReal_ofNat] using
+            ENNReal.young_inequality (metricDerivative v r) (descendingSlope F (v r))
+              Real.HolderConjugate.two_two)
+      · exact (((uIoc_of_le hT ▸ hv_ac.aemeasurable_metricDerivative).pow_const 2).div_const 2).add
+          (((aemeasurable_descendingSlope_Ioc hF_lsc hF_gc hT hv_ac hF_dom).pow_const
+            2).div_const 2)
+    rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc]
+    have hfin_m :=
+      ae_lt_top' hv_ac.aemeasurable_metricDerivative hv_ac.lintegral_metricDerivative_lt_top.ne
+    rw [uIoc_of_le hT] at hfin_m
+    have hfin_s := ae_lt_top'
+      ((aemeasurable_descendingSlope_Ioc hF_lsc hF_gc hT hv_ac hF_dom).pow_const (2 : ℝ)) hS_fin.ne
+    filter_upwards [hae_eq_Y, hderiv_le, hneg_deriv_nn, hfin_m, hfin_s,
+      ae_restrict_of_ae hF_ac.ae_differentiableAt, ae_restrict_mem measurableSet_Ioc]
+      with r hrY hrD hrnn hmr hsr hdiff hrI
+    have hsl_top : descendingSlope F (v r) ≠ ⊤ := fun htop ↦ by
+      simp [htop, ENNReal.top_rpow_of_pos zero_lt_two] at hsr
+    have hprod_eq : descendingSlope F (v r) * metricDerivative v r =
+        metricDerivative v r ^ (2 : ℝ) / 2 + descendingSlope F (v r) ^ (2 : ℝ) / 2 := by
+      refine le_antisymm ?_ (hrY ▸ hrD)
+      simpa only [mul_comm, ENNReal.ofReal_ofNat] using
+        ENNReal.young_inequality (metricDerivative v r) (descendingSlope F (v r))
+          Real.HolderConjugate.two_two
+    have hmet_eq_sl : metricDerivative v r = descendingSlope F (v r) := by
+      have hsq_eq : metricDerivative v r ^ (2 : ℝ) = descendingSlope F (v r) ^ (2 : ℝ) := by
+        rcases (ENNReal.young_inequality_eq_iff (metricDerivative v r) (descendingSlope F (v r))
+          Real.HolderConjugate.two_two).1 (by
+            simpa only [mul_comm, ENNReal.ofReal_ofNat] using hprod_eq) with
+          ⟨h', -⟩ | ⟨-, h'⟩ | h'
+        · exact absurd h' hmr.ne
+        · exact absurd h' hsl_top
+        · exact h'
+      have h1 := congrArg (fun x : ℝ≥0∞ ↦ x ^ (2⁻¹ : ℝ)) hsq_eq
+      rwa [← ENNReal.rpow_mul, ← ENNReal.rpow_mul, mul_inv_cancel₀ two_ne_zero, ENNReal.rpow_one,
+        ENNReal.rpow_one] at h1
+    have hderiv_val :
+        deriv (fun z ↦ (F (v z)).toReal) r = -(descendingSlope F (v r)).toReal ^ 2 := by
+      have hrY' : ENNReal.ofReal (-deriv (fun z ↦ (F (v z)).toReal) r) =
+          ENNReal.ofReal ((descendingSlope F (v r)).toReal ^ 2) := by
+        rw [hrY, hmet_eq_sl, ← ENNReal.ofReal_ofNat 2,
+          Real.HolderConjugate.two_two.div_add_div_ennreal]
+        conv_lhs => rw [← ENNReal.ofReal_toReal hsl_top]
+        rw [← Real.rpow_two (descendingSlope F (v r)).toReal,
+          ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg zero_le_two]
+      have h2 := congrArg ENNReal.toReal hrY'
+      rw [ENNReal.toReal_ofReal hrnn, ENNReal.toReal_ofReal (sq_nonneg _)] at h2; linarith
+    exact ⟨hsl_top, hmet_eq_sl,
+      hderiv_val ▸ (hdiff (uIcc_of_le hT ▸ Ioc_subset_Icc_self hrI)).hasDerivAt⟩
+  have hv_subdiff := ae_hasDerivAt_neg_minimalSubgradient_of_metricDerivative_eq hF hF_lsc hF_gc hT
+    hv_ac hF_dom hF_diff_ae
+  have hae_v_eq : ∀ᵐ t ∂volume.restrict (Ioc 0 T),
+      metricDerivative v t ^ (2 : ℝ) = ENNReal.ofReal (‖deriv v t‖ ^ 2) ∧
+      descendingSlope F (v t) ^ (2 : ℝ) = ENNReal.ofReal (‖minimalSubgradient lam F (v t)‖ ^ 2) ∧
+      ‖deriv v t‖ ^ 2 = ‖minimalSubgradient lam F (v t)‖ ^ 2 := by
+    rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm]
+    filter_upwards [hv_subdiff, hF_diff_ae] with t ht1 ht2
+    obtain ⟨hd, -⟩ := ht1
+    obtain ⟨_, hmet_sl, _⟩ := ht2
+    have hdu : deriv v t = -minimalSubgradient lam F (v t) := hd.deriv
+    have hmd : metricDerivative v t ^ (2 : ℝ) = ENNReal.ofReal (‖deriv v t‖ ^ 2) := by
+      rw [hd.metricDerivative_eq, ← hd.deriv, ← ofReal_norm, ← Real.rpow_two ‖deriv v t‖,
+        ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two]
+    exact ⟨hmd, by rw [← hmet_sl, hmd, hdu, norm_neg], by rw [hdu, norm_neg]⟩
+  have hmeas_v : AEMeasurable (fun t ↦ ‖deriv v t‖ ^ 2) (volume.restrict (Ioc 0 T)) :=
+    (((uIoc_of_le hT ▸ hv_ac.aemeasurable_metricDerivative).pow_const (2 : ℝ)).ennreal_toReal).congr
+      (hae_v_eq.mono fun t h ↦ by
+        change (metricDerivative v t ^ (2 : ℝ)).toReal = ‖deriv v t‖ ^ 2
+        rw [h.1, ENNReal.toReal_ofReal (sq_nonneg _)])
+  have hlint_v : ∫⁻ t in Ioc 0 T, ENNReal.ofReal (‖deriv v t‖ ^ 2) =
+      ∫⁻ t in Ioc 0 T, metricDerivative v t ^ (2 : ℝ) :=
+    (lintegral_congr_ae (hae_v_eq.mono fun _ h ↦ h.1)).symm
+  have hlint_s : ∫⁻ t in Ioc 0 T, ENNReal.ofReal (‖minimalSubgradient lam F (v t)‖ ^ 2) =
+      ∫⁻ t in Ioc 0 T, descendingSlope F (v t) ^ (2 : ℝ) :=
+    (lintegral_congr_ae (hae_v_eq.mono fun _ h ↦ h.2.1)).symm
+  have hint_v : IntervalIntegrable (fun t ↦ ‖deriv v t‖ ^ 2) volume 0 T := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT]
+    refine ⟨hmeas_v.aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun _ ↦ sq_nonneg _), hlint_v]
+    exact hV_fin
+  have hint_s : IntervalIntegrable (fun t ↦ ‖minimalSubgradient lam F (v t)‖ ^ 2) volume 0 T :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 <|
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).1 hint_v).congr_fun_ae
+        (hae_v_eq.mono fun _ h ↦ h.2.2)
+  have hval_v : ∫ t in 0..T, ‖deriv v t‖ ^ 2 =
+      (∫⁻ t in Ioc 0 T, metricDerivative v t ^ (2 : ℝ)).toReal := by
+    rw [intervalIntegral.integral_of_le hT,
+      integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun _ ↦ sq_nonneg _)
+        hint_v.1.aestronglyMeasurable, hlint_v]
+  have hval_s : ∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2 =
+      (∫⁻ t in Ioc 0 T, descendingSlope F (v t) ^ (2 : ℝ)).toReal := by
+    rw [intervalIntegral.integral_of_le hT,
+      integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun _ ↦ sq_nonneg _)
+        hint_s.1.aestronglyMeasurable, hlint_s]
+  have hsum_v_eq : ∫ t in 0..T, (‖deriv v t‖ ^ 2 + ‖minimalSubgradient lam F (v t)‖ ^ 2) =
+      2 * ((F (v 0)).toReal - (F (v T)).toReal) := by
+    rw [intervalIntegral.integral_add hint_v hint_s, hval_v, hval_s]; linarith
+  have hV_lim_ne_top : liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, ‖deriv (u n) s‖ ^ 2)) atTop ≠
+      ⊤ := by
+    refine ne_top_of_le_ne_top (b := ENNReal.ofReal (2 * ((F (v 0)).toReal - (F (v T)).toReal + 2)))
+      ENNReal.ofReal_ne_top ?_
+    exact (liminf_le_liminf ((hsum_bdd T hT_mem).mono fun n hn ↦
+      ENNReal.ofReal_le_ofReal (by linarith [hG_nn T hT_mem n]))).trans_eq (liminf_const _)
+  have hG_lim_ne_top : liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, (g n s) ^ 2)) atTop ≠ ⊤ := by
+    refine ne_top_of_le_ne_top (b := ENNReal.ofReal (2 * ((F (v 0)).toReal - (F (v T)).toReal + 2)))
+      ENNReal.ofReal_ne_top ?_
+    exact (liminf_le_liminf ((hsum_bdd T hT_mem).mono fun n hn ↦
+      ENNReal.ofReal_le_ofReal (by linarith [hInt_nn T hT_mem n]))).trans_eq (liminf_const _)
+  have htot_lim : Tendsto (fun n ↦ ENNReal.ofReal ((∫ s in 0..T, ‖deriv (u n) s‖ ^ 2) +
+      (∫ s in 0..T, (g n s) ^ 2))) atTop
+      (𝓝 (ENNReal.ofReal (2 * ((F (v 0)).toReal - (F (v T)).toReal)))) := by
+    refine tendsto_of_le_liminf_of_limsup_le ?_ hlimsup_sum
+    calc ENNReal.ofReal (2 * ((F (v 0)).toReal - (F (v T)).toReal))
+        = ENNReal.ofReal (LvT + LgT) := congrArg ENNReal.ofReal (by linarith)
+      _ = ENNReal.ofReal LvT + ENNReal.ofReal LgT :=
+          ENNReal.ofReal_add ENNReal.toReal_nonneg ENNReal.toReal_nonneg
+      _ = liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, ‖deriv (u n) s‖ ^ 2)) atTop +
+            liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, (g n s) ^ 2)) atTop := by
+          rw [ENNReal.ofReal_toReal hV_lim_ne_top, ENNReal.ofReal_toReal hG_lim_ne_top]
+      _ ≤ liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, ‖deriv (u n) s‖ ^ 2) +
+            ENNReal.ofReal (∫ s in 0..T, (g n s) ^ 2)) atTop := ENNReal.le_liminf_add _ _
+      _ = liminf (fun n ↦ ENNReal.ofReal ((∫ s in 0..T, ‖deriv (u n) s‖ ^ 2) +
+            (∫ s in 0..T, (g n s) ^ 2))) atTop :=
+          liminf_congr (Eventually.of_forall fun n ↦
+            (ENNReal.ofReal_add (hInt_nn T hT_mem n) (hG_nn T hT_mem n)).symm)
+  have htot_real : Tendsto (fun n ↦ (∫ s in 0..T, ‖deriv (u n) s‖ ^ 2) +
+      (∫ s in 0..T, (g n s) ^ 2)) atTop
+      (𝓝 ((∫ t in 0..T, ‖deriv v t‖ ^ 2) + ∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2)) := by
+    have h1 := (ENNReal.tendsto_toReal ENNReal.ofReal_ne_top).comp htot_lim
+    rw [ENNReal.toReal_ofReal (by linarith), show 2 * ((F (v 0)).toReal - (F (v T)).toReal) =
+      (∫ t in 0..T, ‖deriv v t‖ ^ 2) + ∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2 by
+      rw [hval_v, hval_s]; linarith] at h1
+    exact h1.congr fun n ↦ by
+      simp only [Function.comp_apply,
+        ENNReal.toReal_ofReal (add_nonneg (hInt_nn T hT_mem n) (hG_nn T hT_mem n))]
+  have hlim_v_enn : Tendsto (fun n ↦ ENNReal.ofReal (∫ s in 0..T, ‖deriv (u n) s‖ ^ 2)) atTop
+      (𝓝 (ENNReal.ofReal (∫ t in 0..T, ‖deriv v t‖ ^ 2))) := by
+    refine tendsto_of_le_liminf_of_limsup_le
+      (by rw [hval_v, hEq_Lv, ENNReal.ofReal_toReal hV_lim_ne_top]) ?_
+    have hle_real : ∀ ε > 0, ∀ᶠ n in atTop,
+        ∫ s in 0..T, ‖deriv (u n) s‖ ^ 2 ≤ (∫ t in 0..T, ‖deriv v t‖ ^ 2) + ε := fun ε hε ↦ by
+      have h1 := htot_real.eventually (gt_mem_nhds (show
+        (∫ t in 0..T, ‖deriv v t‖ ^ 2) + (∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2) <
+        (∫ t in 0..T, ‖deriv v t‖ ^ 2) + (∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2) +
+          ε / 2 by linarith))
+      have h2 : ∀ᶠ n in atTop, (∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2) - ε / 2 <
+          ∫ s in 0..T, (g n s) ^ 2 := by
+        rcases le_or_gt ((∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2) - ε / 2) 0 with h0 | h0
+        · by_cases hz : (∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2) - ε / 2 = 0
+          · have hlt : (0 : ℝ≥0∞) <
+                liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, (g n s) ^ 2)) atTop := by
+              rw [← ENNReal.ofReal_toReal hG_lim_ne_top]
+              change 0 < ENNReal.ofReal LgT
+              rw [← hEq_Lg, ← hval_s]
+              exact ENNReal.ofReal_pos.2 (by linarith)
+            filter_upwards [eventually_lt_of_lt_liminf hlt] with n hn
+            rw [hz]; exact ENNReal.ofReal_pos.1 hn
+          · exact Eventually.of_forall fun n ↦ (lt_of_le_of_ne h0 hz).trans_le (hG_nn T hT_mem n)
+        · have hlt : ENNReal.ofReal ((∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2) - ε / 2) <
+              liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..T, (g n s) ^ 2)) atTop := by
+            rw [← ENNReal.ofReal_toReal hG_lim_ne_top]
+            change ENNReal.ofReal _ < ENNReal.ofReal LgT
+            rw [← hEq_Lg, ← hval_s]
+            exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (by linarith)
+          filter_upwards [eventually_lt_of_lt_liminf hlt] with n hn
+          exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg h0.le).1 hn
+      filter_upwards [h1, h2] with n hn1 hn2; linarith
+    refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
+    rw [← ENNReal.ofReal_coe_nnreal,
+      ← ENNReal.ofReal_add (intervalIntegral.integral_nonneg hT fun _ _ ↦ sq_nonneg _) ε.coe_nonneg]
+    exact (limsup_le_limsup ((hle_real ε (NNReal.coe_pos.2 hε)).mono fun _ h ↦
+      ENNReal.ofReal_le_ofReal h)).trans_eq (limsup_const _)
+  have hlim_v : Tendsto (fun n ↦ ∫ t in 0..T, ‖deriv (u n) t‖ ^ 2) atTop
+      (𝓝 (∫ t in 0..T, ‖deriv v t‖ ^ 2)) := by
+    have h1 := (ENNReal.tendsto_toReal ENNReal.ofReal_ne_top).comp hlim_v_enn
+    rw [ENNReal.toReal_ofReal (intervalIntegral.integral_nonneg hT fun _ _ ↦ sq_nonneg _)] at h1
+    exact h1.congr fun n ↦ by
+      simp only [Function.comp_apply, ENNReal.toReal_ofReal (hInt_nn T hT_mem n)]
+  have hlim_g : Tendsto (fun n ↦ ∫ t in 0..T, (g n t) ^ 2) atTop
+      (𝓝 (∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2)) := by
+    have h1 := htot_real.sub hlim_v; rw [add_sub_cancel_left] at h1
+    exact h1.congr fun n ↦ by ring
+  exact ⟨hExcess_zero, hv_subdiff, ⟨hint_v, hint_s, hsum_v_eq⟩, hlim_v, hlim_g⟩
+
+/-- **Serfaty's `Γ`-convergence theorem for uniformly `λ`-geodesically convex Hilbert EVI flows.**
+Streamlined corollary of `serfaty_gamma_convergence_gradientFlow` and Ortner's `(S2)` theorem. -/
+theorem serfaty_gamma_convergence_of_geodesicallyConvex {lam T : ℝ} (hT : 0 ≤ T)
+    {E : ℕ → H → EReal} {F : H → EReal} (hE_prop : ∀ n, IsProper (E n))
+    (hE_lsc : ∀ n, LowerSemicontinuous (E n)) (hE_gc : ∀ n, GeodesicallyConvex lam (E n))
+    (hF_prop : IsProper F) (hΓ : TendstoGamma E F) {u : ℕ → ℝ → H} {v : ℝ → H}
+    (hu_evi : ∀ n, IsEVISolution lam (E n) (u n))
+    (hu_ac0 : ∀ n, AbsolutelyContinuousOnInterval (u n) 0 T)
+    (hE0_top : ∀ n, E n (u n 0) ≠ ⊤) (hF0_top : F (v 0) ≠ ⊤)
+    (hlim_u : ∀ t ∈ Icc 0 T, Tendsto (fun n ↦ u n t) atTop (𝓝 (v t)))
+    (hwell : Tendsto (fun n ↦ E n (u n 0)) atTop (𝓝 (F (v 0)))) :
+    (∀ t ∈ Icc 0 T, energyExcess E F u v t = 0 ∧
+      Tendsto (fun n ↦ E n (u n t)) atTop (𝓝 (F (v t)))) ∧
+    (∀ᵐ t ∂volume.restrict (Ioo 0 T),
+      HasDerivAt v (-minimalSubgradient lam F (v t)) t ∧
+      HasDerivAt (fun s ↦ (F (v s)).toReal) (-‖minimalSubgradient lam F (v t)‖ ^ 2) t) ∧
+    (IntervalIntegrable (fun t ↦ ‖deriv v t‖ ^ 2) volume 0 T ∧
+      IntervalIntegrable (fun t ↦ ‖minimalSubgradient lam F (v t)‖ ^ 2) volume 0 T ∧
+      ∫ t in 0..T, (‖deriv v t‖ ^ 2 + ‖minimalSubgradient lam F (v t)‖ ^ 2) =
+        2 * ((F (v 0)).toReal - (F (v T)).toReal)) ∧
+    Tendsto (fun n ↦ ∫ t in 0..T, ‖deriv (u n) t‖ ^ 2) atTop
+      (𝓝 (∫ t in 0..T, ‖deriv v t‖ ^ 2)) ∧
+    Tendsto (fun n ↦ ∫ t in 0..T, ‖minimalSubgradient lam (E n) (u n t)‖ ^ 2) atTop
+      (𝓝 (∫ t in 0..T, ‖minimalSubgradient lam F (v t)‖ ^ 2)) := by
+  have hF_lsc : LowerSemicontinuous F := hΓ.lowerSemicontinuous
+  have hF_gc : GeodesicallyConvex lam F := geodesicallyConvex_of_tendstoGamma hE_gc hF_prop hΓ
+  have hE_fin (n : ℕ) (t : ℝ) (ht : t ∈ Icc 0 T) : E n (u n t) ≠ ⊤ ∧ E n (u n t) ≠ ⊥ :=
+    ⟨ne_top_of_le_ne_top (hE0_top n)
+      (apply_le_apply_zero_of_isEVISolution (hE_lsc n) (hu_evi n) ht.1),
+      (hE_prop n).ne_bot _⟩
+  have hliminf (t : ℝ) (ht : t ∈ Icc 0 T) : F (v t) ≤ liminf (fun n ↦ E n (u n t)) atTop :=
+    hΓ.le_liminf (hlim_u t ht)
+  have hF_dom (t : ℝ) (ht : t ∈ Icc 0 T) : F (v t) ≠ ⊤ :=
+    ne_top_of_le_ne_top hF0_top ((hliminf t ht).trans <|
+      (liminf_le_liminf (Eventually.of_forall fun n ↦
+        apply_le_apply_zero_of_isEVISolution (hE_lsc n) (hu_evi n) ht.1)).trans_eq hwell.liminf_eq)
+  have h_un_ae (n : ℕ) : ∀ᵐ s ∂volume.restrict (Ioc 0 T),
+      metricDerivative (u n) s ^ (2 : ℝ) = ENNReal.ofReal (‖deriv (u n) s‖ ^ 2) ∧
+      descendingSlope (E n) (u n s) ^ (2 : ℝ) =
+        ENNReal.ofReal (‖minimalSubgradient lam (E n) (u n s)‖ ^ 2) ∧
+      ‖deriv (u n) s‖ ^ 2 = ‖minimalSubgradient lam (E n) (u n s)‖ ^ 2 := by
+    rw [ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [ae_hasDerivAt_neg_minimalSubgradient_of_isEVISolution
+      (hE_prop n) (hE_lsc n) (hE_gc n) (hu_evi n)] with s hs hsI
+    obtain ⟨hd, -⟩ := hs hsI.1
+    have hmd : metricDerivative (u n) s ^ (2 : ℝ) = ENNReal.ofReal (‖deriv (u n) s‖ ^ 2) := by
+      rw [hd.metricDerivative_eq, ← hd.deriv, ← ofReal_norm, ← Real.rpow_two ‖deriv (u n) s‖,
+        ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two]
+    have hsl : descendingSlope (E n) (u n s) ^ (2 : ℝ) =
+        ENNReal.ofReal (‖minimalSubgradient lam (E n) (u n s)‖ ^ 2) := by
+      rw [descendingSlope_eq_ofReal_norm_minimalSubgradient (hE_prop n) (hE_lsc n) (hE_gc n)
+          (strongSubdifferential_nonempty_of_isEVISolution (hE_prop n) (hE_lsc n) (hE_gc n)
+            (hu_evi n) hsI.1),
+        ← Real.rpow_two, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two]
+    exact ⟨hmd, hsl, by rw [hd.deriv, norm_neg]⟩
+  have hEDI_enn (n : ℕ) (t : ℝ) (ht : t ∈ Icc 0 T) :
+      curveAction 2 (u n) 0 t ≤ ENNReal.ofReal ((E n (u n 0)).toReal - (E n (u n t)).toReal) ∧
+      (∫⁻ s in Ioc 0 t, descendingSlope (E n) (u n s) ^ (2 : ℝ)) ≤
+        ENNReal.ofReal ((E n (u n 0)).toReal - (E n (u n t)).toReal) := by
+    rcases ht.1.eq_or_lt with rfl | ht_pos
+    · simp [curveAction_self]
+    have hmono : Monotone fun k : ℕ ↦
+        (Ioc (t / ((k : ℝ) + 2)) t).indicator (fun s ↦ metricDerivative (u n) s ^ (2 : ℝ)) := by
+      intro m k hmk s
+      exact Set.indicator_le_indicator_of_subset (Ioc_subset_Ioc_left
+        (div_le_div_of_nonneg_left ht.1 (by positivity)
+          (by exact_mod_cast Nat.add_le_add_right hmk 2))) (fun _ ↦ bot_le) s
+    have hsup : ∀ s ∈ Ioc 0 t,
+        (⨆ k : ℕ, (Ioc (t / ((k : ℝ) + 2)) t).indicator
+          (fun x ↦ metricDerivative (u n) x ^ (2 : ℝ)) s) = metricDerivative (u n) s ^ (2 : ℝ) := by
+      intro s hs
+      refine le_antisymm (iSup_le fun _ ↦ Set.indicator_le_self _ _ s) ?_
+      obtain ⟨k, hk⟩ := exists_nat_gt (t / s)
+      have hlt : t / ((k : ℝ) + 2) < s := (div_lt_iff₀ (by positivity)).2 <| by
+        nlinarith [(div_lt_iff₀ hs.1).1 hk, hs.1]
+      refine le_iSup_of_le k ?_
+      have hmem : s ∈ Ioc (t / ((k : ℝ) + 2)) t := ⟨hlt, hs.2⟩
+      rw [Set.indicator_of_mem hmem]
+    have hmeas_m : AEMeasurable (fun s ↦ metricDerivative (u n) s ^ (2 : ℝ))
+        (volume.restrict (Ioc 0 t)) :=
+      (((uIoc_of_le hT ▸ (hu_ac0 n).aemeasurable_metricDerivative).pow_const 2).mono_measure
+        (Measure.restrict_mono (Ioc_subset_Ioc_right ht.2) le_rfl))
+    have hcurv_le : curveAction 2 (u n) 0 t ≤
+        ENNReal.ofReal ((E n (u n 0)).toReal - (E n (u n t)).toReal) := by
+      rw [curveAction_def, uIoc_of_le ht.1, ← setLIntegral_congr_fun measurableSet_Ioc hsup,
+        lintegral_iSup' (fun k ↦ hmeas_m.indicator measurableSet_Ioc)
+          (ae_of_all _ fun s m k hmk ↦ hmono hmk s)]
+      refine iSup_le fun k ↦ ?_
+      set sk : ℝ := t / ((k : ℝ) + 2)
+      have hsk_pos : 0 < sk := by positivity
+      have hsk_le : sk ≤ t := div_le_self ht.1 (by linarith [k.cast_nonneg (α := ℝ)])
+      rw [lintegral_indicator measurableSet_Ioc,
+        Measure.restrict_restrict_of_subset (Ioc_subset_Ioc_left hsk_pos.le)]
+      have hed := energy_identity_subdifferential_of_isEVISolution (hE_prop n) (hE_lsc n) (hE_gc n)
+        (hu_evi n) hsk_pos hsk_le
+      have hae_k := ae_restrict_of_ae_restrict_of_subset
+        (Ioc_subset_Ioc hsk_pos.le ht.2) (h_un_ae n)
+      rw [lintegral_congr_ae (hae_k.mono fun _ h ↦ h.1),
+        ← ofReal_integral_eq_lintegral_ofReal hed.1.1 (Eventually.of_forall fun _ ↦ sq_nonneg _),
+        ← intervalIntegral.integral_of_le hsk_le]
+      have hcongr : ∫ s in sk..t, ‖minimalSubgradient lam (E n) (u n s)‖ ^ 2 =
+          ∫ s in sk..t, ‖deriv (u n) s‖ ^ 2 := by
+        rw [intervalIntegral.integral_of_le hsk_le, intervalIntegral.integral_of_le hsk_le]
+        exact (integral_congr_ae (hae_k.mono fun _ h ↦ h.2.2)).symm
+      have hsum := hed.2.2.1; rw [intervalIntegral.integral_add hed.1 hed.2.1, hcongr] at hsum
+      have hE_le := EReal.toReal_le_toReal
+        (apply_le_apply_zero_of_isEVISolution (hE_lsc n) (hu_evi n) hsk_pos.le)
+        ((hE_prop n).ne_bot _) (hE0_top n)
+      exact ENNReal.ofReal_le_ofReal (by linarith)
+    have hsl_eq : ∫⁻ s in Ioc 0 t, descendingSlope (E n) (u n s) ^ (2 : ℝ) =
+        curveAction 2 (u n) 0 t := by
+      rw [curveAction_def, uIoc_of_le ht.1]
+      exact lintegral_congr_ae ((ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht.2)
+        (h_un_ae n)).mono fun s ⟨h1, h2, h3⟩ ↦ by
+          change descendingSlope (E n) (u n s) ^ (2 : ℝ) = metricDerivative (u n) s ^ (2 : ℝ)
+          rw [h1, h2, h3])
+    exact ⟨hcurv_le, hsl_eq ▸ hcurv_le⟩
+  have hcurv_eq_int (n : ℕ) (t : ℝ) (ht : t ∈ Icc 0 T) :
+      curveAction 2 (u n) 0 t = ENNReal.ofReal (∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) ∧
+      (∫⁻ s in Ioc 0 t, descendingSlope (E n) (u n s) ^ (2 : ℝ)) =
+        ENNReal.ofReal (∫ s in 0..t, ‖minimalSubgradient lam (E n) (u n s)‖ ^ 2) ∧
+      (E n (u n t)).toReal + ((∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) +
+        (∫ s in 0..t, ‖minimalSubgradient lam (E n) (u n s)‖ ^ 2)) / 2 ≤
+          (E n (u n 0)).toReal := by
+    have hae_t := ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht.2) (h_un_ae n)
+    have hfin_curv := (hEDI_enn n t ht).1.trans_lt ENNReal.ofReal_lt_top
+    have hmeas_v : AEMeasurable (fun s ↦ ‖deriv (u n) s‖ ^ 2) (volume.restrict (Ioc 0 t)) :=
+      ((((uIoc_of_le hT ▸ (hu_ac0 n).aemeasurable_metricDerivative).pow_const (2 : ℝ)).mono_measure
+        (Measure.restrict_mono (Ioc_subset_Ioc_right ht.2) le_rfl)).ennreal_toReal).congr
+        (hae_t.mono fun s h ↦ by
+          change (metricDerivative (u n) s ^ (2 : ℝ)).toReal = ‖deriv (u n) s‖ ^ 2
+          rw [h.1, ENNReal.toReal_ofReal (sq_nonneg _)])
+    have hint_v : IntegrableOn (fun s ↦ ‖deriv (u n) s‖ ^ 2) (Ioc 0 t) volume := by
+      refine ⟨hmeas_v.aestronglyMeasurable, ?_⟩
+      rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun _ ↦ sq_nonneg _),
+        ← lintegral_congr_ae (hae_t.mono fun _ h ↦ h.1), ← uIoc_of_le ht.1, ← curveAction_def]
+      exact hfin_curv
+    have hint_g := hint_v.congr_fun_ae (hae_t.mono fun _ h ↦ h.2.2)
+    have heq1 : curveAction 2 (u n) 0 t = ENNReal.ofReal (∫ s in 0..t, ‖deriv (u n) s‖ ^ 2) := by
+      rw [curveAction_def, uIoc_of_le ht.1, lintegral_congr_ae (hae_t.mono fun _ h ↦ h.1),
+        ← ofReal_integral_eq_lintegral_ofReal hint_v (Eventually.of_forall fun _ ↦ sq_nonneg _),
+        intervalIntegral.integral_of_le ht.1]
+    have heq2 : (∫⁻ s in Ioc 0 t, descendingSlope (E n) (u n s) ^ (2 : ℝ)) =
+        ENNReal.ofReal (∫ s in 0..t, ‖minimalSubgradient lam (E n) (u n s)‖ ^ 2) := by
+      rw [lintegral_congr_ae (hae_t.mono fun _ h ↦ h.2.1),
+        ← ofReal_integral_eq_lintegral_ofReal hint_g (Eventually.of_forall fun _ ↦ sq_nonneg _),
+        intervalIntegral.integral_of_le ht.1]
+    have hnn_sub : 0 ≤ (E n (u n 0)).toReal - (E n (u n t)).toReal :=
+      sub_nonneg.2 (EReal.toReal_le_toReal
+        (apply_le_apply_zero_of_isEVISolution (hE_lsc n) (hu_evi n) ht.1)
+        ((hE_prop n).ne_bot _) (hE0_top n))
+    have h1 := (ENNReal.ofReal_le_ofReal_iff hnn_sub).1 (heq1 ▸ (hEDI_enn n t ht).1)
+    have h2 := (ENNReal.ofReal_le_ofReal_iff hnn_sub).1 (heq2 ▸ (hEDI_enn n t ht).2)
+    exact ⟨heq1, heq2, by linarith⟩
+  have hcurv_lim_le (t : ℝ) (ht : t ∈ Icc 0 T) :
+      liminf (fun n ↦ curveAction 2 (u n) 0 t) atTop ≤
+        ENNReal.ofReal ((F (v 0)).toReal - (F (v t)).toReal) := by
+    have h0_r : Tendsto (fun n ↦ (E n (u n 0)).toReal) atTop (𝓝 (F (v 0)).toReal) :=
+      (EReal.tendsto_toReal hF0_top (hF_prop.ne_bot _)).comp hwell
+    refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
+    have hlo : ∀ᶠ n in atTop, (F (v t)).toReal - ε / 2 < (E n (u n t)).toReal := by
+      have hlt : (((F (v t)).toReal - ε / 2 : ℝ) : EReal) < liminf (fun n ↦ E n (u n t)) atTop :=
+        (EReal.coe_lt_coe_iff.2 (by linarith [NNReal.coe_pos.2 hε])).trans_le <|
+          (EReal.coe_toReal (hF_dom t ht) (hF_prop.ne_bot _)).le.trans (hliminf t ht)
+      filter_upwards [eventually_lt_of_lt_liminf hlt] with n hn
+      rwa [← EReal.coe_toReal (hE_fin n t ht).1 (hE_fin n t ht).2, EReal.coe_lt_coe_iff] at hn
+    have hhi : ∀ᶠ n in atTop, (E n (u n 0)).toReal < (F (v 0)).toReal + ε / 2 :=
+      h0_r.eventually (gt_mem_nhds (by linarith [NNReal.coe_pos.2 hε]))
+    have hle_const : ∀ᶠ n in atTop, curveAction 2 (u n) 0 t ≤
+        ENNReal.ofReal ((F (v 0)).toReal - (F (v t)).toReal + ε) :=
+      (hlo.and hhi).mono fun n ⟨hn1, hn2⟩ ↦
+        (hEDI_enn n t ht).1.trans (ENNReal.ofReal_le_ofReal (by linarith))
+    refine (liminf_le_liminf hle_const).trans_eq ?_
+    rw [liminf_const, ← ENNReal.ofReal_coe_nnreal,
+      ← ENNReal.ofReal_add (sub_nonneg.2 <| EReal.toReal_le_toReal
+        ((hliminf t ht).trans <| (liminf_le_liminf (Eventually.of_forall fun n ↦
+          apply_le_apply_zero_of_isEVISolution (hE_lsc n) (hu_evi n) ht.1)).trans_eq
+          hwell.liminf_eq)
+        (hF_prop.ne_bot _) hF0_top) ε.coe_nonneg]
+  have hT_mem : T ∈ Icc 0 T := ⟨hT, le_rfl⟩
+  have hv_ac : AbsolutelyContinuousOnInterval v 0 T :=
+    absolutelyContinuousOnInterval_of_tendsto_of_liminf_ne_top one_lt_two
+      (Eventually.of_forall hu_ac0) (fun t ht ↦ hlim_u t (uIcc_of_le hT ▸ ht))
+      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hcurv_lim_le T hT_mem))
+  have hS1_enn (t : ℝ) (ht : t ∈ Icc 0 T) :
+      curveAction 2 v 0 t ≤ liminf (fun n ↦ curveAction 2 (u n) 0 t) atTop :=
+    curveAction_le_liminf one_le_two
+      (Eventually.of_forall fun n ↦ (hu_ac0 n).mono
+        (by rw [uIcc_of_le ht.1, uIcc_of_le hT]; exact Icc_subset_Icc le_rfl ht.2))
+      (hv_ac.mono (by rw [uIcc_of_le ht.1, uIcc_of_le hT]; exact Icc_subset_Icc le_rfl ht.2))
+      (fun s hs ↦ hlim_u s ⟨(uIcc_of_le ht.1 ▸ hs).1, (uIcc_of_le ht.1 ▸ hs).2.trans ht.2⟩)
+  have hV_fin : ∫⁻ t in Ioc 0 T, metricDerivative v t ^ (2 : ℝ) < ∞ := by
+    rw [← uIoc_of_le hT, ← curveAction_def]
+    exact ((hS1_enn T hT_mem).trans (hcurv_lim_le T hT_mem)).trans_lt ENNReal.ofReal_lt_top
+  have hS2_enn (t : ℝ) (ht : t ∈ Icc 0 T) :
+      (∫⁻ s in Ioc 0 t, descendingSlope F (v s) ^ (2 : ℝ)) ≤
+        liminf (fun n ↦ ∫⁻ s in Ioc 0 t, descendingSlope (E n) (u n s) ^ (2 : ℝ)) atTop := by
+    have hmeas_n (n : ℕ) : AEMeasurable (fun s ↦ descendingSlope (E n) (u n s) ^ (2 : ℝ))
+        (volume.restrict (Ioc 0 t)) := by
+      have hae_t := ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht.2) (h_un_ae n)
+      exact (((uIoc_of_le hT ▸
+        (hu_ac0 n).aemeasurable_metricDerivative).pow_const (2 : ℝ)).mono_measure
+        (Measure.restrict_mono (Ioc_subset_Ioc_right ht.2) le_rfl)).congr
+          (hae_t.mono fun s ⟨h1, h2, h3⟩ ↦ by
+            change metricDerivative (u n) s ^ (2 : ℝ) = descendingSlope (E n) (u n s) ^ (2 : ℝ)
+            rw [h1, h2, h3])
+    calc ∫⁻ s in Ioc 0 t, descendingSlope F (v s) ^ (2 : ℝ)
+        ≤ ∫⁻ s in Ioc 0 t, liminf (fun n ↦ descendingSlope (E n) (u n s) ^ (2 : ℝ)) atTop := by
+          refine lintegral_mono_ae ?_
+          filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+          have hs_Icc : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.trans ht.2⟩
+          have hort := le_liminf_descendingSlope_of_tendstoGamma_geodesicallyConvex hE_prop hE_lsc
+            hE_gc hF_prop hΓ (hlim_u s hs_Icc) (hF_dom s hs_Icc)
+            (Eventually.of_forall fun n ↦ (hE_fin n s hs_Icc).1)
+          exact (ENNReal.rpow_le_rpow hort zero_le_two).trans_eq <|
+            (ENNReal.monotone_rpow_of_nonneg zero_le_two).map_liminf_of_continuousAt (F := atTop)
+              (fun n ↦ descendingSlope (E n) (u n s)) ENNReal.continuous_rpow_const.continuousAt
+      _ ≤ liminf (fun n ↦ ∫⁻ s in Ioc 0 t, descendingSlope (E n) (u n s) ^ (2 : ℝ)) atTop :=
+          lintegral_liminf_le' hmeas_n
+  have hS_fin : ∫⁻ t in Ioc 0 T, descendingSlope F (v t) ^ (2 : ℝ) < ∞ := by
+    have hlim_s : liminf (fun n ↦ ∫⁻ s in Ioc 0 T,
+        descendingSlope (E n) (u n s) ^ (2 : ℝ)) atTop ≤
+        ENNReal.ofReal ((F (v 0)).toReal - (F (v T)).toReal) := by
+      refine (liminf_le_liminf (Eventually.of_forall fun n ↦ ?_)).trans (hcurv_lim_le T hT_mem)
+      rw [curveAction_def, uIoc_of_le hT]
+      exact (lintegral_congr_ae ((h_un_ae n).mono fun _ ⟨h1, h2, h3⟩ ↦ by rw [h1, h2, h3])).le
+    exact ((hS2_enn T hT_mem).trans hlim_s).trans_lt ENNReal.ofReal_lt_top
+  refine serfaty_gamma_convergence_gradientFlow (C := 0) (f := fun _ ↦ 0)
+    (g := fun n s ↦ ‖minimalSubgradient lam (E n) (u n s)‖) hT le_rfl hF_prop hF_lsc hF_gc hv_ac
+    hF_dom hE_fin hliminf hwell (fun n t ht ↦ (hcurv_eq_int n t ht).2.2) (fun _ _ ↦ le_rfl)
+    intervalIntegrable_const (by simp) (by simp) hV_fin hS_fin
+    (fun t ht ↦ by
+      simp only [zero_mul, intervalIntegral.integral_zero, mul_zero, add_zero]
+      have h1 := hS1_enn t ht; rw [curveAction_def, uIoc_of_le ht.1] at h1
+      have hcongr : liminf (fun n ↦ curveAction 2 (u n) 0 t) atTop =
+          liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..t, ‖deriv (u n) s‖ ^ 2)) atTop :=
+        liminf_congr (Eventually.of_forall fun n ↦ (hcurv_eq_int n t ht).1)
+      rw [hcongr] at h1
+      exact ENNReal.toReal_mono
+        (hcongr ▸ ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hcurv_lim_le t ht)) h1)
+    (fun t ht ↦ by
+      simp only [zero_mul, intervalIntegral.integral_zero, mul_zero, add_zero]
+      have h1 := hS2_enn t ht
+      have hcongr : liminf (fun n ↦ ∫⁻ s in Ioc 0 t,
+          descendingSlope (E n) (u n s) ^ (2 : ℝ)) atTop =
+          liminf (fun n ↦ ENNReal.ofReal (∫ s in 0..t,
+            ‖minimalSubgradient lam (E n) (u n s)‖ ^ 2)) atTop :=
+        liminf_congr (Eventually.of_forall fun n ↦ (hcurv_eq_int n t ht).2.1)
+      rw [hcongr] at h1
+      have hlim_le : liminf (fun n ↦ ∫⁻ s in Ioc 0 t,
+          descendingSlope (E n) (u n s) ^ (2 : ℝ)) atTop ≤
+          ENNReal.ofReal ((F (v 0)).toReal - (F (v t)).toReal) := by
+        refine (liminf_le_liminf (Eventually.of_forall fun n ↦ ?_)).trans (hcurv_lim_le t ht)
+        rw [curveAction_def, uIoc_of_le ht.1]
+        exact (lintegral_congr_ae ((ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht.2)
+          (h_un_ae n)).mono fun _ ⟨h1, h2, h3⟩ ↦ by rw [h1, h2, h3])).le
+      exact ENNReal.toReal_mono
+        (hcongr ▸ ne_top_of_le_ne_top ENNReal.ofReal_ne_top hlim_le) h1)
+
+end SerfatyTheorem
+
+/-! ### Examples on `ℝ` -/
+
+section Witnesses
+
+/-- **Quadratic example on `ℝ`.** The quadratic energies `E n x = (1/2) (1 + 1 / (n + 1)) x²`
+`Γ`-converge to `F x = (1/2) x²` with uniform `1`-geodesic convexity; their `EVI_1` gradient
+flows `u n t = exp (-(1 + 1 / (n + 1)) t)` starting at `1` converge to `v t = exp (-t)` with
+well-prepared initial data, zero asymptotic energy excess on `[0, 1]`, and exact `L²` convergence
+of velocities and subgradients. -/
+theorem exists_positive_witness_serfaty_convergence :
+    ∃ (E : ℕ → ℝ → EReal) (F : ℝ → EReal) (u : ℕ → ℝ → ℝ) (v : ℝ → ℝ),
+      (∀ n, IsProper (E n)) ∧ (∀ n, LowerSemicontinuous (E n)) ∧
+      (∀ n, GeodesicallyConvex 1 (E n)) ∧ IsProper F ∧ TendstoGamma E F ∧
+      (∀ n, IsEVISolution 1 (E n) (u n)) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, Tendsto (fun n ↦ u n t) atTop (𝓝 (v t))) ∧
+      Tendsto (fun n ↦ E n (u n 0)) atTop (𝓝 (F (v 0))) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, energyExcess E F u v t = 0) ∧
+      Tendsto (fun n ↦ ∫ t in (0 : ℝ)..1, ‖deriv (u n) t‖ ^ 2) atTop
+        (𝓝 (∫ t in (0 : ℝ)..1, ‖deriv v t‖ ^ 2)) := by
+  let a : ℕ → ℝ := fun n ↦ 1 + ((n : ℝ) + 1)⁻¹
+  have ha_ge (n : ℕ) : 1 ≤ a n := by
+    dsimp only [a]; linarith [show (0 : ℝ) < ((n : ℝ) + 1)⁻¹ by positivity]
+  have ha_lim : Tendsto a atTop (𝓝 1) := by
+    simpa [a, one_div] using
+      tendsto_const_nhds.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  let E : ℕ → ℝ → EReal := fun n x ↦ ((a n / 2 * x ^ 2 : ℝ) : EReal)
+  let F : ℝ → EReal := fun x ↦ ((1 / 2 * x ^ 2 : ℝ) : EReal)
+  let u : ℕ → ℝ → ℝ := fun n t ↦ Real.exp (-a n * t)
+  let v : ℝ → ℝ := fun t ↦ Real.exp (-t)
+  have hE_prop (n : ℕ) : IsProper (E n) := isProper_coe _
+  have hE_lsc (n : ℕ) : LowerSemicontinuous (E n) :=
+    (continuous_coe_real_ereal.comp
+      (continuous_const.mul (continuous_id.pow 2))).lowerSemicontinuous
+  have hE_gc (n : ℕ) : GeodesicallyConvex 1 (E n) := by
+    rw [geodesicallyConvex_iff_convex_epigraph_sub (fun _ ↦ EReal.coe_ne_bot _)]
+    intro p₁ hp₁ p₂ hp₂ s t hs ht hst
+    simp only [mem_ofPred_eq, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul,
+      ← EReal.coe_sub, EReal.coe_le_coe_iff, Real.norm_eq_abs, sq_abs] at hp₁ hp₂ ⊢
+    have hsq : (s * p₁.1 + t * p₂.1) ^ 2 ≤ s * p₁.1 ^ 2 + t * p₂.1 ^ 2 := by
+      have hid : s * p₁.1 ^ 2 + t * p₂.1 ^ 2 - (s * p₁.1 + t * p₂.1) ^ 2 =
+          s * t * (p₁.1 - p₂.1) ^ 2 := by
+        calc s * p₁.1 ^ 2 + t * p₂.1 ^ 2 - (s * p₁.1 + t * p₂.1) ^ 2
+            = (s + t) * (s * p₁.1 ^ 2 + t * p₂.1 ^ 2) - (s * p₁.1 + t * p₂.1) ^ 2 := by
+              rw [hst, one_mul]
+          _ = s * t * (p₁.1 - p₂.1) ^ 2 := by ring
+      nlinarith [mul_nonneg hs ht, sq_nonneg (p₁.1 - p₂.1)]
+    have h1 := mul_le_mul_of_nonneg_left hsq (show 0 ≤ (a n - 1) / 2 by linarith [ha_ge n])
+    nlinarith [mul_le_mul_of_nonneg_left hp₁ hs, mul_le_mul_of_nonneg_left hp₂ ht]
+  have hF_prop : IsProper F := isProper_coe _
+  have hΓ : TendstoGamma E F := by
+    refine ⟨fun x xs hxs ↦ ?_, fun x ↦ ⟨fun _ ↦ x, tendsto_const_nhds, ?_⟩⟩
+    · exact ((continuous_coe_real_ereal.tendsto _).comp
+        ((ha_lim.div_const 2).mul (hxs.pow 2))).liminf_eq.ge
+    · exact ((continuous_coe_real_ereal.tendsto _).comp
+        ((ha_lim.div_const 2).mul tendsto_const_nhds)).limsup_eq.le
+  have hu_evi (n : ℕ) : IsEVISolution 1 (E n) (u n) := by
+    refine (isEVISolution_iff_isSubdifferentialGradientCurve (hE_prop n) (hE_lsc n)
+      (hE_gc n)).2 ?_
+    rw [isSubdifferentialGradientCurve_iff]
+    refine ⟨(Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn,
+      fun _ _ _ _ ↦ (Real.contDiff_exp.comp
+        (contDiff_const.mul contDiff_id)).contDiffOn.absolutelyContinuousOnInterval,
+      fun _ _ ↦ ⟨EReal.coe_ne_top _, EReal.coe_ne_bot _⟩, Eventually.of_forall fun t _ ↦ ?_⟩
+    refine ⟨-a n * u n t, ?_, ?_⟩
+    · simpa [u, mul_comm] using ((hasDerivAt_id t).const_mul (-a n)).exp
+    · rw [mem_strongSubdifferential_iff]
+      refine ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, fun y ↦ ?_⟩
+      simp only [E, ← EReal.coe_add, EReal.coe_le_coe_iff, RCLike.inner_apply, conj_trivial,
+        Real.norm_eq_abs, sq_abs]
+      nlinarith [ha_ge n, sq_nonneg (y - u n t)]
+  have hlim_u : ∀ t ∈ Icc (0 : ℝ) 1, Tendsto (fun n ↦ u n t) atTop (𝓝 (v t)) := fun t _ ↦ by
+    have h1 : Tendsto (fun n ↦ Real.exp (-a n * t)) atTop (𝓝 (Real.exp (-1 * t))) :=
+      (Real.continuous_exp.tendsto (-1 * t)).comp ((ha_lim.neg).mul_const t)
+    simpa [u, v] using h1
+  have hwell : Tendsto (fun n ↦ E n (u n 0)) atTop (𝓝 (F (v 0))) := by
+    have h1 : Tendsto (fun n ↦ ((a n / 2 * (1 : ℝ) ^ 2 : ℝ) : EReal)) atTop
+        (𝓝 (((1 / 2 * (1 : ℝ) ^ 2 : ℝ) : EReal))) :=
+      (continuous_coe_real_ereal.tendsto _).comp
+        ((ha_lim.div_const 2).mul (tendsto_const_nhds (x := (1 : ℝ) ^ 2)))
+    simpa [E, F, u, v] using h1
+  have hu_ac0 (n : ℕ) : AbsolutelyContinuousOnInterval (u n) 0 1 :=
+    (Real.contDiff_exp.comp
+      (contDiff_const.mul contDiff_id)).contDiffOn.absolutelyContinuousOnInterval
+  obtain ⟨hEx, -, -, hLv, -⟩ := serfaty_gamma_convergence_of_geodesicallyConvex zero_le_one
+    hE_prop hE_lsc hE_gc hF_prop hΓ hu_evi hu_ac0 (fun _ ↦ EReal.coe_ne_top _) (EReal.coe_ne_top _)
+    hlim_u hwell
+  exact ⟨E, F, u, v, hE_prop, hE_lsc, hE_gc, hF_prop, hΓ, hu_evi, hlim_u, hwell,
+    fun t ht ↦ (hEx t ht).1, hLv⟩
+
+/-- **Negative witness on `ℝ` when well-preparedness fails.** For `E n x = (n + 1) x²`, which
+`Γ`-converges to the indicator `F x = if x = 0 then 0 else ⊤`, the `EVI_0` gradient flows
+`u n t = (n + 1)⁻¹/² exp (-2 (n + 1) t)` starting at `(n + 1)⁻¹/² → 0` converge pointwise on
+`[0, 1]` to `v ≡ 0`, yet well-preparedness fails (`E n (u n 0) = 1 ≠ 0 = F (v 0)`),
+`energyExcess E F u v 0 = 1 ≠ 0`, and `∫_0^1 ‖deriv (u n)‖² = 1 - exp (-4 (n + 1)) → 1 ≠ 0`. -/
+theorem exists_negative_witness_serfaty_ill_prepared :
+    ∃ (E : ℕ → ℝ → EReal) (F : ℝ → EReal) (u : ℕ → ℝ → ℝ) (v : ℝ → ℝ),
+      (∀ n, IsProper (E n)) ∧ (∀ n, LowerSemicontinuous (E n)) ∧
+      (∀ n, GeodesicallyConvex 0 (E n)) ∧ IsProper F ∧ TendstoGamma E F ∧
+      (∀ n, IsEVISolution 0 (E n) (u n)) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, Tendsto (fun n ↦ u n t) atTop (𝓝 (v t))) ∧
+      ¬ Tendsto (fun n ↦ E n (u n 0)) atTop (𝓝 (F (v 0))) ∧
+      energyExcess E F u v 0 ≠ 0 ∧
+      ¬ Tendsto (fun n ↦ ∫ t in (0 : ℝ)..1, ‖deriv (u n) t‖ ^ 2) atTop
+          (𝓝 (∫ t in (0 : ℝ)..1, ‖deriv v t‖ ^ 2)) := by
+  let a : ℕ → ℝ := fun n ↦ (n : ℝ) + 1
+  have ha_pos (n : ℕ) : 0 < a n := by dsimp [a]; positivity
+  let E : ℕ → ℝ → EReal := fun n x ↦ ((a n * x ^ 2 : ℝ) : EReal)
+  let F : ℝ → EReal := fun x ↦ if x = 0 then 0 else ⊤
+  let u : ℕ → ℝ → ℝ := fun n t ↦ (Real.sqrt (a n))⁻¹ * Real.exp (-2 * a n * t)
+  let v : ℝ → ℝ := fun _ ↦ 0
+  have hE_prop (n : ℕ) : IsProper (E n) := isProper_coe _
+  have hE_lsc (n : ℕ) : LowerSemicontinuous (E n) :=
+    (continuous_coe_real_ereal.comp
+      (continuous_const.mul (continuous_id.pow 2))).lowerSemicontinuous
+  have hE_gc (n : ℕ) : GeodesicallyConvex 0 (E n) := by
+    rw [geodesicallyConvex_iff_convex_epigraph_sub (fun _ ↦ EReal.coe_ne_bot _)]
+    intro p₁ hp₁ p₂ hp₂ s t hs ht hst
+    simp only [mem_ofPred_eq, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul,
+      zero_div, zero_mul, EReal.coe_zero, sub_zero, EReal.coe_le_coe_iff] at hp₁ hp₂ ⊢
+    have hsq : (s * p₁.1 + t * p₂.1) ^ 2 ≤ s * p₁.1 ^ 2 + t * p₂.1 ^ 2 := by
+      have hid : s * p₁.1 ^ 2 + t * p₂.1 ^ 2 - (s * p₁.1 + t * p₂.1) ^ 2 =
+          s * t * (p₁.1 - p₂.1) ^ 2 := by
+        calc s * p₁.1 ^ 2 + t * p₂.1 ^ 2 - (s * p₁.1 + t * p₂.1) ^ 2
+            = (s + t) * (s * p₁.1 ^ 2 + t * p₂.1 ^ 2) - (s * p₁.1 + t * p₂.1) ^ 2 := by
+              rw [hst, one_mul]
+          _ = s * t * (p₁.1 - p₂.1) ^ 2 := by ring
+      nlinarith [mul_nonneg hs ht, sq_nonneg (p₁.1 - p₂.1)]
+    have h1 := mul_le_mul_of_nonneg_left hsq (ha_pos n).le
+    nlinarith [mul_le_mul_of_nonneg_left hp₁ hs, mul_le_mul_of_nonneg_left hp₂ ht]
+  have hF_prop : IsProper F := by
+    rw [isProper_iff]
+    refine ⟨fun x ↦ by dsimp only [F]; split_ifs <;> simp, ⟨0, by simp [F]⟩⟩
+  have hΓ : TendstoGamma E F := by
+    refine ⟨fun x xs hxs ↦ ?_, fun x ↦ ?_⟩
+    · by_cases hx : x = 0
+      · subst hx; simp only [F, ↓reduceIte]
+        exact (liminf_const (0 : EReal)).symm.trans_le
+          (liminf_le_liminf (Eventually.of_forall fun n ↦ EReal.coe_nonneg.2 (by positivity)))
+      · simp only [F, hx, ↓reduceIte]; rw [top_le_iff]
+        have hx2 : 0 < x ^ 2 := sq_pos_of_ne_zero hx
+        have hev : ∀ᶠ n in atTop, x ^ 2 / 2 < (xs n) ^ 2 :=
+          (hxs.pow 2).eventually (lt_mem_nhds (by linarith))
+        have hdiv : Tendsto (fun n : ℕ ↦ ((a n * (x ^ 2 / 2) : ℝ) : EReal)) atTop (𝓝 ⊤) := by
+          rw [EReal.tendsto_nhds_top_iff_real]
+          intro M
+          obtain ⟨N, hN⟩ := exists_nat_gt (M / (x ^ 2 / 2))
+          filter_upwards [eventually_ge_atTop N] with n hn
+          rw [EReal.coe_lt_coe_iff]
+          have h1 := (div_lt_iff₀ (by positivity : 0 < x ^ 2 / 2)).1 hN
+          have hn' : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+          dsimp only [a]; nlinarith
+        exact le_antisymm le_top <| hdiv.liminf_eq.symm.trans_le <|
+          liminf_le_liminf (hev.mono fun n hn ↦ EReal.coe_le_coe_iff.2
+            (mul_le_mul_of_nonneg_left hn.le (ha_pos n).le))
+    · by_cases hx : x = 0
+      · subst hx; exact ⟨fun _ ↦ 0, tendsto_const_nhds, by simp [E, F]⟩
+      · exact ⟨fun _ ↦ x, tendsto_const_nhds, by simp [F, hx]⟩
+  have hdu_has (n : ℕ) (t : ℝ) : HasDerivAt (u n) (-2 * a n * u n t) t := by
+    have hd : HasDerivAt (fun s : ℝ ↦ (Real.sqrt (a n))⁻¹ * Real.exp (-2 * a n * s))
+        ((Real.sqrt (a n))⁻¹ * (Real.exp (-2 * a n * t) * (-2 * a n))) t := by
+      simpa using (((hasDerivAt_id t).const_mul (-2 * a n)).exp).const_mul (Real.sqrt (a n))⁻¹
+    convert hd using 1; dsimp only [u]; ring
+  have hu_evi (n : ℕ) : IsEVISolution 0 (E n) (u n) := by
+    refine (isEVISolution_iff_isSubdifferentialGradientCurve (hE_prop n) (hE_lsc n)
+      (hE_gc n)).2 ?_
+    rw [isSubdifferentialGradientCurve_iff]
+    refine ⟨(continuous_const.mul (Real.continuous_exp.comp
+        (continuous_const.mul continuous_id))).continuousOn,
+      fun _ _ _ _ ↦ (contDiff_const.mul (Real.contDiff_exp.comp
+        (contDiff_const.mul contDiff_id))).contDiffOn.absolutelyContinuousOnInterval,
+      fun _ _ ↦ ⟨EReal.coe_ne_top _, EReal.coe_ne_bot _⟩, Eventually.of_forall fun t _ ↦ ?_⟩
+    refine ⟨-2 * a n * u n t, hdu_has n t, ?_⟩
+    rw [mem_strongSubdifferential_iff]
+    refine ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, fun y ↦ ?_⟩
+    simp only [E, zero_div, zero_mul, add_zero, ← EReal.coe_add, EReal.coe_le_coe_iff,
+      RCLike.inner_apply, conj_trivial]
+    nlinarith [ha_pos n, sq_nonneg (y - u n t)]
+  have hlim_u : ∀ t ∈ Icc (0 : ℝ) 1, Tendsto (fun n ↦ u n t) atTop (𝓝 (v t)) := fun t ht ↦ by
+    refine squeeze_zero_norm (a := fun n ↦ (Real.sqrt (a n))⁻¹) (fun n ↦ ?_) ?_
+    · rw [Real.norm_of_nonneg (by positivity)]
+      exact (mul_le_mul_of_nonneg_left
+        (Real.exp_le_one_iff.2 (by nlinarith [ha_pos n, ht.1]))
+        (by positivity)).trans_eq (mul_one _)
+    · have h0 : Tendsto (fun n : ℕ ↦ (a n)⁻¹) atTop (𝓝 0) := by
+        simpa [a, one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+      have hsq := (Real.continuous_sqrt.tendsto 0).comp h0
+      rw [Real.sqrt_zero] at hsq
+      exact hsq.congr fun n ↦ by simp [Real.sqrt_inv]
+  have hE0_val (n : ℕ) : E n (u n 0) = (1 : EReal) := by
+    simp only [E, u, mul_zero, Real.exp_zero, mul_one, inv_pow, Real.sq_sqrt (ha_pos n).le,
+      mul_inv_cancel₀ (ha_pos n).ne', EReal.coe_one]
+  have hnot_well : ¬ Tendsto (fun n ↦ E n (u n 0)) atTop (𝓝 (F (v 0))) := by
+    intro h; simp_rw [hE0_val] at h
+    have heq := tendsto_nhds_unique h tendsto_const_nhds; simp [F, v] at heq
+  have hEx_ne : energyExcess E F u v 0 ≠ 0 := by rw [energyExcess_def]; simp [hE0_val, F, v]
+  have hderiv_int (n : ℕ) : ∫ t in (0 : ℝ)..1, ‖deriv (u n) t‖ ^ 2 =
+      1 - Real.exp (-4 * a n) := by
+    have hsq (t : ℝ) : ‖deriv (u n) t‖ ^ 2 = 4 * a n * Real.exp (-4 * a n * t) := by
+      rw [(hdu_has n t).deriv, Real.norm_eq_abs, sq_abs]
+      dsimp only [u]
+      have hne : a n ≠ 0 := (ha_pos n).ne'
+      have h1 : (-2 * a n * ((Real.sqrt (a n))⁻¹ * Real.exp (-2 * a n * t))) ^ 2 =
+          4 * (a n) ^ 2 * ((Real.sqrt (a n)) ^ 2)⁻¹ * (Real.exp (-2 * a n * t)) ^ 2 := by
+        rw [← inv_pow]; ring
+      rw [h1, Real.sq_sqrt (ha_pos n).le, ← Real.exp_nat_mul,
+        show ((2 : ℕ) : ℝ) * (-2 * a n * t) = -4 * a n * t by push_cast; ring]
+      field_simp
+    simp_rw [hsq]
+    have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun t ↦ -Real.exp (-4 * a n * t)) (f' := fun t ↦ 4 * a n * Real.exp (-4 * a n * t))
+      (a := 0) (b := 1)
+      (fun t _ ↦ by
+        have hd : HasDerivAt (fun s : ℝ ↦ -Real.exp (-4 * a n * s))
+            (-(Real.exp (-4 * a n * t) * (-4 * a n))) t :=
+          (show HasDerivAt (fun s : ℝ ↦ Real.exp (-4 * a n * s))
+            (Real.exp (-4 * a n * t) * (-4 * a n)) t by
+              simpa using ((hasDerivAt_id t).const_mul (-4 * a n)).exp).neg
+        convert hd using 1; ring)
+      ((continuous_const.mul (Real.continuous_exp.comp
+        (continuous_const.mul continuous_id))).intervalIntegrable 0 1)
+    rw [hFTC]; simp [mul_zero, Real.exp_zero, mul_one]; ring
+  have hnot_L2 : ¬ Tendsto (fun n ↦ ∫ t in (0 : ℝ)..1, ‖deriv (u n) t‖ ^ 2) atTop
+      (𝓝 (∫ t in (0 : ℝ)..1, ‖deriv v t‖ ^ 2)) := by
+    simp_rw [hderiv_int]
+    have hv_zero : ∫ t in (0 : ℝ)..1, ‖deriv v t‖ ^ 2 = 0 := by simp [v]
+    rw [hv_zero]
+    have hlim1 : Tendsto (fun n ↦ 1 - Real.exp (-4 * a n)) atTop (𝓝 1) := by
+      have hdiv : Tendsto (fun n : ℕ ↦ -4 * a n) atTop atBot := by
+        rw [tendsto_atBot]; intro M
+        obtain ⟨N, hN⟩ := exists_nat_gt (-M / 4)
+        filter_upwards [eventually_ge_atTop N] with n hn
+        have hn' : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+        dsimp only [a]; linarith
+      simpa using tendsto_const_nhds.sub (Real.tendsto_exp_atBot.comp hdiv)
+    intro h0; have heq := tendsto_nhds_unique h0 hlim1; norm_num at heq
+  exact ⟨E, F, u, v, hE_prop, hE_lsc, hE_gc, hF_prop, hΓ, hu_evi, hlim_u, hnot_well, hEx_ne,
+    hnot_L2⟩
+
+end Witnesses
+
+end GradientFlow
+
+end
+
+end

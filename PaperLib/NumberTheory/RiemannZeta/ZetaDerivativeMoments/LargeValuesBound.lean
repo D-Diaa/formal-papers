@@ -1,0 +1,971 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import PaperLib.NumberTheory.ZetaDerivativeMoments.KirilaBlocks
+
+import PaperLib.NumberTheory.EulerProduct.HarmonicInterval
+import PaperLib.NumberTheory.ZetaDerivativeMoments.AnalyticBounds
+import PaperLib.NumberTheory.ZetaDerivativeMoments.GonekLandauPillar
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Data.Fintype.Perm
+
+/-!
+# Large-Values Zero-Count Bound and Prime Dirichlet Polynomial Power Expansion
+
+This module establishes the Stirling-type factorial bound, prime Dirichlet polynomial power
+expansion, conditional univariate zero mean-value bound (from `gonek_kirila_landau_zero_exp_sum`),
+and Kirila's initial-block large-values zero-count estimate.
+
+## Main declarations
+
+* `PaperLib.ZetaDerivativeMoments.zeroCount_le_three_mul_log`: explicit upper bound
+  `zeroCount T ≤ 3 * T * log T` for `10 ≤ T`.
+* `PaperLib.ZetaDerivativeMoments.factorial_le_exp_mul_pow`: Stirling-type upper bound
+  `n! ≤ e * n * (n / e)^n`.
+* `PaperLib.ZetaDerivativeMoments.exists_prime_dirichlet_pow_expansion`: `r`-th power expansion
+  of a prime Dirichlet polynomial with `L^2` coefficient bound `r! * (∑ a_p^2)^r`.
+* `PaperLib.ZetaDerivativeMoments.exists_sum_zetaZeros_norm_dirichletPoly_sq_le`:
+  conditional univariate discrete Dirichlet polynomial mean-value bound
+  over `T < Im ρ ≤ 2 * T`.
+* `PaperLib.ZetaDerivativeMoments.kirila_large_values_zero_count_bound_proof`:
+  Kirila's initial-block large-values zero-count bound.
+
+*:
+  `\label{sec:zdm-lvb}`,
+  `\label{lem:zdm-lvb-pow-expansion}` (`exists_prime_dirichlet_pow_expansion`),
+  `\label{lem:zdm-lvb-mean-value}` (`exists_sum_zetaZeros_norm_dirichletPoly_sq_le`),
+  `\label{thm:zdm-lvb-large-values}` (`kirila_large_values_zero_count_bound_proof`).
+* S. Kirila (2020), *An upper bound for discrete moments of the derivative of the Riemann
+  zeta-function*, *Mathematika* 66(2), 475–497, Lemma 5.5.
+-/
+
+public section
+
+open Asymptotics Complex Filter Finset MeasureTheory Real
+open RiemannZeta.DerivativeMoments
+open scoped ArithmeticFunction ComplexConjugate Interval Topology
+
+namespace PaperLib.ZetaDerivativeMoments
+
+/-- Explicit upper bound `zeroCount T ≤ 3 * T * Real.log T` for `10 ≤ T`. -/
+theorem zeroCount_le_three_mul_log {T : ℝ} (hT : 10 ≤ T) :
+    RiemannZeta.PairCorrelation.zeroCount T ≤ 3 * T * Real.log T := by
+  have hexp2 : Real.exp 2 < 10 := by
+    rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+    nlinarith [Real.exp_one_lt_d9, Real.exp_pos 1]
+  have hlog_gt2 : 2 < Real.log T := by
+    simpa [Real.log_exp] using Real.log_lt_log (Real.exp_pos 2) (hexp2.trans_le hT)
+  have habs := (abs_le.mp (RiemannZeta.PairCorrelation.abs_zeroCount_sub_main_le hT)).2
+  have h2pie : 1 ≤ 2 * Real.pi * Real.exp 1 := by
+    nlinarith [Real.pi_gt_d2, Real.exp_one_gt_two]
+  have hlog_div : Real.log (T / (2 * Real.pi * Real.exp 1)) ≤ Real.log T :=
+    Real.log_le_log (by positivity) (div_le_self (by linarith) h2pie)
+  have hmain : (T / (2 * Real.pi)) * Real.log (T / (2 * Real.pi * Real.exp 1)) ≤
+      T * Real.log T := by
+    have h1 : (T / (2 * Real.pi)) * Real.log (T / (2 * Real.pi * Real.exp 1)) ≤
+        (T / (2 * Real.pi)) * Real.log T :=
+      mul_le_mul_of_nonneg_left hlog_div (by positivity)
+    have h2 : (T / (2 * Real.pi)) * Real.log T ≤ T * Real.log T :=
+      mul_le_mul_of_nonneg_right (div_le_self (by linarith) (by linarith [Real.pi_gt_d2]))
+        (by linarith)
+    exact h1.trans h2
+  have hrem : 4 * Real.log T + 22 ≤ 2 * T * Real.log T := by
+    have h15 : 4 * Real.log T + 22 ≤ 15 * Real.log T := by linarith
+    have h2T : 15 * Real.log T ≤ (2 * T) * Real.log T :=
+      mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+    linarith
+  linarith
+
+
+/-- Stirling-type upper bound `n! ≤ e * n * (n / e) ^ n` for `1 ≤ n`. -/
+theorem factorial_le_exp_mul_pow {n : ℕ} (hn : 1 ≤ n) :
+    (n.factorial : ℝ) ≤ Real.exp 1 * (n : ℝ) * ((n : ℝ) / Real.exp 1) ^ n := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  induction m with
+  | zero =>
+    simp only [zero_add, Nat.factorial_one, Nat.cast_one, pow_one, mul_one]
+    rw [mul_div_cancel₀ _ (Real.exp_pos 1).ne']
+  | succ k ih =>
+    have ihk := ih (by omega : 1 ≤ k + 1)
+    set x : ℝ := ((k + 1 : ℕ) : ℝ)
+    have hx_pos : 0 < x := by positivity
+    have hx1_pos : 0 < x + 1 := by positivity
+    have hexp_step : Real.exp 1 ≤ ((x + 1) / x) ^ (k + 2) := by
+      have h1 : x / (x + 1) ≤ Real.exp (-1 / (x + 1)) := by
+        have h := Real.add_one_le_exp (-1 / (x + 1))
+        have heq : -1 / (x + 1) + 1 = x / (x + 1) := by field_simp [hx1_pos.ne']; ring
+        linarith
+      have h2 : Real.exp (1 / (x + 1)) ≤ (x + 1) / x := by
+        rw [neg_div, Real.exp_neg] at h1
+        rw [le_div_iff₀ hx_pos]
+        have hmul := mul_le_mul_of_nonneg_left h1 (Real.exp_nonneg (1 / (x + 1)))
+        rw [mul_inv_cancel₀ (Real.exp_pos _).ne'] at hmul
+        have hmul2 := mul_le_mul_of_nonneg_right hmul hx1_pos.le
+        have heq : Real.exp (1 / (x + 1)) * (x / (x + 1)) * (x + 1) =
+            Real.exp (1 / (x + 1)) * x := by field_simp [hx1_pos.ne']
+        linarith
+      have hpow := pow_le_pow_left₀ (Real.exp_nonneg _) h2 (k + 2)
+      rwa [← Real.exp_nat_mul, show ((k + 2 : ℕ) : ℝ) * (1 / (x + 1)) = 1 by
+        have hx_eq : ((k + 2 : ℕ) : ℝ) = x + 1 := by dsimp only [x]; push_cast; ring
+        rw [hx_eq, mul_one_div_cancel hx1_pos.ne'] ] at hpow
+    have hstep_pow : x * (x / Real.exp 1) ^ (k + 1) ≤
+        ((x + 1) / Real.exp 1) ^ (k + 2) := by
+      rw [div_pow, div_pow, ← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]
+      have hmul := mul_le_mul_of_nonneg_right hexp_step (pow_nonneg hx_pos.le (k + 2))
+      have hcancel : ((x + 1) / x) ^ (k + 2) * x ^ (k + 2) = (x + 1) ^ (k + 2) := by
+        rw [← mul_pow, div_mul_cancel₀ _ hx_pos.ne']
+      rw [hcancel] at hmul
+      calc
+        x * x ^ (k + 1) * (Real.exp 1) ^ (k + 2)
+          = (Real.exp 1 * x ^ (k + 2)) * (Real.exp 1) ^ (k + 1) := by
+              rw [pow_succ, pow_succ]; ring
+        _ ≤ (x + 1) ^ (k + 2) * (Real.exp 1) ^ (k + 1) :=
+              mul_le_mul_of_nonneg_right hmul (by positivity)
+    have hcast_succ : ((k + 1 + 1 : ℕ) : ℝ) = x + 1 := by dsimp only [x]; push_cast; ring
+    rw [Nat.factorial_succ, Nat.cast_mul, hcast_succ]
+    calc
+      (x + 1) * ((k + 1).factorial : ℝ)
+        ≤ (x + 1) * (Real.exp 1 * x * (x / Real.exp 1) ^ (k + 1)) :=
+            mul_le_mul_of_nonneg_left ihk hx1_pos.le
+      _ = Real.exp 1 * (x + 1) * (x * (x / Real.exp 1) ^ (k + 1)) := by ring
+      _ ≤ Real.exp 1 * (x + 1) * ((x + 1) / Real.exp 1) ^ (k + 2) :=
+            mul_le_mul_of_nonneg_left hstep_pow (by positivity)
+
+private lemma exists_perm_of_prod_prime_eq {r : ℕ} {q₁ q₂ : Fin r → ℕ}
+    (hq₁ : ∀ i, (q₁ i).Prime) (hq₂ : ∀ i, (q₂ i).Prime)
+    (hprod : ∏ i, q₁ i = ∏ i, q₂ i) :
+    ∃ σ : Equiv.Perm (Fin r), q₁ = q₂ ∘ σ := by
+  induction r with
+  | zero => exact ⟨1, funext fun i ↦ Fin.elim0 i⟩
+  | succ m ih =>
+    have hdvd_prod : q₁ 0 ∣ ∏ i : Fin (m + 1), q₂ i :=
+      hprod ▸ Finset.dvd_prod_of_mem q₁ (Finset.mem_univ 0)
+    obtain ⟨j, _, hj_dvd⟩ := (hq₁ 0).prime.exists_mem_finset_dvd hdvd_prod
+    have hqj_eq : q₁ 0 = q₂ j :=
+      ((Nat.dvd_prime (hq₂ j)).mp hj_dvd).resolve_left (hq₁ 0).ne_one
+    let τ : Equiv.Perm (Fin (m + 1)) := Equiv.swap 0 j
+    let q₂' : Fin (m + 1) → ℕ := q₂ ∘ τ
+    have hq₂'_zero : q₂' 0 = q₁ 0 := by simp [q₂', τ, hqj_eq]
+    have hq₂'_prime : ∀ i, (q₂' i).Prime := fun i ↦ hq₂ (τ i)
+    have hprod' : ∏ i, q₁ i = ∏ i, q₂' i := hprod.trans (Equiv.prod_comp τ q₂).symm
+    rw [Fin.prod_univ_succ, Fin.prod_univ_succ, hq₂'_zero] at hprod'
+    have hprod_tail : (∏ i : Fin m, q₁ i.succ) = ∏ i : Fin m, q₂' i.succ :=
+      mul_left_cancel₀ (hq₁ 0).ne_zero hprod'
+    obtain ⟨σ', hσ'⟩ := ih (fun i ↦ hq₁ i.succ) (fun i ↦ hq₂'_prime i.succ) hprod_tail
+    let σ₀ : Equiv.Perm (Fin (m + 1)) :=
+      { toFun := Fin.cases 0 (fun i ↦ (σ' i).succ)
+        invFun := Fin.cases 0 (fun i ↦ (σ'.symm i).succ)
+        left_inv := fun i ↦ Fin.cases rfl (fun k ↦ by simp) i
+        right_inv := fun i ↦ Fin.cases rfl (fun k ↦ by simp) i }
+    refine ⟨τ * σ₀, funext fun i ↦ Fin.cases ?_ (fun k ↦ ?_) i⟩
+    · change q₁ 0 = q₂' (σ₀ 0)
+      simp [σ₀, hq₂'_zero]
+    · simpa [σ₀, q₂'] using congr_fun hσ' k
+
+private lemma prod_natCast_cpow_eq {r : ℕ} (q : Fin r → ℕ) (z : ℂ) :
+    (∏ i : Fin r, ((q i : ℂ) ^ z)) = ((∏ i : Fin r, q i : ℕ) : ℂ) ^ z := by
+  induction r with
+  | zero => simp
+  | succ m ih =>
+    rw [Fin.prod_univ_succ, Fin.prod_univ_succ, ih (fun i ↦ q i.succ), Nat.cast_mul,
+      ← Complex.ofReal_natCast (q 0), ← Complex.ofReal_natCast (∏ i : Fin m, q i.succ),
+      ← Complex.mul_cpow_ofReal_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _) z]
+
+/-- `r`-th power expansion of a prime Dirichlet polynomial with `L^2` coefficient bound
+`r! * (∑ a_p^2)^r`. -/
+theorem exists_prime_dirichlet_pow_expansion {P : Finset ℕ} {B r : ℕ}
+    (hP_prime : ∀ p ∈ P, p.Prime) (hP_le : ∀ p ∈ P, p ≤ B)
+    {a : ℕ → ℝ} (ha_nn : ∀ p ∈ P, 0 ≤ a p) :
+    ∃ c : ℕ → ℝ,
+      (∀ n ∈ Finset.Icc 1 (B ^ r), 0 ≤ c n) ∧
+      (∀ t : ℝ, (∑ p ∈ P, ((a p : ℝ) : ℂ) * (p : ℂ) ^ (-(t : ℂ) * Complex.I)) ^ r =
+        ∑ n ∈ Finset.Icc 1 (B ^ r), ((c n : ℝ) : ℂ) * (n : ℂ) ^ (-(t : ℂ) * Complex.I)) ∧
+      (∑ n ∈ Finset.Icc 1 (B ^ r), (c n) ^ 2 ≤
+        (r.factorial : ℝ) * (∑ p ∈ P, (a p) ^ 2) ^ r) := by
+  let F : Finset (Fin r → ℕ) := Fintype.piFinset fun _ : Fin r ↦ P
+  let c : ℕ → ℝ := fun n ↦ ∑ q ∈ F.filter (fun q ↦ ∏ i, q i = n), ∏ i, a (q i)
+  have hmaps : ∀ q ∈ F, (∏ i, q i) ∈ Finset.Icc 1 (B ^ r) := fun q hq ↦ by
+    have hqP : ∀ i, q i ∈ P := Fintype.mem_piFinset.mp hq
+    have hlo : 1 ≤ ∏ i, q i :=
+      Finset.one_le_prod fun i _ ↦ (hP_prime _ (hqP i)).one_le
+    have hhi : ∏ i, q i ≤ B ^ r :=
+      (Finset.prod_le_prod fun i _ ↦ hP_le _ (hqP i)).trans_eq (by simp)
+    exact Finset.mem_Icc.mpr ⟨hlo, hhi⟩
+  refine ⟨c, ?_, ?_, ?_⟩
+  · intro n _
+    exact Finset.sum_nonneg fun q hq ↦
+      Finset.prod_nonneg fun i _ ↦
+        ha_nn _ (Fintype.mem_piFinset.mp (Finset.mem_filter.mp hq).1 i)
+  · intro t
+    rw [Finset.sum_pow' P (fun p ↦ ((a p : ℝ) : ℂ) * (p : ℂ) ^ (-(t : ℂ) * Complex.I)) r]
+    change (∑ q ∈ F, ∏ i : Fin r, (((a (q i) : ℝ) : ℂ) * (q i : ℂ) ^ (-(t : ℂ) * Complex.I))) = _
+    rw [← Finset.sum_fiberwise_of_maps_to hmaps]
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
+    dsimp only [c]
+    rw [Complex.ofReal_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun q hq ↦ ?_
+    rw [Finset.prod_mul_distrib, Complex.ofReal_prod, prod_natCast_cpow_eq,
+      (Finset.mem_filter.mp hq).2]
+  · have hcard_le : ∀ n : ℕ, (F.filter (fun q ↦ ∏ i, q i = n)).card ≤ r.factorial := fun n ↦ by
+      set Fn := F.filter (fun q ↦ ∏ i, q i = n)
+      by_cases hne : Fn.Nonempty
+      · obtain ⟨q₀, hq₀⟩ := hne
+        obtain ⟨hq₀F, hq₀_prod⟩ := Finset.mem_filter.mp hq₀
+        have hq₀_prime : ∀ i, (q₀ i).Prime :=
+          fun i ↦ hP_prime _ (Fintype.mem_piFinset.mp hq₀F i)
+        have hsub : Fn ⊆ Finset.univ.image (fun σ : Equiv.Perm (Fin r) ↦ q₀ ∘ σ) :=
+          fun q hq ↦ by
+            obtain ⟨hqF, hq_prod⟩ := Finset.mem_filter.mp hq
+            have hq_prime : ∀ i, (q i).Prime :=
+              fun i ↦ hP_prime _ (Fintype.mem_piFinset.mp hqF i)
+            obtain ⟨σ, hσ⟩ := exists_perm_of_prod_prime_eq hq_prime hq₀_prime
+              (hq_prod.trans hq₀_prod.symm)
+            exact Finset.mem_image.mpr ⟨σ, Finset.mem_univ σ, hσ.symm⟩
+        calc
+          Fn.card ≤ (Finset.univ.image (fun σ : Equiv.Perm (Fin r) ↦ q₀ ∘ σ)).card :=
+            Finset.card_le_card hsub
+          _ ≤ (Finset.univ : Finset (Equiv.Perm (Fin r))).card := Finset.card_image_le
+          _ = r.factorial := by rw [Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
+      · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty]
+        exact Nat.zero_le _
+    have hterm_sq : ∀ n ∈ Finset.Icc 1 (B ^ r),
+        (c n) ^ 2 ≤ (r.factorial : ℝ) *
+          ∑ q ∈ F.filter (fun q ↦ ∏ i, q i = n), ∏ i, (a (q i)) ^ 2 := fun n _ ↦ by
+      set Fn := F.filter (fun q ↦ ∏ i, q i = n)
+      have hcs : (∑ q ∈ Fn, ∏ i, a (q i)) ^ 2 ≤
+          (Fn.card : ℝ) * ∑ q ∈ Fn, (∏ i, a (q i)) ^ 2 := sq_sum_le_card_mul_sum_sq
+      have hsq_prod : (∑ q ∈ Fn, (∏ i, a (q i)) ^ 2) = ∑ q ∈ Fn, ∏ i, (a (q i)) ^ 2 :=
+        Finset.sum_congr rfl fun q _ ↦ (Finset.prod_pow _ 2 _).symm
+      rw [hsq_prod] at hcs
+      exact hcs.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hcard_le n))
+        (Finset.sum_nonneg fun q _ ↦ Finset.prod_nonneg fun i _ ↦ sq_nonneg _))
+    calc
+      ∑ n ∈ Finset.Icc 1 (B ^ r), (c n) ^ 2
+        ≤ ∑ n ∈ Finset.Icc 1 (B ^ r), (r.factorial : ℝ) *
+            ∑ q ∈ F.filter (fun q ↦ ∏ i, q i = n), ∏ i, (a (q i)) ^ 2 :=
+              Finset.sum_le_sum hterm_sq
+      _ = (r.factorial : ℝ) * ∑ n ∈ Finset.Icc 1 (B ^ r),
+            ∑ q ∈ F.filter (fun q ↦ ∏ i, q i = n), ∏ i, (a (q i)) ^ 2 :=
+              (Finset.mul_sum _ _ _).symm
+      _ = (r.factorial : ℝ) * ∑ q ∈ F, ∏ i, (a (q i)) ^ 2 := by
+            rw [Finset.sum_fiberwise_of_maps_to hmaps]
+      _ = (r.factorial : ℝ) * (∑ p ∈ P, (a p) ^ 2) ^ r := by
+            rw [← Finset.sum_pow' P (fun p ↦ (a p) ^ 2) r]
+
+private lemma natCast_cpow_mul_star_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (t : ℝ) :
+    (b : ℂ) ^ (-(t : ℂ) * Complex.I) * star ((a : ℂ) ^ (-(t : ℂ) * Complex.I)) =
+      ((a : ℂ) / (b : ℂ)) ^ (Complex.I * (t : ℂ)) := by
+  have ha_pos : (0 : ℝ) < a := Nat.cast_pos.mpr ha
+  have hb_pos : (0 : ℝ) < b := Nat.cast_pos.mpr hb
+  have hx : (0 : ℝ) < (a : ℝ) / (b : ℝ) := div_pos ha_pos hb_pos
+  have hb_eq : (b : ℂ) ^ (-(t : ℂ) * Complex.I) =
+      Complex.exp (((-(t * Real.log b)) : ℝ) * Complex.I) := by
+    rw [Complex.cpow_def_of_ne_zero (Nat.cast_ne_zero.mpr (by omega)),
+      ← Complex.ofReal_natCast, ← Complex.ofReal_log hb_pos.le]
+    congr 1; push_cast; ring
+  have ha_eq : (a : ℂ) ^ (-(t : ℂ) * Complex.I) =
+      Complex.exp (((-(t * Real.log a)) : ℝ) * Complex.I) := by
+    rw [Complex.cpow_def_of_ne_zero (Nat.cast_ne_zero.mpr (by omega)),
+      ← Complex.ofReal_natCast, ← Complex.ofReal_log ha_pos.le]
+    congr 1; push_cast; ring
+  have hdiv_eq : ((a : ℂ) / (b : ℂ)) ^ (Complex.I * (t : ℂ)) =
+      Complex.exp (((Real.log ((a : ℝ) / (b : ℝ)) * t) : ℝ) * Complex.I) := by
+    rw [← Complex.ofReal_natCast a, ← Complex.ofReal_natCast b, ← Complex.ofReal_div,
+      Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hx.ne'),
+      ← Complex.ofReal_log hx.le]
+    congr 1; push_cast; ring
+  rw [hb_eq, ha_eq, Complex.star_def, ← Complex.exp_conj, ← Complex.exp_add, hdiv_eq,
+    Real.log_div ha_pos.ne' hb_pos.ne']
+  congr 1
+  simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]
+  push_cast; ring
+
+/-- Conditional univariate discrete Dirichlet polynomial mean-value bound over
+`T < Im ρ ≤ 2 * T`. -/
+theorem exists_sum_zetaZeros_norm_dirichletPoly_sq_le (hRH : RiemannHypothesis) :
+    ∃ C_MV > 0, ∀ {T : ℝ}, 10 ≤ T → ∀ {U : ℕ}, 1 ≤ U →
+      (U : ℝ) ^ 2 * Real.log T ≤ T → ∀ {c : ℕ → ℝ}, (∀ n ∈ Finset.Icc 1 U, 0 ≤ c n) →
+        ∑ ρ ∈ RiemannZeta.PairCorrelation.zetaZerosIoc (2 * T) \
+            RiemannZeta.PairCorrelation.zetaZerosIoc T,
+          (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) *
+            ‖∑ n ∈ Finset.Icc 1 U,
+              ((c n : ℝ) : ℂ) * (n : ℂ) ^ (-(ρ.im : ℂ) * Complex.I)‖ ^ 2 ≤
+          C_MV * T * Real.log T * ∑ n ∈ Finset.Icc 1 U, (c n) ^ 2 := by
+  obtain ⟨C_GL, hC_GL, hGL⟩ := gonek_kirila_landau_zero_exp_sum hRH
+  refine ⟨12 + C_GL, by positivity, fun {T} hT {U} _hU hUT {c} hc ↦ ?_⟩
+  set Z := RiemannZeta.PairCorrelation.zetaZerosIoc (2 * T) \
+    RiemannZeta.PairCorrelation.zetaZerosIoc T
+  have hlogT_pos : 0 < Real.log T := Real.log_pos (by linarith)
+  have hzc_diff_le : RiemannZeta.PairCorrelation.zeroCount (2 * T) -
+      RiemannZeta.PairCorrelation.zeroCount T ≤ 12 * T * Real.log T := by
+    have h2T_ge10 : 10 ≤ 2 * T := by linarith
+    have hzc2T := zeroCount_le_three_mul_log h2T_ge10
+    have hzcT_nn := RiemannZeta.PairCorrelation.zeroCount_nonneg T
+    have hlog2T : Real.log (2 * T) ≤ 2 * Real.log T :=
+      (Real.log_le_log (by positivity) (by nlinarith : 2 * T ≤ T ^ 2)).trans_eq
+        (by rw [Real.log_pow]; norm_num)
+    have hmul : 3 * (2 * T) * Real.log (2 * T) ≤ 12 * T * Real.log T :=
+      (mul_le_mul_of_nonneg_left hlog2T (by positivity)).trans_eq (by ring)
+    linarith
+  have hpt_expand : ∀ t : ℝ,
+      ‖∑ n ∈ Finset.Icc 1 U, ((c n : ℝ) : ℂ) * (n : ℂ) ^ (-(t : ℂ) * Complex.I)‖ ^ 2 =
+        ∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+          c b * c a * (((a : ℂ) / (b : ℂ)) ^ (Complex.I * (t : ℂ))).re := fun t ↦ by
+    set D : ℂ := ∑ n ∈ Finset.Icc 1 U, ((c n : ℝ) : ℂ) * (n : ℂ) ^ (-(t : ℂ) * Complex.I)
+    have hnorm_re : ‖D‖ ^ 2 = (D * star D).re := by
+      have h1 : ((‖D‖ ^ 2 : ℝ) : ℂ) = D * star D := by
+        rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
+      exact (Complex.ofReal_re (‖D‖ ^ 2)).symm.trans (congrArg Complex.re h1)
+    rw [hnorm_re]
+    dsimp only [D]
+    rw [star_sum, Finset.sum_mul, Complex.re_sum]
+    refine Finset.sum_congr rfl fun b hb ↦ ?_
+    rw [Finset.mul_sum, Complex.re_sum]
+    refine Finset.sum_congr rfl fun a ha ↦ ?_
+    have hb1 : 1 ≤ b := (Finset.mem_Icc.mp hb).1
+    have ha1 : 1 ≤ a := (Finset.mem_Icc.mp ha).1
+    rw [star_mul', Complex.star_def, Complex.conj_ofReal]
+    have hmul_eq : (((c b : ℝ) : ℂ) * (b : ℂ) ^ (-(t : ℂ) * Complex.I)) *
+          (((c a : ℝ) : ℂ) * (starRingEnd ℂ) ((a : ℂ) ^ (-(t : ℂ) * Complex.I))) =
+        ((c b * c a : ℝ) : ℂ) *
+          ((b : ℂ) ^ (-(t : ℂ) * Complex.I) * star ((a : ℂ) ^ (-(t : ℂ) * Complex.I))) := by
+      rw [Complex.star_def]; push_cast; ring
+    rw [hmul_eq, natCast_cpow_mul_star_eq ha1 hb1 t, Complex.re_ofReal_mul]
+  have hswap :
+      (∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) *
+          ‖∑ n ∈ Finset.Icc 1 U, ((c n : ℝ) : ℂ) * (n : ℂ) ^ (-(ρ.im : ℂ) * Complex.I)‖ ^ 2) =
+        ∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+          c b * c a * (∑ ρ ∈ Z,
+            (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+              ((a : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)).re := by
+    simp_rw [hpt_expand, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ ↦ ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [Complex.re_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun ρ _ ↦ ?_
+    have hre : ((RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+        ((a : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)).re =
+        (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) *
+          (((a : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)).re := by
+      rw [← Complex.ofReal_natCast, Complex.re_ofReal_mul]
+    rw [hre]; ring
+  have hexp_re_le : ∀ a ∈ Finset.Icc 1 U, ∀ b ∈ Finset.Icc 1 U,
+      (∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+          ((a : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)).re ≤
+        (if a = b then 12 * T * Real.log T else 0) +
+          C_GL * (U : ℝ) * (Real.log T) ^ 2 := fun a ha b hb ↦ by
+    obtain ⟨ha1, haU⟩ := Finset.mem_Icc.mp ha
+    obtain ⟨hb1, hbU⟩ := Finset.mem_Icc.mp hb
+    have hbd := hGL (by linarith : 2 ≤ T) ha1 hb1
+    by_cases hab : a = b
+    · simp only [hab, ↓reduceIte] at hbd ⊢
+      have heq0 : (∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+            ((b : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)) -
+          ((RiemannZeta.PairCorrelation.zeroCount (2 * T) -
+            RiemannZeta.PairCorrelation.zeroCount T : ℝ) : ℂ) = 0 :=
+        norm_le_zero_iff.mp hbd
+      have hre_eq : (∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+          ((b : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)).re =
+          RiemannZeta.PairCorrelation.zeroCount (2 * T) -
+            RiemannZeta.PairCorrelation.zeroCount T := by
+        rw [sub_eq_zero.mp heq0, Complex.ofReal_re]
+      rw [hre_eq]
+      linarith [show 0 ≤ C_GL * (U : ℝ) * (Real.log T) ^ 2 by positivity]
+    · simp only [hab, ↓reduceIte, zero_add] at hbd ⊢
+      set m_ab : ℝ := if b < a then
+          -(T / (2 * Real.pi)) *
+            (vonMangoldtReal ((a : ℝ) / (b : ℝ)) / Real.sqrt ((a : ℝ) / (b : ℝ)))
+        else
+          -(T / (2 * Real.pi)) *
+            (vonMangoldtReal ((b : ℝ) / (a : ℝ)) / Real.sqrt ((b : ℝ) / (a : ℝ)))
+      have hm_le0 : m_ab ≤ 0 := by
+        dsimp only [m_ab]
+        split_ifs <;> exact mul_nonpos_of_nonpos_of_nonneg
+          (neg_nonpos.mpr (by positivity))
+          (div_nonneg (vonMangoldtReal_nonneg _) (Real.sqrt_nonneg _))
+      have hbd' : ‖(∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+          ((a : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)) - ((m_ab : ℝ) : ℂ)‖ ≤
+          C_GL * Real.sqrt ((a : ℝ) * b) * (Real.log T) ^ 2 := by
+        simpa only [m_ab, apply_ite Complex.ofReal] using hbd
+      have hre_diff : (∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+          ((a : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)).re - m_ab ≤
+          C_GL * Real.sqrt ((a : ℝ) * b) * (Real.log T) ^ 2 := by
+        have h1 := Complex.re_le_norm
+          ((∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+            ((a : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)) - ((m_ab : ℝ) : ℂ))
+        simpa using h1.trans hbd'
+      have hsqrt_le : Real.sqrt ((a : ℝ) * b) ≤ (U : ℝ) := by
+        rw [← Real.sqrt_sq (Nat.cast_nonneg U)]
+        refine Real.sqrt_le_sqrt ?_
+        have haU' : (a : ℝ) ≤ U := Nat.cast_le.mpr haU
+        have hbU' : (b : ℝ) ≤ U := Nat.cast_le.mpr hbU
+        exact (mul_le_mul haU' hbU' (Nat.cast_nonneg b) (Nat.cast_nonneg U)).trans_eq (sq _).symm
+      have hmul_le : C_GL * Real.sqrt ((a : ℝ) * b) * (Real.log T) ^ 2 ≤
+          C_GL * (U : ℝ) * (Real.log T) ^ 2 := by gcongr
+      linarith
+  rw [hswap]
+  have hstep1 :
+      (∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+          c b * c a * (∑ ρ ∈ Z,
+            (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℂ) *
+              ((a : ℂ) / (b : ℂ)) ^ (Complex.I * ρ.im)).re) ≤
+        ∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+          c b * c a * ((if a = b then 12 * T * Real.log T else 0) +
+            C_GL * (U : ℝ) * (Real.log T) ^ 2) :=
+    Finset.sum_le_sum fun b hb ↦ Finset.sum_le_sum fun a ha ↦
+      mul_le_mul_of_nonneg_left (hexp_re_le a ha b hb) (mul_nonneg (hc b hb) (hc a ha))
+  have hdiag_eval :
+      (∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+          c b * c a * (if a = b then 12 * T * Real.log T else 0)) =
+        12 * T * Real.log T * ∑ n ∈ Finset.Icc 1 U, (c n) ^ 2 := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun b hb ↦ ?_
+    have hinner : (∑ a ∈ Finset.Icc 1 U,
+        c b * c a * (if a = b then 12 * T * Real.log T else 0)) =
+        ∑ a ∈ Finset.Icc 1 U, if a = b then 12 * T * Real.log T * (c b) ^ 2 else 0 :=
+      Finset.sum_congr rfl fun a _ ↦ by split_ifs with h <;> [subst h; skip] <;> ring
+    rw [hinner, Finset.sum_ite_eq', ite_eq_left hb]
+  have hoff_eval :
+      (∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+          c b * c a * (C_GL * (U : ℝ) * (Real.log T) ^ 2)) =
+        C_GL * (U : ℝ) * (Real.log T) ^ 2 * (∑ n ∈ Finset.Icc 1 U, c n) ^ 2 := by
+    have h1 : ∀ b ∈ Finset.Icc 1 U,
+        (∑ a ∈ Finset.Icc 1 U, c b * c a * (C_GL * (U : ℝ) * (Real.log T) ^ 2)) =
+          c b * (C_GL * (U : ℝ) * (Real.log T) ^ 2) * ∑ a ∈ Finset.Icc 1 U, c a := fun b _ ↦ by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun a _ ↦ by ring
+    rw [Finset.sum_congr rfl h1, ← Finset.sum_mul]
+    have h2 : (∑ b ∈ Finset.Icc 1 U, c b * (C_GL * (U : ℝ) * (Real.log T) ^ 2)) =
+        (C_GL * (U : ℝ) * (Real.log T) ^ 2) * ∑ b ∈ Finset.Icc 1 U, c b := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun b _ ↦ by ring
+    rw [h2]; ring
+  have hcs_c : (∑ n ∈ Finset.Icc 1 U, c n) ^ 2 ≤ (U : ℝ) * ∑ n ∈ Finset.Icc 1 U, (c n) ^ 2 := by
+    have h := sq_sum_le_card_mul_sum_sq (s := Finset.Icc 1 U) (f := c)
+    simpa [Nat.card_Icc] using h
+  have hoff_le : C_GL * (U : ℝ) * (Real.log T) ^ 2 * (∑ n ∈ Finset.Icc 1 U, c n) ^ 2 ≤
+      C_GL * T * Real.log T * ∑ n ∈ Finset.Icc 1 U, (c n) ^ 2 := by
+    calc
+      C_GL * (U : ℝ) * (Real.log T) ^ 2 * (∑ n ∈ Finset.Icc 1 U, c n) ^ 2
+        ≤ C_GL * (U : ℝ) * (Real.log T) ^ 2 * ((U : ℝ) * ∑ n ∈ Finset.Icc 1 U, (c n) ^ 2) :=
+            mul_le_mul_of_nonneg_left hcs_c (by positivity)
+      _ = C_GL * ((U : ℝ) ^ 2 * Real.log T) * Real.log T * ∑ n ∈ Finset.Icc 1 U, (c n) ^ 2 := by
+            ring
+      _ ≤ C_GL * T * Real.log T * ∑ n ∈ Finset.Icc 1 U, (c n) ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hUT hC_GL.le) hlogT_pos.le)
+              (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+  have hsplit_sum :
+      (∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+          c b * c a * ((if a = b then 12 * T * Real.log T else 0) +
+            C_GL * (U : ℝ) * (Real.log T) ^ 2)) =
+        (∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+            c b * c a * (if a = b then 12 * T * Real.log T else 0)) +
+          ∑ b ∈ Finset.Icc 1 U, ∑ a ∈ Finset.Icc 1 U,
+            c b * c a * (C_GL * (U : ℝ) * (Real.log T) ^ 2) := by
+    simp_rw [mul_add, Finset.sum_add_distrib]
+  linarith
+
+private lemma kirilaJ_le_two_mul_log_log_sq {M : ℕ} (hM : 1 ≤ M) {T : ℝ}
+    (hT : Real.exp (Real.exp (10 ^ ((M : ℝ) / 2))) ≤ T)
+    (hu1 : 1 ≤ Real.log (Real.log T)) :
+    (kirilaJ M T : ℝ) ≤ 2 * (Real.log (Real.log T)) ^ 2 := by
+  have hj2 : 2 ≤ kirilaJ M T := two_le_kirilaJ hT
+  have halpha_bd : kirilaAlpha (kirilaJ M T) T ≤ 2 := by
+    have h1 := kirilaAlpha_le_twenty_mul hT le_rfl
+    have h10 : (10 : ℝ) ^ (-(M : ℤ)) ≤ 1 / 10 := by
+      rw [zpow_neg, zpow_natCast, one_div]
+      exact inv_anti₀ (by norm_num) (le_trans (by norm_num) (pow_le_pow_right₀ (by norm_num) hM))
+    linarith
+  rw [kirilaAlpha_of_pos (by omega) T, div_le_iff₀ (by positivity)] at halpha_bd
+  have hpow20 : ∀ k : ℕ, 1 ≤ k → ((k + 1 : ℕ) : ℝ) ≤ (20 : ℝ) ^ k := fun k hk ↦ by
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    induction d with
+    | zero => norm_num
+    | succ d ih =>
+      have ihd := ih (by omega : 1 ≤ d + 1)
+      rw [pow_succ']
+      push_cast at ihd ⊢
+      linarith
+  have hk_eq : kirilaJ M T - 1 + 1 = kirilaJ M T := by omega
+  have hcast_le := hpow20 (kirilaJ M T - 1) (by omega)
+  rw [hk_eq] at hcast_le
+  exact hcast_le.trans halpha_bd
+
+private lemma kirila_block_one_prime_and_sq_bounds {T Y : ℝ} {m : ℕ} (hm : 1 ≤ m)
+    (hT_u0 : Real.exp (Real.exp
+      (max 600 (4 * |EulerProduct.meisselMertensConstant| + 100))) ≤ T)
+    (hY : Y ≤ Real.log T) :
+    let u := Real.log (Real.log T)
+    let B := ⌊T ^ kirilaAlpha 1 T⌋₊
+    let P₁ := (Finset.Ioc 1 B).filter Nat.Prime
+    10 ≤ T ∧ 600 ≤ u ∧ 1 ≤ B ∧
+      (∀ p ∈ P₁, 0 ≤ kirilaWeight Y m T p / Real.sqrt p) ∧
+      (∑ p ∈ P₁, (kirilaWeight Y m T p / Real.sqrt p) ^ 2 ≤ (5 / 4 : ℝ) * u) ∧
+      (∀ t : ℝ, kirilaAlpha 1 T ^ (-(3 / 4 : ℝ)) < |kirilaDirichletSum Y 1 m T t| →
+        (1 / 2 : ℝ) * u ^ (3 / 2 : ℝ) <
+          ‖∑ p ∈ P₁, ((kirilaWeight Y m T p / Real.sqrt p : ℝ) : ℂ) *
+            (p : ℂ) ^ (-(t : ℂ) * Complex.I)‖) := by
+  intro u B P₁
+  set u₀ : ℝ := max 600 (4 * |EulerProduct.meisselMertensConstant| + 100)
+  have hu₀_ge600 : 600 ≤ u₀ := le_max_left _ _
+  have hu₀_b : 4 * |EulerProduct.meisselMertensConstant| + 100 ≤ u₀ := le_max_right _ _
+  have hlogT_ge_exp : Real.exp u₀ ≤ Real.log T := by
+    simpa [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hT_u0
+  have hlogT_pos : 0 < Real.log T := lt_of_lt_of_le (Real.exp_pos _) hlogT_ge_exp
+  have hu_ge_u₀ : u₀ ≤ u := by
+    simpa [u, Real.log_exp] using Real.log_le_log (Real.exp_pos _) hlogT_ge_exp
+  have hu_ge600 : 600 ≤ u := hu₀_ge600.trans hu_ge_u₀
+  have hu_pos : 0 < u := by linarith
+  have hb_le : |EulerProduct.meisselMertensConstant| + 16 ≤ u / 4 := by linarith
+  have hlogT_ge600 : 600 ≤ Real.log T := by
+    linarith [Real.add_one_le_exp u₀]
+  have hT_ge10 : 10 ≤ T := by
+    have he3 : (10 : ℝ) < Real.exp 3 := by
+      rw [show (3 : ℝ) = 1 + 1 + 1 by norm_num, Real.exp_add, Real.exp_add]
+      nlinarith [Real.exp_one_gt_d9]
+    have hexp_le : Real.exp 3 ≤ Real.exp (Real.exp u₀) :=
+      Real.exp_le_exp.mpr (by linarith [Real.add_one_le_exp u₀])
+    linarith
+  have hT_exp1 : Real.exp 1 < T := by linarith [Real.exp_one_lt_d9]
+  have hT1 : 1 < T := by linarith
+  have halpha1 : kirilaAlpha 1 T = 1 / u ^ 2 := by
+    rw [kirilaAlpha_of_pos le_rfl T, Nat.sub_self, pow_zero]
+  set z : ℝ := T ^ kirilaAlpha 1 T
+  have hz_log : Real.log z = Real.log T / u ^ 2 := by
+    dsimp only [z]; rw [Real.log_rpow (by linarith), halpha1, one_div_mul_eq_div]
+  have hexp_u_cubic : u ^ 3 / 6 ≤ Real.log T := by
+    have hsum := Real.sum_le_exp_of_nonneg hu_pos.le 4
+    have hsingle : u ^ 3 / ((3 : ℕ).factorial : ℝ) ≤
+        ∑ i ∈ Finset.range 4, u ^ i / (i.factorial : ℝ) :=
+      Finset.single_le_sum (f := fun i : ℕ ↦ u ^ i / (i.factorial : ℝ))
+        (fun i _ ↦ by positivity) (Finset.mem_range.mpr (by decide))
+    have hfac : ((3 : ℕ).factorial : ℝ) = 6 := by norm_num
+    have hexp_eq : Real.exp u = Real.log T := Real.exp_log hlogT_pos
+    linarith
+  have hz_log_ge100 : 100 ≤ Real.log z := by
+    rw [hz_log, le_div_iff₀ (sq_pos_of_pos hu_pos)]
+    nlinarith
+  have hz_ge2 : 2 ≤ z := by
+    have hlog2 : Real.log 2 < 1 := by linarith [Real.log_two_lt_d9]
+    have hz_pos : 0 < z := Real.rpow_pos_of_pos (by linarith) _
+    by_contra hlt; push Not at hlt
+    have := Real.log_le_log hz_pos hlt.le
+    linarith
+  have hB1 : 1 ≤ B := Nat.le_floor (by exact_mod_cast (by linarith : (1 : ℝ) ≤ z))
+  have hP₁_eq_Icc : P₁ = (Finset.Icc 1 B).filter Nat.Prime := by
+    ext p
+    simp only [P₁, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Icc]
+    exact ⟨fun ⟨⟨h1, h2⟩, hp⟩ ↦ ⟨⟨h1.le, h2⟩, hp⟩,
+      fun ⟨⟨_, h2⟩, hp⟩ ↦ ⟨⟨hp.one_lt, h2⟩, hp⟩⟩
+  have ha_nn : ∀ p ∈ P₁, 0 ≤ kirilaWeight Y m T p / Real.sqrt p := fun p hp ↦ by
+    have hpB : p ≤ B := (Finset.mem_Ioc.mp (Finset.mem_filter.mp hp).1).2
+    have hp_le_pow : (p : ℝ) ≤ T ^ kirilaAlpha m T :=
+      ((Nat.cast_le.mpr hpB).trans (Nat.floor_le (by positivity))).trans
+        (Real.rpow_le_rpow_of_exponent_le hT1.le (kirilaAlpha_mono hm T))
+    exact div_nonneg (kirilaWeight_nonneg hT1 hp_le_pow) (Real.sqrt_nonneg _)
+  have hsum_sq_le : ∑ p ∈ P₁, (kirilaWeight Y m T p / Real.sqrt p) ^ 2 ≤ (5 / 4 : ℝ) * u := by
+    have hterm : ∀ p ∈ P₁, (kirilaWeight Y m T p / Real.sqrt p) ^ 2 ≤ 1 / (p : ℝ) :=
+      fun p hp ↦ by
+        have hpp : p.Prime := (Finset.mem_filter.mp hp).2
+        have hw_nn : 0 ≤ kirilaWeight Y m T p := by
+          have hpB : p ≤ B := (Finset.mem_Ioc.mp (Finset.mem_filter.mp hp).1).2
+          have hp_le_pow : (p : ℝ) ≤ T ^ kirilaAlpha m T :=
+            ((Nat.cast_le.mpr hpB).trans (Nat.floor_le (by positivity))).trans
+              (Real.rpow_le_rpow_of_exponent_le hT1.le (kirilaAlpha_mono hm T))
+          exact kirilaWeight_nonneg hT1 hp_le_pow
+        have hw_le1 : kirilaWeight Y m T p ≤ 1 := kirilaWeight_prime_le_one hm hT_exp1 hpp
+        have hdiv_le : kirilaWeight Y m T p / Real.sqrt p ≤ 1 / Real.sqrt p :=
+          div_le_div_of_nonneg_right hw_le1 (Real.sqrt_nonneg _)
+        have hsq := pow_le_pow_left₀ (ha_nn p hp) hdiv_le 2
+        rwa [div_pow (1 : ℝ), one_pow, Real.sq_sqrt (Nat.cast_nonneg p)] at hsq
+    have hmert_z := (abs_le.mp
+      (EulerProduct.abs_sum_prime_one_div_sub_log_log_sub_meisselMertens_le hz_ge2)).2
+    have hz_log_le : Real.log z ≤ Real.log T := by
+      rw [hz_log]; exact div_le_self hlogT_pos.le (by nlinarith)
+    have hllz_le : Real.log (Real.log z) ≤ u :=
+      Real.log_le_log (by linarith) hz_log_le
+    have herr_z : 15 / Real.log z ≤ 1 := by
+      rw [div_le_one (by linarith)]; linarith
+    have hmert_b : EulerProduct.meisselMertensConstant ≤
+        |EulerProduct.meisselMertensConstant| := le_abs_self _
+    calc
+      ∑ p ∈ P₁, (kirilaWeight Y m T p / Real.sqrt p) ^ 2
+        ≤ ∑ p ∈ P₁, (1 / (p : ℝ)) := Finset.sum_le_sum hterm
+      _ = ∑ p ∈ (Finset.Icc 1 ⌊z⌋₊).filter Nat.Prime, (1 / (p : ℝ)) := by rw [hP₁_eq_Icc]
+      _ ≤ (5 / 4 : ℝ) * u := by linarith
+  refine ⟨hT_ge10, hu_ge600, hB1, ha_nn, hsum_sq_le, fun t hlarge ↦ ?_⟩
+  have hthresh : kirilaAlpha 1 T ^ (-(3 / 4 : ℝ)) = u ^ (3 / 2 : ℝ) := by
+    rw [halpha1, one_div, ← Real.rpow_natCast u 2, ← Real.rpow_neg hu_pos.le,
+      ← Real.rpow_mul hu_pos.le]
+    congr 1; norm_num
+  rw [hthresh] at hlarge
+  have hfl0 : ⌊T ^ kirilaAlpha (1 - 1) T⌋₊ = 1 := by
+    rw [Nat.sub_self, kirilaAlpha_zero_left, Real.rpow_zero, Nat.floor_one]
+  have hdecomp := kirilaDirichletSum_eq_sum_prime_add_sum_prime_sq Y 1 m hT1 t
+  rw [hfl0] at hdecomp
+  set primePart : ℝ := ∑ p ∈ P₁,
+    (kirilaWeight Y m T p / Real.sqrt p) * Real.cos (t * Real.log p)
+  set S_sq : Finset ℕ := (Finset.Iic B).filter
+    (fun p ↦ p.Prime ∧ p ^ 2 ∈ Finset.Ioc 1 B ∧ ((p ^ 2 : ℕ) : ℝ) ≤ Y)
+  set sqPart : ℝ := ∑ p ∈ S_sq,
+    (kirilaWeight Y m T (p ^ 2) / (p : ℝ)) * Real.cos (t * Real.log ((p ^ 2 : ℕ) : ℝ))
+  have hsq_abs_le : |sqPart| ≤ (1 / 2 : ℝ) * u ^ (3 / 2 : ℝ) := by
+    set x : ℝ := Real.sqrt (Real.log T)
+    have hx_ge2 : 2 ≤ x := by
+      dsimp only [x]
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+      exact Real.sqrt_le_sqrt (by linarith)
+    have hsub_x : S_sq ⊆ (Finset.Icc 1 ⌊x⌋₊).filter Nat.Prime := fun p hp ↦ by
+      simp only [S_sq, Finset.mem_filter] at hp
+      have hpp : p.Prime := hp.2.1
+      have hp2_le : ((p ^ 2 : ℕ) : ℝ) ≤ Real.log T := hp.2.2.2.trans hY
+      have hp_le_fl : p ≤ ⌊x⌋₊ := by
+        refine Nat.le_floor ?_
+        dsimp only [x]
+        rw [← Real.sqrt_sq (Nat.cast_nonneg p), ← Nat.cast_pow]
+        exact Real.sqrt_le_sqrt hp2_le
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hpp.one_le, hp_le_fl⟩, hpp⟩
+    have hsq_term : ∀ p ∈ S_sq,
+        |(kirilaWeight Y m T (p ^ 2) / (p : ℝ)) *
+          Real.cos (t * Real.log ((p ^ 2 : ℕ) : ℝ))| ≤ (1 / 2 : ℝ) * (1 / (p : ℝ)) :=
+      fun p hp ↦ by
+        simp only [S_sq, Finset.mem_filter] at hp
+        have hpp : p.Prime := hp.2.1
+        have hp_pos : (0 : ℝ) < p := Nat.cast_pos.mpr hpp.pos
+        have hp2_le_pow : ((p ^ 2 : ℕ) : ℝ) ≤ T ^ kirilaAlpha m T :=
+          ((Nat.cast_le.mpr (Finset.mem_Ioc.mp hp.2.2.1).2).trans
+            (Nat.floor_le (by positivity))).trans
+            (Real.rpow_le_rpow_of_exponent_le hT1.le (kirilaAlpha_mono hm T))
+        have hw_nn : 0 ≤ kirilaWeight Y m T (p ^ 2) := kirilaWeight_nonneg hT1 hp2_le_pow
+        have hw_le : kirilaWeight Y m T (p ^ 2) ≤ 1 / 2 :=
+          kirilaWeight_prime_sq_le_half hm hT_exp1 hpp
+        rw [abs_mul, abs_of_nonneg (div_nonneg hw_nn hp_pos.le)]
+        calc
+          (kirilaWeight Y m T (p ^ 2) / (p : ℝ)) *
+              |Real.cos (t * Real.log ((p ^ 2 : ℕ) : ℝ))|
+            ≤ (kirilaWeight Y m T (p ^ 2) / (p : ℝ)) * 1 :=
+                mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (div_nonneg hw_nn hp_pos.le)
+          _ ≤ ((1 / 2 : ℝ) / (p : ℝ)) * 1 :=
+                mul_le_mul_of_nonneg_right
+                  (div_le_div_of_nonneg_right hw_le hp_pos.le) zero_le_one
+          _ = (1 / 2 : ℝ) * (1 / (p : ℝ)) := by ring
+    have hx_log : Real.log x = u / 2 := by
+      dsimp only [x, u]; rw [Real.log_sqrt hlogT_pos.le]
+    have hmert_x := (abs_le.mp
+      (EulerProduct.abs_sum_prime_one_div_sub_log_log_sub_meisselMertens_le hx_ge2)).2
+    have hllx_le : Real.log (Real.log x) ≤ u := by
+      rw [hx_log]
+      have h1 := Real.log_le_sub_one_of_pos (by linarith : 0 < u / 2)
+      linarith
+    have herr_x : 15 / Real.log x ≤ 1 := by
+      rw [hx_log, div_le_one (by linarith)]; linarith
+    have hmert_b : EulerProduct.meisselMertensConstant ≤
+        |EulerProduct.meisselMertensConstant| := le_abs_self _
+    have hsum_x_le : ∑ p ∈ (Finset.Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 / (p : ℝ)) ≤ 2 * u := by
+      linarith
+    have hsq_le_u : |sqPart| ≤ u := calc
+      |sqPart|
+        ≤ ∑ p ∈ S_sq, |(kirilaWeight Y m T (p ^ 2) / (p : ℝ)) *
+            Real.cos (t * Real.log ((p ^ 2 : ℕ) : ℝ))| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ p ∈ S_sq, (1 / 2 : ℝ) * (1 / (p : ℝ)) := Finset.sum_le_sum hsq_term
+      _ ≤ ∑ p ∈ (Finset.Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 / 2 : ℝ) * (1 / (p : ℝ)) :=
+            Finset.sum_le_sum_of_subset_of_nonneg hsub_x fun _ _ _ ↦ by positivity
+      _ = (1 / 2 : ℝ) * ∑ p ∈ (Finset.Icc 1 ⌊x⌋₊).filter Nat.Prime, (1 / (p : ℝ)) :=
+            (Finset.mul_sum _ _ _).symm
+      _ ≤ (1 / 2 : ℝ) * (2 * u) := mul_le_mul_of_nonneg_left hsum_x_le (by norm_num)
+      _ = u := by ring
+    have hu_le_u32 : u ≤ (1 / 2 : ℝ) * u ^ (3 / 2 : ℝ) := by
+      have h32 : u ^ (3 / 2 : ℝ) = u * Real.sqrt u := by
+        rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hu_pos, Real.rpow_one,
+          Real.sqrt_eq_rpow]
+      have hsqrt_ge4 : 4 ≤ Real.sqrt u := by
+        rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 4)]
+        exact Real.sqrt_le_sqrt (by linarith)
+      rw [h32]; nlinarith
+    exact hsq_le_u.trans hu_le_u32
+  have hprime_gt : (1 / 2 : ℝ) * u ^ (3 / 2 : ℝ) < |primePart| := by
+    have habs_add : |kirilaDirichletSum Y 1 m T t| ≤ |primePart| + |sqPart| := by
+      rw [hdecomp]; exact abs_add_le _ _
+    linarith
+  have hprime_re : primePart =
+      (∑ p ∈ P₁, ((kirilaWeight Y m T p / Real.sqrt p : ℝ) : ℂ) *
+        (p : ℂ) ^ (-(t : ℂ) * Complex.I)).re := by
+    rw [Complex.re_sum]
+    refine Finset.sum_congr rfl fun p hp ↦ ?_
+    have hpp : p.Prime := (Finset.mem_filter.mp hp).2
+    have hcpow : (p : ℂ) ^ (-(t : ℂ) * Complex.I) =
+        Complex.exp (((-(t * Real.log p) : ℝ) : ℂ) * Complex.I) := by
+      rw [Complex.cpow_def_of_ne_zero (Nat.cast_ne_zero.mpr hpp.ne_zero),
+        ← Complex.ofReal_natCast, ← Complex.ofReal_log (Nat.cast_nonneg p)]
+      congr 1; push_cast; ring
+    rw [hcpow, Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re, Real.cos_neg]
+  exact hprime_gt.trans_le (hprime_re ▸ Complex.abs_re_le_norm _)
+
+/-- **Kirila's initial-block large-values zero-count bound**: assuming the Riemann hypothesis,
+there exists an absolute constant `C > 0` such that for every integer `M ≥ 1`, all sufficiently
+large `T`, and all `0 ≤ Y ≤ Real.log T`, the multiplicity-weighted count of zeros `ρ` with
+`T < Im ρ ≤ 2 * T` where `|kirilaDirichletSum Y 1 l T ρ.im| > kirilaAlpha 1 T ^ (-3/4)` for some
+`1 ≤ l ≤ kirilaJ M T` is bounded by
+`C * T * Real.log T * Real.exp (-(Real.log (Real.log T)) ^ 2 / 10)` (Kirila, 2020). -/
+theorem kirila_large_values_zero_count_bound_proof (hRH : RiemannHypothesis) :
+    ∃ C > 0, ∀ (M : ℕ), 1 ≤ M →
+      ∃ T₀ ≥ Real.exp (Real.exp (10 ^ ((M : ℝ) / 2))), ∀ {T Y : ℝ}, T₀ ≤ T →
+        0 ≤ Y → Y ≤ Real.log T →
+          ((RiemannZeta.PairCorrelation.zetaZerosIoc (2 * T) \
+              RiemannZeta.PairCorrelation.zetaZerosIoc T).filter
+            (fun (ρ : ℂ) ↦ ∃ l ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+              kirilaAlpha 1 T ^ (-(3 / 4 : ℝ)) <
+                |kirilaDirichletSum Y 1 l T ρ.im|)).sum
+            (fun (ρ : ℂ) ↦ (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ)) ≤
+            C * T * Real.log T * Real.exp (-(Real.log (Real.log T)) ^ 2 / 10) := by
+  obtain ⟨C_MV, hC_MV, hMV⟩ := exists_sum_zetaZeros_norm_dirichletPoly_sq_le hRH
+  set u₀ : ℝ := max 600 (4 * |EulerProduct.meisselMertensConstant| + 100)
+  refine ⟨C_MV, hC_MV, fun M hM ↦ ?_⟩
+  refine ⟨max (Real.exp (Real.exp (10 ^ ((M : ℝ) / 2)))) (Real.exp (Real.exp u₀)),
+    le_max_left _ _, fun {T Y} hT _hY0 hY ↦ ?_⟩
+  have hT_M : Real.exp (Real.exp (10 ^ ((M : ℝ) / 2))) ≤ T := (le_max_left _ _).trans hT
+  have hT_u₀ : Real.exp (Real.exp u₀) ≤ T := (le_max_right _ _).trans hT
+  obtain ⟨hT10, hu_ge600, hB1, _, _, _⟩ :=
+    kirila_block_one_prime_and_sq_bounds (le_rfl : 1 ≤ 1) hT_u₀ hY
+  set u : ℝ := Real.log (Real.log T)
+  have hu_pos : 0 < u := by linarith
+  have hlogT_pos : 0 < Real.log T := Real.log_pos (by linarith)
+  set B : ℕ := ⌊T ^ kirilaAlpha 1 T⌋₊
+  set P₁ : Finset ℕ := (Finset.Ioc 1 B).filter Nat.Prime
+  set r : ℕ := Nat.ceil (u ^ 2 / 4)
+  have hr_ge : u ^ 2 / 4 ≤ (r : ℝ) := Nat.le_ceil _
+  have hr_pos : 1 ≤ r := by
+    have : (1 : ℝ) ≤ (r : ℝ) := by nlinarith
+    exact_mod_cast this
+  have hr_le : (r : ℝ) ≤ (26 / 100 : ℝ) * u ^ 2 := by
+    have hlt := Nat.ceil_lt_add_one (show 0 ≤ u ^ 2 / 4 by positivity)
+    nlinarith
+  set U : ℕ := B ^ r
+  have hU1 : 1 ≤ U := one_le_pow₀ hB1
+  have hUT : (U : ℝ) ^ 2 * Real.log T ≤ T := by
+    have hT_pos : 0 < T := by linarith
+    have halpha1 : kirilaAlpha 1 T = 1 / u ^ 2 := by
+      rw [kirilaAlpha_of_pos le_rfl T, Nat.sub_self, pow_zero]
+    have hB_le : (B : ℝ) ≤ T ^ kirilaAlpha 1 T := Nat.floor_le (by positivity)
+    have hU_le : (U : ℝ) ≤ T ^ (3 / 10 : ℝ) := by
+      calc
+        (U : ℝ) = (B : ℝ) ^ r := by dsimp only [U]; push_cast; rfl
+        _ ≤ (T ^ kirilaAlpha 1 T) ^ r := pow_le_pow_left₀ (Nat.cast_nonneg B) hB_le r
+        _ = T ^ (kirilaAlpha 1 T * (r : ℝ)) := by
+              rw [← Real.rpow_natCast _ r, ← Real.rpow_mul hT_pos.le]
+        _ ≤ T ^ (3 / 10 : ℝ) := by
+              refine Real.rpow_le_rpow_of_exponent_le (by linarith) ?_
+              rw [halpha1, one_div_mul_eq_div, div_le_iff₀ (sq_pos_of_pos hu_pos)]
+              nlinarith
+    have hU2_le : (U : ℝ) ^ 2 ≤ T ^ (3 / 5 : ℝ) := by
+      calc
+        (U : ℝ) ^ 2 ≤ (T ^ (3 / 10 : ℝ)) ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg U) hU_le 2
+        _ = T ^ (3 / 5 : ℝ) := by
+              rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hT_pos.le]
+              congr 1; norm_num
+    have hlogT_ge400 : 400 ≤ Real.log T := by
+      have h1 : Real.exp u₀ ≤ Real.log T := by
+        simpa [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hT_u₀
+      have h2 : 600 ≤ u₀ := le_max_left _ _
+      linarith [Real.add_one_le_exp u₀]
+    have hlog_le_rpow : Real.log T ≤ T ^ (2 / 5 : ℝ) := by
+      rw [Real.rpow_def_of_pos hT_pos]
+      have hquad := Real.quadratic_le_exp_of_nonneg (show 0 ≤ Real.log T * (2 / 5) by positivity)
+      nlinarith
+    calc
+      (U : ℝ) ^ 2 * Real.log T ≤ T ^ (3 / 5 : ℝ) * T ^ (2 / 5 : ℝ) :=
+        mul_le_mul hU2_le hlog_le_rpow hlogT_pos.le (by positivity)
+      _ = T := by
+        rw [← Real.rpow_add hT_pos, show (3 / 5 : ℝ) + 2 / 5 = 1 by norm_num, Real.rpow_one]
+  set Z := RiemannZeta.PairCorrelation.zetaZerosIoc (2 * T) \
+    RiemannZeta.PairCorrelation.zetaZerosIoc T
+  let D : ℕ → ℝ → ℂ := fun m t ↦
+    ∑ p ∈ P₁, ((kirilaWeight Y m T p / Real.sqrt p : ℝ) : ℂ) *
+      (p : ℂ) ^ (-(t : ℂ) * Complex.I)
+  have hρ_indicator : ∀ ρ ∈ Z.filter (fun (ρ : ℂ) ↦ ∃ l ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+        kirilaAlpha 1 T ^ (-(3 / 4 : ℝ)) < |kirilaDirichletSum Y 1 l T ρ.im|),
+      (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) ≤
+        ∑ m ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+          (4 / u ^ 3) ^ r *
+            ((RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2) := by
+    intro ρ hρ
+    obtain ⟨_, m, hm_mem, hm_gt⟩ := Finset.mem_filter.mp hρ
+    have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm_mem).1
+    have hnorm_gt := (kirila_block_one_prime_and_sq_bounds hm1 hT_u₀ hY).2.2.2.2.2 ρ.im hm_gt
+    have hpow_r : ((1 / 2 : ℝ) * u ^ (3 / 2 : ℝ)) ^ r < ‖D m ρ.im‖ ^ r :=
+      pow_lt_pow_left₀ hnorm_gt (by positivity) (by omega)
+    have hpow_2r : (((1 / 2 : ℝ) * u ^ (3 / 2 : ℝ)) ^ r) ^ 2 < (‖D m ρ.im‖ ^ r) ^ 2 :=
+      pow_lt_pow_left₀ hpow_r (by positivity) (by decide)
+    have hlhs_eq : (((1 / 2 : ℝ) * u ^ (3 / 2 : ℝ)) ^ r) ^ 2 = (u ^ 3 / 4) ^ r := by
+      rw [pow_right_comm, mul_pow]
+      congr 1
+      have hsq : (u ^ (3 / 2 : ℝ)) ^ 2 = u ^ 3 := by
+        rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hu_pos.le,
+          show (3 / 2 : ℝ) * (2 : ℕ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      rw [hsq]; ring
+    rw [hlhs_eq, ← norm_pow] at hpow_2r
+    have h1_le : 1 ≤ (4 / u ^ 3) ^ r * ‖(D m ρ.im) ^ r‖ ^ 2 := by
+      have hmul := mul_lt_mul_of_pos_left hpow_2r (show 0 < (4 / u ^ 3) ^ r by positivity)
+      have hcancel : (4 / u ^ 3) ^ r * (u ^ 3 / 4) ^ r = 1 := by
+        rw [← mul_pow, div_mul_div_cancel₀ (by positivity), div_self (by norm_num), one_pow]
+      linarith
+    have hsingle : (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) ≤
+        (4 / u ^ 3) ^ r *
+          ((RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2) := by
+      have hm_nn : 0 ≤ (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) := Nat.cast_nonneg _
+      calc
+        (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ)
+          = 1 * (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) := (one_mul _).symm
+        _ ≤ ((4 / u ^ 3) ^ r * ‖(D m ρ.im) ^ r‖ ^ 2) *
+              (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) :=
+                mul_le_mul_of_nonneg_right h1_le hm_nn
+        _ = (4 / u ^ 3) ^ r *
+              ((RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2) := by
+                ring
+    exact hsingle.trans (Finset.single_le_sum (f := fun l : ℕ ↦ (4 / u ^ 3) ^ r *
+      ((RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D l ρ.im) ^ r‖ ^ 2))
+      (fun l _ ↦ by positivity) hm_mem)
+  have hm_bound : ∀ m ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+      (4 / u ^ 3) ^ r *
+        ∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2 ≤
+      C_MV * T * Real.log T * (Real.exp 1 * (r : ℝ) * (1 / 2 : ℝ) ^ r) := fun m hm_mem ↦ by
+    have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm_mem).1
+    obtain ⟨_, _, _, ha_nn, hsum_sq_le, _⟩ := kirila_block_one_prime_and_sq_bounds hm1 hT_u₀ hY
+    have hP₁_prime : ∀ p ∈ P₁, p.Prime := fun p hp ↦ (Finset.mem_filter.mp hp).2
+    have hP₁_le : ∀ p ∈ P₁, p ≤ B := fun p hp ↦ (Finset.mem_Ioc.mp (Finset.mem_filter.mp hp).1).2
+    obtain ⟨c, hc_nn, hc_exp, hc_sq_le⟩ :=
+      exists_prime_dirichlet_pow_expansion (r := r) hP₁_prime hP₁_le ha_nn
+    have hZ_le :
+        ∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2 ≤
+          C_MV * T * Real.log T * ((r.factorial : ℝ) * ((5 / 4 : ℝ) * u) ^ r) := by
+      have hcongr : (∑ ρ ∈ Z,
+          (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2) =
+          ∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) *
+            ‖∑ n ∈ Finset.Icc 1 U,
+              ((c n : ℝ) : ℂ) * (n : ℂ) ^ (-(ρ.im : ℂ) * Complex.I)‖ ^ 2 :=
+        Finset.sum_congr rfl fun ρ _ ↦ by dsimp only [D, U]; rw [hc_exp ρ.im]
+      rw [hcongr]
+      have hmv_c := hMV hT10 hU1 hUT hc_nn
+      have hcsq_54 : ∑ n ∈ Finset.Icc 1 U, (c n) ^ 2 ≤
+          (r.factorial : ℝ) * ((5 / 4 : ℝ) * u) ^ r :=
+        hc_sq_le.trans (mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) hsum_sq_le r)
+          (Nat.cast_nonneg _))
+      exact hmv_c.trans (mul_le_mul_of_nonneg_left hcsq_54 (by positivity))
+    have hratio_le : (4 / u ^ 3) ^ r * ((r.factorial : ℝ) * ((5 / 4 : ℝ) * u) ^ r) ≤
+        Real.exp 1 * (r : ℝ) * (1 / 2 : ℝ) ^ r := by
+      have hfac := factorial_le_exp_mul_pow hr_pos
+      have hbase_le : (4 / u ^ 3) * ((r : ℝ) / Real.exp 1) * ((5 / 4 : ℝ) * u) ≤ 1 / 2 := by
+        have hsimpl : (4 / u ^ 3) * ((r : ℝ) / Real.exp 1) * ((5 / 4 : ℝ) * u) =
+            (5 * (r : ℝ)) / (Real.exp 1 * u ^ 2) := by
+          field_simp [hu_pos.ne', (Real.exp_pos 1).ne']
+        rw [hsimpl, div_le_div_iff₀ (by positivity) two_pos]
+        have he_gt : (26 / 10 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+        nlinarith [sq_pos_of_pos hu_pos]
+      calc
+        (4 / u ^ 3) ^ r * ((r.factorial : ℝ) * ((5 / 4 : ℝ) * u) ^ r)
+          ≤ (4 / u ^ 3) ^ r *
+              ((Real.exp 1 * (r : ℝ) * ((r : ℝ) / Real.exp 1) ^ r) * ((5 / 4 : ℝ) * u) ^ r) :=
+                mul_le_mul_of_nonneg_left
+                  (mul_le_mul_of_nonneg_right hfac (by positivity)) (by positivity)
+        _ = Real.exp 1 * (r : ℝ) *
+              ((4 / u ^ 3) * ((r : ℝ) / Real.exp 1) * ((5 / 4 : ℝ) * u)) ^ r := by
+                rw [mul_pow, mul_pow]; ring
+        _ ≤ Real.exp 1 * (r : ℝ) * (1 / 2 : ℝ) ^ r :=
+              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hbase_le r)
+                (by positivity)
+    calc
+      (4 / u ^ 3) ^ r *
+          ∑ ρ ∈ Z, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2
+        ≤ (4 / u ^ 3) ^ r *
+            (C_MV * T * Real.log T * ((r.factorial : ℝ) * ((5 / 4 : ℝ) * u) ^ r)) :=
+              mul_le_mul_of_nonneg_left hZ_le (by positivity)
+      _ = C_MV * T * Real.log T *
+            ((4 / u ^ 3) ^ r * ((r.factorial : ℝ) * ((5 / 4 : ℝ) * u) ^ r)) := by ring
+      _ ≤ C_MV * T * Real.log T * (Real.exp 1 * (r : ℝ) * (1 / 2 : ℝ) ^ r) :=
+            mul_le_mul_of_nonneg_left hratio_le (by positivity)
+  have hhalf_pow_le : (1 / 2 : ℝ) ^ r ≤ Real.exp (-(3 / 20 : ℝ) * u ^ 2) := by
+    have hhalf_exp : (1 / 2 : ℝ) ≤ Real.exp (-(3 / 5 : ℝ)) := by
+      have he3_lt32 : (Real.exp (3 / 5 : ℝ)) ^ 5 < (2 : ℝ) ^ 5 := by
+        rw [← Real.exp_nat_mul]; norm_num
+        rw [show (3 : ℝ) = 1 + 1 + 1 by norm_num, Real.exp_add, Real.exp_add]
+        have he1 : Real.exp 1 < 2.72 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+        nlinarith [Real.exp_pos 1]
+      have he35_lt2 : Real.exp (3 / 5 : ℝ) < 2 :=
+        lt_of_pow_lt_pow_left₀ 5 (by norm_num) he3_lt32
+      rw [Real.exp_neg, one_div]
+      exact inv_anti₀ (Real.exp_pos _) he35_lt2.le
+    calc
+      (1 / 2 : ℝ) ^ r ≤ (Real.exp (-(3 / 5 : ℝ))) ^ r :=
+        pow_le_pow_left₀ (by norm_num) hhalf_exp r
+      _ = Real.exp ((r : ℝ) * (-(3 / 5 : ℝ))) := (Real.exp_nat_mul _ r).symm
+      _ ≤ Real.exp (-(3 / 20 : ℝ) * u ^ 2) := Real.exp_le_exp.mpr (by nlinarith)
+  have hprefac_le :
+      (kirilaJ M T : ℝ) * (Real.exp 1 * (r : ℝ) * (1 / 2 : ℝ) ^ r) ≤
+        Real.exp (-u ^ 2 / 10) := by
+    have hJ_le : (kirilaJ M T : ℝ) ≤ 2 * u ^ 2 :=
+      kirilaJ_le_two_mul_log_log_sq hM hT_M (by linarith)
+    have her_le : Real.exp 1 * (r : ℝ) ≤ 3 * u ^ 2 := by
+      have he_le3 : Real.exp 1 ≤ 3 := le_trans Real.exp_one_lt_d9.le (by norm_num)
+      nlinarith
+    set w : ℝ := u ^ 2 / 20
+    have hw_ge : 18000 ≤ w := by dsimp only [w]; nlinarith
+    have hw_exp : 6 * u ^ 4 ≤ Real.exp w := by
+      have hsum := Real.sum_le_exp_of_nonneg (show 0 ≤ w by positivity) 4
+      have hsingle : w ^ 3 / ((3 : ℕ).factorial : ℝ) ≤
+          ∑ i ∈ Finset.range 4, w ^ i / (i.factorial : ℝ) :=
+        Finset.single_le_sum (f := fun i : ℕ ↦ w ^ i / (i.factorial : ℝ))
+          (fun i _ ↦ by positivity) (Finset.mem_range.mpr (by decide))
+      have hfac : ((3 : ℕ).factorial : ℝ) = 6 := by norm_num
+      have h6u4 : 6 * u ^ 4 = 2400 * w ^ 2 := by dsimp only [w]; ring
+      have hw_cub : 2400 * w ^ 2 ≤ w ^ 3 / 6 := by nlinarith
+      linarith
+    calc
+      (kirilaJ M T : ℝ) * (Real.exp 1 * (r : ℝ) * (1 / 2 : ℝ) ^ r)
+        = ((kirilaJ M T : ℝ) * (Real.exp 1 * (r : ℝ))) * (1 / 2 : ℝ) ^ r := by ring
+      _ ≤ ((2 * u ^ 2) * (3 * u ^ 2)) * Real.exp (-(3 / 20 : ℝ) * u ^ 2) :=
+            mul_le_mul (mul_le_mul hJ_le her_le (by positivity) (by positivity))
+              hhalf_pow_le (by positivity) (by positivity)
+      _ = (6 * u ^ 4) * Real.exp (-(3 / 20 : ℝ) * u ^ 2) := by ring
+      _ ≤ Real.exp w * Real.exp (-(3 / 20 : ℝ) * u ^ 2) :=
+            mul_le_mul_of_nonneg_right hw_exp (Real.exp_nonneg _)
+      _ = Real.exp (-u ^ 2 / 10) := by
+            rw [← Real.exp_add]; congr 1; dsimp only [w]; ring
+  set Z_exc := Z.filter (fun (ρ : ℂ) ↦ ∃ l ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+    kirilaAlpha 1 T ^ (-(3 / 4 : ℝ)) < |kirilaDirichletSum Y 1 l T ρ.im|)
+  calc
+    ∑ ρ ∈ Z_exc, (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ)
+      ≤ ∑ ρ ∈ Z_exc, ∑ m ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+          (4 / u ^ 3) ^ r *
+            ((RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2) :=
+              Finset.sum_le_sum hρ_indicator
+    _ = ∑ m ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+          (4 / u ^ 3) ^ r * ∑ ρ ∈ Z_exc,
+            (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2 := by
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun m _ ↦ (Finset.mul_sum _ _ _).symm
+    _ ≤ ∑ m ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+          (4 / u ^ 3) ^ r * ∑ ρ ∈ Z,
+            (RiemannZeta.PairCorrelation.zeroMultiplicity ρ : ℝ) * ‖(D m ρ.im) ^ r‖ ^ 2 :=
+          Finset.sum_le_sum fun m _ ↦ mul_le_mul_of_nonneg_left
+            (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ Z)
+              fun _ _ _ ↦ by positivity) (by positivity)
+    _ ≤ ∑ _ ∈ Finset.Icc (1 : ℕ) (kirilaJ M T),
+          C_MV * T * Real.log T * (Real.exp 1 * (r : ℝ) * (1 / 2 : ℝ) ^ r) :=
+          Finset.sum_le_sum hm_bound
+    _ = C_MV * T * Real.log T *
+          ((kirilaJ M T : ℝ) * (Real.exp 1 * (r : ℝ) * (1 / 2 : ℝ) ^ r)) := by
+          rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]; ring
+    _ ≤ C_MV * T * Real.log T * Real.exp (-u ^ 2 / 10) :=
+          mul_le_mul_of_nonneg_left hprefac_le (by positivity)
+
+
+end PaperLib.ZetaDerivativeMoments

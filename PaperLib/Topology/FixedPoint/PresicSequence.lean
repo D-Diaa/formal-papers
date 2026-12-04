@@ -1,0 +1,832 @@
+module
+
+public import Mathlib.Dynamics.FixedPoints.Basic
+public import Mathlib.Topology.MetricSpace.Lipschitz
+
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.SpecificLimits.Basic
+
+/-!
+# Prešić Multi-Step Sequences, Telescoping Bridges, and Characteristic Roots
+
+This module develops diagonal mappings and Prešić fixed points of $k$-ary operators
+$T : (\mathrm{Fin}\,k \to X) \to X$, the sliding-window shift operator and multi-step iterative
+sequence $x_{n+k} = T(x_n, \dots, x_{n+k-1})$, Prešić $k$-step contractions on pseudometric spaces,
+the telescoping Lipschitz bridge to the diagonal self-mapping and continuity at diagonal tuples,
+existence and uniqueness of the positive root $\theta \in (0, 1)$ of Prešić's characteristic
+equation $\sum_{i=0}^{k-1} \alpha_i \theta^i = \theta^k$, and geometric step decay and the Cauchy
+property of multi-step iterative sequences.
+
+## Main declarations
+
+- `presicDiag`, `IsPresicFixedPoint`, `presicStep`, `presicSeq`: diagonal self-map, Prešić fixed
+  points, sliding-window shift on $\mathrm{Fin}\,k \to X$, and multi-step iterative sequence.
+- `IsPresicContraction`, `IsSomePresicContraction`, `IsPresicContraction.dist_presicDiag_le`,
+  `IsPresicContraction.lipschitzWith_presicDiag`, `IsPresicContraction.continuousAt_const`:
+  Prešić $k$-step contraction predicates, diagonal telescoping Lipschitz bound, and continuity at
+  diagonal tuples.
+- `presicCharPoly`, `existsUnique_pos_char_root`, `presicInitBound`,
+  `IsPresicContraction.charFactor`, `IsPresicContraction.dist_presicSeq_succ_le`,
+  `IsPresicContraction.cauchySeq_presicSeq`: Prešić's characteristic polynomial root, initial
+  scaling bound, geometric step decay, and Cauchy property of multi-step sequences.
+-/
+
+@[expose] public section
+
+section DiagonalAndFixedPoints
+
+open Function
+
+variable {X : Type*} {k : ℕ}
+
+/-- The diagonal self-mapping $x \mapsto T(x, \dots, x)$ associated with a $k$-ary operator
+$T : (\mathrm{Fin}\,k \to X) \to X$. -/
+def presicDiag (T : (Fin k → X) → X) (x : X) : X := T (fun _ ↦ x)
+
+/-- Unfolding identity for `presicDiag T`. -/
+lemma presicDiag_def (T : (Fin k → X) → X) : presicDiag T = fun x ↦ T (fun _ ↦ x) := rfl
+
+/-- Evaluation formula for `presicDiag T x`. -/
+@[simp, grind =]
+lemma presicDiag_apply (T : (Fin k → X) → X) (x : X) : presicDiag T x = T (fun _ ↦ x) := rfl
+
+/-- A point $x \in X$ is a *Prešić fixed point* of $T : (\mathrm{Fin}\,k \to X) \to X$ if
+$T(x, \dots, x) = x$. -/
+def IsPresicFixedPoint (T : (Fin k → X) → X) (x : X) : Prop := T (fun _ ↦ x) = x
+
+/-- Unfolding identity for `IsPresicFixedPoint T x`. -/
+lemma isPresicFixedPoint_def (T : (Fin k → X) → X) (x : X) :
+    IsPresicFixedPoint T x = (T (fun _ ↦ x) = x) := rfl
+
+/-- Characterization of `IsPresicFixedPoint T x` as $T(x, \dots, x) = x$. -/
+@[simp, grind =]
+lemma isPresicFixedPoint_iff {T : (Fin k → X) → X} {x : X} :
+    IsPresicFixedPoint T x ↔ T (fun _ ↦ x) = x := Iff.rfl
+
+/-- A point $x$ is a Prešić fixed point of $T$ if and only if it is a fixed point of `presicDiag`
+applied to $T$. -/
+@[grind =]
+theorem isPresicFixedPoint_iff_isFixedPt_presicDiag {T : (Fin k → X) → X} {x : X} :
+    IsPresicFixedPoint T x ↔ IsFixedPt (presicDiag T) x := Iff.rfl
+
+/-- Every constant $k$-ary operator $u \mapsto c$ has $c$ as a Prešić fixed point. -/
+theorem isPresicFixedPoint_const_self (c : X) :
+    IsPresicFixedPoint (fun _ : Fin k → X ↦ c) c := rfl
+
+/-- On $\mathbb{R}$, $0$ is not a Prešić fixed point of the constant $k$-ary operator $u \mapsto 1$.
+-/
+theorem not_isPresicFixedPoint_const_one_zero :
+    ¬ IsPresicFixedPoint (fun _ : Fin k → ℝ ↦ (1 : ℝ)) 0 :=
+  one_ne_zero
+
+/-- One-step sliding-window shift $(u_0, \dots, u_{k-1}) \mapsto (u_1, \dots, u_{k-1}, T(u))$ on
+$\mathrm{Fin}\,k \to X$. -/
+def presicStep (T : (Fin k → X) → X) (u : Fin k → X) : Fin k → X :=
+  fun i ↦ if h : i.val + 1 < k then u ⟨i.val + 1, h⟩ else T u
+
+/-- Unfolding identity for `presicStep T u`. -/
+lemma presicStep_def (T : (Fin k → X) → X) (u : Fin k → X) :
+    presicStep T u = fun i ↦ if h : i.val + 1 < k then u ⟨i.val + 1, h⟩ else T u := rfl
+
+/-- Coordinatewise evaluation formula for `presicStep T u i`. -/
+lemma presicStep_apply (T : (Fin k → X) → X) (u : Fin k → X) (i : Fin k) :
+    presicStep T u i = if h : i.val + 1 < k then u ⟨i.val + 1, h⟩ else T u := rfl
+
+/-- For indices $i$ with $i + 1 < k$, `presicStep T u i` shifts to $u_{i+1}$. -/
+@[simp, grind =]
+lemma presicStep_apply_of_lt (T : (Fin k → X) → X) (u : Fin k → X) {i : Fin k}
+    (hi : i.val + 1 < k) : presicStep T u i = u ⟨i.val + 1, hi⟩ := by
+  rw [presicStep_apply]
+  simp only [hi, ↓reduceDIte]
+
+/-- At the last index $i + 1 \ge k$, `presicStep T u i` evaluates to $T(u)$. -/
+@[simp, grind =]
+lemma presicStep_apply_of_not_lt (T : (Fin k → X) → X) (u : Fin k → X) {i : Fin k}
+    (hi : ¬ (i.val + 1 < k)) : presicStep T u i = T u := by
+  rw [presicStep_apply]
+  simp only [hi, ↓reduceDIte]
+
+/-- The *Prešić $k$-step iterative sequence* $(x_n)_{n \ge 0}$ generated by
+$T : (\mathrm{Fin}\,k \to X) \to X$ ($k \ge 1$) from initial tuple $\mathrm{init} :
+\mathrm{Fin}\,k \to X$, defined as the $0$-th coordinate of $(\Phi_T)^{[n]}(\mathrm{init})$. -/
+def presicSeq [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) (n : ℕ) : X :=
+  ((presicStep T)^[n] init) 0
+
+/-- Unfolding identity for `presicSeq T init`. -/
+lemma presicSeq_def [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) :
+    presicSeq T init = fun n ↦ ((presicStep T)^[n] init) 0 := rfl
+
+/-- Evaluation of `presicSeq T init n` as the $0$-th coordinate of `(presicStep T)^[n] init`. -/
+lemma presicSeq_eq_iterate_presicStep [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) (n : ℕ) :
+    presicSeq T init n = ((presicStep T)^[n] init) 0 := rfl
+
+/-- For every $m < k$ and $n \in \mathbb{N}$, the $m$-th coordinate of
+$(\mathrm{presicStep}\,T)^{[n]}(\mathrm{init})$ equals `presicSeq` at $n + m$. -/
+theorem presicStep_iterate_apply [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) :
+    ∀ (m : ℕ) (hm : m < k) (n : ℕ),
+      ((presicStep T)^[n] init) ⟨m, hm⟩ = presicSeq T init (n + m)
+  | 0, _, n => by
+    simp only [Nat.add_zero]
+    rfl
+  | m + 1, hm, n => by
+    have hm' : m < k := Nat.lt_of_succ_lt hm
+    have hstep := presicStep_iterate_apply T init m hm' (n + 1)
+    have hlt : (⟨m, hm'⟩ : Fin k).val + 1 < k := hm
+    rw [Function.iterate_succ_apply', presicStep_apply_of_lt T _ hlt] at hstep
+    have hadd : n + 1 + m = n + (m + 1) := by omega
+    rw [hadd] at hstep
+    simpa using hstep
+
+/-- For every $n < k$, the $n$-th term of `presicSeq` equals the initial entry $u_n$. -/
+theorem presicSeq_of_lt [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) {n : ℕ}
+    (hn : n < k) : presicSeq T init n = init ⟨n, hn⟩ := by
+  simpa using (presicStep_iterate_apply T init n hn 0).symm
+
+/-- Evaluating `presicSeq` at the natural-number index of $i \in \mathrm{Fin}\,k$ recovers $u_i$.
+-/
+@[simp, grind =]
+theorem presicSeq_coe_fin [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) (i : Fin k) :
+    presicSeq T init i = init i :=
+  presicSeq_of_lt T init i.isLt
+
+/-- Evaluating `presicSeq` at $0$ recovers the initial entry $u_0$. -/
+@[simp, grind =]
+theorem presicSeq_zero [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) :
+    presicSeq T init 0 = init 0 := rfl
+
+/-- Multi-step recurrence of `presicSeq`: for all $n \in \mathbb{N}$,
+$x_{n+k} = T(x_n, x_{n+1}, \dots, x_{n+k-1})$. -/
+@[simp, grind =]
+theorem presicSeq_add_right [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) (n : ℕ) :
+    presicSeq T init (n + k) = T (fun i : Fin k ↦ presicSeq T init (n + i)) := by
+  have hk : 0 < k := NeZero.pos k
+  have hlast_lt : k - 1 < k := by omega
+  have h1 := presicStep_iterate_apply T init (k - 1) hlast_lt (n + 1)
+  have hn_eq : n + 1 + (k - 1) = n + k := by omega
+  rw [hn_eq, Function.iterate_succ_apply',
+    presicStep_apply_of_not_lt T _ (by dsimp; omega)] at h1
+  rw [← h1]
+  congr 1
+  ext i
+  exact presicStep_iterate_apply T init i.val i.isLt n
+
+/-- The constant tuple at a Prešić fixed point is fixed by the sliding-window shift
+`presicStep T`. -/
+lemma IsPresicFixedPoint.presicStep_const {T : (Fin k → X) → X} {x : X}
+    (hx : IsPresicFixedPoint T x) : presicStep T (fun _ ↦ x) = fun _ ↦ x := by
+  ext i
+  by_cases hi : i.val + 1 < k
+  · rw [presicStep_apply_of_lt _ _ hi]
+  · rw [presicStep_apply_of_not_lt _ _ hi, hx]
+
+/-- Starting from a constant tuple at a Prešić fixed point $x$, `presicSeq` remains constant at $x$.
+-/
+theorem IsPresicFixedPoint.presicSeq_const [NeZero k] {T : (Fin k → X) → X} {x : X}
+    (hx : IsPresicFixedPoint T x) (n : ℕ) : presicSeq T (fun _ ↦ x) n = x := by
+  have hiter : (presicStep T)^[n] (fun _ ↦ x) = fun _ ↦ x :=
+    Function.IsFixedPt.iterate hx.presicStep_const n
+  exact congrFun hiter 0
+
+/-- For $k = 1$, the multi-step sequence `presicSeq` coincides with the Picard orbit of
+`presicDiag` starting at $u_0$. -/
+theorem presicSeq_one_eq_iterate (T : (Fin 1 → X) → X) (init : Fin 1 → X) (n : ℕ) :
+    presicSeq T init n = (presicDiag T)^[n] (init 0) := by
+  induction n with
+  | zero => simp
+  | succ m ih =>
+    rw [presicSeq_add_right T init m, Function.iterate_succ_apply', ← ih, presicDiag_apply]
+    congr 1
+    ext i
+    rw [Fin.eq_zero i, Fin.val_zero, Nat.add_zero]
+
+private def presicInterp (x : X) (u : Fin k → X) (j : ℕ) : Fin k → X :=
+  if hj : j ≤ k then
+    fun i ↦ if k ≤ i.val + j then u ⟨i.val + j - k, by have := i.isLt; omega⟩ else x
+  else u
+
+private lemma presicInterp_apply_of_le (x : X) (u : Fin k → X) {j : ℕ} (hj : j ≤ k) (i : Fin k) :
+    presicInterp x u j i =
+      if k ≤ i.val + j then u ⟨i.val + j - k, by have := i.isLt; omega⟩ else x := by
+  dsimp only [presicInterp]
+  simp only [hj, ↓reduceDIte]
+
+private lemma presicInterp_zero (x : X) (u : Fin k → X) : presicInterp x u 0 = fun _ ↦ x := by
+  ext i
+  have hnot : ¬ (k ≤ i.val + 0) := by have := i.isLt; omega
+  rw [presicInterp_apply_of_le x u (Nat.zero_le k) i]
+  simp only [hnot, ↓reduceIte]
+
+private lemma presicInterp_self (x : X) (u : Fin k → X) : presicInterp x u k = u := by
+  ext i
+  have hle : k ≤ i.val + k := by omega
+  rw [presicInterp_apply_of_le x u le_rfl i]
+  simp only [hle, ↓reduceIte]
+  congr 1
+  ext
+  dsimp
+  omega
+
+end DiagonalAndFixedPoints
+
+section PresicContractionPseudometric
+
+open Set Filter Function
+open scoped Topology NNReal
+
+variable {X : Type*} [PseudoMetricSpace X] {k : ℕ}
+
+/-- An operator $T : (\mathrm{Fin}\,k \to X) \to X$ on a pseudometric space is a *Prešić $k$-step
+contraction* with weight tuple $\alpha : \mathrm{Fin}\,k \to \mathbb{R}$ if $\alpha_i \ge 0$ for
+every $i$, $\sum_{i=0}^{k-1} \alpha_i < 1$, and
+$d\bigl(T(x_0, \dots, x_{k-1}),\, T(x_1, \dots, x_k)\bigr) \le \sum_{i=0}^{k-1} \alpha_i\,
+d(x_i, x_{i+1})$ for every $(k + 1)$-tuple $x : \mathrm{Fin}\,(k + 1) \to X$. -/
+def IsPresicContraction (α : Fin k → ℝ) (T : (Fin k → X) → X) : Prop :=
+  (∀ i, 0 ≤ α i) ∧ (∑ i, α i < 1) ∧
+    ∀ x : Fin (k + 1) → X,
+      dist (T (fun i ↦ x i.castSucc)) (T (fun i ↦ x i.succ)) ≤
+        ∑ i : Fin k, α i * dist (x i.castSucc) (x i.succ)
+
+/-- Unfolding identity for `IsPresicContraction α T`. -/
+lemma isPresicContraction_def (α : Fin k → ℝ) (T : (Fin k → X) → X) :
+    IsPresicContraction α T = ((∀ i, 0 ≤ α i) ∧ (∑ i, α i < 1) ∧
+      ∀ x : Fin (k + 1) → X,
+        dist (T (fun i ↦ x i.castSucc)) (T (fun i ↦ x i.succ)) ≤
+          ∑ i : Fin k, α i * dist (x i.castSucc) (x i.succ)) := rfl
+
+/-- Unfolding characterization of `IsPresicContraction α T`. -/
+@[grind =]
+lemma isPresicContraction_iff {α : Fin k → ℝ} {T : (Fin k → X) → X} :
+    IsPresicContraction α T ↔
+      (∀ i, 0 ≤ α i) ∧ (∑ i, α i < 1) ∧
+        ∀ x : Fin (k + 1) → X,
+          dist (T (fun i ↦ x i.castSucc)) (T (fun i ↦ x i.succ)) ≤
+            ∑ i : Fin k, α i * dist (x i.castSucc) (x i.succ) := Iff.rfl
+
+/-- An operator $T : (\mathrm{Fin}\,k \to X) \to X$ is *some Prešić $k$-step contraction* if it is
+a Prešić contraction with respect to at least one weight tuple $\alpha : \mathrm{Fin}\,k \to
+\mathbb{R}$. -/
+def IsSomePresicContraction (T : (Fin k → X) → X) : Prop :=
+  ∃ α, IsPresicContraction α T
+
+/-- Unfolding identity for `IsSomePresicContraction T`. -/
+lemma isSomePresicContraction_def (T : (Fin k → X) → X) :
+    IsSomePresicContraction T = (∃ α, IsPresicContraction α T) := rfl
+
+/-- Unfolding characterization of `IsSomePresicContraction T`. -/
+@[grind =]
+lemma isSomePresicContraction_iff {T : (Fin k → X) → X} :
+    IsSomePresicContraction T ↔ ∃ α, IsPresicContraction α T := Iff.rfl
+
+/-- Each weight $\alpha_i$ of a Prešić contraction is nonnegative. -/
+lemma IsPresicContraction.nonneg {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) (i : Fin k) : 0 ≤ α i := hT.1 i
+
+/-- The sum of weights $\sum_{i=0}^{k-1} \alpha_i$ of a Prešić contraction is strictly less than
+$1$. -/
+lemma IsPresicContraction.sum_lt_one {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) : ∑ i, α i < 1 := hT.2.1
+
+/-- The sum of weights $\sum_{i=0}^{k-1} \alpha_i$ of a Prešić contraction is nonnegative. -/
+lemma IsPresicContraction.sum_nonneg {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) : 0 ≤ ∑ i, α i :=
+  Finset.sum_nonneg fun i _ ↦ hT.nonneg i
+
+/-- Multi-step contraction estimate on consecutive $k$-windows of any $(k+1)$-tuple. -/
+lemma IsPresicContraction.dist_apply_le {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) (x : Fin (k + 1) → X) :
+    dist (T (fun i ↦ x i.castSucc)) (T (fun i ↦ x i.succ)) ≤
+      ∑ i : Fin k, α i * dist (x i.castSucc) (x i.succ) := hT.2.2 x
+
+/-- Every constant $k$-ary operator $u \mapsto c$ on a pseudometric space is a Prešić contraction
+with zero weight vector. -/
+theorem isPresicContraction_zero_const (c : X) :
+    IsPresicContraction (0 : Fin k → ℝ) (fun _ ↦ c) :=
+  ⟨fun _ ↦ le_rfl, by simp, fun _ ↦ by simp⟩
+
+/-- Every `IsPresicContraction` witnesses `IsSomePresicContraction`. -/
+theorem IsPresicContraction.isSomePresicContraction {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) : IsSomePresicContraction T :=
+  isSomePresicContraction_iff.mpr ⟨α, hT⟩
+
+/-- Weight monotonicity: enlarging $\alpha_i \le \beta_i$ while keeping $\sum_i \beta_i < 1$
+preserves `IsPresicContraction`. -/
+theorem IsPresicContraction.mono {α β : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) (hαβ : ∀ i, α i ≤ β i) (hβ : ∑ i, β i < 1) :
+    IsPresicContraction β T :=
+  ⟨fun i ↦ (hT.nonneg i).trans (hαβ i), hβ, fun x ↦
+    (hT.dist_apply_le x).trans <| Finset.sum_le_sum fun i _ ↦
+      mul_le_mul_of_nonneg_right (hαβ i) dist_nonneg⟩
+
+private lemma dist_presicInterp_step_le {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) (x : X) (u : Fin k → X) {j : ℕ} (hj : j < k) :
+    dist (T (presicInterp x u j)) (T (presicInterp x u (j + 1))) ≤
+      ∑ i : Fin k, α i *
+        dist (if k ≤ i.val + j then u ⟨i.val + j - k, by have := i.isLt; omega⟩ else x)
+          (if k ≤ i.val + 1 + j then
+            u ⟨i.val + 1 + j - k, by have := i.isLt; omega⟩ else x) := by
+  let w : Fin (k + 1) → X := fun m ↦
+    if hm : k ≤ m.val + j then u ⟨m.val + j - k, by have := m.isLt; omega⟩ else x
+  have hw0 : (fun i : Fin k ↦ w i.castSucc) = presicInterp x u j := by
+    ext i
+    rw [presicInterp_apply_of_le x u hj.le i]
+    dsimp only [w, Fin.val_castSucc]
+    split_ifs <;> rfl
+  have hw1 : (fun i : Fin k ↦ w i.succ) = presicInterp x u (j + 1) := by
+    ext i
+    rw [presicInterp_apply_of_le x u (Nat.succ_le_of_lt hj) i]
+    dsimp only [w, Fin.val_succ]
+    split_ifs with h1 h2 h2
+    · congr 1; ext; dsimp; omega
+    · omega
+    · omega
+    · rfl
+  refine (hw0 ▸ hw1 ▸ hT.dist_apply_le w).trans (le_of_eq ?_)
+  refine Finset.sum_congr rfl fun i _ ↦ congrArg (α i * ·) ?_
+  dsimp only [w, Fin.val_castSucc, Fin.val_succ]
+  split_ifs <;> rfl
+
+/-- **Diagonal Telescoping Inequality**: if $T$ is a Prešić contraction with weights $\alpha$,
+then its diagonal map `presicDiag` satisfies
+$d(T(x, \dots, x), T(y, \dots, y)) \le (\sum_{i=0}^{k-1} \alpha_i)\, d(x, y)$ for all $x, y \in X$.
+-/
+theorem IsPresicContraction.dist_presicDiag_le {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) (x y : X) :
+    dist (presicDiag T x) (presicDiag T y) ≤ (∑ i, α i) * dist x y := by
+  have h0 : T (presicInterp x (fun _ ↦ y) 0) = presicDiag T x := by rw [presicInterp_zero]; rfl
+  have hk : T (presicInterp x (fun _ ↦ y) k) = presicDiag T y := by rw [presicInterp_self]; rfl
+  rw [← h0, ← hk]
+  refine (dist_le_range_sum_dist (fun j ↦ T (presicInterp x (fun _ ↦ y) j)) k).trans ?_
+  rw [← Fin.sum_univ_eq_sum_range]
+  have hstep : ∀ j : Fin k,
+      dist (T (presicInterp x (fun _ ↦ y) j.val))
+          (T (presicInterp x (fun _ ↦ y) (j.val + 1))) ≤
+        α ⟨k - 1 - j.val, by have := j.isLt; omega⟩ * dist x y := by
+    intro j
+    refine (dist_presicInterp_step_le hT x (fun _ ↦ y) j.isLt).trans (le_of_eq ?_)
+    let idx : Fin k := ⟨k - 1 - j.val, by have := j.isLt; omega⟩
+    rw [Finset.sum_eq_single idx]
+    · have hfalse : ¬ (k ≤ idx.val + j.val) := by dsimp [idx]; have := j.isLt; omega
+      have htrue : k ≤ idx.val + 1 + j.val := by dsimp [idx]; have := j.isLt; omega
+      simp only [hfalse, htrue, ↓reduceIte]
+      rfl
+    · intro i _ hne
+      have hne_val : i.val ≠ k - 1 - j.val := fun hv ↦ hne (Fin.ext hv)
+      by_cases h1 : k ≤ i.val + j.val
+      · have h2 : k ≤ i.val + 1 + j.val := by omega
+        simp only [h1, h2, ↓reduceIte, dist_self, mul_zero]
+      · have h2 : ¬ (k ≤ i.val + 1 + j.val) := by omega
+        simp only [h1, h2, ↓reduceIte, dist_self, mul_zero]
+    · intro hmem
+      exact absurd (Finset.mem_univ idx) hmem
+  refine (Finset.sum_le_sum fun j _ ↦ hstep j).trans ?_
+  rw [← Finset.sum_mul]
+  refine mul_le_mul_of_nonneg_right (le_of_eq ?_) dist_nonneg
+  let rev : Fin k ≃ Fin k :=
+    { toFun := fun j ↦ ⟨k - 1 - j.val, by have := j.isLt; omega⟩
+      invFun := fun i ↦ ⟨k - 1 - i.val, by have := i.isLt; omega⟩
+      left_inv := fun j ↦ Fin.ext (by dsimp; have := j.isLt; omega)
+      right_inv := fun i ↦ Fin.ext (by dsimp; have := i.isLt; omega) }
+  exact Equiv.sum_comp rev α
+
+/-- The nonnegative contraction constant $\sum_{i=0}^{k-1} \alpha_i \in \mathbb{R}_{\ge 0}$ of the
+diagonal map associated with a Prešić contraction. -/
+noncomputable def IsPresicContraction.diagContractionFactor {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) : ℝ≥0 :=
+  ⟨∑ i, α i, hT.sum_nonneg⟩
+
+/-- Unfolding identity for `IsPresicContraction.diagContractionFactor`. -/
+lemma IsPresicContraction.diagContractionFactor_def {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) :
+    hT.diagContractionFactor = ⟨∑ i, α i, hT.sum_nonneg⟩ := rfl
+
+/-- Underlying real value of `IsPresicContraction.diagContractionFactor`. -/
+@[simp, grind =]
+lemma IsPresicContraction.coe_diagContractionFactor {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) : (hT.diagContractionFactor : ℝ) = ∑ i, α i := rfl
+
+/-- The diagonal map `presicDiag` of a Prešić contraction is Lipschitz with constant
+$\sum_{i=0}^{k-1} \alpha_i$. -/
+theorem IsPresicContraction.lipschitzWith_presicDiag {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) :
+    LipschitzWith hT.diagContractionFactor (presicDiag T) :=
+  LipschitzWith.of_dist_le_mul fun x y ↦ by
+    simpa [coe_diagContractionFactor] using hT.dist_presicDiag_le x y
+
+/-- The diagonal map `presicDiag` of a Prešić contraction is globally continuous. -/
+theorem IsPresicContraction.continuous_presicDiag {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) : Continuous (presicDiag T) :=
+  hT.lipschitzWith_presicDiag.continuous
+
+/-- Quantitative oscillation bound of a Prešić contraction around any diagonal tuple $(x, \dots, x)$
+with respect to the supremum pseudometric on $\mathrm{Fin}\,k \to X$. -/
+theorem IsPresicContraction.dist_presicDiag_apply_le {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) (x : X) (u : Fin k → X) :
+    dist (presicDiag T x) (T u) ≤ (2 * (k : ℝ) * ∑ i, α i) * dist (fun _ ↦ x) u := by
+  have h0 : T (presicInterp x u 0) = presicDiag T x := by rw [presicInterp_zero]; rfl
+  have hk : T (presicInterp x u k) = T u := by rw [presicInterp_self]
+  rw [← h0, ← hk]
+  refine (dist_le_range_sum_dist (fun j ↦ T (presicInterp x u j)) k).trans ?_
+  have hcoord : ∀ r : Fin k, dist x (u r) ≤ dist (fun _ : Fin k ↦ x) u :=
+    fun r ↦ dist_le_pi_dist (fun _ : Fin k ↦ x) u r
+  have hstep : ∀ j ∈ Finset.range k,
+      dist (T (presicInterp x u j)) (T (presicInterp x u (j + 1))) ≤
+        (2 * ∑ i, α i) * dist (fun _ ↦ x) u := by
+    intro j hj
+    have hjlt : j < k := Finset.mem_range.mp hj
+    refine (dist_presicInterp_step_le hT x u hjlt).trans ?_
+    have hterm : ∀ i : Fin k,
+        dist (if k ≤ i.val + j then u ⟨i.val + j - k, by have := i.isLt; omega⟩ else x)
+          (if k ≤ i.val + 1 + j then u ⟨i.val + 1 + j - k, by have := i.isLt; omega⟩ else x) ≤
+          2 * dist (fun _ ↦ x) u := by
+      intro i
+      split_ifs with h1 h2 h2
+      · refine (dist_triangle_left _ _ x).trans ?_
+        linarith [hcoord ⟨i.val + j - k, by have := i.isLt; omega⟩,
+          hcoord ⟨i.val + 1 + j - k, by have := i.isLt; omega⟩]
+      · omega
+      · linarith [hcoord ⟨i.val + 1 + j - k, by have := i.isLt; omega⟩,
+          dist_nonneg (x := fun _ : Fin k ↦ x) (y := u)]
+      · rw [dist_self]
+        positivity
+    calc
+      ∑ i : Fin k, α i * _ ≤ ∑ i : Fin k, α i * (2 * dist (fun _ ↦ x) u) :=
+        Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (hterm i) (hT.nonneg i)
+      _ = (2 * ∑ i, α i) * dist (fun _ ↦ x) u := by rw [← Finset.sum_mul]; ring
+  calc
+    ∑ j ∈ Finset.range k, dist (T (presicInterp x u j)) (T (presicInterp x u (j + 1)))
+      ≤ ∑ _ ∈ Finset.range k, (2 * ∑ i, α i) * dist (fun _ ↦ x) u := Finset.sum_le_sum hstep
+    _ = (2 * (k : ℝ) * ∑ i, α i) * dist (fun _ ↦ x) u := by
+      simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      ring
+
+/-- Every Prešić contraction $T : (\mathrm{Fin}\,k \to X) \to X$ is continuous at every diagonal
+tuple $(x, \dots, x)$. -/
+theorem IsPresicContraction.continuousAt_const {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) (x : X) : ContinuousAt T (fun _ ↦ x) := by
+  rw [Metric.continuousAt_iff]
+  intro ε hε
+  let C : ℝ := 2 * (k : ℝ) * ∑ i, α i + 1
+  have hC : 0 < C := by
+    have := hT.sum_nonneg
+    positivity
+  refine ⟨ε / C, div_pos hε hC, fun u hu ↦ ?_⟩
+  rw [dist_comm] at hu ⊢
+  calc
+    dist (presicDiag T x) (T u) ≤ (2 * (k : ℝ) * ∑ i, α i) * dist (fun _ ↦ x) u :=
+      hT.dist_presicDiag_apply_le x u
+    _ ≤ C * dist (fun _ ↦ x) u := by
+      gcongr
+      dsimp [C]
+      linarith
+    _ < C * (ε / C) := mul_lt_mul_of_pos_left hu hC
+    _ = ε := mul_div_cancel₀ ε (ne_of_gt hC)
+
+/-- **One-Step Prešić Characterization**: for $k = 1$, $T : (\mathrm{Fin}\,1 \to X) \to X$ is a
+Prešić contraction with weight $\alpha$ if and only if $0 \le \alpha_0 < 1$ and `presicDiag`
+satisfies $d(T_\Delta(x), T_\Delta(y)) \le \alpha_0 d(x, y)$ for all $x, y \in X$. -/
+theorem isPresicContraction_one_iff {α : Fin 1 → ℝ} {T : (Fin 1 → X) → X} :
+    IsPresicContraction α T ↔
+      0 ≤ α 0 ∧ α 0 < 1 ∧ ∀ x y : X, dist (presicDiag T x) (presicDiag T y) ≤ α 0 * dist x y := by
+  constructor
+  · intro hT
+    refine ⟨hT.nonneg 0, by simpa using hT.sum_lt_one, fun x y ↦ ?_⟩
+    simpa using hT.dist_presicDiag_le x y
+  · rintro ⟨h0, h1, hlip⟩
+    refine ⟨fun i ↦ by rw [Fin.eq_zero i]; exact h0, by simpa using h1, fun x ↦ ?_⟩
+    have hu : (fun i : Fin 1 ↦ x i.castSucc) = fun _ ↦ x 0 := by
+      ext i; rw [Fin.eq_zero i]; rfl
+    have hv : (fun i : Fin 1 ↦ x i.succ) = fun _ ↦ x 1 := by
+      ext i; rw [Fin.eq_zero i]; rfl
+    rw [hu, hv]
+    simpa [presicDiag] using hlip (x 0) (x 1)
+
+/-- The evaluation map $u \mapsto u_0$ on $\mathrm{Fin}\,1 \to \mathbb{R}$ is not a Prešić
+contraction for any weight vector. -/
+theorem not_isSomePresicContraction_eval_zero :
+    ¬ IsSomePresicContraction (fun u : Fin 1 → ℝ ↦ u 0) := by
+  rintro ⟨α, hα⟩
+  rcases isPresicContraction_one_iff.mp hα with ⟨_, hlt1, hlip⟩
+  have h1 := hlip 1 0
+  simp only [presicDiag_apply, Real.dist_eq, sub_zero, abs_one, mul_one] at h1
+  linarith
+
+end PresicContractionPseudometric
+
+section CharacteristicPolynomialAndCauchy
+
+open Set Filter
+open scoped Topology
+
+variable {X : Type*} [PseudoMetricSpace X] {k : ℕ}
+
+/-- Prešić's characteristic polynomial $P_\alpha(t) = t^k - \sum_{i=0}^{k-1} \alpha_i t^i$. -/
+def presicCharPoly (α : Fin k → ℝ) (t : ℝ) : ℝ :=
+  t ^ k - ∑ i : Fin k, α i * t ^ i.val
+
+/-- Unfolding identity for `presicCharPoly α`. -/
+lemma presicCharPoly_def (α : Fin k → ℝ) :
+    presicCharPoly α = fun t ↦ t ^ k - ∑ i : Fin k, α i * t ^ i.val := rfl
+
+/-- Evaluation formula for `presicCharPoly α t`. -/
+@[simp, grind =]
+lemma presicCharPoly_apply (α : Fin k → ℝ) (t : ℝ) :
+    presicCharPoly α t = t ^ k - ∑ i : Fin k, α i * t ^ i.val := rfl
+
+/-- Roots of `presicCharPoly α` are solutions to $\sum_{i=0}^{k-1} \alpha_i t^i = t^k$. -/
+lemma presicCharPoly_eq_zero_iff {α : Fin k → ℝ} {t : ℝ} :
+    presicCharPoly α t = 0 ↔ ∑ i : Fin k, α i * t ^ i.val = t ^ k := by
+  rw [presicCharPoly_apply, sub_eq_zero, eq_comm]
+
+private lemma continuous_presicCharPoly (α : Fin k → ℝ) : Continuous (presicCharPoly α) := by
+  rw [presicCharPoly_def]
+  fun_prop
+
+private lemma exists_pos_entry_of_sum_pos {α : Fin k → ℝ} (hpos : 0 < ∑ i, α i) :
+    ∃ i₀ : Fin k, 0 < α i₀ := by
+  by_contra hall
+  push Not at hall
+  have hle : ∑ i : Fin k, α i ≤ 0 := Finset.sum_nonpos (s := Finset.univ) fun i _ ↦ hall i
+  linarith
+
+/-- When $\alpha_i \ge 0$ and $0 < \sum_{i=0}^{k-1} \alpha_i < 1$, there exists a root
+$\theta \in (0, 1)$ satisfying $\sum_{i=0}^{k-1} \alpha_i \theta^i = \theta^k$. -/
+theorem exists_pos_lt_one_char_root {α : Fin k → ℝ} (hα0 : ∀ i, 0 ≤ α i)
+    (hpos : 0 < ∑ i, α i) (hlt : ∑ i, α i < 1) :
+    ∃ θ : ℝ, 0 < θ ∧ θ < 1 ∧ ∑ i : Fin k, α i * θ ^ i.val = θ ^ k := by
+  obtain ⟨i₀, hi₀⟩ := exists_pos_entry_of_sum_pos hpos
+  let a : ℝ := min (α i₀) (1 / 2)
+  have ha_pos : 0 < a := lt_min hi₀ (by norm_num)
+  have ha_le_half : a ≤ 1 / 2 := min_le_right _ _
+  have ha_le_α : a ≤ α i₀ := min_le_left _ _
+  have ha_le_one : a ≤ 1 := by linarith
+  have hPa : presicCharPoly α a ≤ 0 := by
+    rw [presicCharPoly_apply]
+    refine sub_nonpos.mpr ?_
+    have hd_ge : 1 ≤ k - i₀.val := by have := i₀.isLt; omega
+    calc
+      a ^ k = a ^ i₀.val * a ^ (k - i₀.val) := by
+        rw [← pow_add a, Nat.add_sub_of_le i₀.isLt.le]
+      _ ≤ a ^ i₀.val * a ^ 1 :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one ha_pos.le ha_le_one hd_ge)
+          (pow_nonneg ha_pos.le _)
+      _ ≤ a ^ i₀.val * α i₀ := by
+        rw [pow_one]
+        exact mul_le_mul_of_nonneg_left ha_le_α (pow_nonneg ha_pos.le _)
+      _ = α i₀ * a ^ i₀.val := mul_comm _ _
+      _ ≤ ∑ i : Fin k, α i * a ^ i.val :=
+        Finset.single_le_sum (f := fun i : Fin k ↦ α i * a ^ i.val)
+          (fun i _ ↦ mul_nonneg (hα0 i) (pow_nonneg ha_pos.le _)) (Finset.mem_univ i₀)
+  have hP1 : 0 < presicCharPoly α 1 := by
+    rw [presicCharPoly_apply]
+    simp only [one_pow, mul_one]
+    linarith
+  obtain ⟨θ, hθ_mem, hPθ⟩ := intermediate_value_Icc ha_le_one
+    (continuous_presicCharPoly α).continuousOn ⟨hPa, hP1.le⟩
+  have hθ_pos : 0 < θ := lt_of_lt_of_le ha_pos hθ_mem.1
+  have hθ_lt : θ < 1 := lt_of_le_of_ne hθ_mem.2 fun h1 ↦ by subst h1; linarith
+  exact ⟨θ, hθ_pos, hθ_lt, presicCharPoly_eq_zero_iff.mp hPθ⟩
+
+private lemma char_sum_lt_of_pos_lt {α : Fin k → ℝ} (hα0 : ∀ i, 0 ≤ α i)
+    (hpos : 0 < ∑ i, α i) {t₁ t₂ : ℝ} (ht₁ : 0 < t₁) (ht₁₂ : t₁ < t₂) :
+    t₁ ^ k * (∑ i : Fin k, α i * t₂ ^ i.val) < t₂ ^ k * (∑ i : Fin k, α i * t₁ ^ i.val) := by
+  obtain ⟨i₀, hi₀⟩ := exists_pos_entry_of_sum_pos hpos
+  have ht₂ : 0 < t₂ := lt_trans ht₁ ht₁₂
+  rw [Finset.mul_sum, Finset.mul_sum]
+  have hterm_lt : ∀ i : Fin k, t₁ ^ k * t₂ ^ i.val < t₂ ^ k * t₁ ^ i.val := by
+    intro i
+    have hd_ne : k - i.val ≠ 0 := by have := i.isLt; omega
+    have hpow : t₁ ^ (k - i.val) < t₂ ^ (k - i.val) := pow_lt_pow_left₀ ht₁₂ ht₁.le hd_ne
+    have h1 : t₁ ^ k = t₁ ^ i.val * t₁ ^ (k - i.val) := by
+      rw [← pow_add t₁, Nat.add_sub_of_le i.isLt.le]
+    have h2 : t₂ ^ k = t₂ ^ i.val * t₂ ^ (k - i.val) := by
+      rw [← pow_add t₂, Nat.add_sub_of_le i.isLt.le]
+    calc
+      t₁ ^ k * t₂ ^ i.val = (t₁ ^ i.val * t₂ ^ i.val) * t₁ ^ (k - i.val) := by rw [h1]; ring
+      _ < (t₁ ^ i.val * t₂ ^ i.val) * t₂ ^ (k - i.val) :=
+        mul_lt_mul_of_pos_left hpow (mul_pos (pow_pos ht₁ _) (pow_pos ht₂ _))
+      _ = t₂ ^ k * t₁ ^ i.val := by rw [h2]; ring
+  refine Finset.sum_lt_sum (fun i _ ↦ ?_) ⟨i₀, Finset.mem_univ i₀, ?_⟩
+  · calc
+      t₁ ^ k * (α i * t₂ ^ i.val) = α i * (t₁ ^ k * t₂ ^ i.val) := by ring
+      _ ≤ α i * (t₂ ^ k * t₁ ^ i.val) :=
+        mul_le_mul_of_nonneg_left (hterm_lt i).le (hα0 i)
+      _ = t₂ ^ k * (α i * t₁ ^ i.val) := by ring
+  · calc
+      t₁ ^ k * (α i₀ * t₂ ^ i₀.val) = α i₀ * (t₁ ^ k * t₂ ^ i₀.val) := by ring
+      _ < α i₀ * (t₂ ^ k * t₁ ^ i₀.val) :=
+        mul_lt_mul_of_pos_left (hterm_lt i₀) hi₀
+      _ = t₂ ^ k * (α i₀ * t₁ ^ i₀.val) := by ring
+
+/-- When $\alpha_i \ge 0$ and $0 < \sum_{i=0}^{k-1} \alpha_i < 1$, Prešić's characteristic equation
+$\sum_{i=0}^{k-1} \alpha_i \theta^i = \theta^k$ has a unique positive real root $\theta > 0$. -/
+theorem existsUnique_pos_char_root {α : Fin k → ℝ} (hα0 : ∀ i, 0 ≤ α i)
+    (hpos : 0 < ∑ i, α i) (hlt : ∑ i, α i < 1) :
+    ∃! θ : ℝ, 0 < θ ∧ ∑ i : Fin k, α i * θ ^ i.val = θ ^ k := by
+  obtain ⟨θ, hθ0, _, hθeq⟩ := exists_pos_lt_one_char_root hα0 hpos hlt
+  refine ⟨θ, ⟨hθ0, hθeq⟩, fun y ⟨hy0, hyeq⟩ ↦ ?_⟩
+  rcases lt_trichotomy y θ with hlt' | rfl | hgt'
+  · have h := char_sum_lt_of_pos_lt hα0 hpos hy0 hlt'
+    rw [hθeq, hyeq, mul_comm (θ ^ k)] at h
+    exact False.elim (lt_irrefl _ h)
+  · rfl
+  · have h := char_sum_lt_of_pos_lt hα0 hpos hθ0 hgt'
+    rw [hθeq, hyeq, mul_comm (y ^ k)] at h
+    exact False.elim (lt_irrefl _ h)
+
+/-- Every positive root $\theta > 0$ of $\sum_{i=0}^{k-1} \alpha_i \theta^i = \theta^k$ under
+$\alpha_i \ge 0$ and $\sum_{i=0}^{k-1} \alpha_i < 1$ satisfies $\theta < 1$. -/
+theorem lt_one_of_pos_char_root {α : Fin k → ℝ} (hα0 : ∀ i, 0 ≤ α i) (hlt : ∑ i, α i < 1)
+    {θ : ℝ} (hθ0 : 0 < θ) (hθeq : ∑ i : Fin k, α i * θ ^ i.val = θ ^ k) : θ < 1 := by
+  have hsum_pos : 0 < ∑ i, α i := by
+    by_contra hle
+    have hsum0 : ∑ i, α i = 0 :=
+      le_antisymm (not_lt.mp hle) (Finset.sum_nonneg fun i _ ↦ hα0 i)
+    have hα_zero : ∀ i ∈ Finset.univ, α i = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hα0 i).mp hsum0
+    have h0 : ∑ i : Fin k, α i * θ ^ i.val = 0 :=
+      Finset.sum_eq_zero fun i hi ↦ by rw [hα_zero i hi, zero_mul]
+    linarith [pow_pos hθ0 k]
+  obtain ⟨θ₀, hθ₀_pos, hθ₀_lt, hθ₀_eq⟩ := exists_pos_lt_one_char_root hα0 hsum_pos hlt
+  have heq := (existsUnique_pos_char_root hα0 hsum_pos hlt).unique ⟨hθ0, hθeq⟩ ⟨hθ₀_pos, hθ₀_eq⟩
+  rwa [heq]
+
+/-- Consecutive-step Prešić inequality along `presicSeq T init` at index $n + k$. -/
+lemma IsPresicContraction.dist_presicSeq_add_right_le [NeZero k] {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) (init : Fin k → X) (n : ℕ) :
+    dist (presicSeq T init (n + k)) (presicSeq T init (n + k + 1)) ≤
+      ∑ i : Fin k, α i *
+        dist (presicSeq T init (n + i.val)) (presicSeq T init (n + i.val + 1)) := by
+  let x : Fin (k + 1) → X := fun m ↦ presicSeq T init (n + m.val)
+  have hx0 : presicSeq T init (n + k) = T (fun i : Fin k ↦ x i.castSucc) :=
+    presicSeq_add_right T init n
+  have hx1 : presicSeq T init (n + k + 1) = T (fun i : Fin k ↦ x i.succ) := by
+    have hEq : (fun i : Fin k ↦ x i.succ) =
+        fun i : Fin k ↦ presicSeq T init ((n + 1) + i.val) := by
+      ext i
+      dsimp only [x, Fin.val_succ]
+      congr 1
+      omega
+    rw [hEq, ← presicSeq_add_right T init (n + 1)]
+    congr 1
+    omega
+  rw [hx0, hx1]
+  refine (hT.dist_apply_le x).trans (le_of_eq ?_)
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  dsimp only [x, Fin.val_castSucc, Fin.val_succ]
+  rw [Nat.add_assoc]
+
+/-- Initial-window scaling constant $M(\theta) = \max_{0 \le j < k} d(x_j, x_{j+1}) / \theta^j$
+governing the geometric decay of `presicSeq`. -/
+noncomputable def presicInitBound [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X)
+    (θ : ℝ) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty
+    (fun j : Fin k ↦ dist (presicSeq T init j) (presicSeq T init (j + 1)) / θ ^ j.val)
+
+/-- Unfolding identity for `presicInitBound T init θ`. -/
+lemma presicInitBound_def [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) (θ : ℝ) :
+    presicInitBound T init θ = Finset.univ.sup' Finset.univ_nonempty
+      (fun j : Fin k ↦ dist (presicSeq T init j) (presicSeq T init (j + 1)) / θ ^ j.val) := rfl
+
+/-- Each scaled initial-window step $d(x_j, x_{j+1}) / \theta^j$ is bounded above by
+`presicInitBound T init θ`. -/
+lemma le_presicInitBound [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) (θ : ℝ)
+    (j : Fin k) :
+    dist (presicSeq T init j) (presicSeq T init (j + 1)) / θ ^ j.val ≤
+      presicInitBound T init θ :=
+  Finset.le_sup'
+    (fun j : Fin k ↦ dist (presicSeq T init j) (presicSeq T init (j + 1)) / θ ^ j.val)
+    (Finset.mem_univ j)
+
+/-- For $\theta > 0$, the initial-window scaling bound `presicInitBound T init θ` is nonnegative. -/
+lemma presicInitBound_nonneg [NeZero k] (T : (Fin k → X) → X) (init : Fin k → X) {θ : ℝ}
+    (hθ : 0 < θ) : 0 ≤ presicInitBound T init θ := by
+  have h0 : 0 ≤ dist (presicSeq T init (0 : Fin k)) (presicSeq T init ((0 : Fin k) + 1)) /
+      θ ^ (0 : Fin k).val := by positivity
+  exact h0.trans (le_presicInitBound T init θ 0)
+
+/-- **Parametric Prešić Geometric Step Bound**: for every $\theta > 0$ satisfying the
+characteristic inequality $\sum_{i=0}^{k-1} \alpha_i \theta^i \le \theta^k$, the consecutive
+displacements of `presicSeq` satisfy $d(x_n, x_{n+1}) \le M(\theta) \theta^n$ for all
+$n \in \mathbb{N}$. -/
+theorem IsPresicContraction.dist_presicSeq_succ_le_of_char_le [NeZero k] {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) (init : Fin k → X) {θ : ℝ}
+    (hθ0 : 0 < θ) (hchar : ∑ i : Fin k, α i * θ ^ i.val ≤ θ ^ k) (n : ℕ) :
+    dist (presicSeq T init n) (presicSeq T init (n + 1)) ≤ presicInitBound T init θ * θ ^ n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    by_cases hlt : n < k
+    · let j : Fin k := ⟨n, hlt⟩
+      exact (div_le_iff₀ (pow_pos hθ0 j.val)).mp (le_presicInitBound T init θ j)
+    · let m : ℕ := n - k
+      have hm_eq : m + k = n := by omega
+      rw [← hm_eq]
+      calc
+        dist (presicSeq T init (m + k)) (presicSeq T init (m + k + 1))
+          ≤ ∑ i : Fin k, α i * dist (presicSeq T init (m + i.val))
+              (presicSeq T init (m + i.val + 1)) := hT.dist_presicSeq_add_right_le init m
+        _ ≤ ∑ i : Fin k, α i * (presicInitBound T init θ * θ ^ (m + i.val)) := by
+          refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left ?_ (hT.nonneg i)
+          exact ih (m + i.val) (by have := i.isLt; omega)
+        _ = (presicInitBound T init θ * θ ^ m) * (∑ i : Fin k, α i * θ ^ i.val) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [pow_add]
+          ring
+        _ ≤ (presicInitBound T init θ * θ ^ m) * θ ^ k := by
+          refine mul_le_mul_of_nonneg_left hchar ?_
+          exact mul_nonneg (presicInitBound_nonneg T init hθ0) (pow_nonneg hθ0.le m)
+        _ = presicInitBound T init θ * θ ^ (m + k) := by
+          rw [pow_add]
+          ring
+
+/-- Canonical strict contraction factor $\theta_* \in (0, 1)$ associated with a Prešić contraction:
+equal to the unique positive root of $\sum_{i=0}^{k-1} \alpha_i \theta^i = \theta^k$ when
+$\sum_{i=0}^{k-1} \alpha_i > 0$, and to $1/2$ in the degenerate case $\sum_{i=0}^{k-1} \alpha_i =
+0$. -/
+noncomputable def IsPresicContraction.charFactor {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) : ℝ := by
+  classical
+  exact if h : 0 < ∑ i, α i then
+    Classical.choose (exists_pos_lt_one_char_root hT.nonneg h hT.sum_lt_one)
+  else 1 / 2
+
+/-- The canonical characteristic contraction factor `charFactor` is strictly positive. -/
+lemma IsPresicContraction.charFactor_pos {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) : 0 < hT.charFactor := by
+  dsimp only [charFactor]
+  split_ifs with h
+  · exact (Classical.choose_spec (exists_pos_lt_one_char_root hT.nonneg h hT.sum_lt_one)).1
+  · norm_num
+
+/-- The canonical characteristic contraction factor `charFactor` is strictly less than $1$. -/
+lemma IsPresicContraction.charFactor_lt_one {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) : hT.charFactor < 1 := by
+  dsimp only [charFactor]
+  split_ifs with h
+  · exact (Classical.choose_spec (exists_pos_lt_one_char_root hT.nonneg h hT.sum_lt_one)).2.1
+  · norm_num
+
+/-- The canonical characteristic contraction factor `charFactor` lies in $[0, 1)$. -/
+lemma IsPresicContraction.charFactor_mem_Ico {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) : hT.charFactor ∈ Set.Ico (0 : ℝ) 1 :=
+  ⟨hT.charFactor_pos.le, hT.charFactor_lt_one⟩
+
+/-- When $\sum_{i=0}^{k-1} \alpha_i > 0$, `charFactor` solves the characteristic equation
+$\sum_{i=0}^{k-1} \alpha_i \theta^i = \theta^k$. -/
+lemma IsPresicContraction.sum_mul_charFactor_pow_eq {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) (hpos : 0 < ∑ i, α i) :
+    ∑ i : Fin k, α i * hT.charFactor ^ i.val = hT.charFactor ^ k := by
+  simp only [charFactor, hpos, ↓reduceDIte]
+  exact (Classical.choose_spec (exists_pos_lt_one_char_root hT.nonneg hpos hT.sum_lt_one)).2.2
+
+/-- In the degenerate case $\sum_{i=0}^{k-1} \alpha_i = 0$, `charFactor` equals $1/2$. -/
+lemma IsPresicContraction.charFactor_eq_half_of_sum_eq_zero {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) (hzero : ∑ i, α i = 0) :
+    hT.charFactor = 1 / 2 := by
+  have hnot : ¬ (0 < ∑ i, α i) := by linarith
+  simp only [charFactor, hnot, ↓reduceDIte]
+
+/-- The canonical factor `charFactor` unconditionally satisfies the characteristic inequality
+$\sum_{i=0}^{k-1} \alpha_i \theta^i \le \theta^k$. -/
+lemma IsPresicContraction.sum_mul_charFactor_pow_le {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) :
+    ∑ i : Fin k, α i * hT.charFactor ^ i.val ≤ hT.charFactor ^ k := by
+  dsimp only [charFactor]
+  split_ifs with h
+  · exact (Classical.choose_spec (exists_pos_lt_one_char_root hT.nonneg h hT.sum_lt_one)).2.2.le
+  · have hsum0 : ∑ i, α i = 0 := le_antisymm (not_lt.mp h) hT.sum_nonneg
+    have hα0 : ∀ i ∈ Finset.univ, α i = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hT.nonneg i).mp hsum0
+    have hzero : ∑ i : Fin k, α i * (1 / 2 : ℝ) ^ i.val = 0 :=
+      Finset.sum_eq_zero fun i hi ↦ by rw [hα0 i hi, zero_mul]
+    rw [hzero]
+    positivity
+
+/-- Unconditional geometric step estimate for `presicSeq` in terms of
+`IsPresicContraction.charFactor`. -/
+theorem IsPresicContraction.dist_presicSeq_succ_le [NeZero k] {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) (init : Fin k → X) (n : ℕ) :
+    dist (presicSeq T init (n + 1)) (presicSeq T init n) ≤
+      presicInitBound T init hT.charFactor * hT.charFactor ^ n := by
+  rw [dist_comm]
+  exact hT.dist_presicSeq_succ_le_of_char_le init hT.charFactor_pos hT.sum_mul_charFactor_pow_le n
+
+/-- Existence of a geometric step rate $\theta \in [0, 1)$ and nonnegative constant $M \ge 0$
+bounding $d(x_{n+1}, x_n) \le M \theta^n$ for all $n \in \mathbb{N}$. -/
+theorem IsPresicContraction.exists_dist_presicSeq_succ_le [NeZero k] {α : Fin k → ℝ}
+    {T : (Fin k → X) → X} (hT : IsPresicContraction α T) (init : Fin k → X) :
+    ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∃ M ≥ 0, ∀ n : ℕ,
+      dist (presicSeq T init (n + 1)) (presicSeq T init n) ≤ M * θ ^ n :=
+  ⟨hT.charFactor, hT.charFactor_mem_Ico, presicInitBound T init hT.charFactor,
+    presicInitBound_nonneg T init hT.charFactor_pos, hT.dist_presicSeq_succ_le init⟩
+
+/-- On any pseudometric space, every multi-step sequence `presicSeq` of a Prešić contraction
+($k \ge 1$) is a Cauchy sequence. -/
+theorem IsPresicContraction.cauchySeq_presicSeq [NeZero k] {α : Fin k → ℝ} {T : (Fin k → X) → X}
+    (hT : IsPresicContraction α T) (init : Fin k → X) :
+    CauchySeq (presicSeq T init) :=
+  cauchySeq_of_le_geometric hT.charFactor (presicInitBound T init hT.charFactor)
+    hT.charFactor_lt_one
+    (hT.dist_presicSeq_succ_le_of_char_le init hT.charFactor_pos hT.sum_mul_charFactor_pow_le)
+
+end CharacteristicPolynomialAndCauchy

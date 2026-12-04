@@ -1,0 +1,1200 @@
+module
+
+public import PaperLib.Combinatorics.SimpleGraph.PanDiamondFree
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.LineGraph
+public import Mathlib.Combinatorics.SimpleGraph.Star
+
+import PaperLib.Combinatorics.SimpleGraph.Chordal.LineGraphTree
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mathlib.Tactic.FinCases
+import TauCeti.Combinatorics.SimpleGraph.CycleGraph
+
+/-!
+# Krausz's Clique Classification and Connected Whitney Lifting
+
+This module proves Krausz's characterization of cliques in line graphs and Whitney's lifting
+theorem for line-graph isomorphisms between finite connected simple graphs:
+
+1. **Krausz's clique classification (`isClique_lineGraph_iff_star_or_triangle`)**: every nonempty
+   clique in `G.lineGraph` is either a star of edges incident to a common vertex or the three
+   edges of a triangle in `G`.
+2. **Connected Whitney lifting (`exists_iso_of_lineGraph_iso_of_connected`)**: any line-graph
+   isomorphism `θ : H₁.lineGraph ≃g H₂.lineGraph` between finite connected graphs neither
+   isomorphic to `K_4`, `diamondGraph`, nor `panGraph 3`, and not forming a `{K_3, K_{1,3}}` pair,
+   is induced by a vertex isomorphism `η : H₁ ≃g H₂` with `η.lineGraph = θ`.
+
+## Main declarations
+
+- `SimpleGraph.isClique_lineGraph_iff_star_or_triangle`
+- `SimpleGraph.exists_iso_of_lineGraph_iso_of_connected`
+-/
+
+@[expose] public section
+
+namespace SimpleGraph
+
+/-! ### 1. Krausz's Clique Classification -/
+
+section Krausz
+
+private lemma adj_edge_ne_of_adj {V : Type*} {G : SimpleGraph V} {a b c : V}
+    (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a) :
+    (⟨s(a, b), hab⟩ : G.edgeSet) ≠ ⟨s(b, c), hbc⟩ := by
+  intro h
+  rcases Sym2.eq_iff.mp (congrArg Subtype.val h) with ⟨rfl, _⟩ | ⟨rfl, _⟩
+  · exact hab.ne rfl
+  · exact hca.ne rfl
+
+private lemma triangle_clique_three_distinct {V : Type*} {G : SimpleGraph V}
+    {a b c : V} (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a) :
+    (⟨s(a, b), hab⟩ : G.edgeSet) ≠ ⟨s(b, c), hbc⟩ ∧
+      (⟨s(b, c), hbc⟩ : G.edgeSet) ≠ ⟨s(c, a), hca⟩ ∧
+      (⟨s(c, a), hca⟩ : G.edgeSet) ≠ ⟨s(a, b), hab⟩ :=
+  ⟨adj_edge_ne_of_adj hab hbc hca,
+    adj_edge_ne_of_adj hbc hca hab,
+    adj_edge_ne_of_adj hca hab hbc⟩
+
+private lemma triangle_clique_maximal {V : Type*} {G : SimpleGraph V}
+    {a b c : V} (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a) {e : G.edgeSet}
+    (h1 : G.lineGraph.Adj e ⟨s(a, b), hab⟩)
+    (h2 : G.lineGraph.Adj e ⟨s(b, c), hbc⟩)
+    (h3 : G.lineGraph.Adj e ⟨s(c, a), hca⟩) : False := by
+  obtain ⟨hne1, x, hxe, hxab⟩ := lineGraph_adj_iff_exists.mp h1
+  obtain ⟨hne2, y, hye, hybc⟩ := lineGraph_adj_iff_exists.mp h2
+  obtain ⟨hne3, z, hze, hzca⟩ := lineGraph_adj_iff_exists.mp h3
+  rcases Sym2.mem_iff.mp hxab with rfl | rfl <;>
+    rcases Sym2.mem_iff.mp hybc with rfl | rfl <;>
+    rcases Sym2.mem_iff.mp hzca with rfl | rfl
+  · exact hne1 (Subtype.ext ((Sym2.mem_and_mem_iff hab.ne).mp ⟨hxe, hye⟩))
+  · exact hne1 (Subtype.ext ((Sym2.mem_and_mem_iff hab.ne).mp ⟨hxe, hye⟩))
+  · exact hne3 (Subtype.ext ((Sym2.mem_and_mem_iff hca.ne).mp ⟨hye, hxe⟩))
+  · exact hne3 (Subtype.ext ((Sym2.mem_and_mem_iff hca.ne).mp ⟨hye, hxe⟩))
+  · exact hne2 (Subtype.ext ((Sym2.mem_and_mem_iff hbc.ne).mp ⟨hye, hze⟩))
+  · exact hne1 (Subtype.ext ((Sym2.mem_and_mem_iff hab.ne).mp ⟨hze, hxe⟩))
+  · exact hne2 (Subtype.ext ((Sym2.mem_and_mem_iff hbc.ne).mp ⟨hxe, hye⟩))
+  · exact hne2 (Subtype.ext ((Sym2.mem_and_mem_iff hbc.ne).mp ⟨hxe, hye⟩))
+
+/-- **Krausz's Clique Classification**: in the line graph `G.lineGraph` of any simple graph `G`,
+every nonempty clique `K` is either a star of edges sharing a common endpoint `v`, or the three
+edges of a triangle `a ~ b ~ c ~ a`. -/
+theorem isClique_lineGraph_iff_star_or_triangle {V : Type*} {G : SimpleGraph V}
+    {K : Set G.edgeSet} (hK : K.Nonempty) :
+    G.lineGraph.IsClique K ↔
+      (∃ v : V, ∀ e ∈ K, v ∈ (e.1 : Sym2 V)) ∨
+      (∃ a b c : V, ∃ (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a),
+        K = {⟨s(a, b), hab⟩, ⟨s(b, c), hbc⟩, ⟨s(c, a), hca⟩}) := by
+  constructor
+  · intro hC
+    obtain ⟨e₁, he₁⟩ := hK
+    rcases e₁ with ⟨⟨u, v⟩, huv⟩
+    by_cases hSubU : ∀ e ∈ K, u ∈ (e.1 : Sym2 V)
+    · exact Or.inl ⟨u, hSubU⟩
+    · by_cases hSubV : ∀ e ∈ K, v ∈ (e.1 : Sym2 V)
+      · exact Or.inl ⟨v, hSubV⟩
+      · push Not at hSubU hSubV
+        obtain ⟨e₂, he₂, hu₂⟩ := hSubU
+        obtain ⟨e₃, he₃, hv₃⟩ := hSubV
+        have hne12 : (⟨s(u, v), huv⟩ : G.edgeSet) ≠ e₂ :=
+          fun h ↦ hu₂ (h ▸ Sym2.mem_mk_left u v)
+        have hne13 : (⟨s(u, v), huv⟩ : G.edgeSet) ≠ e₃ :=
+          fun h ↦ hv₃ (h ▸ Sym2.mem_mk_right u v)
+        obtain ⟨-, a, ha1, ha2⟩ := lineGraph_adj_iff_exists.mp (hC he₁ he₂ hne12)
+        obtain ⟨-, b, hb1, hb3⟩ := lineGraph_adj_iff_exists.mp (hC he₁ he₃ hne13)
+        have hav : a = v := by
+          rcases Sym2.mem_iff.mp ha1 with rfl | rfl
+          · exact (hu₂ ha2).elim
+          · rfl
+        have hbu : b = u := by
+          rcases Sym2.mem_iff.mp hb1 with rfl | rfl
+          · rfl
+          · exact (hv₃ hb3).elim
+        have hv2 : v ∈ e₂.1 := hav ▸ ha2
+        have hu3 : u ∈ e₃.1 := hbu ▸ hb3
+        have hne23 : e₂ ≠ e₃ := fun h ↦ hv₃ (h ▸ hv2)
+        obtain ⟨-, w, hw2, hw3⟩ := lineGraph_adj_iff_exists.mp (hC he₂ he₃ hne23)
+        have hwu : w ≠ u := fun h ↦ hu₂ (h ▸ hw2)
+        have hwv : w ≠ v := fun h ↦ hv₃ (h ▸ hw3)
+        have hadj₂ : G.Adj v w := by
+          rw [← mem_edgeSet, ← (Sym2.mem_and_mem_iff hwv.symm).mp ⟨hv2, hw2⟩]
+          exact e₂.2
+        have hadj₃ : G.Adj w u := by
+          rw [← mem_edgeSet, ← (Sym2.mem_and_mem_iff hwu).mp ⟨hw3, hu3⟩]
+          exact e₃.2
+        have he₂_eq : e₂ = ⟨s(v, w), hadj₂⟩ :=
+          Subtype.ext ((Sym2.mem_and_mem_iff hwv.symm).mp ⟨hv2, hw2⟩)
+        have he₃_eq : e₃ = ⟨s(w, u), hadj₃⟩ :=
+          Subtype.ext ((Sym2.mem_and_mem_iff hwu).mp ⟨hw3, hu3⟩)
+        refine Or.inr ⟨u, v, w, huv, hadj₂, hadj₃, Set.ext fun e ↦ ⟨fun he ↦ ?_, fun he ↦ ?_⟩⟩
+        · by_contra hnot
+          simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hnot
+          exact triangle_clique_maximal huv hadj₂ hadj₃
+            (hC he he₁ hnot.1)
+            (hC he (he₂_eq ▸ he₂) hnot.2.1)
+            (hC he (he₃_eq ▸ he₃) hnot.2.2)
+        · rcases he with rfl | rfl | rfl
+          · exact he₁
+          · exact he₂_eq ▸ he₂
+          · exact he₃_eq ▸ he₃
+  · rintro (⟨v, hv⟩ | ⟨a, b, c, hab, hbc, hca, rfl⟩)
+    · exact fun _ he₁ _ he₂ hne ↦ lineGraph_adj_iff_exists.mpr ⟨hne, v, hv _ he₁, hv _ he₂⟩
+    · intro e₁ he₁ e₂ he₂ hne
+      rcases he₁ with rfl | rfl | rfl <;> rcases he₂ with rfl | rfl | rfl
+      · exact (hne rfl).elim
+      · exact lineGraph_adj_iff_exists.mpr ⟨hne, b, Sym2.mem_mk_right a b, Sym2.mem_mk_left b c⟩
+      · exact lineGraph_adj_iff_exists.mpr ⟨hne, a, Sym2.mem_mk_left a b, Sym2.mem_mk_right c a⟩
+      · exact lineGraph_adj_iff_exists.mpr ⟨hne, b, Sym2.mem_mk_left b c, Sym2.mem_mk_right a b⟩
+      · exact (hne rfl).elim
+      · exact lineGraph_adj_iff_exists.mpr ⟨hne, c, Sym2.mem_mk_right b c, Sym2.mem_mk_left c a⟩
+      · exact lineGraph_adj_iff_exists.mpr ⟨hne, a, Sym2.mem_mk_right c a, Sym2.mem_mk_left a b⟩
+      · exact lineGraph_adj_iff_exists.mpr ⟨hne, c, Sym2.mem_mk_left c a, Sym2.mem_mk_right b c⟩
+      · exact (hne rfl).elim
+
+private lemma triangle_clique_adj_two_of_one {V : Type*} {G : SimpleGraph V}
+    {a b c : V} (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a) {e f : G.edgeSet}
+    (hf : f ∈ ({⟨s(a, b), hab⟩, ⟨s(b, c), hbc⟩, ⟨s(c, a), hca⟩} : Set G.edgeSet))
+    (he_not : e ∉ ({⟨s(a, b), hab⟩, ⟨s(b, c), hbc⟩, ⟨s(c, a), hca⟩} : Set G.edgeSet))
+    (hadj : G.lineGraph.Adj e f) :
+    ∃ f₁ f₂ : G.edgeSet, f₁ ≠ f₂ ∧
+      f₁ ∈ ({⟨s(a, b), hab⟩, ⟨s(b, c), hbc⟩, ⟨s(c, a), hca⟩} : Set G.edgeSet) ∧
+      f₂ ∈ ({⟨s(a, b), hab⟩, ⟨s(b, c), hbc⟩, ⟨s(c, a), hca⟩} : Set G.edgeSet) ∧
+      G.lineGraph.Adj e f₁ ∧ G.lineGraph.Adj e f₂ := by
+  have hd := triangle_clique_three_distinct hab hbc hca
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at he_not
+  rcases hf with rfl | rfl | rfl
+  · obtain ⟨-, x, hxe, hxab⟩ := lineGraph_adj_iff_exists.mp hadj
+    rcases Sym2.mem_iff.mp hxab with rfl | rfl
+    · exact ⟨_, _, hd.2.2.symm, Or.inl rfl, Or.inr (Or.inr rfl), hadj,
+        lineGraph_adj_iff_exists.mpr ⟨he_not.2.2, x, hxe, Sym2.mem_mk_right c x⟩⟩
+    · exact ⟨_, _, hd.1, Or.inl rfl, Or.inr (Or.inl rfl), hadj,
+        lineGraph_adj_iff_exists.mpr ⟨he_not.2.1, x, hxe, Sym2.mem_mk_left x c⟩⟩
+  · obtain ⟨-, x, hxe, hxbc⟩ := lineGraph_adj_iff_exists.mp hadj
+    rcases Sym2.mem_iff.mp hxbc with rfl | rfl
+    · exact ⟨_, _, hd.1.symm, Or.inr (Or.inl rfl), Or.inl rfl, hadj,
+        lineGraph_adj_iff_exists.mpr ⟨he_not.1, x, hxe, Sym2.mem_mk_right a x⟩⟩
+    · exact ⟨_, _, hd.2.1, Or.inr (Or.inl rfl), Or.inr (Or.inr rfl), hadj,
+        lineGraph_adj_iff_exists.mpr ⟨he_not.2.2, x, hxe, Sym2.mem_mk_left x a⟩⟩
+  · obtain ⟨-, x, hxe, hxca⟩ := lineGraph_adj_iff_exists.mp hadj
+    rcases Sym2.mem_iff.mp hxca with rfl | rfl
+    · exact ⟨_, _, hd.2.1.symm, Or.inr (Or.inr rfl), Or.inr (Or.inl rfl), hadj,
+        lineGraph_adj_iff_exists.mpr ⟨he_not.2.1, x, hxe, Sym2.mem_mk_right b x⟩⟩
+    · exact ⟨_, _, hd.2.2, Or.inr (Or.inr rfl), Or.inl rfl, hadj,
+        lineGraph_adj_iff_exists.mpr ⟨he_not.1, x, hxe, Sym2.mem_mk_left x b⟩⟩
+
+end Krausz
+
+/-! ### 2. Connected Whitney Lifting -/
+
+section ConnectedLifting
+
+private lemma equiv_image_eq_iff {α β : Type*} (θ : α ≃ β) (S : Set α) (T : Set β) :
+    θ '' S = T ↔ θ.symm '' T = S := by
+  constructor
+  · rintro rfl; exact Equiv.symm_image_image θ S
+  · rintro rfl; exact Equiv.image_symm_image θ T
+
+private def fourEquiv {V : Type*} [DecidableEq V] {v w₁ w₂ w₃ : V}
+    (hvw₁ : v ≠ w₁) (hvw₂ : v ≠ w₂) (hvw₃ : v ≠ w₃)
+    (hw₁₂ : w₁ ≠ w₂) (hw₂₃ : w₂ ≠ w₃) (hw₁₃ : w₁ ≠ w₃)
+    (hcov : ∀ x : V, x = v ∨ x = w₁ ∨ x = w₂ ∨ x = w₃) : Fin 4 ≃ V where
+  toFun := fun | 0 => v | 1 => w₁ | 2 => w₂ | 3 => w₃
+  invFun x := if x = v then 0 else if x = w₁ then 1 else if x = w₂ then 2 else 3
+  left_inv i := by
+    fin_cases i <;> simp [hvw₁.symm, hvw₂.symm, hvw₃.symm, hw₁₂.symm, hw₁₃.symm, hw₂₃.symm]
+  right_inv x := by
+    rcases hcov x with rfl | rfl | rfl | rfl <;>
+      simp [hvw₁.symm, hvw₂.symm, hvw₃.symm, hw₁₂.symm, hw₁₃.symm, hw₂₃.symm]
+
+private lemma iso_pan_of_universal_four {V : Type*} {H : SimpleGraph V} {v a b c : V}
+    (hva : H.Adj v a) (hvb : H.Adj v b) (hvc : H.Adj v c)
+    (hab : H.Adj a b) (hbc : ¬ H.Adj b c) (hac : ¬ H.Adj a c)
+    (hac_ne : a ≠ c) (hbc_ne : b ≠ c)
+    (hcov : ∀ x : V, x = v ∨ x = a ∨ x = b ∨ x = c) : Nonempty (H ≃g panGraph 3) := by
+  classical
+  let e : Option (Fin 3) ≃ V :=
+    { toFun := fun | none => c | some 0 => v | some 1 => a | some 2 => b
+      invFun x := if x = c then none else if x = v then some 0
+        else if x = a then some 1 else some 2
+      left_inv x := by
+        rcases x with _ | i
+        · simp
+        · fin_cases i
+          · simp [hvc.ne]
+          · simp [hac_ne, hva.ne.symm]
+          · simp [hbc_ne, hvb.ne.symm, hab.ne.symm]
+      right_inv x := by
+        rcases hcov x with rfl | rfl | rfl | rfl
+        · simp [hvc.ne]
+        · simp [hac_ne, hva.ne.symm]
+        · simp [hbc_ne, hvb.ne.symm, hab.ne.symm]
+        · simp }
+  have hca_not : ¬ H.Adj c a := fun h ↦ hac h.symm
+  have hcb_not : ¬ H.Adj c b := fun h ↦ hbc h.symm
+  refine ⟨SimpleGraph.Iso.symm { toEquiv := e, map_rel_iff' := fun {x y} ↦ ?_ }⟩
+  rcases x with _ | i <;> rcases y with _ | j
+  · simp [e]
+  · fin_cases j <;> simp [e, hvc.symm, hca_not, hcb_not]
+  · fin_cases i <;> simp [e, hvc, hac, hbc]
+  · fin_cases i <;> fin_cases j <;>
+      simp [e, hva, hvb, hab, hva.symm, hvb.symm, hab.symm,
+        show (panGraph 3).Adj (some _) (some _) ↔ (cycleGraph 3).Adj _ _ from Iff.rfl,
+        cycleGraph_adj, show (-2 : Fin 3) = 1 from by decide]
+
+private lemma iso_diamond_of_universal_four {V : Type*} {H : SimpleGraph V} {v a b c : V}
+    (hva : H.Adj v a) (hvb : H.Adj v b) (hvc : H.Adj v c)
+    (hab : H.Adj a b) (hbc : H.Adj b c) (hac : ¬ H.Adj a c) (hac_ne : a ≠ c)
+    (hcov : ∀ x : V, x = v ∨ x = a ∨ x = b ∨ x = c) : Nonempty (H ≃g diamondGraph) := by
+  classical
+  have hcov' : ∀ x : V, x = a ∨ x = v ∨ x = b ∨ x = c := fun x ↦ by
+    rcases hcov x with rfl | rfl | rfl | rfl <;> tauto
+  have hac_not : ¬ H.Adj c a := fun h ↦ hac h.symm
+  let e := fourEquiv hva.ne.symm hab.ne hac_ne hvb.ne hbc.ne hvc.ne hcov'
+  refine ⟨SimpleGraph.Iso.symm { toEquiv := e, map_rel_iff' := fun {i j} ↦ ?_ }⟩
+  fin_cases i <;> fin_cases j <;>
+    simp [e, fourEquiv, diamondGraph_adj, hva, hvb, hvc, hab, hbc, hac,
+      hva.symm, hvb.symm, hvc.symm, hab.symm, hbc.symm, hac_not]
+
+private lemma iso_top_of_universal_four {V : Type*} {H : SimpleGraph V} {v w₁ w₂ w₃ : V}
+    (hv₁ : H.Adj v w₁) (hv₂ : H.Adj v w₂) (hv₃ : H.Adj v w₃)
+    (h12 : H.Adj w₁ w₂) (h23 : H.Adj w₂ w₃) (h13 : H.Adj w₁ w₃)
+    (hcov : ∀ x : V, x = v ∨ x = w₁ ∨ x = w₂ ∨ x = w₃) :
+    Nonempty (H ≃g (⊤ : SimpleGraph (Fin 4))) := by
+  classical
+  let e := fourEquiv hv₁.ne hv₂.ne hv₃.ne h12.ne h23.ne h13.ne hcov
+  refine ⟨SimpleGraph.Iso.symm { toEquiv := e, map_rel_iff' := fun {i j} ↦ ?_ }⟩
+  fin_cases i <;> fin_cases j <;>
+    simp [e, fourEquiv, hv₁, hv₂, hv₃, h12, h23, h13,
+      hv₁.symm, hv₂.symm, hv₃.symm, h12.symm, h23.symm, h13.symm]
+
+private lemma iso_top_or_diamond_or_pan_of_universal_four {V : Type*}
+    {H : SimpleGraph V} [Fintype H.edgeSet] (h4 : 4 ≤ Fintype.card H.edgeSet)
+    {v w₁ w₂ w₃ : V} (hv₁ : H.Adj v w₁) (hv₂ : H.Adj v w₂) (hv₃ : H.Adj v w₃)
+    (hne12 : w₁ ≠ w₂) (hne23 : w₂ ≠ w₃) (hne13 : w₁ ≠ w₃)
+    (hcov : ∀ x : V, x = v ∨ x = w₁ ∨ x = w₂ ∨ x = w₃) :
+    Nonempty (H ≃g (⊤ : SimpleGraph (Fin 4))) ∨ Nonempty (H ≃g diamondGraph) ∨
+      Nonempty (H ≃g panGraph 3) := by
+  classical
+  by_cases h12 : H.Adj w₁ w₂ <;> by_cases h23 : H.Adj w₂ w₃ <;> by_cases h13 : H.Adj w₁ w₃
+  · exact Or.inl (iso_top_of_universal_four hv₁ hv₂ hv₃ h12 h23 h13 hcov)
+  · exact Or.inr (Or.inl (iso_diamond_of_universal_four hv₁ hv₂ hv₃ h12 h23 h13 hne13 hcov))
+  · exact Or.inr (Or.inl (iso_diamond_of_universal_four hv₂ hv₁ hv₃ h12.symm h13 h23 hne23
+      (fun x ↦ by rcases hcov x with rfl | rfl | rfl | rfl <;> tauto)))
+  · exact Or.inr (Or.inr (iso_pan_of_universal_four hv₁ hv₂ hv₃ h12 h23 h13 hne13 hne23 hcov))
+  · exact Or.inr (Or.inl (iso_diamond_of_universal_four hv₁ hv₃ hv₂ h13 h23.symm h12 hne12
+      (fun x ↦ by rcases hcov x with rfl | rfl | rfl | rfl <;> tauto)))
+  · exact Or.inr (Or.inr (iso_pan_of_universal_four hv₂ hv₃ hv₁ h23 (fun h ↦ h13 h.symm)
+      (fun h ↦ h12 h.symm) hne12.symm hne13.symm
+      (fun x ↦ by rcases hcov x with rfl | rfl | rfl | rfl <;> tauto)))
+  · exact Or.inr (Or.inr (iso_pan_of_universal_four hv₁ hv₃ hv₂ h13 (fun h ↦ h23 h.symm) h12
+      hne12 hne23.symm (fun x ↦ by rcases hcov x with rfl | rfl | rfl | rfl <;> tauto)))
+  · exfalso
+    let s : Finset H.edgeSet := {⟨s(v, w₁), hv₁⟩, ⟨s(v, w₂), hv₂⟩, ⟨s(v, w₃), hv₃⟩}
+    have hsub : Finset.univ ⊆ s := by
+      rintro ⟨e, hxy⟩ _
+      induction e using Sym2.ind with | _ x y =>
+      have hadj_xy : H.Adj x y := (mem_edgeSet _).mp hxy
+      have hne_xy : x ≠ y := hadj_xy.ne
+      rcases hcov x with rfl | rfl | rfl | rfl <;> rcases hcov y with rfl | rfl | rfl | rfl
+      all_goals
+        first
+        | exact (hne_xy rfl).elim
+        | exact (h12 hadj_xy).elim
+        | exact (h13 hadj_xy).elim
+        | exact (h23 hadj_xy).elim
+        | exact (h12 hadj_xy.symm).elim
+        | exact (h13 hadj_xy.symm).elim
+        | exact (h23 hadj_xy.symm).elim
+        | simp [s, Sym2.eq_swap]
+    have hle : Fintype.card H.edgeSet ≤ 3 :=
+      (Finset.card_le_card hsub).trans Finset.card_le_three
+    omega
+
+private lemma not_image_triangle_subset_incidentEdgeSet {V₁ V₂ : Type*}
+    {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂} [Fintype H₁.edgeSet]
+    (h₁ : H₁.Connected) (h4 : 4 ≤ Fintype.card H₁.edgeSet)
+    (hK4 : IsEmpty (H₁ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hDiam : IsEmpty (H₁ ≃g diamondGraph)) (hPan : IsEmpty (H₁ ≃g panGraph 3))
+    (θ : H₁.lineGraph ≃g H₂.lineGraph) {a b c : V₂}
+    (hab : H₂.Adj a b) (hbc : H₂.Adj b c) (hca : H₂.Adj c a) (v : V₁)
+    (hsub : ∀ f ∈ ({⟨s(a, b), hab⟩, ⟨s(b, c), hbc⟩, ⟨s(c, a), hca⟩} : Set H₂.edgeSet),
+      θ.symm f ∈ H₁.incidentEdgeSet v) : False := by
+  classical
+  let f₁ : H₂.edgeSet := ⟨s(a, b), hab⟩
+  let f₂ : H₂.edgeSet := ⟨s(b, c), hbc⟩
+  let f₃ : H₂.edgeSet := ⟨s(c, a), hca⟩
+  let T₂ : Set H₂.edgeSet := {f₁, f₂, f₃}
+  have hd := triangle_clique_three_distinct hab hbc hca
+  let e₁ := θ.symm f₁
+  let e₂ := θ.symm f₂
+  let e₃ := θ.symm f₃
+  have hv₁ : v ∈ e₁.1 := hsub f₁ (Or.inl rfl)
+  have hv₂ : v ∈ e₂.1 := hsub f₂ (Or.inr (Or.inl rfl))
+  have hv₃ : v ∈ e₃.1 := hsub f₃ (Or.inr (Or.inr rfl))
+  let w₁ := Sym2.Mem.other hv₁
+  let w₂ := Sym2.Mem.other hv₂
+  let w₃ := Sym2.Mem.other hv₃
+  have he₁ : e₁.1 = s(v, w₁) := (Sym2.other_spec hv₁).symm
+  have he₂ : e₂.1 = s(v, w₂) := (Sym2.other_spec hv₂).symm
+  have he₃ : e₃.1 = s(v, w₃) := (Sym2.other_spec hv₃).symm
+  have hadj₁ : H₁.Adj v w₁ := by rw [← mem_edgeSet, ← he₁]; exact e₁.2
+  have hadj₂ : H₁.Adj v w₂ := by rw [← mem_edgeSet, ← he₂]; exact e₂.2
+  have hadj₃ : H₁.Adj v w₃ := by rw [← mem_edgeSet, ← he₃]; exact e₃.2
+  have hne12 : w₁ ≠ w₂ := fun h ↦ hd.1 (θ.symm.injective (Subtype.ext (by rw [he₁, he₂, h])))
+  have hne23 : w₂ ≠ w₃ := fun h ↦ hd.2.1 (θ.symm.injective (Subtype.ext (by rw [he₂, he₃, h])))
+  have hne13 : w₁ ≠ w₃ := fun h ↦ hd.2.2.symm (θ.symm.injective (Subtype.ext (by rw [he₁, he₃, h])))
+  have hf₁_eq : θ e₁ = f₁ := θ.apply_symm_apply f₁
+  have hf₂_eq : θ e₂ = f₂ := θ.apply_symm_apply f₂
+  have hf₃_eq : θ e₃ = f₃ := θ.apply_symm_apply f₃
+  have hinc_sub : ∀ e : H₁.edgeSet, v ∈ e.1 → e = e₁ ∨ e = e₂ ∨ e = e₃ := by
+    intro e hve
+    by_contra hnot
+    simp only [not_or] at hnot
+    have hadj_1 : H₂.lineGraph.Adj (θ e) ⟨s(a, b), hab⟩ := by
+      change H₂.lineGraph.Adj (θ e) f₁
+      rw [← hf₁_eq]
+      exact θ.map_rel_iff.mpr (lineGraph_adj_iff_exists.mpr ⟨hnot.1, v, hve, hv₁⟩)
+    have hadj_2 : H₂.lineGraph.Adj (θ e) ⟨s(b, c), hbc⟩ := by
+      change H₂.lineGraph.Adj (θ e) f₂
+      rw [← hf₂_eq]
+      exact θ.map_rel_iff.mpr (lineGraph_adj_iff_exists.mpr ⟨hnot.2.1, v, hve, hv₂⟩)
+    have hadj_3 : H₂.lineGraph.Adj (θ e) ⟨s(c, a), hca⟩ := by
+      change H₂.lineGraph.Adj (θ e) f₃
+      rw [← hf₃_eq]
+      exact θ.map_rel_iff.mpr (lineGraph_adj_iff_exists.mpr ⟨hnot.2.2, v, hve, hv₃⟩)
+    exact triangle_clique_maximal hab hbc hca hadj_1 hadj_2 hadj_3
+  have hS_adj : ∀ {e : H₁.edgeSet}, e ∉ ({e₁, e₂, e₃} : Set H₁.edgeSet) →
+      (∃ i ∈ ({e₁, e₂, e₃} : Set H₁.edgeSet), H₁.lineGraph.Adj e i) →
+      ∀ z ∈ e.1, z = w₁ ∨ z = w₂ ∨ z = w₃ := by
+    intro e he_not ⟨ei, hei, hadj_ei⟩ z hze
+    have hve : v ∉ e.1 := fun hv ↦ by
+      rcases hinc_sub e hv with rfl | rfl | rfl <;> simp at he_not
+    have hθ_not : θ e ∉ T₂ := fun hmem ↦ he_not (by
+      rcases hmem with h | h | h
+      · exact Or.inl (by simpa [e₁] using congrArg θ.symm h)
+      · exact Or.inr (Or.inl (by simpa [e₂] using congrArg θ.symm h))
+      · exact Or.inr (Or.inr (by simpa [e₃] using congrArg θ.symm h)))
+    have hθ_ei : θ ei ∈ T₂ := by
+      rcases hei with rfl | rfl | rfl <;> simp [T₂, hf₁_eq, hf₂_eq, hf₃_eq]
+    obtain ⟨g₁, g₂, hg_ne, hg₁, hg₂, hadj₁', hadj₂'⟩ :=
+      triangle_clique_adj_two_of_one hab hbc hca hθ_ei hθ_not (θ.map_rel_iff.mpr hadj_ei)
+    let pickW : H₂.edgeSet → V₁ := fun g ↦
+      if g = f₁ then w₁ else if g = f₂ then w₂ else w₃
+    have hpick_inj : ∀ g g', g ∈ T₂ → g' ∈ T₂ → g ≠ g' → pickW g ≠ pickW g' := by
+      intro g g' hg hg' hne
+      rcases hg with rfl | rfl | rfl <;> rcases hg' with rfl | rfl | rfl
+      all_goals
+        first
+        | exact (hne rfl).elim
+        | simp [pickW, f₁, f₂, f₃, hd.2.2, hd.1.symm, hd.2.1.symm,
+            hne12, hne23, hne13, hne12.symm, hne23.symm, hne13.symm]
+    have hpick_mem : ∀ g ∈ T₂, H₁.lineGraph.Adj e (θ.symm g) → pickW g ∈ e.1 := by
+      intro g hg hlg
+      obtain ⟨-, x, hxe, hxg⟩ := lineGraph_adj_iff_exists.mp hlg
+      rcases hg with rfl | rfl | rfl
+      · rw [show θ.symm f₁ = e₁ from rfl, he₁] at hxg
+        rcases Sym2.mem_iff.mp hxg with rfl | rfl
+        · exact (hve hxe).elim
+        · simpa [pickW] using hxe
+      · rw [show θ.symm f₂ = e₂ from rfl, he₂] at hxg
+        rcases Sym2.mem_iff.mp hxg with rfl | rfl
+        · exact (hve hxe).elim
+        · simpa [pickW, f₁, f₂, hd.1.symm] using hxe
+      · rw [show θ.symm f₃ = e₃ from rfl, he₃] at hxg
+        rcases Sym2.mem_iff.mp hxg with rfl | rfl
+        · exact (hve hxe).elim
+        · simpa [pickW, f₁, f₂, f₃, hd.2.2, hd.2.1.symm] using hxe
+    have hback₁ : H₁.lineGraph.Adj e (θ.symm g₁) := by
+      have := θ.symm.map_rel_iff.mpr hadj₁'; rwa [θ.symm_apply_apply] at this
+    have hback₂ : H₁.lineGraph.Adj e (θ.symm g₂) := by
+      have := θ.symm.map_rel_iff.mpr hadj₂'; rwa [θ.symm_apply_apply] at this
+    have hmem₁ := hpick_mem g₁ hg₁ hback₁
+    have hmem₂ := hpick_mem g₂ hg₂ hback₂
+    have he_eq := (Sym2.mem_and_mem_iff (hpick_inj g₁ g₂ hg₁ hg₂ hg_ne)).mp ⟨hmem₁, hmem₂⟩
+    rw [he_eq] at hze
+    have hpick_in : ∀ g ∈ T₂, pickW g = w₁ ∨ pickW g = w₂ ∨ pickW g = w₃ := fun g hg ↦ by
+      rcases hg with rfl | rfl | rfl <;>
+        simp [pickW, f₁, f₂, f₃, hd.1.symm, hd.2.2, hd.2.1.symm]
+    rcases Sym2.mem_iff.mp hze with rfl | rfl
+    · exact hpick_in g₁ hg₁
+    · exact hpick_in g₂ hg₂
+  have hcov : ∀ z : V₁, z = v ∨ z = w₁ ∨ z = w₂ ∨ z = w₃ := by
+    intro z
+    by_contra hz_not
+    let S : Set V₁ := {v, w₁, w₂, w₃}
+    obtain ⟨p⟩ := h₁ v z
+    obtain ⟨d, -, hxS, hyS⟩ := p.exists_boundary_dart S (by simp [S]) hz_not
+    set x := d.fst
+    set y := d.snd
+    have hxy : H₁.Adj x y := d.adj
+    have hxy_not : (⟨s(x, y), hxy⟩ : H₁.edgeSet) ∉ ({e₁, e₂, e₃} : Set H₁.edgeSet) := by
+      intro hmem
+      have hy_in : y ∈ s(x, y) := Sym2.mem_mk_right x y
+      rcases hmem with h | h | h
+      · have h1 : y ∈ e₁.1 := (congrArg (fun e : H₁.edgeSet ↦ y ∈ e.1) h).mp hy_in
+        rw [he₁] at h1
+        rcases Sym2.mem_iff.mp h1 with hy | hy <;> simp [S, hy] at hyS
+      · have h2 : y ∈ e₂.1 := (congrArg (fun e : H₁.edgeSet ↦ y ∈ e.1) h).mp hy_in
+        rw [he₂] at h2
+        rcases Sym2.mem_iff.mp h2 with hy | hy <;> simp [S, hy] at hyS
+      · have h3 : y ∈ e₃.1 := (congrArg (fun e : H₁.edgeSet ↦ y ∈ e.1) h).mp hy_in
+        rw [he₃] at h3
+        rcases Sym2.mem_iff.mp h3 with hy | hy <;> simp [S, hy] at hyS
+    have hxy_adj : ∃ ei ∈ ({e₁, e₂, e₃} : Set H₁.edgeSet),
+        H₁.lineGraph.Adj ⟨s(x, y), hxy⟩ ei := by
+      rcases hxS with hx | hx | hx | hx
+      · exfalso
+        have hxv : v ∈ (⟨s(x, y), hxy⟩ : H₁.edgeSet).1 := by
+          rw [← hx]; exact Sym2.mem_mk_left x y
+        rcases hinc_sub ⟨s(x, y), hxy⟩ hxv with h | h | h
+        · have hy' : y ∈ e₁.1 := (congrArg (fun e : H₁.edgeSet ↦ y ∈ e.1) h).mp
+            (Sym2.mem_mk_right x y)
+          rw [he₁] at hy'
+          rcases Sym2.mem_iff.mp hy' with hy | hy <;> simp [S, hy] at hyS
+        · have hy' : y ∈ e₂.1 := (congrArg (fun e : H₁.edgeSet ↦ y ∈ e.1) h).mp
+            (Sym2.mem_mk_right x y)
+          rw [he₂] at hy'
+          rcases Sym2.mem_iff.mp hy' with hy | hy <;> simp [S, hy] at hyS
+        · have hy' : y ∈ e₃.1 := (congrArg (fun e : H₁.edgeSet ↦ y ∈ e.1) h).mp
+            (Sym2.mem_mk_right x y)
+          rw [he₃] at hy'
+          rcases Sym2.mem_iff.mp hy' with hy | hy <;> simp [S, hy] at hyS
+      · refine ⟨e₁, Or.inl rfl, lineGraph_adj_iff_exists.mpr
+          ⟨fun h ↦ hxy_not (Or.inl h), w₁, ?_, he₁ ▸ Sym2.mem_mk_right v w₁⟩⟩
+        rw [← hx]; exact Sym2.mem_mk_left x y
+      · refine ⟨e₂, Or.inr (Or.inl rfl), lineGraph_adj_iff_exists.mpr
+          ⟨fun h ↦ hxy_not (Or.inr (Or.inl h)), w₂, ?_, he₂ ▸ Sym2.mem_mk_right v w₂⟩⟩
+        rw [← hx]; exact Sym2.mem_mk_left x y
+      · refine ⟨e₃, Or.inr (Or.inr rfl), lineGraph_adj_iff_exists.mpr
+          ⟨fun h ↦ hxy_not (Or.inr (Or.inr h)), w₃, ?_, he₃ ▸ Sym2.mem_mk_right v w₃⟩⟩
+        rw [← hx]; exact Sym2.mem_mk_left x y
+    rcases hS_adj hxy_not hxy_adj y (Sym2.mem_mk_right x y) with hy | hy | hy <;>
+      simp [S, hy] at hyS
+  rcases iso_top_or_diamond_or_pan_of_universal_four h4 hadj₁ hadj₂ hadj₃ hne12 hne23 hne13 hcov
+    with hK4' | hDiam' | hPan'
+  · obtain ⟨φ⟩ := hK4'; exact hK4.false φ
+  · obtain ⟨φ⟩ := hDiam'; exact hDiam.false φ
+  · obtain ⟨φ⟩ := hPan'; exact hPan.false φ
+
+private lemma existsUnique_incidentEdgeSet_of_three_le_degree {V₁ V₂ : Type*}
+    [Fintype V₁] [Fintype V₂] {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
+    [DecidableRel H₁.Adj] [DecidableRel H₂.Adj] [Fintype H₁.edgeSet]
+    (h₁ : H₁.Connected) (h₂ : H₂.Connected) (h4 : 4 ≤ Fintype.card H₁.edgeSet)
+    (hK4₁ : IsEmpty (H₁ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hK4₂ : IsEmpty (H₂ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hDiam₁ : IsEmpty (H₁ ≃g diamondGraph)) (hDiam₂ : IsEmpty (H₂ ≃g diamondGraph))
+    (hPan₁ : IsEmpty (H₁ ≃g panGraph 3)) (hPan₂ : IsEmpty (H₂ ≃g panGraph 3))
+    (θ : H₁.lineGraph ≃g H₂.lineGraph) {v : V₁} (hv : 3 ≤ H₁.degree v) :
+    ∃! w : V₂, 3 ≤ H₂.degree w ∧
+      θ '' (H₁.incidentEdgeSet v) = H₂.incidentEdgeSet w := by
+  classical
+  have h4₂ : 4 ≤ Fintype.card H₂.edgeSet := Fintype.card_congr θ.toEquiv ▸ h4
+  have hK_ne : (θ '' H₁.incidentEdgeSet v).Nonempty := by
+    have hpos : 0 < (H₁.incidentEdgeSetFinset v).card := by
+      rw [card_incidentEdgeSetFinset_eq_degree H₁ v]; omega
+    obtain ⟨e, he⟩ := Finset.card_pos.mp hpos
+    exact ⟨θ e, e, mem_incidentEdgeSetFinset_iff.mp he, rfl⟩
+  have hK_cl : H₂.lineGraph.IsClique (θ '' H₁.incidentEdgeSet v) := by
+    rintro _ ⟨e₁, he₁, rfl⟩ _ ⟨e₂, he₂, rfl⟩ hne
+    exact θ.map_rel_iff.mpr (H₁.isClique_incidentEdgeSet v he₁ he₂ (θ.injective.ne_iff.mp hne))
+  rcases (isClique_lineGraph_iff_star_or_triangle hK_ne).mp hK_cl with
+    ⟨w, hw⟩ | ⟨a, b, c, hab, hbc, hca, hTeq⟩
+  · have hw_sub : θ '' H₁.incidentEdgeSet v ⊆ H₂.incidentEdgeSet w := fun f hf ↦ hw f hf
+    have hw_deg : 3 ≤ H₂.degree w := by
+      have hcard_im : (θ '' H₁.incidentEdgeSet v).ncard = H₁.degree v := by
+        rw [Set.ncard_image_of_injective _ θ.injective, ← coe_incidentEdgeSetFinset,
+          Set.ncard_coe_finset, card_incidentEdgeSetFinset_eq_degree]
+      have hle : (θ '' H₁.incidentEdgeSet v).ncard ≤ (H₂.incidentEdgeSet w).ncard :=
+        Set.ncard_le_ncard hw_sub (Set.toFinite _)
+      rw [← coe_incidentEdgeSetFinset H₂ w, Set.ncard_coe_finset,
+        card_incidentEdgeSetFinset_eq_degree H₂ w] at hle
+      omega
+    have hK'_ne : (θ.symm '' H₂.incidentEdgeSet w).Nonempty := by
+      obtain ⟨f, hf⟩ := hK_ne; exact ⟨θ.symm f, f, hw_sub hf, rfl⟩
+    have hK'_cl : H₁.lineGraph.IsClique (θ.symm '' H₂.incidentEdgeSet w) := by
+      rintro _ ⟨f₁, hf₁, rfl⟩ _ ⟨f₂, hf₂, rfl⟩ hne
+      exact θ.symm.map_rel_iff.mpr
+        (H₂.isClique_incidentEdgeSet w hf₁ hf₂ (θ.symm.injective.ne_iff.mp hne))
+    rcases (isClique_lineGraph_iff_star_or_triangle hK'_ne).mp hK'_cl with
+      ⟨v', hv'⟩ | ⟨a', b', c', hab', hbc', hca', hTeq'⟩
+    · have hv'_sub : H₁.incidentEdgeSet v ⊆ H₁.incidentEdgeSet v' := fun e he ↦ by
+        have : θ.symm (θ e) ∈ θ.symm '' H₂.incidentEdgeSet w := ⟨θ e, hw_sub ⟨e, he, rfl⟩, rfl⟩
+        rw [θ.symm_apply_apply] at this; exact hv' e this
+      have hvv' : v = v' := by
+        by_contra hne
+        have hle : (H₁.incidentEdgeSetFinset v).card ≤ 1 :=
+          Finset.card_le_one.mpr fun e₁ he₁ e₂ he₂ ↦
+            H₁.subsingleton_inter_incidentEdgeSet hne
+              ⟨mem_incidentEdgeSetFinset_iff.mp he₁,
+                hv'_sub (mem_incidentEdgeSetFinset_iff.mp he₁)⟩
+              ⟨mem_incidentEdgeSetFinset_iff.mp he₂,
+                hv'_sub (mem_incidentEdgeSetFinset_iff.mp he₂)⟩
+        rw [card_incidentEdgeSetFinset_eq_degree H₁ v] at hle; omega
+      subst hvv'
+      have heq : θ '' H₁.incidentEdgeSet v = H₂.incidentEdgeSet w :=
+        Set.Subset.antisymm hw_sub fun f hf ↦ ⟨θ.symm f, hv' (θ.symm f) ⟨f, hf, rfl⟩,
+          θ.apply_symm_apply f⟩
+      refine ⟨w, ⟨hw_deg, heq⟩, fun w' ⟨hw'_deg, heq'⟩ ↦ ?_⟩
+      exact incidentEdgeSet_injective_on_two_le_degree (by omega : 2 ≤ H₂.degree w')
+        (heq'.symm.trans heq)
+    · exfalso
+      refine not_image_triangle_subset_incidentEdgeSet h₂ h4₂ hK4₂ hDiam₂ hPan₂ θ.symm
+        hab' hbc' hca' w fun f hf ↦ ?_
+      obtain ⟨g, hg, rfl⟩ := hTeq' ▸ hf; simpa using hg
+  · exfalso
+    refine not_image_triangle_subset_incidentEdgeSet h₁ h4 hK4₁ hDiam₁ hPan₁ θ
+      hab hbc hca v fun f hf ↦ ?_
+    obtain ⟨e, he, rfl⟩ := hTeq ▸ hf; simpa using he
+
+private lemma existsUnique_incidentEdgeSet_of_two_le_degree {V₁ V₂ : Type*}
+    [Fintype V₁] [Fintype V₂] {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
+    [DecidableRel H₁.Adj] [DecidableRel H₂.Adj] [Fintype H₁.edgeSet]
+    (h₁ : H₁.Connected) (h₂ : H₂.Connected) (h4 : 4 ≤ Fintype.card H₁.edgeSet)
+    (hK4₁ : IsEmpty (H₁ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hK4₂ : IsEmpty (H₂ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hDiam₁ : IsEmpty (H₁ ≃g diamondGraph)) (hDiam₂ : IsEmpty (H₂ ≃g diamondGraph))
+    (hPan₁ : IsEmpty (H₁ ≃g panGraph 3)) (hPan₂ : IsEmpty (H₂ ≃g panGraph 3))
+    (θ : H₁.lineGraph ≃g H₂.lineGraph) {v : V₁} (hv : 2 ≤ H₁.degree v) :
+    ∃! w : V₂, 2 ≤ H₂.degree w ∧
+      θ '' (H₁.incidentEdgeSet v) = H₂.incidentEdgeSet w := by
+  classical
+  have h4₂ : 4 ≤ Fintype.card H₂.edgeSet := Fintype.card_congr θ.toEquiv ▸ h4
+  by_cases hv3 : 3 ≤ H₁.degree v
+  · obtain ⟨w, ⟨hw3, heq⟩, -⟩ := existsUnique_incidentEdgeSet_of_three_le_degree
+      h₁ h₂ h4 hK4₁ hK4₂ hDiam₁ hDiam₂ hPan₁ hPan₂ θ hv3
+    exact ⟨w, ⟨by omega, heq⟩, fun w' ⟨hw'2, heq'⟩ ↦
+      incidentEdgeSet_injective_on_two_le_degree hw'2 (heq'.symm.trans heq)⟩
+  · have hv2 : H₁.degree v = 2 := by omega
+    obtain ⟨e₁, e₂, hne12, hfin_eq⟩ := Finset.card_eq_two.mp
+      (by rw [card_incidentEdgeSetFinset_eq_degree H₁ v, hv2])
+    have he₁ : e₁ ∈ H₁.incidentEdgeSet v :=
+      mem_incidentEdgeSetFinset_iff.mp (hfin_eq ▸ Finset.mem_insert_self e₁ {e₂})
+    have he₂ : e₂ ∈ H₁.incidentEdgeSet v :=
+      mem_incidentEdgeSetFinset_iff.mp
+        (hfin_eq ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self e₂))
+    obtain ⟨hneθ, w, hw1, hw2⟩ := lineGraph_adj_iff_exists.mp
+      (θ.map_rel_iff.mpr (H₁.isClique_incidentEdgeSet v he₁ he₂ hne12))
+    have hw_deg_ge2 : 2 ≤ H₂.degree w := by
+      rw [← card_incidentEdgeSetFinset_eq_degree H₂ w]
+      exact Finset.one_lt_card.mpr ⟨θ e₁, mem_incidentEdgeSetFinset_iff.mpr hw1,
+        θ e₂, mem_incidentEdgeSetFinset_iff.mpr hw2, hneθ⟩
+    have hw_not3 : ¬ 3 ≤ H₂.degree w := fun hw3 ↦ by
+      obtain ⟨u, ⟨hu3, heq_u⟩, -⟩ := existsUnique_incidentEdgeSet_of_three_le_degree
+        h₂ h₁ h4₂ hK4₂ hK4₁ hDiam₂ hDiam₁ hPan₂ hPan₁ θ.symm hw3
+      have he₁u : e₁ ∈ H₁.incidentEdgeSet u := by
+        rw [← heq_u]; exact ⟨θ e₁, hw1, θ.symm_apply_apply e₁⟩
+      have he₂u : e₂ ∈ H₁.incidentEdgeSet u := by
+        rw [← heq_u]; exact ⟨θ e₂, hw2, θ.symm_apply_apply e₂⟩
+      have huv : v = u := by
+        by_contra hne
+        exact hne12 (H₁.subsingleton_inter_incidentEdgeSet hne ⟨he₁, he₁u⟩ ⟨he₂, he₂u⟩)
+      subst huv; omega
+    have hw_deg2 : H₂.degree w = 2 := by omega
+    have hsub : θ '' H₁.incidentEdgeSet v ⊆ H₂.incidentEdgeSet w := by
+      rintro _ ⟨e, he, rfl⟩
+      rcases Finset.mem_insert.mp (hfin_eq ▸ mem_incidentEdgeSetFinset_iff.mpr he) with rfl | he'
+      · exact hw1
+      · rw [Finset.mem_singleton.mp he']; exact hw2
+    have hfin_w : H₂.incidentEdgeSetFinset w = {θ e₁, θ e₂} :=
+      (Finset.eq_of_subset_of_card_le (fun x hx ↦ by
+        rcases Finset.mem_insert.mp hx with rfl | hx'
+        · exact mem_incidentEdgeSetFinset_iff.mpr hw1
+        · rw [Finset.mem_singleton.mp hx']; exact mem_incidentEdgeSetFinset_iff.mpr hw2)
+        (by rw [Finset.card_pair hneθ, card_incidentEdgeSetFinset_eq_degree H₂ w, hw_deg2])).symm
+    have heq : θ '' H₁.incidentEdgeSet v = H₂.incidentEdgeSet w := by
+      refine Set.Subset.antisymm hsub fun f hf ↦ ?_
+      rcases Finset.mem_insert.mp (hfin_w ▸ mem_incidentEdgeSetFinset_iff.mpr hf) with rfl | hf'
+      · exact ⟨e₁, he₁, rfl⟩
+      · rw [Finset.mem_singleton.mp hf']; exact ⟨e₂, he₂, rfl⟩
+    exact ⟨w, ⟨hw_deg_ge2, heq⟩, fun w' ⟨hw'2, heq'⟩ ↦
+      incidentEdgeSet_injective_on_two_le_degree hw'2 (heq'.symm.trans heq)⟩
+
+private lemma leafEdge_existsUnique {V : Type*} [Fintype V] {H : SimpleGraph V}
+    [DecidableRel H.Adj] {v : V} (hv1 : H.degree v = 1) :
+    ∃! e : H.edgeSet, v ∈ e.1 := by
+  have hcard1 : (H.incidentEdgeSetFinset v).card = 1 := by
+    rw [card_incidentEdgeSetFinset_eq_degree H v, hv1]
+  obtain ⟨e, he_eq⟩ := Finset.card_eq_one.mp hcard1
+  exact ⟨e, mem_incidentEdgeSetFinset_iff.mp (he_eq.symm ▸ Finset.mem_singleton_self e),
+    fun e' he' ↦ Finset.mem_singleton.mp (he_eq ▸ mem_incidentEdgeSetFinset_iff.mpr he')⟩
+
+private lemma walk_mem_pair_of_adj {V : Type*} {H : SimpleGraph V} {x y : V}
+    (hx_nb : ∀ z : V, H.Adj x z → z = y) (hy_nb : ∀ w : V, H.Adj y w → w = x) :
+    ∀ {u v : V}, H.Walk u v → (u = x ∨ u = y) → (v = x ∨ v = y)
+  | _, _, .nil, hu => hu
+  | _, _, .cons hadj q, hu =>
+    walk_mem_pair_of_adj hx_nb hy_nb q (by
+      rcases hu with rfl | rfl
+      · exact Or.inr (hx_nb _ hadj)
+      · exact Or.inl (hy_nb _ hadj))
+
+private lemma exists_neighbor_two_le_degree_of_connected {V : Type*} [Fintype V]
+    {H : SimpleGraph V} [DecidableRel H.Adj] [Fintype H.edgeSet]
+    (hH : H.Connected) (h2 : 2 ≤ Fintype.card H.edgeSet) {v : V} (hv : H.degree v = 1) :
+    ∃ u : V, H.Adj v u ∧ 2 ≤ H.degree u := by
+  obtain ⟨u, hadj, hu_uniq⟩ := degree_eq_one_iff_existsUnique_adj.mp hv
+  refine ⟨u, hadj, ?_⟩
+  by_contra hlt
+  have hpos : 0 < H.degree u := by
+    have : Nontrivial V := hadj.nontrivial
+    exact hH.preconnected.degree_pos_of_nontrivial u
+  have hu1 : H.degree u = 1 := by omega
+  obtain ⟨v', hadj', hv'_uniq⟩ := degree_eq_one_iff_existsUnique_adj.mp hu1
+  have hv'_eq : v' = v := (hv'_uniq v hadj.symm).symm
+  rw [hv'_eq] at hadj' hv'_uniq
+  have hcov : ∀ z : V, z = v ∨ z = u := fun z ↦ by
+    obtain ⟨p⟩ := hH v z
+    exact walk_mem_pair_of_adj (fun _ h ↦ hu_uniq _ h) (fun _ h ↦ hv'_uniq _ h) p (Or.inl rfl)
+  have hle : Fintype.card H.edgeSet ≤ 1 := by
+    rw [← Fintype.card_fin 1]
+    refine Fintype.card_le_one_iff.mpr fun e₁ e₂ ↦ Subtype.ext ?_
+    rcases e₁ with ⟨e₁, hab⟩; rcases e₂ with ⟨e₂, hcd⟩
+    induction e₁ using Sym2.ind with | _ a b =>
+    induction e₂ using Sym2.ind with | _ c d =>
+    have hab_adj : H.Adj a b := (mem_edgeSet _).mp hab
+    have hcd_adj : H.Adj c d := (mem_edgeSet _).mp hcd
+    rcases hcov a with rfl | rfl <;> rcases hcov b with rfl | rfl <;>
+      rcases hcov c with rfl | rfl <;> rcases hcov d with rfl | rfl
+    all_goals
+      first
+      | exact (hab_adj.ne rfl).elim
+      | exact (hcd_adj.ne rfl).elim
+      | rfl
+      | exact Sym2.eq_swap
+  omega
+
+private lemma exists_iso_of_lineGraph_iso_of_four_le_edgeSet {V₁ V₂ : Type*}
+    [Finite V₁] [Finite V₂] {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
+    [Fintype H₁.edgeSet]
+    (h₁ : H₁.Connected) (h₂ : H₂.Connected) (h4 : 4 ≤ Fintype.card H₁.edgeSet)
+    (hK4₁ : IsEmpty (H₁ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hK4₂ : IsEmpty (H₂ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hDiam₁ : IsEmpty (H₁ ≃g diamondGraph)) (hDiam₂ : IsEmpty (H₂ ≃g diamondGraph))
+    (hPan₁ : IsEmpty (H₁ ≃g panGraph 3)) (hPan₂ : IsEmpty (H₂ ≃g panGraph 3))
+    (θ : H₁.lineGraph ≃g H₂.lineGraph) :
+    ∃ η : H₁ ≃g H₂, η.lineGraph = θ := by
+  classical
+  have := Fintype.ofFinite V₁; have := Fintype.ofFinite V₂; have := Fintype.ofFinite H₂.edgeSet
+  have h4₂ : 4 ≤ Fintype.card H₂.edgeSet := Fintype.card_congr θ.toEquiv ▸ h4
+  have hN₁ : Nontrivial V₁ := by
+    obtain ⟨⟨e, he⟩⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card H₁.edgeSet)
+    induction e using Sym2.ind with | _ a b => exact ((mem_edgeSet _).mp he).nontrivial
+  have hN₂ : Nontrivial V₂ := by
+    obtain ⟨⟨e, he⟩⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card H₂.edgeSet)
+    induction e using Sym2.ind with | _ a b => exact ((mem_edgeSet _).mp he).nontrivial
+  have hdeg_pos₁ : ∀ v : V₁, 1 ≤ H₁.degree v := fun v ↦
+    h₁.preconnected.degree_pos_of_nontrivial v
+  have hdeg_pos₂ : ∀ w : V₂, 1 ≤ H₂.degree w := fun w ↦
+    h₂.preconnected.degree_pos_of_nontrivial w
+  have map2 := fun {v : V₁} (hv : 2 ≤ H₁.degree v) ↦
+    existsUnique_incidentEdgeSet_of_two_le_degree h₁ h₂ h4 hK4₁ hK4₂ hDiam₁ hDiam₂ hPan₁ hPan₂ θ hv
+  have map2_inv := fun {w : V₂} (hw : 2 ≤ H₂.degree w) ↦
+    existsUnique_incidentEdgeSet_of_two_le_degree h₂ h₁ h4₂ hK4₂ hK4₁ hDiam₂ hDiam₁ hPan₂ hPan₁
+      θ.symm hw
+  let η₂ : {v : V₁ // 2 ≤ H₁.degree v} → V₂ := fun v ↦ Classical.choose (map2 v.2)
+  have hη₂_spec : ∀ v : {v : V₁ // 2 ≤ H₁.degree v},
+      2 ≤ H₂.degree (η₂ v) ∧ θ '' H₁.incidentEdgeSet v.1 = H₂.incidentEdgeSet (η₂ v) :=
+    fun v ↦ (Classical.choose_spec (map2 v.2)).1
+  have hleaf_image : ∀ (v : V₁) (hv1 : H₁.degree v = 1),
+      ∃! w : V₂, H₂.degree w = 1 ∧
+        w ∈ (θ (Classical.choose (leafEdge_existsUnique hv1))).1 := by
+    intro v hv1
+    let ev := Classical.choose (leafEdge_existsUnique hv1)
+    obtain ⟨u, huv, hu2⟩ := exists_neighbor_two_le_degree_of_connected h₁ (by omega) hv1
+    have hev_eq : ev.1 = s(v, u) := congrArg Subtype.val
+      ((Classical.choose_spec (leafEdge_existsUnique hv1)).2 ⟨s(v, u), huv⟩
+        (Sym2.mem_mk_left v u)).symm
+    let w₀ := η₂ ⟨u, hu2⟩
+    have hw₀_deg : 2 ≤ H₂.degree w₀ := (hη₂_spec ⟨u, hu2⟩).1
+    have hw₀_mem : w₀ ∈ (θ ev).1 := by
+      change θ ev ∈ H₂.incidentEdgeSet w₀
+      rw [← (hη₂_spec ⟨u, hu2⟩).2]
+      exact ⟨ev, by change u ∈ ev.1; rw [hev_eq]; exact Sym2.mem_mk_right v u, rfl⟩
+    let w₁ := Sym2.Mem.other hw₀_mem
+    have hθev_eq : (θ ev).1 = s(w₀, w₁) := (Sym2.other_spec hw₀_mem).symm
+    have hw₁_mem : w₁ ∈ (θ ev).1 := Sym2.other_mem hw₀_mem
+    have hw₁_not2 : ¬ 2 ≤ H₂.degree w₁ := fun hw₁_ge2 ↦ by
+      obtain ⟨u', ⟨hu'2, heq_u'⟩, -⟩ := map2_inv hw₁_ge2
+      have hu'_mem : u' ∈ ev.1 := by
+        change ev ∈ H₁.incidentEdgeSet u'
+        rw [← heq_u']
+        exact ⟨θ ev, hw₁_mem, θ.symm_apply_apply ev⟩
+      rcases Sym2.mem_iff.mp (hev_eq ▸ hu'_mem) with rfl | rfl
+      · omega
+      · have hw_eq1 : θ '' H₁.incidentEdgeSet u' = H₂.incidentEdgeSet w₁ := by
+          have := (equiv_image_eq_iff θ.symm.toEquiv (H₂.incidentEdgeSet w₁)
+            (H₁.incidentEdgeSet u')).mp heq_u'
+          exact this
+        have hw_eq : H₂.incidentEdgeSet w₁ = H₂.incidentEdgeSet w₀ :=
+          hw_eq1.symm.trans (hη₂_spec ⟨u', hu2⟩).2
+        have hne_w : w₀ ≠ w₁ :=
+          (by rw [← mem_edgeSet, ← hθev_eq]; exact (θ ev).2 : H₂.Adj w₀ w₁).ne
+        exact hne_w (incidentEdgeSet_injective_on_two_le_degree hw₀_deg hw_eq.symm)
+    have hw₁_deg1 : H₂.degree w₁ = 1 := by have := hdeg_pos₂ w₁; omega
+    refine ⟨w₁, ⟨hw₁_deg1, hw₁_mem⟩, fun w' ⟨hw'_deg1, hw'_mem⟩ ↦ ?_⟩
+    rcases Sym2.mem_iff.mp (hθev_eq ▸ hw'_mem) with rfl | rfl
+    · omega
+    · rfl
+  let toFun : V₁ → V₂ := fun v ↦
+    if hv2 : 2 ≤ H₁.degree v then η₂ ⟨v, hv2⟩
+    else Classical.choose (hleaf_image v (by have := hdeg_pos₁ v; omega))
+  have hmem_iff : ∀ (v : V₁) (e : H₁.edgeSet), v ∈ e.1 ↔ toFun v ∈ (θ e).1 := by
+    intro v e
+    by_cases hv2 : 2 ≤ H₁.degree v
+    · simp only [toFun, hv2, ↓reduceDIte]
+      have heq := (hη₂_spec ⟨v, hv2⟩).2
+      change e ∈ H₁.incidentEdgeSet v ↔ θ e ∈ H₂.incidentEdgeSet (η₂ ⟨v, hv2⟩)
+      rw [← heq]
+      exact θ.injective.mem_set_image.symm
+    · have hv1 : H₁.degree v = 1 := by have := hdeg_pos₁ v; omega
+      simp only [toFun, hv2, ↓reduceDIte]
+      have hw_spec := (Classical.choose_spec (hleaf_image v hv1)).1
+      let ev := Classical.choose (leafEdge_existsUnique hv1)
+      have hev_spec := Classical.choose_spec (leafEdge_existsUnique hv1)
+      refine ⟨fun hve ↦ hev_spec.2 e hve ▸ hw_spec.2, fun hfe ↦ ?_⟩
+      have huniq₂ := Classical.choose_spec (leafEdge_existsUnique hw_spec.1)
+      have hf_eq : θ e = θ ev := (huniq₂.2 (θ e) hfe).trans (huniq₂.2 (θ ev) hw_spec.2).symm
+      exact (θ.injective hf_eq) ▸ hev_spec.1
+  have hinj : Function.Injective toFun := by
+    intro u v hEq
+    by_contra hne
+    by_cases hu2 : 2 ≤ H₁.degree u
+    · have hgt : 1 < (H₁.incidentEdgeSetFinset u).card := by
+        rw [card_incidentEdgeSetFinset_eq_degree H₁ u]; omega
+      obtain ⟨e₁, he₁, e₂, he₂, hne12⟩ := Finset.one_lt_card.mp hgt
+      have h1u : u ∈ e₁.1 := mem_incidentEdgeSetFinset_iff.mp he₁
+      have h2u : u ∈ e₂.1 := mem_incidentEdgeSetFinset_iff.mp he₂
+      exact hne12 (H₁.subsingleton_inter_incidentEdgeSet hne
+        ⟨h1u, (hmem_iff v e₁).mpr (hEq ▸ (hmem_iff u e₁).mp h1u)⟩
+        ⟨h2u, (hmem_iff v e₂).mpr (hEq ▸ (hmem_iff u e₂).mp h2u)⟩)
+    · have hu1 : H₁.degree u = 1 := by have := hdeg_pos₁ u; omega
+      let eu := Classical.choose (leafEdge_existsUnique hu1)
+      have heu : u ∈ eu.1 := (Classical.choose_spec (leafEdge_existsUnique hu1)).1
+      have hvu : v ∈ eu.1 := (hmem_iff v eu).mpr (hEq ▸ (hmem_iff u eu).mp heu)
+      have hadj_uv : H₁.Adj u v := by
+        rw [← mem_edgeSet, ← (Sym2.mem_and_mem_iff hne).mp ⟨heu, hvu⟩]; exact eu.2
+      obtain ⟨w, huw, hw2⟩ := exists_neighbor_two_le_degree_of_connected h₁ (by omega) hu1
+      have hvw : v = w :=
+        (degree_eq_one_iff_existsUnique_adj.mp hu1).choose_spec.2 v hadj_uv |>.trans
+          ((degree_eq_one_iff_existsUnique_adj.mp hu1).choose_spec.2 w huw).symm
+      subst hvw
+      have hdeg_congr : ∀ {x y : V₂}, x = y → H₂.degree x = H₂.degree y := fun h ↦ by subst h; rfl
+      have htoFun_u : toFun u =
+          Classical.choose (hleaf_image u (by have := hdeg_pos₁ u; omega)) :=
+        dite_eq_right hu2
+      have htoFun_v : toFun v = η₂ ⟨v, hw2⟩ := dite_eq_left hw2
+      have hdeg_u : H₂.degree (toFun u) = 1 :=
+        (hdeg_congr htoFun_u).trans (Classical.choose_spec (hleaf_image u hu1)).1.1
+      have hdeg_v : 2 ≤ H₂.degree (toFun v) :=
+        (hdeg_congr htoFun_v).symm ▸ (hη₂_spec ⟨v, hw2⟩).1
+      rw [hEq] at hdeg_u; omega
+  have hsurj : Function.Surjective toFun := by
+    intro w
+    by_cases hw2 : 2 ≤ H₂.degree w
+    · obtain ⟨v, ⟨hv2, heq_v⟩, -⟩ := map2_inv hw2
+      refine ⟨v, ?_⟩
+      dsimp only [toFun]; rw [dite_eq_left hv2]
+      have heq_v' : θ '' H₁.incidentEdgeSet v = H₂.incidentEdgeSet w := by
+        have := (equiv_image_eq_iff θ.symm.toEquiv (H₂.incidentEdgeSet w)
+          (H₁.incidentEdgeSet v)).mp heq_v
+        exact this
+      exact incidentEdgeSet_injective_on_two_le_degree (hη₂_spec ⟨v, hv2⟩).1
+        ((hη₂_spec ⟨v, hv2⟩).2.symm.trans heq_v')
+    · have hw1 : H₂.degree w = 1 := by have := hdeg_pos₂ w; omega
+      obtain ⟨u₂, hadj_wu, hu₂_deg⟩ := exists_neighbor_two_le_degree_of_connected h₂ (by omega) hw1
+      let f : H₂.edgeSet := ⟨s(w, u₂), hadj_wu⟩; let e := θ.symm f
+      obtain ⟨u₁, ⟨hu₁_deg, heq_u₁⟩, -⟩ := map2_inv hu₂_deg
+      have hu₁_mem : u₁ ∈ e.1 := by
+        change e ∈ H₁.incidentEdgeSet u₁
+        rw [← heq_u₁]
+        exact ⟨f, Sym2.mem_mk_right w u₂, rfl⟩
+      let v := Sym2.Mem.other hu₁_mem
+      have htoFun_u₁ : toFun u₁ = u₂ := by
+        dsimp only [toFun]; rw [dite_eq_left hu₁_deg]
+        have heq_u₁' : θ '' H₁.incidentEdgeSet u₁ = H₂.incidentEdgeSet u₂ := by
+          have := (equiv_image_eq_iff θ.symm.toEquiv (H₂.incidentEdgeSet u₂)
+            (H₁.incidentEdgeSet u₁)).mp heq_u₁
+          exact this
+        exact incidentEdgeSet_injective_on_two_le_degree (hη₂_spec ⟨u₁, hu₁_deg⟩).1
+          ((hη₂_spec ⟨u₁, hu₁_deg⟩).2.symm.trans heq_u₁')
+      have hθe_eq : (θ e).1 = s(w, u₂) := by
+        change (θ (θ.symm f)).1 = s(w, u₂); rw [θ.apply_symm_apply]
+      have htoFun_v_mem : toFun v ∈ (θ e).1 := (hmem_iff v e).mp (Sym2.other_mem hu₁_mem)
+      have hne_vu₁ : v ≠ u₁ :=
+        (by rw [← mem_edgeSet, ← (Sym2.other_spec hu₁_mem).symm]; exact e.2 : H₁.Adj u₁ v).ne.symm
+      have hne_toFun : toFun v ≠ u₂ := htoFun_u₁ ▸ hinj.ne hne_vu₁
+      rw [hθe_eq] at htoFun_v_mem
+      rcases Sym2.mem_iff.mp htoFun_v_mem with hw_eq | hu_eq
+      · exact ⟨v, hw_eq⟩
+      · exact (hne_toFun hu_eq).elim
+  let η : H₁ ≃g H₂ :=
+    { toEquiv := Equiv.ofBijective toFun ⟨hinj, hsurj⟩
+      map_rel_iff' := fun {a b} ↦ by
+        change H₂.Adj (toFun a) (toFun b) ↔ H₁.Adj a b
+        refine ⟨fun hadj ↦ ?_, fun hadj ↦ ?_⟩
+        · let f : H₂.edgeSet := ⟨s(toFun a, toFun b), hadj⟩; let e := θ.symm f
+          have hfe : θ e = f := θ.apply_symm_apply f
+          have ha : a ∈ e.1 := (hmem_iff a e).mpr (hfe ▸ Sym2.mem_mk_left (toFun a) (toFun b))
+          have hb : b ∈ e.1 := (hmem_iff b e).mpr (hfe ▸ Sym2.mem_mk_right (toFun a) (toFun b))
+          rw [← mem_edgeSet, ← (Sym2.mem_and_mem_iff (fun h ↦ hadj.ne (congrArg toFun h))).mp
+            ⟨ha, hb⟩]
+          exact e.2
+        · let e : H₁.edgeSet := ⟨s(a, b), hadj⟩
+          rw [← mem_edgeSet, ← (Sym2.mem_and_mem_iff (hinj.ne hadj.ne)).mp
+            ⟨(hmem_iff a e).mp (Sym2.mem_mk_left a b), (hmem_iff b e).mp (Sym2.mem_mk_right a b)⟩]
+          exact (θ e).2 }
+  refine ⟨η, RelIso.ext fun ⟨e, he⟩ ↦ Subtype.ext ?_⟩
+  induction e using Sym2.ind with | _ a b =>
+  change s(toFun a, toFun b) = (θ ⟨s(a, b), he⟩).1
+  exact ((Sym2.mem_and_mem_iff (hinj.ne ((mem_edgeSet _).mp he).ne)).mp
+    ⟨(hmem_iff a ⟨s(a, b), he⟩).mp (Sym2.mem_mk_left a b),
+      (hmem_iff b ⟨s(a, b), he⟩).mp (Sym2.mem_mk_right a b)⟩).symm
+
+private lemma exists_iso_of_lineGraph_iso_of_card_edgeSet_eq_zero {V₁ V₂ : Type*}
+    [Finite V₁] [Finite V₂] {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
+    [Fintype H₁.edgeSet] (h₁ : H₁.Connected) (h₂ : H₂.Connected)
+    (h0 : Fintype.card H₁.edgeSet = 0) (θ : H₁.lineGraph ≃g H₂.lineGraph) :
+    ∃ η : H₁ ≃g H₂, η.lineGraph = θ := by
+  have := Fintype.ofFinite V₁; have := Fintype.ofFinite V₂; have := Fintype.ofFinite H₂.edgeSet
+  have hV₁ : Fintype.card V₁ ≤ 1 := by
+    have hle := h₁.card_vert_le_card_edgeSet_add_one
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, h0] at hle; exact hle
+  have h0₂ : Fintype.card H₂.edgeSet = 0 := (Fintype.card_congr θ.toEquiv).symm.trans h0
+  have hV₂ : Fintype.card V₂ ≤ 1 := by
+    have hle := h₂.card_vert_le_card_edgeSet_add_one
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, h0₂] at hle; exact hle
+  have : Nonempty V₁ := h₁.nonempty; have : Nonempty V₂ := h₂.nonempty
+  let eV : V₁ ≃ V₂ := Fintype.equivOfCardEq
+    ((le_antisymm hV₁ Fintype.card_pos).trans (le_antisymm hV₂ Fintype.card_pos).symm)
+  have : Subsingleton V₁ := Fintype.card_le_one_iff_subsingleton.mp hV₁
+  have : Subsingleton V₂ := Fintype.card_le_one_iff_subsingleton.mp hV₂
+  refine ⟨{ toEquiv := eV, map_rel_iff' := fun {a b} ↦ ?_ }, RelIso.ext fun e ↦ ?_⟩
+  · have hab : a = b := Subsingleton.elim a b; subst hab; simp
+  · exact (Fintype.card_eq_zero_iff.mp h0).elim e
+
+private lemma adj_iff_ne_of_connected_card_two {W : Type*} [Fintype W] (H : SimpleGraph W)
+    (hH : H.Connected) (hcard : Fintype.card W = 2) (u v : W) : H.Adj u v ↔ u ≠ v := by
+  refine ⟨H.ne_of_adj, fun hne ↦ ?_⟩
+  obtain ⟨p⟩ := hH u v
+  have hadj := p.adj_snd (Walk.not_nil_of_ne hne)
+  have hp_eq : p.snd = v := by
+    classical
+    have huniv : Finset.univ = ({u, v} : Finset W) :=
+      (Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
+        (by rw [Finset.card_pair hne, Finset.card_univ, hcard])).symm
+    rcases Finset.mem_insert.mp (huniv ▸ Finset.mem_univ p.snd) with h | h
+    · exact (hadj.ne.symm h).elim
+    · exact Finset.mem_singleton.mp h
+  exact hp_eq ▸ hadj
+
+private lemma exists_iso_of_lineGraph_iso_of_card_edgeSet_eq_one {V₁ V₂ : Type*}
+    [Finite V₁] [Finite V₂] {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
+    [Fintype H₁.edgeSet] (h₁ : H₁.Connected) (h₂ : H₂.Connected)
+    (h1 : Fintype.card H₁.edgeSet = 1) (θ : H₁.lineGraph ≃g H₂.lineGraph) :
+    ∃ η : H₁ ≃g H₂, η.lineGraph = θ := by
+  have := Fintype.ofFinite V₁; have := Fintype.ofFinite V₂; have := Fintype.ofFinite H₂.edgeSet
+  have h1₂ : Fintype.card H₂.edgeSet = 1 := (Fintype.card_congr θ.toEquiv).symm.trans h1
+  have : Nontrivial V₁ := by
+    obtain ⟨⟨e, he⟩⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card H₁.edgeSet)
+    induction e using Sym2.ind with | _ a b => exact ((mem_edgeSet _).mp he).nontrivial
+  have : Nontrivial V₂ := by
+    obtain ⟨⟨e, he⟩⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card H₂.edgeSet)
+    induction e using Sym2.ind with | _ a b => exact ((mem_edgeSet _).mp he).nontrivial
+  have hV₁ : Fintype.card V₁ = 2 := by
+    have hle := h₁.card_vert_le_card_edgeSet_add_one
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, h1] at hle
+    have := Fintype.one_lt_card (α := V₁); omega
+  have hV₂ : Fintype.card V₂ = 2 := by
+    have hle := h₂.card_vert_le_card_edgeSet_add_one
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, h1₂] at hle
+    have := Fintype.one_lt_card (α := V₂); omega
+  let eV : V₁ ≃ V₂ := Fintype.equivOfCardEq (hV₁.trans hV₂.symm)
+  refine ⟨{ toEquiv := eV, map_rel_iff' := fun {a b} ↦ ?_ }, RelIso.ext fun _ ↦ ?_⟩
+  · rw [adj_iff_ne_of_connected_card_two H₂ h₂ hV₂, adj_iff_ne_of_connected_card_two H₁ h₁ hV₁]
+    exact eV.injective.ne_iff
+  · have : Subsingleton H₂.edgeSet := Fintype.card_le_one_iff_subsingleton.mp h1₂.le
+    exact Subsingleton.elim _ _
+
+private lemma card_edgeSet_le_one_of_card_le_two {V : Type*} [Fintype V]
+    (H : SimpleGraph V) [Fintype H.edgeSet] (hV : Fintype.card V ≤ 2) :
+    Fintype.card H.edgeSet ≤ 1 := by
+  classical
+  by_cases h1 : Fintype.card V ≤ 1
+  · have : Subsingleton V := Fintype.card_le_one_iff_subsingleton.mp h1
+    have : IsEmpty H.edgeSet := ⟨fun ⟨e, he⟩ ↦ by
+      induction e using Sym2.ind with | _ a b =>
+        exact ((mem_edgeSet _).mp he).ne (Subsingleton.elim a b)⟩
+    simp
+  · have h2 : Fintype.card V = 2 := by omega
+    obtain ⟨u, v, huv⟩ := Fintype.one_lt_card_iff.mp (by omega : 1 < Fintype.card V)
+    have huniv : Finset.univ = ({u, v} : Finset V) :=
+      (Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
+        (by rw [Finset.card_pair huv, Finset.card_univ, h2])).symm
+    have hmem_all : ∀ x : V, x = u ∨ x = v := fun x ↦ by
+      have hx : x ∈ ({u, v} : Finset V) := huniv ▸ Finset.mem_univ x
+      simpa using hx
+    refine Fintype.card_le_one_iff.mpr fun e₁ e₂ ↦ Subtype.ext ?_
+    rcases e₁ with ⟨e₁, hab⟩; rcases e₂ with ⟨e₂, hcd⟩
+    induction e₁ using Sym2.ind with | _ a b =>
+    induction e₂ using Sym2.ind with | _ c d =>
+    have hab_adj : H.Adj a b := (mem_edgeSet _).mp hab
+    have hcd_adj : H.Adj c d := (mem_edgeSet _).mp hcd
+    rcases hmem_all a with rfl | rfl <;> rcases hmem_all b with rfl | rfl <;>
+      rcases hmem_all c with rfl | rfl <;> rcases hmem_all d with rfl | rfl
+    all_goals
+      first
+      | exact (hab_adj.ne rfl).elim
+      | exact (hcd_adj.ne rfl).elim
+      | rfl
+      | exact Sym2.eq_swap
+
+private lemma isTree_of_connected_card_edgeSet_eq_two {V : Type*} [Finite V]
+    {H : SimpleGraph V} [Fintype H.edgeSet] (hH : H.Connected) (h2 : Fintype.card H.edgeSet = 2) :
+    H.IsTree := by
+  have := Fintype.ofFinite V
+  have hV_le : Fintype.card V ≤ 3 := by
+    have hle := hH.card_vert_le_card_edgeSet_add_one
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, h2] at hle; exact hle
+  have hV_gt : ¬ Fintype.card V ≤ 2 := fun hle ↦ by
+    have := card_edgeSet_le_one_of_card_le_two H hle; omega
+  rw [isTree_iff_connected_and_card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+  exact ⟨hH, by omega⟩
+
+private lemma lineGraph_top_fin_three_adj_iff (e₁ e₂ : (⊤ : SimpleGraph (Fin 3)).edgeSet) :
+    (⊤ : SimpleGraph (Fin 3)).lineGraph.Adj e₁ e₂ ↔ e₁ ≠ e₂ := by
+  refine ⟨ne_of_adj _, fun hne ↦ ?_⟩
+  rcases e₁ with ⟨e₁, hab⟩; rcases e₂ with ⟨e₂, hcd⟩
+  induction e₁ using Sym2.ind with | _ a b =>
+  induction e₂ using Sym2.ind with | _ c d =>
+  rw [lineGraph_adj_iff_exists]
+  refine ⟨hne, ?_⟩
+  have hab' : a ≠ b := (mem_edgeSet _).mp hab
+  have hcd' : c ≠ d := (mem_edgeSet _).mp hcd
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp_all
+
+private lemma lineGraph_eq_top_of_iso_top_three {V : Type*} {H : SimpleGraph V}
+    (φ : H ≃g (⊤ : SimpleGraph (Fin 3))) : H.lineGraph = ⊤ := by
+  ext e₁ e₂
+  have h := (Iso.lineGraph φ).map_rel_iff (a := e₁) (b := e₂)
+  rw [lineGraph_top_fin_three_adj_iff, (Iso.lineGraph φ).injective.ne_iff] at h
+  simp [h]
+
+private lemma lineGraph_starGraph_four_adj_iff (e₁ e₂ : (starGraph (0 : Fin 4)).edgeSet) :
+    (starGraph (0 : Fin 4)).lineGraph.Adj e₁ e₂ ↔ e₁ ≠ e₂ := by
+  refine ⟨ne_of_adj _, fun hne ↦ ?_⟩
+  rcases e₁ with ⟨e₁, hab⟩; rcases e₂ with ⟨e₂, hcd⟩
+  induction e₁ using Sym2.ind with | _ a b =>
+  induction e₂ using Sym2.ind with | _ c d =>
+  rw [lineGraph_adj_iff_exists]
+  refine ⟨hne, ?_⟩
+  have hab' : (starGraph (0 : Fin 4)).Adj a b := (mem_edgeSet _).mp hab
+  have hcd' : (starGraph (0 : Fin 4)).Adj c d := (mem_edgeSet _).mp hcd
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
+    simp_all [starGraph_adj]
+
+private lemma lineGraph_eq_top_of_iso_starGraph_four {V : Type*} {H : SimpleGraph V}
+    (φ : H ≃g starGraph (0 : Fin 4)) : H.lineGraph = ⊤ := by
+  ext e₁ e₂
+  have h := (Iso.lineGraph φ).map_rel_iff (a := e₁) (b := e₂)
+  rw [lineGraph_starGraph_four_adj_iff, (Iso.lineGraph φ).injective.ne_iff] at h
+  simp [h]
+
+private lemma lineGraph_eq_top_of_card_three {V : Type*} [Fintype V]
+    {H : SimpleGraph V} [Fintype H.edgeSet] (h3E : Fintype.card H.edgeSet = 3)
+    (h3V : Fintype.card V = 3) :
+    H.lineGraph = ⊤ ∧ Nonempty (H ≃g (⊤ : SimpleGraph (Fin 3))) := by
+  classical
+  let eV : V ≃ Fin 3 := Fintype.equivFinOfCardEq h3V
+  let mapEdge : H.edgeSet → (⊤ : SimpleGraph (Fin 3)).edgeSet := fun e ↦
+    ⟨e.1.map eV, by rcases e with ⟨⟨a, b⟩, hab⟩; exact eV.injective.ne hab.ne⟩
+  have hmap_inj : Function.Injective mapEdge := fun e₁ e₂ hEq ↦
+    Subtype.ext (Sym2.map.injective eV.injective (congrArg Subtype.val hEq))
+  have hcard_top3 : Fintype.card (⊤ : SimpleGraph (Fin 3)).edgeSet = 3 := by decide
+  have hmap_bij : Function.Bijective mapEdge :=
+    (Fintype.bijective_iff_injective_and_card mapEdge).mpr ⟨hmap_inj, h3E.trans hcard_top3.symm⟩
+  let η : H ≃g (⊤ : SimpleGraph (Fin 3)) :=
+    { toEquiv := eV
+      map_rel_iff' := fun {a b} ↦ by
+        refine ⟨fun hab ↦ ?_, fun hab ↦ eV.injective.ne hab.ne⟩
+        obtain ⟨⟨e, he⟩, hEq⟩ := hmap_bij.2 ⟨s(eV a, eV b), hab⟩
+        have h2 : e = s(a, b) :=
+          Sym2.map.injective eV.injective (by simpa [mapEdge] using congrArg Subtype.val hEq)
+        exact (mem_edgeSet _).mp (h2 ▸ he) }
+  exact ⟨lineGraph_eq_top_of_iso_top_three η, ⟨η⟩⟩
+
+private lemma eq_top_three_or_star_four_of_card_edgeSet_eq_three {V : Type*} [Finite V]
+    {H : SimpleGraph V} [Fintype H.edgeSet] (hH : H.Connected)
+    (h3 : Fintype.card H.edgeSet = 3) :
+    (H.IsTree ∧ H.lineGraph ≠ ⊤) ∨
+      Nonempty (H ≃g (⊤ : SimpleGraph (Fin 3))) ∨
+      Nonempty (H ≃g starGraph (0 : Fin 4)) := by
+  classical
+  have := Fintype.ofFinite V
+  have hV_le : Fintype.card V ≤ 4 := by
+    have hle := hH.card_vert_le_card_edgeSet_add_one
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, h3] at hle; exact hle
+  have hV_gt : ¬ Fintype.card V ≤ 2 := fun hle ↦ by
+    have := card_edgeSet_le_one_of_card_le_two H hle; omega
+  by_cases hV3 : Fintype.card V = 3
+  · exact Or.inr (Or.inl (lineGraph_eq_top_of_card_three h3 hV3).2)
+  · have hV4 : Fintype.card V = 4 := by omega
+    have hTree : H.IsTree := by
+      rw [isTree_iff_connected_and_card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
+      exact ⟨hH, by omega⟩
+    by_cases hline : H.lineGraph = ⊤
+    · obtain ⟨e₀⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card H.edgeSet)
+      have hK_ne : (Set.univ : Set H.edgeSet).Nonempty := ⟨e₀, Set.mem_univ _⟩
+      have hK_cl : H.lineGraph.IsClique (Set.univ : Set H.edgeSet) := by
+        intro e₁ _ e₂ _ hne; rw [hline]; exact hne
+      rcases (isClique_lineGraph_iff_star_or_triangle hK_ne).mp hK_cl with
+        ⟨v, hv⟩ | ⟨a, b, c, hab, hbc, hca, _⟩
+      · have hv_univ : H.IsUniversal v := fun w hne ↦ by
+          have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+          obtain ⟨u, hwu⟩ := hH.preconnected.exists_adj_of_nontrivial w
+          rcases Sym2.mem_iff.mp (hv ⟨s(w, u), hwu⟩ trivial) with rfl | rfl
+          · exact (hne rfl).elim
+          · exact hwu.symm
+        have hEq_star : H = starGraph v :=
+          eq_starGraph_of_isUniversal_of_cliqueFree_three hv_univ hTree.isAcyclic.cliqueFree_three
+        let e₀ : V ≃ Fin 4 := Fintype.equivFinOfCardEq hV4
+        let σ : V ≃ Fin 4 := e₀.trans (Equiv.swap (e₀ v) 0)
+        have hσv : σ v = 0 := by simp [σ]
+        refine Or.inr (Or.inr ⟨{ toEquiv := σ, map_rel_iff' := fun {x y} ↦ ?_ }⟩)
+        rw [hEq_star, starGraph_adj, starGraph_adj, σ.injective.ne_iff]
+        simp only [← hσv, σ.injective.eq_iff]
+      · exfalso
+        let cyc : H.Walk a a := .cons hab (.cons hbc (.cons hca .nil))
+        have hcyc : cyc.IsCycle := by
+          rw [Walk.isCycle_def]
+          refine ⟨⟨?_⟩, by simp [cyc], by simp [cyc, hab.ne.symm, hbc.ne, hca.ne]⟩
+          simp [cyc, hab.ne.symm, hbc.ne, hca.ne.symm]
+        exact hTree.isAcyclic cyc hcyc
+    · exact Or.inl ⟨hTree, hline⟩
+
+private lemma exists_iso_of_lineGraph_iso_top_fin_three :
+    ∀ θ : (⊤ : SimpleGraph (Fin 3)).lineGraph ≃g (⊤ : SimpleGraph (Fin 3)).lineGraph,
+      ∃ η : (⊤ : SimpleGraph (Fin 3)) ≃g (⊤ : SimpleGraph (Fin 3)), η.lineGraph = θ := by
+  intro θ
+  let K3 : SimpleGraph (Fin 3) := ⊤
+  let oppFun : Fin 3 → K3.edgeSet := fun
+    | 0 => ⟨s(1, 2), by decide⟩ | 1 => ⟨s(0, 2), by decide⟩ | 2 => ⟨s(0, 1), by decide⟩
+  let oppInv : K3.edgeSet → Fin 3 := fun e ↦
+    if (0 : Fin 3) ∉ e.1 then 0 else if (1 : Fin 3) ∉ e.1 then 1 else 2
+  let oppEquiv : Fin 3 ≃ K3.edgeSet :=
+    { toFun := oppFun, invFun := oppInv
+      left_inv := fun i ↦ by fin_cases i <;> decide
+      right_inv := fun ⟨e, hab⟩ ↦ by
+        induction e using Sym2.ind with | _ a b =>
+        have hab' : a ≠ b := (mem_edgeSet _).mp hab
+        fin_cases a <;> fin_cases b <;> simp_all [oppFun, oppInv] }
+  have hopp_pair : ∀ x y z : Fin 3, x ≠ y → x ≠ z → y ≠ z →
+      s(y, z) = (oppEquiv x).1 := fun x y z hxy hxz hyz ↦ by
+    fin_cases x <;> fin_cases y <;> fin_cases z <;> simp_all [oppEquiv, oppFun]
+  let σ : Fin 3 ≃ Fin 3 := (oppEquiv.trans θ.toEquiv).trans oppEquiv.symm
+  refine ⟨Iso.completeGraph σ, RelIso.ext fun e ↦ Subtype.ext ?_⟩
+  obtain ⟨i, rfl⟩ := oppEquiv.surjective e
+  change (oppEquiv i).1.map σ = (θ (oppEquiv i)).1
+  rw [show θ (oppEquiv i) = oppEquiv (σ i) by simp [σ]]
+  fin_cases i
+  · exact hopp_pair (σ 0) (σ 1) (σ 2)
+      (σ.injective.ne (by decide)) (σ.injective.ne (by decide)) (σ.injective.ne (by decide))
+  · exact hopp_pair (σ 1) (σ 0) (σ 2)
+      (σ.injective.ne (by decide)) (σ.injective.ne (by decide)) (σ.injective.ne (by decide))
+  · exact hopp_pair (σ 2) (σ 0) (σ 1)
+      (σ.injective.ne (by decide)) (σ.injective.ne (by decide)) (σ.injective.ne (by decide))
+
+private lemma exists_iso_of_lineGraph_iso_of_card_edgeSet_eq_three {V₁ V₂ : Type*}
+    [Finite V₁] [Finite V₂] {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
+    [Fintype H₁.edgeSet] (h₁ : H₁.Connected) (h₂ : H₂.Connected)
+    (h3 : Fintype.card H₁.edgeSet = 3)
+    (hK3Star : (IsEmpty (H₁ ≃g (⊤ : SimpleGraph (Fin 3))) ∧
+        IsEmpty (H₂ ≃g (⊤ : SimpleGraph (Fin 3)))) ∨
+      (IsEmpty (H₁ ≃g starGraph (0 : Fin 4)) ∧
+        IsEmpty (H₂ ≃g starGraph (0 : Fin 4))))
+    (θ : H₁.lineGraph ≃g H₂.lineGraph) :
+    ∃ η : H₁ ≃g H₂, η.lineGraph = θ := by
+  have := Fintype.ofFinite V₁; have := Fintype.ofFinite V₂; have := Fintype.ofFinite H₂.edgeSet
+  have h3₂ : Fintype.card H₂.edgeSet = 3 := (Fintype.card_congr θ.toEquiv).symm.trans h3
+  have hline_iff : H₁.lineGraph = ⊤ ↔ H₂.lineGraph = ⊤ := by
+    refine ⟨fun htop ↦ ?_, fun htop ↦ ?_⟩ <;> ext e₁ e₂
+    · have h := θ.symm.map_rel_iff (a := e₁) (b := e₂)
+      simp only [htop, top_adj, θ.symm.injective.ne_iff] at h
+      simp [h]
+    · have h := θ.map_rel_iff (a := e₁) (b := e₂)
+      simp only [htop, top_adj, θ.injective.ne_iff] at h
+      simp [h]
+  rcases eq_top_three_or_star_four_of_card_edgeSet_eq_three h₁ h3 with
+    ⟨hT₁, hntop₁⟩ | hK₁ | hS₁ <;>
+  rcases eq_top_three_or_star_four_of_card_edgeSet_eq_three h₂ h3₂ with
+    ⟨hT₂, hntop₂⟩ | hK₂ | hS₂
+  · exact exists_iso_of_lineGraph_iso_of_isTree hT₁ hT₂ θ
+  · obtain ⟨φ₂⟩ := hK₂; exact (hntop₁ (hline_iff.mpr (lineGraph_eq_top_of_iso_top_three φ₂))).elim
+  · obtain ⟨φ₂⟩ := hS₂
+    exact (hntop₁ (hline_iff.mpr (lineGraph_eq_top_of_iso_starGraph_four φ₂))).elim
+  · obtain ⟨φ₁⟩ := hK₁; exact (hntop₂ (hline_iff.mp (lineGraph_eq_top_of_iso_top_three φ₁))).elim
+  · obtain ⟨φ₁⟩ := hK₁; obtain ⟨φ₂⟩ := hK₂
+    let θ' : (⊤ : SimpleGraph (Fin 3)).lineGraph ≃g (⊤ : SimpleGraph (Fin 3)).lineGraph :=
+      ((Iso.lineGraph φ₁.symm).trans θ).trans (Iso.lineGraph φ₂)
+    obtain ⟨η', hη'⟩ := exists_iso_of_lineGraph_iso_top_fin_three θ'
+    refine ⟨(φ₁.trans η').trans φ₂.symm, RelIso.ext fun e ↦ Subtype.ext ?_⟩
+    have h1 : (((Iso.lineGraph ((φ₁.trans η').trans φ₂.symm)) e)).1 =
+        ((Iso.lineGraph φ₂.symm) ((Iso.lineGraph η') ((Iso.lineGraph φ₁) e))).1 := by
+      change e.1.map (φ₂.symm ∘ η' ∘ φ₁) = ((e.1.map φ₁).map η').map φ₂.symm
+      simp [Sym2.map_map]
+    rw [h1, hη']
+    have hL₁ : ∀ x : H₁.edgeSet, (Iso.lineGraph φ₁.symm) ((Iso.lineGraph φ₁) x) = x := fun x ↦
+      Subtype.ext (by change (x.1.map φ₁).map φ₁.symm = x.1; simp [Sym2.map_map])
+    have hL₂ : ∀ y : H₂.edgeSet, (Iso.lineGraph φ₂.symm) ((Iso.lineGraph φ₂) y) = y := fun y ↦
+      Subtype.ext (by change (y.1.map φ₂).map φ₂.symm = y.1; simp [Sym2.map_map])
+    change ((Iso.lineGraph φ₂.symm) ((Iso.lineGraph φ₂) (θ ((Iso.lineGraph φ₁.symm)
+      ((Iso.lineGraph φ₁) e))))).1 = (θ e).1
+    rw [hL₁ e, hL₂ (θ e)]
+  · obtain ⟨φ₁⟩ := hK₁; obtain ⟨φ₂⟩ := hS₂
+    rcases hK3Star with ⟨hnoK3, _⟩ | ⟨_, hnoStar⟩
+    · exact (hnoK3.false φ₁).elim
+    · exact (hnoStar.false φ₂).elim
+  · obtain ⟨φ₁⟩ := hS₁
+    exact (hntop₂ (hline_iff.mp (lineGraph_eq_top_of_iso_starGraph_four φ₁))).elim
+  · obtain ⟨φ₁⟩ := hS₁; obtain ⟨φ₂⟩ := hK₂
+    rcases hK3Star with ⟨_, hnoK3⟩ | ⟨hnoStar, _⟩
+    · exact (hnoK3.false φ₂).elim
+    · exact (hnoStar.false φ₁).elim
+  · obtain ⟨φ₁⟩ := hS₁; obtain ⟨φ₂⟩ := hS₂
+    exact exists_iso_of_lineGraph_iso_of_isTree
+      (φ₁.isTree_iff.mpr (isTree_starGraph 0)) (φ₂.isTree_iff.mpr (isTree_starGraph 0)) θ
+
+/-- **Whitney's Edge-Isomorphism Theorem for Connected Finite Graphs**: any line-graph
+isomorphism `θ : H₁.lineGraph ≃g H₂.lineGraph` between finite connected graphs neither isomorphic
+to `K_4`, `diamondGraph`, nor `panGraph 3`, and not forming a `{K_3, K_{1,3}}` pair, lifts to a
+graph isomorphism `η : H₁ ≃g H₂` with `η.lineGraph = θ`. -/
+theorem exists_iso_of_lineGraph_iso_of_connected {V₁ V₂ : Type*} [Finite V₁] [Finite V₂]
+    {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂}
+    (h₁ : H₁.Connected) (h₂ : H₂.Connected)
+    (hK4₁ : IsEmpty (H₁ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hK4₂ : IsEmpty (H₂ ≃g (⊤ : SimpleGraph (Fin 4))))
+    (hDiam₁ : IsEmpty (H₁ ≃g diamondGraph)) (hDiam₂ : IsEmpty (H₂ ≃g diamondGraph))
+    (hPan₁ : IsEmpty (H₁ ≃g panGraph 3)) (hPan₂ : IsEmpty (H₂ ≃g panGraph 3))
+    (hK3Star : (IsEmpty (H₁ ≃g (⊤ : SimpleGraph (Fin 3))) ∧
+        IsEmpty (H₂ ≃g (⊤ : SimpleGraph (Fin 3)))) ∨
+      (IsEmpty (H₁ ≃g starGraph (0 : Fin 4)) ∧
+        IsEmpty (H₂ ≃g starGraph (0 : Fin 4))))
+    (θ : H₁.lineGraph ≃g H₂.lineGraph) :
+    ∃ η : H₁ ≃g H₂, η.lineGraph = θ := by
+  classical
+  have := Fintype.ofFinite H₁.edgeSet; have := Fintype.ofFinite H₂.edgeSet
+  by_cases h0 : Fintype.card H₁.edgeSet = 0
+  · exact exists_iso_of_lineGraph_iso_of_card_edgeSet_eq_zero h₁ h₂ h0 θ
+  · by_cases h1 : Fintype.card H₁.edgeSet = 1
+    · exact exists_iso_of_lineGraph_iso_of_card_edgeSet_eq_one h₁ h₂ h1 θ
+    · by_cases h2 : Fintype.card H₁.edgeSet = 2
+      · have h2₂ : Fintype.card H₂.edgeSet = 2 := (Fintype.card_congr θ.toEquiv).symm.trans h2
+        exact exists_iso_of_lineGraph_iso_of_isTree
+          (isTree_of_connected_card_edgeSet_eq_two h₁ h2)
+          (isTree_of_connected_card_edgeSet_eq_two h₂ h2₂) θ
+      · by_cases h3 : Fintype.card H₁.edgeSet = 3
+        · exact exists_iso_of_lineGraph_iso_of_card_edgeSet_eq_three h₁ h₂ h3 hK3Star θ
+        · exact exists_iso_of_lineGraph_iso_of_four_le_edgeSet h₁ h₂ (by omega)
+            hK4₁ hK4₂ hDiam₁ hDiam₂ hPan₁ hPan₂ θ
+
+end ConnectedLifting
+
+end SimpleGraph

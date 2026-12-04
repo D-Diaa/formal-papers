@@ -1,0 +1,1388 @@
+module
+
+public import PaperLib.Algebra.ContinuedFractions.Cylinders
+public import Mathlib.Topology.MetricSpace.HausdorffDimension
+
+/-!
+# Hausdorff Dimension of Bounded-Digit Continued-Fraction Cantor Sets
+
+This module studies Jarník's bounded-digit continued-fraction Cantor sets
+`GenContFract.boundedDigitSet N` consisting of irrational real numbers `x = [0; a₁, a₂, …] ∈ (0, 1)`
+whose partial quotients satisfy `1 ≤ aᵢ ≤ N` for all `i ≥ 1`, and proves that their Hausdorff
+dimension converges to `1` as `N → ∞`:
+
+1. **Bounded-digit Cantor sets (`GenContFract.boundedDigitSet`)**: definition via `infEvalInt 0`,
+   boundary evaluations at `N = 0` (`∅`) and `N = 1` (`{[0; 1, 1, …]}`), monotonicity, inclusion
+   in `Set.Ioo 0 1`, characterization via `Irrational` and `GenContFract.cfDigit`, Hausdorff
+   dimension upper bound `dimH ≤ 1`, and strict prefix-sum comparison for `N < α`.
+2. **Cantor-space compactness (`GenContFract.isCompact_boundedDigitSet`)**: continuous surjection
+   from `(ℕ → Fin N)` equipped with the product topology onto `boundedDigitSet N` for `N ≥ 1`,
+   yielding compactness and closedness of `boundedDigitSet N` for every `N : ℕ`.
+3. **Elementary mass-distribution lower bound and Jarník's full-dimension limit
+   (`GenContFract.le_dimH_boundedDigitSet`, `GenContFract.tendsto_dimH_boundedDigitSet_atTop`)**:
+   normalized cylinder-length weights on `{1, …, N}^m`, sibling gap estimates via Möbius
+   parametrization, open-interval covering bounds via compactness, positivity of `d`-dimensional
+   Hausdorff measure `μH[d] (boundedDigitSet N)`, and `dimH (boundedDigitSet N) → 1` as `N → ∞`.
+
+## Main declarations
+
+- `GenContFract.boundedDigitSet`, `GenContFract.boundedDigitSet_def`,
+  `GenContFract.mem_boundedDigitSet_iff`, `GenContFract.boundedDigitSet_zero`,
+  `GenContFract.boundedDigitSet_one`, `GenContFract.boundedDigitSet_mono`,
+  `GenContFract.boundedDigitSet_nonempty_iff`, `GenContFract.boundedDigitSet_subset_Ioo`,
+  `GenContFract.irrational_of_mem_boundedDigitSet`, `GenContFract.mem_boundedDigitSet_iff_cfDigit`,
+  `GenContFract.dimH_boundedDigitSet_mono`, `GenContFract.dimH_boundedDigitSet_le_one`,
+  `GenContFract.dimH_boundedDigitSet_zero`, `GenContFract.dimH_boundedDigitSet_one`,
+  `GenContFract.sum_Icc_lt_of_mem_boundedDigitSet`.
+- `GenContFract.isCompact_boundedDigitSet`, `GenContFract.isClosed_boundedDigitSet`.
+- `GenContFract.le_dimH_boundedDigitSet`, `GenContFract.tendsto_dimH_boundedDigitSet_atTop`.
+-/
+
+@[expose] public section
+
+open scoped ENNReal NNReal MeasureTheory
+
+namespace GenContFract
+
+/-! ### Bounded-Digit Continued-Fraction Sets and Basic Properties -/
+
+section BasicProperties
+
+/-- Irrational numbers `x = [0; a₁, a₂, …] ∈ (0, 1)` whose partial quotients satisfy
+`1 ≤ aᵢ ≤ N` for every `i ≥ 1`. -/
+def boundedDigitSet (N : ℕ) : Set ℝ :=
+  { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i ∧ a i ≤ N) ∧ x = infEvalInt 0 a }
+
+/-- Unfolding identity for `GenContFract.boundedDigitSet`. -/
+theorem boundedDigitSet_def (N : ℕ) :
+    boundedDigitSet N =
+      { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i ∧ a i ≤ N) ∧ x = infEvalInt 0 a } :=
+  rfl
+
+/-- Membership characterization for `GenContFract.boundedDigitSet`. -/
+theorem mem_boundedDigitSet_iff {N : ℕ} {x : ℝ} :
+    x ∈ boundedDigitSet N ↔
+      ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i ∧ a i ≤ N) ∧ x = infEvalInt 0 a :=
+  Iff.rfl
+
+private lemma infEvalInt_congr_pos (a₀ : ℤ) {a b : ℕ → ℕ} (h : ∀ i, 1 ≤ i → a i = b i) :
+    infEvalInt a₀ a = infEvalInt a₀ b := by
+  have hfn : (fun i : ℕ ↦ a (i + 1)) = fun i : ℕ ↦ b (i + 1) :=
+    funext fun i ↦ h (i + 1) (Nat.le_add_left 1 i)
+  have hfin : finEvalInt a₀ a = finEvalInt a₀ b := by
+    ext n
+    rw [finEvalInt_def, finEvalInt_def, hfn]
+  rw [infEvalInt_def, infEvalInt_def, hfin]
+
+/-- At `N = 0`, no positive integer satisfies `a₁ ≤ 0`, so `boundedDigitSet 0 = ∅`. -/
+theorem boundedDigitSet_zero : boundedDigitSet 0 = ∅ := by
+  refine Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ ?_
+  rcases hx with ⟨a, ha, -⟩
+  have h1 := ha 1 le_rfl
+  omega
+
+/-- At `N = 1`, the unique sequence with `1 ≤ aᵢ ≤ 1` is constant `1`, yielding `{[0; 1, 1, …]}`. -/
+theorem boundedDigitSet_one : boundedDigitSet 1 = {infEvalInt 0 (fun _ ↦ 1)} := by
+  ext x
+  rw [mem_boundedDigitSet_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    refine infEvalInt_congr_pos 0 fun i hi ↦ ?_
+    have hi_bd := ha i hi
+    omega
+  · intro hx
+    exact ⟨fun _ ↦ 1, fun _ _ ↦ ⟨le_rfl, le_rfl⟩, hx⟩
+
+/-- Monotonicity of `boundedDigitSet` in the digit bound `N`. -/
+theorem boundedDigitSet_mono {M N : ℕ} (h : M ≤ N) :
+    boundedDigitSet M ⊆ boundedDigitSet N := by
+  rintro x ⟨a, ha, rfl⟩
+  exact ⟨a, fun i hi ↦ ⟨(ha i hi).1, (ha i hi).2.trans h⟩, rfl⟩
+
+/-- `boundedDigitSet N` is nonempty if and only if `1 ≤ N`. -/
+theorem boundedDigitSet_nonempty_iff {N : ℕ} :
+    (boundedDigitSet N).Nonempty ↔ 1 ≤ N := by
+  constructor
+  · rintro ⟨x, a, ha, -⟩
+    exact (ha 1 le_rfl).1.trans (ha 1 le_rfl).2
+  · intro hN
+    exact ⟨infEvalInt 0 (fun _ ↦ 1), ⟨fun _ ↦ 1, fun _ _ ↦ ⟨le_rfl, hN⟩, rfl⟩⟩
+
+/-- Every element of `boundedDigitSet N` lies strictly in `(0, 1)`. -/
+theorem boundedDigitSet_subset_Ioo (N : ℕ) : boundedDigitSet N ⊆ Set.Ioo 0 1 := by
+  rintro x ⟨a, ha, rfl⟩
+  have ha1 : ∀ i, 1 ≤ i → 1 ≤ a i := fun i hi ↦ (ha i hi).1
+  exact ⟨infEvalInt_zero_pos ha1, infEvalInt_zero_lt_one ha1⟩
+
+/-- Every element of `boundedDigitSet N` is irrational. -/
+theorem irrational_of_mem_boundedDigitSet {N : ℕ} {x : ℝ} (hx : x ∈ boundedDigitSet N) :
+    Irrational x := by
+  rcases hx with ⟨a, ha, rfl⟩
+  exact irrational_infEvalInt 0 fun i hi ↦ (ha i hi).1
+
+/-- Characterization of `boundedDigitSet N` via `Irrational` and canonical Gauss digits
+`cfDigit`. -/
+theorem mem_boundedDigitSet_iff_cfDigit {N : ℕ} {x : ℝ} :
+    x ∈ boundedDigitSet N ↔
+      x ∈ Set.Ioo 0 1 ∧ Irrational x ∧ ∀ i, 1 ≤ i → cfDigit x i ≤ N := by
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    have ha1 : ∀ i, 1 ≤ i → 1 ≤ a i := fun i hi ↦ (ha i hi).1
+    refine ⟨⟨infEvalInt_zero_pos ha1, infEvalInt_zero_lt_one ha1⟩,
+      irrational_infEvalInt 0 ha1, fun i hi ↦ ?_⟩
+    rw [cfDigit_infEvalInt_zero ha1 hi]
+    exact (ha i hi).2
+  · rintro ⟨hx, hirr, hbd⟩
+    have hIco : x ∈ Set.Ico (0 : ℝ) 1 := ⟨hx.1.le, hx.2⟩
+    have hd : ∀ i, 1 ≤ i → 1 ≤ cfDigit x i :=
+      (irrational_iff_forall_one_le_cfDigit hIco).mp hirr
+    exact ⟨cfDigit x, fun i hi ↦ ⟨hd i hi, hbd i hi⟩,
+      eq_infEvalInt_of_one_le_cfDigit hIco hd⟩
+
+/-- Monotonicity of Hausdorff dimension on `boundedDigitSet`. -/
+theorem dimH_boundedDigitSet_mono {M N : ℕ} (h : M ≤ N) :
+    dimH (boundedDigitSet M) ≤ dimH (boundedDigitSet N) :=
+  dimH_mono (boundedDigitSet_mono h)
+
+/-- Hausdorff dimension upper bound `dimH (boundedDigitSet N) ≤ 1`. -/
+theorem dimH_boundedDigitSet_le_one (N : ℕ) : dimH (boundedDigitSet N) ≤ 1 :=
+  (dimH_mono (Set.subset_univ (boundedDigitSet N))).trans_eq Real.dimH_univ
+
+/-- Vanishing Hausdorff dimension at `N = 0`. -/
+theorem dimH_boundedDigitSet_zero : dimH (boundedDigitSet 0) = 0 := by
+  rw [boundedDigitSet_zero, dimH_empty]
+
+/-- Vanishing Hausdorff dimension at `N = 1`. -/
+theorem dimH_boundedDigitSet_one : dimH (boundedDigitSet 1) = 0 := by
+  rw [boundedDigitSet_one, dimH_singleton]
+
+/-- Strict prefix-sum bound for points of `boundedDigitSet N` whenever `(N : ℝ) < α`. -/
+theorem sum_Icc_lt_of_mem_boundedDigitSet {N : ℕ} {α x : ℝ} (hx : x ∈ boundedDigitSet N)
+    (hα : (N : ℝ) < α) :
+    ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+      (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) < (n : ℝ) * α) ∧
+      x = infEvalInt 0 a := by
+  rcases hx with ⟨a, ha, rfl⟩
+  refine ⟨a, fun i hi ↦ (ha i hi).1, fun n hn ↦ ?_, rfl⟩
+  have hle : ∑ i ∈ Finset.Icc 1 n, (a i : ℝ) ≤ (n : ℝ) * (N : ℝ) := by
+    calc
+      ∑ i ∈ Finset.Icc 1 n, (a i : ℝ) ≤ ∑ _i ∈ Finset.Icc 1 n, (N : ℝ) :=
+        Finset.sum_le_sum fun i hi ↦ Nat.cast_le.mpr (ha i (Finset.mem_Icc.mp hi).1).2
+      _ = (n : ℝ) * (N : ℝ) := by
+        simp
+  exact hle.trans_lt (mul_lt_mul_of_pos_left hα (Nat.cast_pos.mpr hn))
+
+end BasicProperties
+
+/-! ### Cantor-Space Parametrization and Compactness -/
+
+section Compactness
+
+private def digitOfCantor {N : ℕ} (c : ℕ → Fin N) : ℕ → ℕ
+  | 0 => 0
+  | i + 1 => (c i).1 + 1
+
+private lemma digitOfCantor_bounds {N : ℕ} (c : ℕ → Fin N) {i : ℕ} (hi : 1 ≤ i) :
+    1 ≤ digitOfCantor c i ∧ digitOfCantor c i ≤ N := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hi
+  change 1 ≤ (c j).1 + 1 ∧ (c j).1 + 1 ≤ N
+  exact ⟨Nat.le_add_left 1 (c j).1, Nat.succ_le_of_lt (c j).2⟩
+
+private noncomputable def cantorEval (N : ℕ) (c : ℕ → Fin N) : ℝ :=
+  infEvalInt 0 (digitOfCantor c)
+
+private lemma range_cantorEval_succ (k : ℕ) :
+    Set.range (cantorEval (k + 1)) = boundedDigitSet (k + 1) := by
+  ext x
+  rw [Set.mem_range, mem_boundedDigitSet_iff]
+  constructor
+  · rintro ⟨c, rfl⟩
+    exact ⟨digitOfCantor c, fun i hi ↦ digitOfCantor_bounds c hi, rfl⟩
+  · rintro ⟨a, ha, rfl⟩
+    let c : ℕ → Fin (k + 1) := fun j ↦
+      ⟨a (j + 1) - 1, by
+        have hbd := ha (j + 1) (Nat.le_add_left 1 j)
+        omega⟩
+    refine ⟨c, ?_⟩
+    refine infEvalInt_congr_pos 0 fun i hi ↦ ?_
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hi
+    have h1 := (ha (j + 1) (Nat.le_add_left 1 j)).1
+    change (a (j + 1) - 1) + 1 = a (j + 1)
+    omega
+
+private lemma continuous_cantorEval (N : ℕ) : Continuous (cantorEval N) := by
+  rw [continuous_iff_continuousAt]
+  intro c
+  rw [Metric.continuousAt_iff']
+  intro ε hε
+  obtain ⟨m, hm⟩ := exists_nat_gt (1 / ε)
+  set M := m + 1
+  let U : Set (ℕ → Fin N) :=
+    ⋂ j ∈ Finset.range M, (fun c' : ℕ → Fin N ↦ c' j) ⁻¹' {c j}
+  have hU_open : IsOpen U :=
+    isOpen_biInter_finset fun j _ ↦ (isOpen_discrete {c j}).preimage (continuous_apply j)
+  have hcU : c ∈ U := Set.mem_biInter fun j _ ↦ rfl
+  filter_upwards [hU_open.mem_nhds hcU] with c' hc'
+  have hagree : ∀ i, 1 ≤ i → i ≤ M → digitOfCantor c' i = digitOfCantor c i := by
+    intro i hi1 hiM
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hi1
+    have hjM_lt : j < M := by
+      omega
+    have hjM : j ∈ Finset.range M := Finset.mem_range.mpr hjM_lt
+    have hcj : c' j = c j := Set.mem_iInter₂.mp hc' j hjM
+    change (c' j).1 + 1 = (c j).1 + 1
+    rw [hcj]
+  have hc1 : ∀ i, 1 ≤ i → 1 ≤ digitOfCantor c i := fun i hi ↦ (digitOfCantor_bounds c hi).1
+  have hc'1 : ∀ i, 1 ≤ i → 1 ≤ digitOfCantor c' i := fun i hi ↦ (digitOfCantor_bounds c' hi).1
+  have hmem_c : cantorEval N c ∈ closedCylinder (digitOfCantor c) M :=
+    infEvalInt_zero_mem_closedCylinder hc1 M
+  have hmem_c' : cantorEval N c' ∈ closedCylinder (digitOfCantor c) M := by
+    rw [← closedCylinder_congr hagree]
+    exact infEvalInt_zero_mem_closedCylinder hc'1 M
+  have hdist_diam : dist (cantorEval N c') (cantorEval N c) ≤
+      Metric.diam (closedCylinder (digitOfCantor c) M) :=
+    Metric.dist_le_diam_of_mem (isCompact_closedCylinder _ M).isBounded hmem_c' hmem_c
+  have hcM : ∀ j, 1 ≤ j → j ≤ M → 1 ≤ digitOfCantor c j := fun j hj _ ↦ hc1 j hj
+  have hdiam_sq : Metric.diam (closedCylinder (digitOfCantor c) M) ≤
+      1 / (cfDenSeq (digitOfCantor c) M : ℝ) ^ 2 :=
+    diam_closedCylinder_le_one_div_sq hcM
+  have hqM : (M : ℝ) ≤ cfDenSeq (digitOfCantor c) M := Nat.cast_le.mpr (le_cfDenSeq hcM)
+  have hM_pos : (0 : ℝ) < M := Nat.cast_pos.mpr (Nat.succ_pos m)
+  have hM1 : (1 : ℝ) ≤ M := Nat.one_le_cast.mpr (Nat.succ_pos m)
+  have hM_sq : (M : ℝ) ≤ (cfDenSeq (digitOfCantor c) M : ℝ) ^ 2 := by
+    nlinarith
+  have hinv_le : 1 / (cfDenSeq (digitOfCantor c) M : ℝ) ^ 2 ≤ 1 / (M : ℝ) :=
+    one_div_le_one_div_of_le hM_pos hM_sq
+  have hm_lt : (m : ℝ) < (M : ℝ) := Nat.cast_lt.mpr (Nat.lt_succ_self m)
+  have hM_gt : 1 / ε < (M : ℝ) := hm.trans hm_lt
+  have hinv_lt : 1 / (M : ℝ) < ε := by
+    rw [div_lt_iff₀ hM_pos]
+    have hmul := (div_lt_iff₀ hε).mp hM_gt
+    linarith
+  exact (hdist_diam.trans hdiam_sq).trans_lt (hinv_le.trans_lt hinv_lt)
+
+/-- For every `N : ℕ`, `boundedDigitSet N` is compact. -/
+theorem isCompact_boundedDigitSet (N : ℕ) : IsCompact (boundedDigitSet N) := by
+  rcases N with _ | k
+  · rw [boundedDigitSet_zero]
+    exact isCompact_empty
+  · rw [← range_cantorEval_succ k]
+    exact isCompact_range (continuous_cantorEval (k + 1))
+
+/-- For every `N : ℕ`, `boundedDigitSet N` is closed in `ℝ`. -/
+theorem isClosed_boundedDigitSet (N : ℕ) : IsClosed (boundedDigitSet N) :=
+  (isCompact_boundedDigitSet N).isClosed
+
+end Compactness
+
+/-! ### Finite Prefix Words, Cylinder Lengths, and Normalized Mass Distribution -/
+
+section MassDistribution
+
+private def wordSeq (w : List ℕ) : ℕ → ℕ
+  | 0 => 0
+  | i + 1 => if h : i < w.length then w[i] else 1
+
+private lemma wordSeq_one_le {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) {i : ℕ} (hi : 1 ≤ i) :
+    1 ≤ wordSeq w i := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hi
+  dsimp [wordSeq]
+  split_ifs with hj
+  · exact hw w[j] (List.getElem_mem hj)
+  · exact le_rfl
+
+private lemma wordSeq_le_of_le {N : ℕ} (hN : 1 ≤ N) {w : List ℕ} (hw : ∀ b ∈ w, b ≤ N)
+    {i : ℕ} (hi : 1 ≤ i) : wordSeq w i ≤ N := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hi
+  dsimp [wordSeq]
+  split_ifs with hj
+  · exact hw w[j] (List.getElem_mem hj)
+  · exact hN
+
+private lemma wordSeq_append_left (w v : List ℕ) {i : ℕ} (hi1 : 1 ≤ i) (hi2 : i ≤ w.length) :
+    wordSeq (w ++ v) i = wordSeq w i := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hi1
+  have hjw : j < w.length := by
+    omega
+  have hjwv : j < (w ++ v).length := by
+    rw [List.length_append]
+    omega
+  dsimp [wordSeq]
+  simp only [hjwv, hjw, ↓reduceDIte]
+  exact List.getElem_append_left hjw
+
+private lemma wordSeq_append_singleton_last (w : List ℕ) (c : ℕ) :
+    wordSeq (w ++ [c]) (w.length + 1) = c := by
+  have hj : w.length < (w ++ [c]).length := by
+    simp
+  dsimp [wordSeq]
+  simp only [hj, ↓reduceDIte]
+  rw [List.getElem_append_right le_rfl]
+  simp
+
+private def wordDen (w : List ℕ) : ℕ :=
+  cfDenSeq (wordSeq w) w.length
+
+private def wordDenPrev (w : List ℕ) : ℕ :=
+  cfDenPrev (wordSeq w) w.length
+
+private lemma wordDen_nil : wordDen [] = 1 := by
+  simp [wordDen]
+
+private lemma wordDenPrev_nil : wordDenPrev [] = 0 := by
+  simp [wordDenPrev]
+
+private lemma wordDenPrev_append_singleton (w : List ℕ) (c : ℕ) :
+    wordDenPrev (w ++ [c]) = wordDen w := by
+  dsimp [wordDenPrev, wordDen]
+  rw [List.length_append, List.length_singleton, cfDenPrev_succ]
+  exact cfDenSeq_congr fun j h1 h2 ↦ wordSeq_append_left w [c] h1 h2
+
+private lemma wordDen_append_singleton (w : List ℕ) (c : ℕ) :
+    wordDen (w ++ [c]) = c * wordDen w + wordDenPrev w := by
+  dsimp [wordDen, wordDenPrev]
+  rw [List.length_append, List.length_singleton, cfDenSeq_succ_eq_mul_add_prev,
+    wordSeq_append_singleton_last]
+  have h1 : cfDenSeq (wordSeq (w ++ [c])) w.length = cfDenSeq (wordSeq w) w.length :=
+    cfDenSeq_congr fun j hj1 hj2 ↦ wordSeq_append_left w [c] hj1 hj2
+  have h2 : cfDenPrev (wordSeq (w ++ [c])) w.length = cfDenPrev (wordSeq w) w.length :=
+    cfDenPrev_congr fun j hj1 hj2 ↦ wordSeq_append_left w [c] hj1 (Nat.le_of_lt hj2)
+  rw [h1, h2]
+
+private lemma one_le_wordDen {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) : 1 ≤ wordDen w :=
+  one_le_cfDenSeq fun _ hj1 _ ↦ wordSeq_one_le hw hj1
+
+private lemma length_le_wordDen {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) : w.length ≤ wordDen w :=
+  le_cfDenSeq fun _ hj1 _ ↦ wordSeq_one_le hw hj1
+
+private lemma wordDenPrev_le_wordDen {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) :
+    wordDenPrev w ≤ wordDen w :=
+  cfDenPrev_le_cfDenSeq fun _ hj1 _ ↦ wordSeq_one_le hw hj1
+
+private noncomputable def wordLen (w : List ℕ) : ℝ :=
+  1 / ((wordDen w : ℝ) * ((wordDen w : ℝ) + (wordDenPrev w : ℝ)))
+
+private lemma wordLen_nil : wordLen [] = 1 := by
+  simp [wordLen, wordDen_nil, wordDenPrev_nil]
+
+private lemma wordLen_pos {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) : 0 < wordLen w := by
+  dsimp [wordLen]
+  have hq : (0 : ℝ) < wordDen w := Nat.cast_pos.mpr (one_le_wordDen hw)
+  have hqp : (0 : ℝ) ≤ wordDenPrev w := Nat.cast_nonneg _
+  positivity
+
+private lemma wordLen_le_one_div_length {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) (hlen : 1 ≤ w.length) :
+    wordLen w ≤ 1 / (w.length : ℝ) := by
+  dsimp [wordLen]
+  have hq : (w.length : ℝ) ≤ wordDen w := Nat.cast_le.mpr (length_le_wordDen hw)
+  have hq1 : (1 : ℝ) ≤ wordDen w := Nat.one_le_cast.mpr (one_le_wordDen hw)
+  have hqp : (0 : ℝ) ≤ wordDenPrev w := Nat.cast_nonneg _
+  have hlen_pos : (0 : ℝ) < w.length := Nat.cast_pos.mpr hlen
+  have hprod : (w.length : ℝ) ≤ (wordDen w : ℝ) * ((wordDen w : ℝ) + (wordDenPrev w : ℝ)) := by
+    nlinarith
+  exact one_div_le_one_div_of_le hlen_pos hprod
+
+private lemma wordLen_append_singleton (w : List ℕ) (c : ℕ) :
+    wordLen (w ++ [c]) =
+      1 / (((c : ℝ) * (wordDen w : ℝ) + (wordDenPrev w : ℝ)) *
+        (((c : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ))) := by
+  dsimp [wordLen]
+  rw [wordDen_append_singleton, wordDenPrev_append_singleton]
+  push_cast
+  ring
+
+private lemma sum_wordLen_append_Icc {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) (N : ℕ) :
+    ∑ c ∈ Finset.Icc 1 N, wordLen (w ++ [c]) =
+      (1 / (wordDen w : ℝ)) *
+        (1 / ((wordDen w : ℝ) + (wordDenPrev w : ℝ)) -
+          1 / (((N : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ))) := by
+  have hq : (0 : ℝ) < wordDen w := Nat.cast_pos.mpr (one_le_wordDen hw)
+  have hqp : (0 : ℝ) ≤ wordDenPrev w := Nat.cast_nonneg _
+  induction N with
+  | zero =>
+    simp
+  | succ k ih =>
+    rw [Finset.sum_Icc_succ_top (Nat.le_add_left 1 k), ih, wordLen_append_singleton]
+    push_cast
+    have hd0 : (wordDen w : ℝ) + (wordDenPrev w : ℝ) ≠ 0 := by
+      linarith
+    have hd1 : ((k : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ) ≠ 0 := by
+      positivity
+    have hd2 : ((k : ℝ) + 1 + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ) ≠ 0 := by
+      positivity
+    field_simp [hq.ne', hd0, hd1, hd2]
+    ring
+
+private noncomputable def wordSumRatio (N : ℕ) (w : List ℕ) : ℝ :=
+  (∑ c ∈ Finset.Icc 1 N, wordLen (w ++ [c])) / wordLen w
+
+private lemma wordSumRatio_eq {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) (N : ℕ) :
+    wordSumRatio N w =
+      1 - ((wordDen w : ℝ) + (wordDenPrev w : ℝ)) /
+        (((N : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ)) := by
+  dsimp [wordSumRatio]
+  rw [sum_wordLen_append_Icc hw N]
+  dsimp [wordLen]
+  have hq : (0 : ℝ) < wordDen w := Nat.cast_pos.mpr (one_le_wordDen hw)
+  have hqp : (0 : ℝ) ≤ wordDenPrev w := Nat.cast_nonneg _
+  have hd0 : (wordDen w : ℝ) + (wordDenPrev w : ℝ) ≠ 0 := by
+    linarith
+  have hd1 : ((N : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ) ≠ 0 := by
+    positivity
+  field_simp [hq.ne', hd0, hd1]
+
+private lemma one_sub_two_div_le_wordSumRatio {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) (N : ℕ) :
+    1 - 2 / ((N : ℝ) + 1) ≤ wordSumRatio N w := by
+  rw [wordSumRatio_eq hw N]
+  have hq : (0 : ℝ) < wordDen w := Nat.cast_pos.mpr (one_le_wordDen hw)
+  have hqp : (0 : ℝ) ≤ wordDenPrev w := Nat.cast_nonneg _
+  have hqle : (wordDenPrev w : ℝ) ≤ wordDen w := Nat.cast_le.mpr (wordDenPrev_le_wordDen hw)
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hd1 : 0 < ((N : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ) := by
+    positivity
+  have hN1_pos : (0 : ℝ) < (N : ℝ) + 1 := by
+    positivity
+  have hdiv : ((wordDen w : ℝ) + (wordDenPrev w : ℝ)) /
+      (((N : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ)) ≤ 2 / ((N : ℝ) + 1) := by
+    rw [div_le_div_iff₀ hd1 hN1_pos]
+    nlinarith
+  linarith
+
+private lemma wordSumRatio_pos {N : ℕ} (hN : 1 ≤ N) {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) :
+    0 < wordSumRatio N w := by
+  dsimp [wordSumRatio]
+  refine div_pos ?_ (wordLen_pos hw)
+  refine Finset.sum_pos (fun c hc ↦ ?_) ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hN⟩⟩
+  have hc1 : 1 ≤ c := (Finset.mem_Icc.mp hc).1
+  refine wordLen_pos fun b hb ↦ ?_
+  rcases List.mem_append.mp hb with hbw | hbc
+  · exact hw b hbw
+  · rw [List.mem_singleton.mp hbc]
+    exact hc1
+
+private lemma wordLen_append_div_le_one_half {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) {c : ℕ}
+    (hc : 1 ≤ c) :
+    wordLen (w ++ [c]) / wordLen w ≤ 1 / 2 := by
+  rw [wordLen_append_singleton]
+  dsimp [wordLen]
+  have hq : (0 : ℝ) < wordDen w := Nat.cast_pos.mpr (one_le_wordDen hw)
+  have hqp : (0 : ℝ) ≤ wordDenPrev w := Nat.cast_nonneg _
+  have hcr : (1 : ℝ) ≤ c := Nat.one_le_cast.mpr hc
+  have hd0 : 0 < (wordDen w : ℝ) * ((wordDen w : ℝ) + (wordDenPrev w : ℝ)) := by
+    positivity
+  have hd1 : 0 < ((c : ℝ) * (wordDen w : ℝ) + (wordDenPrev w : ℝ)) *
+      (((c : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ)) := by
+    positivity
+  have hsimpl : (1 / (((c : ℝ) * (wordDen w : ℝ) + (wordDenPrev w : ℝ)) *
+        (((c : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ)))) /
+      (1 / ((wordDen w : ℝ) * ((wordDen w : ℝ) + (wordDenPrev w : ℝ)))) =
+      ((wordDen w : ℝ) * ((wordDen w : ℝ) + (wordDenPrev w : ℝ))) /
+        (((c : ℝ) * (wordDen w : ℝ) + (wordDenPrev w : ℝ)) *
+          (((c : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ))) := by
+    field_simp [hd0.ne', hd1.ne']
+  have h2pos : (0 : ℝ) < 2 := by
+    norm_num
+  rw [hsimpl, div_le_div_iff₀ hd1 h2pos]
+  have hc_ge : (wordDen w : ℝ) + (wordDenPrev w : ℝ) ≤
+      (c : ℝ) * (wordDen w : ℝ) + (wordDenPrev w : ℝ) := by
+    nlinarith
+  have hc1_ge : 2 * (wordDen w : ℝ) ≤
+      ((c : ℝ) + 1) * (wordDen w : ℝ) + (wordDenPrev w : ℝ) := by
+    nlinarith
+  have h_lhs_nn : 0 ≤ (c : ℝ) * (wordDen w : ℝ) + (wordDenPrev w : ℝ) := by
+    positivity
+  have h_rhs_nn : 0 ≤ 2 * (wordDen w : ℝ) := by
+    positivity
+  have hmul := mul_le_mul hc_ge hc1_ge h_rhs_nn h_lhs_nn
+  nlinarith
+
+private noncomputable def revWeight (N : ℕ) : List ℕ → ℝ
+  | [] => 1
+  | c :: rev =>
+    revWeight N rev * wordLen (rev.reverse ++ [c]) /
+      (wordLen rev.reverse * wordSumRatio N rev.reverse)
+
+private noncomputable def wordWeight (N : ℕ) (w : List ℕ) : ℝ :=
+  revWeight N w.reverse
+
+private lemma wordWeight_nil (N : ℕ) : wordWeight N [] = 1 :=
+  rfl
+
+private lemma wordWeight_append_singleton (N : ℕ) (w : List ℕ) (c : ℕ) :
+    wordWeight N (w ++ [c]) =
+      wordWeight N w * wordLen (w ++ [c]) / (wordLen w * wordSumRatio N w) := by
+  dsimp [wordWeight]
+  rw [List.reverse_append, List.reverse_singleton, List.singleton_append]
+  dsimp [revWeight]
+  rw [List.reverse_reverse]
+
+private lemma wordWeight_nonneg {N : ℕ} (hN : 1 ≤ N) :
+    ∀ {w : List ℕ}, (∀ b ∈ w, 1 ≤ b) → 0 ≤ wordWeight N w := by
+  intro w
+  induction w using List.reverseRecOn with
+  | nil =>
+    intro _
+    rw [wordWeight_nil]
+    exact zero_le_one
+  | append_singleton w c ih =>
+    intro hwc
+    have hw : ∀ b ∈ w, 1 ≤ b := fun b hb ↦ hwc b (List.mem_append_left [c] hb)
+    rw [wordWeight_append_singleton]
+    have h1 : 0 ≤ wordWeight N w := ih hw
+    have h2 : 0 < wordLen (w ++ [c]) := wordLen_pos hwc
+    have h3 : 0 < wordLen w := wordLen_pos hw
+    have h4 : 0 < wordSumRatio N w := wordSumRatio_pos hN hw
+    positivity
+
+private lemma sum_wordWeight_children {N : ℕ} (hN : 1 ≤ N) {w : List ℕ} (hw : ∀ b ∈ w, 1 ≤ b) :
+    ∑ c ∈ Finset.Icc 1 N, wordWeight N (w ++ [c]) = wordWeight N w := by
+  have hlen_ne : wordLen w ≠ 0 := (wordLen_pos hw).ne'
+  have hS_ne : wordSumRatio N w ≠ 0 := (wordSumRatio_pos hN hw).ne'
+  have hcongr : ∑ c ∈ Finset.Icc 1 N, wordWeight N (w ++ [c]) =
+      (wordWeight N w / (wordLen w * wordSumRatio N w)) *
+        ∑ c ∈ Finset.Icc 1 N, wordLen (w ++ [c]) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [wordWeight_append_singleton]
+    ring
+  rw [hcongr]
+  dsimp [wordSumRatio]
+  have hsum_ne : ∑ c ∈ Finset.Icc 1 N, wordLen (w ++ [c]) ≠ 0 := by
+    intro h0
+    have hpos := wordSumRatio_pos hN hw
+    dsimp [wordSumRatio] at hpos
+    rw [h0, zero_div] at hpos
+    exact lt_irrefl 0 hpos
+  field_simp [hlen_ne, hS_ne, hsum_ne]
+
+private def boundedWords (N : ℕ) : ℕ → Finset (List ℕ)
+  | 0 => {[]}
+  | m + 1 =>
+    (boundedWords N m).biUnion fun w ↦ (Finset.Icc 1 N).image fun c ↦ w ++ [c]
+
+private lemma mem_boundedWords_iff {N : ℕ} :
+    ∀ {m : ℕ} {w : List ℕ},
+      w ∈ boundedWords N m ↔ w.length = m ∧ ∀ b ∈ w, 1 ≤ b ∧ b ≤ N
+  | 0, w => by
+    simp only [boundedWords, Finset.mem_singleton, List.length_eq_zero_iff]
+    constructor
+    · intro h
+      refine ⟨h, ?_⟩
+      simp [h]
+    · exact fun h ↦ h.1
+  | m + 1, w => by
+    simp only [boundedWords, Finset.mem_biUnion, Finset.mem_image, Finset.mem_Icc]
+    constructor
+    · rintro ⟨u, hu, c, ⟨hc1, hcN⟩, rfl⟩
+      obtain ⟨hulen, hubd⟩ := mem_boundedWords_iff.mp hu
+      have hlen_app : (u ++ [c]).length = m + 1 := by
+        simp [hulen]
+      refine ⟨hlen_app, fun b hb ↦ ?_⟩
+      rcases List.mem_append.mp hb with hbu | hbc
+      · exact hubd b hbu
+      · rw [List.mem_singleton.mp hbc]
+        exact ⟨hc1, hcN⟩
+    · rintro ⟨hwlen, hwbd⟩
+      rcases w.eq_nil_or_concat with rfl | ⟨u, c, huc⟩
+      · simp at hwlen
+      · rw [List.concat_eq_append] at huc
+        subst huc
+        have hulen : u.length = m := by
+          rw [List.length_append, List.length_singleton] at hwlen
+          omega
+        refine ⟨u, mem_boundedWords_iff.mpr ⟨hulen, fun b hb ↦
+          hwbd b (List.mem_append_left [c] hb)⟩, c,
+          hwbd c (List.mem_append_right u (List.mem_singleton.mpr rfl)), rfl⟩
+
+private lemma sum_boundedWords_succ {α : Type*} [AddCommMonoid α] (N m : ℕ) (f : List ℕ → α) :
+    ∑ u ∈ boundedWords N (m + 1), f u =
+      ∑ w ∈ boundedWords N m, ∑ c ∈ Finset.Icc 1 N, f (w ++ [c]) := by
+  dsimp [boundedWords]
+  have hdisj : Set.PairwiseDisjoint (boundedWords N m : Set (List ℕ))
+      (fun w ↦ (Finset.Icc 1 N).image fun c ↦ w ++ [c]) := by
+    intro w₁ _ w₂ _ hne
+    rw [Function.onFun, Finset.disjoint_left]
+    intro u hu₁ hu₂
+    rcases Finset.mem_image.mp hu₁ with ⟨c₁, _, rfl⟩
+    rcases Finset.mem_image.mp hu₂ with ⟨c₂, _, heq⟩
+    exact hne (List.append_inj_left' heq.symm rfl)
+  rw [Finset.sum_biUnion hdisj]
+  refine Finset.sum_congr rfl fun w _ ↦ ?_
+  exact Finset.sum_image fun c₁ _ c₂ _ h ↦ List.singleton_injective (List.append_cancel_left h)
+
+private lemma sum_wordWeight_append_boundedWords {N : ℕ} (hN : 1 ≤ N) {w₀ : List ℕ}
+    (hw₀ : ∀ b ∈ w₀, 1 ≤ b) (r : ℕ) :
+    ∑ u ∈ boundedWords N r, wordWeight N (w₀ ++ u) = wordWeight N w₀ := by
+  induction r with
+  | zero =>
+    simp [boundedWords]
+  | succ r ih =>
+    rw [sum_boundedWords_succ, ← ih]
+    refine Finset.sum_congr rfl fun u hu ↦ ?_
+    have hu1 : ∀ b ∈ u, 1 ≤ b := fun b hb ↦ ((mem_boundedWords_iff.mp hu).2 b hb).1
+    have hwu : ∀ b ∈ w₀ ++ u, 1 ≤ b := fun b hb ↦ by
+      rcases List.mem_append.mp hb with hb0 | hbu
+      · exact hw₀ b hb0
+      · exact hu1 b hbu
+    have hassoc : ∑ c ∈ Finset.Icc 1 N, wordWeight N (w₀ ++ (u ++ [c])) =
+        ∑ c ∈ Finset.Icc 1 N, wordWeight N ((w₀ ++ u) ++ [c]) := by
+      refine Finset.sum_congr rfl fun c _ ↦ ?_
+      rw [List.append_assoc]
+    rw [hassoc, sum_wordWeight_children hN hwu]
+
+private lemma sum_wordWeight_boundedWords {N : ℕ} (hN : 1 ≤ N) (m : ℕ) :
+    ∑ w ∈ boundedWords N m, wordWeight N w = 1 := by
+  have hnil : ∀ b ∈ ([] : List ℕ), 1 ≤ b := by
+    simp
+  have h := sum_wordWeight_append_boundedWords hN hnil m
+  simpa [wordWeight_nil] using h
+
+private lemma sum_wordWeight_le_of_prefix {N m : ℕ} (hN : 1 ≤ N) {S : Finset (List ℕ)}
+    (hS : S ⊆ boundedWords N m) {w₀ : List ℕ} (hw₀ : ∀ b ∈ w₀, 1 ≤ b) (hlen : w₀.length ≤ m)
+    (hpre : ∀ w ∈ S, w₀ <+: w) :
+    ∑ w ∈ S, wordWeight N w ≤ wordWeight N w₀ := by
+  let T : Finset (List ℕ) := (boundedWords N (m - w₀.length)).image (fun u ↦ w₀ ++ u)
+  have hST : S ⊆ T := by
+    intro w hwS
+    obtain ⟨hwlen, hwbd⟩ := mem_boundedWords_iff.mp (hS hwS)
+    obtain ⟨u, rfl⟩ := hpre w hwS
+    refine Finset.mem_image.mpr ⟨u, mem_boundedWords_iff.mpr ⟨?_, fun b hb ↦
+      hwbd b (List.mem_append_right w₀ hb)⟩, rfl⟩
+    rw [List.length_append] at hwlen
+    omega
+  have hle : ∑ w ∈ S, wordWeight N w ≤ ∑ w ∈ T, wordWeight N w :=
+    Finset.sum_le_sum_of_subset_of_nonneg hST fun w hwT _ ↦ by
+      rcases Finset.mem_image.mp hwT with ⟨u, hu, rfl⟩
+      refine wordWeight_nonneg hN fun b hb ↦ ?_
+      rcases List.mem_append.mp hb with hb0 | hbu
+      · exact hw₀ b hb0
+      · exact ((mem_boundedWords_iff.mp hu).2 b hbu).1
+  have hT_eq : ∑ w ∈ T, wordWeight N w = wordWeight N w₀ := by
+    rw [Finset.sum_image fun u₁ _ u₂ _ h ↦ List.append_cancel_left h]
+    exact sum_wordWeight_append_boundedWords hN hw₀ (m - w₀.length)
+  exact hle.trans_eq hT_eq
+
+private lemma wordWeight_le_rpow_wordLen {N : ℕ} {d : ℝ} (hd1 : d < 1)
+    (hN_bound : (2 : ℝ) ^ (d - 1) ≤ 1 - 2 / ((N : ℝ) + 1)) :
+    ∀ {w : List ℕ}, (∀ b ∈ w, 1 ≤ b) → wordWeight N w ≤ wordLen w ^ d := by
+  intro w
+  induction w using List.reverseRecOn with
+  | nil =>
+    intro _
+    rw [wordWeight_nil, wordLen_nil, Real.one_rpow]
+  | append_singleton w c ih =>
+    intro hwc
+    have hw : ∀ b ∈ w, 1 ≤ b := fun b hb ↦ hwc b (List.mem_append_left [c] hb)
+    have hc : 1 ≤ c := hwc c (List.mem_append_right w (List.mem_singleton.mpr rfl))
+    set p : ℝ := wordLen (w ++ [c]) / wordLen w
+    have hp_pos : 0 < p := div_pos (wordLen_pos hwc) (wordLen_pos hw)
+    have hp_half : p ≤ 1 / 2 := wordLen_append_div_le_one_half hw hc
+    have h2_pos : (0 : ℝ) < 2 := two_pos
+    have h2_nn : (0 : ℝ) ≤ 2 := zero_le_two
+    have h2pow_pos : (0 : ℝ) < (2 : ℝ) ^ (d - 1) := Real.rpow_pos_of_pos h2_pos (d - 1)
+    have hS_ge : (2 : ℝ) ^ (d - 1) ≤ wordSumRatio N w :=
+      hN_bound.trans (one_sub_two_div_le_wordSumRatio hw N)
+    have hS_pos : 0 < wordSumRatio N w := h2pow_pos.trans_le hS_ge
+    have hhalf_eq : (1 / 2 : ℝ) ^ (1 - d) = (2 : ℝ) ^ (d - 1) := by
+      rw [one_div, Real.inv_rpow h2_nn, ← Real.rpow_neg h2_nn]
+      congr 1
+      ring
+    have hp_1d : p ^ (1 - d) ≤ (2 : ℝ) ^ (d - 1) := by
+      rw [← hhalf_eq]
+      exact Real.rpow_le_rpow hp_pos.le hp_half (sub_nonneg.mpr hd1.le)
+    have hp_le_mul : p ≤ p ^ d * wordSumRatio N w := by
+      calc
+        p = p ^ (1 : ℝ) := (Real.rpow_one p).symm
+        _ = p ^ (d + (1 - d)) := by
+          congr 1
+          ring
+        _ = p ^ d * p ^ (1 - d) := Real.rpow_add hp_pos d (1 - d)
+        _ ≤ p ^ d * wordSumRatio N w :=
+          mul_le_mul_of_nonneg_left (hp_1d.trans hS_ge) (Real.rpow_nonneg hp_pos.le d)
+    have hp_div : p / wordSumRatio N w ≤ p ^ d := (div_le_iff₀ hS_pos).mpr hp_le_mul
+    have hstep : wordWeight N (w ++ [c]) = wordWeight N w * (p / wordSumRatio N w) := by
+      rw [wordWeight_append_singleton]
+      dsimp [p]
+      ring
+    rw [hstep]
+    calc
+      wordWeight N w * (p / wordSumRatio N w)
+          ≤ wordLen w ^ d * p ^ d :=
+        mul_le_mul (ih hw) hp_div (div_nonneg hp_pos.le hS_pos.le)
+          (Real.rpow_nonneg (wordLen_pos hw).le d)
+      _ = (wordLen w * p) ^ d :=
+        (Real.mul_rpow (wordLen_pos hw).le hp_pos.le).symm
+      _ = wordLen (w ++ [c]) ^ d := by
+        dsimp [p]
+        rw [mul_div_cancel₀ _ (wordLen_pos hw).ne']
+
+end MassDistribution
+
+/-! ### Sibling Gap Bound and Open-Interval Mass Inequality -/
+
+section OpenIntervalBound
+
+private def HasWordPrefix (w : List ℕ) (a : ℕ → ℕ) : Prop :=
+  ∀ j : ℕ, (hj : j < w.length) → a (j + 1) = w[j]
+
+private def wordSlice (N : ℕ) (w : List ℕ) : Set ℝ :=
+  { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i ∧ a i ≤ N) ∧
+    HasWordPrefix w a ∧ x = infEvalInt 0 a }
+
+private lemma wordSlice_mono_of_prefix {N : ℕ} {w₁ w₂ : List ℕ} (h : w₁ <+: w₂) :
+    wordSlice N w₂ ⊆ wordSlice N w₁ := by
+  obtain ⟨t, rfl⟩ := h
+  rintro x ⟨a, ha, hpre, rfl⟩
+  refine ⟨a, ha, fun j hj ↦ ?_, rfl⟩
+  have hj2 : j < (w₁ ++ t).length := by
+    rw [List.length_append]
+    omega
+  rw [hpre j hj2, List.getElem_append_left hj]
+
+private lemma wordSeq_mem_wordSlice {N m : ℕ} (hN : 1 ≤ N) {w : List ℕ}
+    (hw : w ∈ boundedWords N m) :
+    infEvalInt 0 (wordSeq w) ∈ wordSlice N w ∧ infEvalInt 0 (wordSeq w) ∈ boundedDigitSet N := by
+  obtain ⟨_, hwbd⟩ := mem_boundedWords_iff.mp hw
+  have hseq : ∀ i, 1 ≤ i → 1 ≤ wordSeq w i ∧ wordSeq w i ≤ N := fun i hi ↦
+    ⟨wordSeq_one_le (fun b hb ↦ (hwbd b hb).1) hi,
+      wordSeq_le_of_le hN (fun b hb ↦ (hwbd b hb).2) hi⟩
+  have hpre : HasWordPrefix w (wordSeq w) := fun j hj ↦ by
+    dsimp [wordSeq]
+    simp only [hj, ↓reduceDIte]
+  exact ⟨⟨wordSeq w, hseq, hpre, rfl⟩, ⟨wordSeq w, hseq, rfl⟩⟩
+
+private lemma tail_gap_lt {N c₁ c₂ : ℕ} (hc₁ : 1 ≤ c₁) (hc₂_le : c₂ ≤ N) (hlt : c₁ < c₂)
+    {b₁ b₂ : ℕ → ℕ} (hb₁ : ∀ i, 1 ≤ i → 1 ≤ b₁ i ∧ b₁ i ≤ N)
+    (hb₂ : ∀ i, 1 ≤ i → 1 ≤ b₂ i ∧ b₂ i ≤ N)
+    (hb₁_head : b₁ 1 = c₁) (hb₂_head : b₂ 1 = c₂) :
+    1 / ((N : ℝ) + 1) ^ 3 ≤ |infEvalInt 0 b₁ - infEvalInt 0 b₂| := by
+  have hb₁_pos : ∀ i, 1 ≤ i → 1 ≤ b₁ i := fun i hi ↦ (hb₁ i hi).1
+  have hb₂_pos : ∀ i, 1 ≤ i → 1 ≤ b₂ i := fun i hi ↦ (hb₂ i hi).1
+  set u₁ : ℝ := infEvalInt 0 (fun i ↦ b₁ (i + 1))
+  set u₂ : ℝ := infEvalInt 0 (fun i ↦ b₂ (i + 1))
+  have hu₁_pos_seq : ∀ i, 1 ≤ i → 1 ≤ b₁ (i + 1) :=
+    fun i _ ↦ hb₁_pos (i + 1) (Nat.le_add_left 1 i)
+  have hu₂_pos_seq : ∀ i, 1 ≤ i → 1 ≤ b₂ (i + 1) :=
+    fun i _ ↦ hb₂_pos (i + 1) (Nat.le_add_left 1 i)
+  have hu₁_0 : 0 < u₁ := infEvalInt_zero_pos hu₁_pos_seq
+  have hu₁_1 : u₁ < 1 := infEvalInt_zero_lt_one hu₁_pos_seq
+  have hu₂_0 : 0 < u₂ := infEvalInt_zero_pos hu₂_pos_seq
+  have hu₂_1 : u₂ < 1 := infEvalInt_zero_lt_one hu₂_pos_seq
+  have hN1_pos : (0 : ℝ) < (N : ℝ) + 1 := by
+    positivity
+  have hu₂_lo : 1 / ((N : ℝ) + 1) < u₂ := by
+    have hb2_le : (b₂ 2 : ℝ) + 1 ≤ (N : ℝ) + 1 :=
+      add_le_add_left (Nat.cast_le.mpr (hb₂ 2 (Nat.le_add_left 1 1)).2) 1
+    have hb2_pos : (0 : ℝ) < (b₂ 2 : ℝ) + 1 := by
+      positivity
+    have h1_le : 1 / ((N : ℝ) + 1) ≤ ((b₂ 2 : ℝ) + 1)⁻¹ :=
+      one_div ((N : ℝ) + 1) ▸ inv_anti₀ hb2_pos hb2_le
+    exact h1_le.trans_lt (inv_add_one_lt_infEvalInt_zero hu₂_pos_seq)
+  have ht₁ : infEvalInt 0 b₁ = ((c₁ : ℝ) + u₁)⁻¹ := by
+    rw [infEvalInt_zero_eq_gaussBranch hb₁_pos, hb₁_head, gaussBranch_eq_inv]
+  have ht₂ : infEvalInt 0 b₂ = ((c₂ : ℝ) + u₂)⁻¹ := by
+    rw [infEvalInt_zero_eq_gaussBranch hb₂_pos, hb₂_head, gaussBranch_eq_inv]
+  have hc₁_le : c₁ ≤ N := Nat.le_of_lt (lt_of_lt_of_le hlt hc₂_le)
+  have hc_step : (c₁ : ℝ) + 1 ≤ (c₂ : ℝ) := by
+    exact_mod_cast Nat.succ_le_of_lt hlt
+  have hden₁_pos : 0 < (c₁ : ℝ) + u₁ := by
+    have hc₁_r : (1 : ℝ) ≤ c₁ := Nat.one_le_cast.mpr hc₁
+    linarith
+  have hden₂_pos : 0 < (c₂ : ℝ) + u₂ := by
+    have hc₂_nn : (0 : ℝ) ≤ c₂ := Nat.cast_nonneg c₂
+    linarith
+  have hden₁_lt : (c₁ : ℝ) + u₁ ≤ (N : ℝ) + 1 := by
+    have hc₁_r : (c₁ : ℝ) ≤ N := Nat.cast_le.mpr hc₁_le
+    linarith
+  have hden₂_lt : (c₂ : ℝ) + u₂ ≤ (N : ℝ) + 1 := by
+    have hc₂_r : (c₂ : ℝ) ≤ N := Nat.cast_le.mpr hc₂_le
+    linarith
+  have hnum_gap : 1 / ((N : ℝ) + 1) ≤ ((c₂ : ℝ) + u₂) - ((c₁ : ℝ) + u₁) := by
+    linarith
+  have hnum_pos : 0 < ((c₂ : ℝ) + u₂) - ((c₁ : ℝ) + u₁) :=
+    (div_pos one_pos hN1_pos).trans_le hnum_gap
+  have hprod_pos : 0 < ((c₁ : ℝ) + u₁) * ((c₂ : ℝ) + u₂) := mul_pos hden₁_pos hden₂_pos
+  have hprod_le : ((c₁ : ℝ) + u₁) * ((c₂ : ℝ) + u₂) ≤ ((N : ℝ) + 1) ^ 2 := by
+    have hm := mul_le_mul hden₁_lt hden₂_lt hden₂_pos.le hN1_pos.le
+    nlinarith
+  have hdiff_eq : ((c₁ : ℝ) + u₁)⁻¹ - ((c₂ : ℝ) + u₂)⁻¹ =
+      (((c₂ : ℝ) + u₂) - ((c₁ : ℝ) + u₁)) / (((c₁ : ℝ) + u₁) * ((c₂ : ℝ) + u₂)) := by
+    field_simp [hden₁_pos.ne', hden₂_pos.ne']
+  have hdiff_pos : 0 ≤ ((c₁ : ℝ) + u₁)⁻¹ - ((c₂ : ℝ) + u₂)⁻¹ :=
+    hdiff_eq.symm ▸ div_nonneg hnum_pos.le hprod_pos.le
+  rw [ht₁, ht₂, abs_of_nonneg hdiff_pos, hdiff_eq]
+  calc
+    1 / ((N : ℝ) + 1) ^ 3 = (1 / ((N : ℝ) + 1)) / ((N : ℝ) + 1) ^ 2 := by
+      rw [div_div]
+      congr 1
+      ring
+    _ ≤ (((c₂ : ℝ) + u₂) - ((c₁ : ℝ) + u₁)) / ((N : ℝ) + 1) ^ 2 :=
+      div_le_div_of_nonneg_right hnum_gap (sq_nonneg ((N : ℝ) + 1))
+    _ ≤ (((c₂ : ℝ) + u₂) - ((c₁ : ℝ) + u₁)) / (((c₁ : ℝ) + u₁) * ((c₂ : ℝ) + u₂)) :=
+      div_le_div_of_nonneg_left hnum_pos.le hprod_pos hprod_le
+
+private lemma infEvalInt_eq_cylinderParamEval_of_prefix {w₀ : List ℕ} {c : ℕ} {a : ℕ → ℕ}
+    (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (hpre : HasWordPrefix (w₀ ++ [c]) a) :
+    infEvalInt 0 a =
+      cylinderParamEval (wordSeq w₀) w₀.length (infEvalInt 0 fun i ↦ a (w₀.length + i)) := by
+  set t := infEvalInt 0 fun i ↦ a (w₀.length + i)
+  have ht0 : 0 ≤ t := (infEvalInt_zero_pos fun i hi ↦ ha _ (Nat.le_add_left_of_le hi)).le
+  rw [infEvalInt_zero_eq_foldr ha w₀.length,
+    ← cylinderParamEval_eq_foldr (fun j hj1 _ ↦ ha j hj1) ht0]
+  refine cylinderParamEval_congr (fun j hj1 hj2 ↦ ?_) t
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hj1
+  have hik : i < w₀.length := by
+    omega
+  have hi_app : i < (w₀ ++ [c]).length := by
+    rw [List.length_append]
+    omega
+  dsimp [wordSeq]
+  simp only [hik, ↓reduceDIte]
+  rw [hpre i hi_app, List.getElem_append_left hik]
+
+private lemma wordSlice_sibling_gap {N : ℕ} {w₀ : List ℕ} (hw₀ : ∀ b ∈ w₀, 1 ≤ b)
+    {c₁ c₂ : ℕ} (hc₁ : 1 ≤ c₁) (hc₁N : c₁ ≤ N) (hc₂ : 1 ≤ c₂) (hc₂N : c₂ ≤ N) (hne : c₁ ≠ c₂)
+    {x₁ x₂ : ℝ} (hx₁ : x₁ ∈ wordSlice N (w₀ ++ [c₁])) (hx₂ : x₂ ∈ wordSlice N (w₀ ++ [c₂])) :
+    wordLen w₀ / (2 * ((N : ℝ) + 1) ^ 3) ≤ |x₁ - x₂| := by
+  rcases hx₁ with ⟨a₁, ha₁, hpre₁, rfl⟩
+  rcases hx₂ with ⟨a₂, ha₂, hpre₂, rfl⟩
+  set k := w₀.length
+  let b₁ : ℕ → ℕ := fun i ↦ a₁ (k + i)
+  let b₂ : ℕ → ℕ := fun i ↦ a₂ (k + i)
+  have hb₁ : ∀ i, 1 ≤ i → 1 ≤ b₁ i ∧ b₁ i ≤ N := fun i hi ↦ ha₁ (k + i) (Nat.le_add_left_of_le hi)
+  have hb₂ : ∀ i, 1 ≤ i → 1 ≤ b₂ i ∧ b₂ i ≤ N := fun i hi ↦ ha₂ (k + i) (Nat.le_add_left_of_le hi)
+  have hb₁_head : b₁ 1 = c₁ := by
+    have hk1 : k < (w₀ ++ [c₁]).length := by
+      simp [k]
+    have hp := hpre₁ k hk1
+    rw [List.getElem_append_right le_rfl] at hp
+    simpa [b₁] using hp
+  have hb₂_head : b₂ 1 = c₂ := by
+    have hk2 : k < (w₀ ++ [c₂]).length := by
+      simp [k]
+    have hp := hpre₂ k hk2
+    rw [List.getElem_append_right le_rfl] at hp
+    simpa [b₂] using hp
+  set t₁ := infEvalInt 0 b₁
+  set t₂ := infEvalInt 0 b₂
+  have ht_gap : 1 / ((N : ℝ) + 1) ^ 3 ≤ |t₁ - t₂| := by
+    rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
+    · exact tail_gap_lt hc₁ hc₂N hlt hb₁ hb₂ hb₁_head hb₂_head
+    · rw [abs_sub_comm]
+      exact tail_gap_lt hc₂ hc₁N hgt hb₂ hb₁ hb₂_head hb₁_head
+  have ht₁_0 : 0 ≤ t₁ := (infEvalInt_zero_pos fun i hi ↦ (hb₁ i hi).1).le
+  have ht₁_1 : t₁ ≤ 1 := (infEvalInt_zero_lt_one fun i hi ↦ (hb₁ i hi).1).le
+  have ht₂_0 : 0 ≤ t₂ := (infEvalInt_zero_pos fun i hi ↦ (hb₂ i hi).1).le
+  have ht₂_1 : t₂ ≤ 1 := (infEvalInt_zero_lt_one fun i hi ↦ (hb₂ i hi).1).le
+  have hw₀_seq : ∀ j, 1 ≤ j → j ≤ k → 1 ≤ wordSeq w₀ j :=
+    fun _ hj1 _ ↦ wordSeq_one_le hw₀ hj1
+  rw [infEvalInt_eq_cylinderParamEval_of_prefix (fun i hi ↦ (ha₁ i hi).1) hpre₁,
+    infEvalInt_eq_cylinderParamEval_of_prefix (fun i hi ↦ (ha₂ i hi).1) hpre₂,
+    cylinderParamEval_sub hw₀_seq ht₂_0 ht₁_0]
+  set q : ℝ := (wordDen w₀ : ℝ)
+  set q' : ℝ := (wordDenPrev w₀ : ℝ)
+  have hq_pos : 0 < q := Nat.cast_pos.mpr (one_le_wordDen hw₀)
+  have hqp_nonneg : 0 ≤ q' := Nat.cast_nonneg _
+  have hqle : q' ≤ q := Nat.cast_le.mpr (wordDenPrev_le_wordDen hw₀)
+  have hd_pos : 0 < (q + t₁ * q') * (q + t₂ * q') := by
+    positivity
+  have hd_le : (q + t₁ * q') * (q + t₂ * q') ≤ 2 * (q * (q + q')) := by
+    have hf1 : q + t₁ * q' ≤ q + q' := by
+      nlinarith
+    have hf2 : q + t₂ * q' ≤ 2 * q := by
+      nlinarith
+    have hf2_nn : 0 ≤ q + t₂ * q' := by
+      positivity
+    have hm := mul_le_mul hf1 hf2 hf2_nn (add_nonneg hq_pos.le hqp_nonneg)
+    nlinarith
+  have h2qq_nn : 0 ≤ 2 * (q * (q + q')) := by
+    positivity
+  change wordLen w₀ / (2 * ((N : ℝ) + 1) ^ 3) ≤
+    |(-1 : ℝ) ^ k * (t₁ - t₂) / ((q + t₁ * q') * (q + t₂ * q'))|
+  rw [abs_div, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_pos hd_pos]
+  calc
+    wordLen w₀ / (2 * ((N : ℝ) + 1) ^ 3)
+        = (1 / ((N : ℝ) + 1) ^ 3) / (2 * (q * (q + q'))) := by
+      dsimp [wordLen]
+      rw [div_div, div_div]
+      congr 1
+      ring
+    _ ≤ |t₁ - t₂| / (2 * (q * (q + q'))) :=
+      div_le_div_of_nonneg_right ht_gap h2qq_nn
+    _ ≤ |t₁ - t₂| / ((q + t₁ * q') * (q + t₂ * q')) :=
+      div_le_div_of_nonneg_left (abs_nonneg _) hd_pos hd_le
+
+private lemma exists_common_prefix_split {N m : ℕ} {S : Finset (List ℕ)}
+    (hS : S ⊆ boundedWords N m) {u₁ u₂ : List ℕ} (hu₁ : u₁ ∈ S) (hu₂ : u₂ ∈ S) (hne : u₁ ≠ u₂) :
+    ∃ (w₀ : List ℕ) (c₁ c₂ : ℕ) (w₁ w₂ : List ℕ),
+      w₀.length < m ∧ (∀ b ∈ w₀, 1 ≤ b ∧ b ≤ N) ∧ (∀ w ∈ S, w₀ <+: w) ∧
+        w₁ ∈ S ∧ w₂ ∈ S ∧ c₁ ≠ c₂ ∧ 1 ≤ c₁ ∧ c₁ ≤ N ∧ 1 ≤ c₂ ∧ c₂ ≤ N ∧
+        w₀ ++ [c₁] <+: w₁ ∧ w₀ ++ [c₂] <+: w₂ := by
+  classical
+  have hm_pos : 1 ≤ m := by
+    rcases m with _ | k
+    · have h1 := (mem_boundedWords_iff.mp (hS hu₁)).1
+      have h2 := (mem_boundedWords_iff.mp (hS hu₂)).1
+      rw [List.length_eq_zero_iff] at h1 h2
+      exact absurd (h1.trans h2.symm) hne
+    · exact Nat.succ_pos k
+  let P : ℕ → Prop := fun k ↦ ∃ w₀ : List ℕ, w₀.length = k ∧ ∀ w ∈ S, w₀ <+: w
+  have hP0 : P 0 := ⟨[], rfl, fun _ _ ↦ List.nil_prefix⟩
+  have hnotPm : ¬ P m := by
+    rintro ⟨w₀, hlen, hpre⟩
+    have heq₁ : w₀ = u₁ :=
+      (hpre u₁ hu₁).eq_of_length (hlen.trans (mem_boundedWords_iff.mp (hS hu₁)).1.symm)
+    have heq₂ : w₀ = u₂ :=
+      (hpre u₂ hu₂).eq_of_length (hlen.trans (mem_boundedWords_iff.mp (hS hu₂)).1.symm)
+    exact hne (heq₁.symm.trans heq₂)
+  have hm_pred : m - 1 + 1 = m := by
+    omega
+  have hex_not : ∃ k, ¬ P (k + 1) := by
+    refine ⟨m - 1, ?_⟩
+    rwa [hm_pred]
+  let k := Nat.find hex_not
+  have hnot_succ : ¬ P (k + 1) := Nat.find_spec hex_not
+  have hk_lt_m : k < m := by
+    have hnot_m1 : ¬ P ((m - 1) + 1) := by
+      rwa [hm_pred]
+    have hle : k ≤ m - 1 := Nat.find_min' hex_not hnot_m1
+    omega
+  have hPk : P k := by
+    rcases hk_eq : k with _ | j
+    · exact hP0
+    · by_contra hnot
+      have hj_lt : j < Nat.find hex_not := by
+        change j < k
+        omega
+      exact Nat.find_min hex_not hj_lt hnot
+  obtain ⟨w₀, hlen₀, hpre₀⟩ := hPk
+  obtain ⟨u₁_len, u₁_bd⟩ := mem_boundedWords_iff.mp (hS hu₁)
+  have hw₀_bd : ∀ b ∈ w₀, 1 ≤ b ∧ b ≤ N := by
+    obtain ⟨t, ht⟩ := hpre₀ u₁ hu₁
+    exact fun b hb ↦ u₁_bd b (ht ▸ List.mem_append_left t hb)
+  obtain ⟨t₁, ht₁⟩ := hpre₀ u₁ hu₁
+  have ht₁_ne : t₁ ≠ [] := by
+    intro hnil
+    subst hnil
+    rw [List.append_nil] at ht₁
+    subst ht₁
+    omega
+  rcases List.exists_cons_of_ne_nil ht₁_ne with ⟨c₁, r₁, rfl⟩
+  have hpre_c₁ : w₀ ++ [c₁] <+: u₁ := by
+    refine ⟨r₁, ?_⟩
+    simpa [List.append_assoc] using ht₁
+  have hc₁_bd : 1 ≤ c₁ ∧ c₁ ≤ N :=
+    u₁_bd c₁ (ht₁ ▸ List.mem_append_right w₀ List.mem_cons_self)
+  have hex_w₂ : ∃ w₂ ∈ S, ¬ (w₀ ++ [c₁] <+: w₂) := by
+    by_contra hall
+    push Not at hall
+    have hlen_c₁ : (w₀ ++ [c₁]).length = k + 1 := by
+      simp [hlen₀]
+    exact hnot_succ ⟨w₀ ++ [c₁], hlen_c₁, hall⟩
+  obtain ⟨w₂, hw₂S, hnot_pre₂⟩ := hex_w₂
+  obtain ⟨w₂_len, w₂_bd⟩ := mem_boundedWords_iff.mp (hS hw₂S)
+  obtain ⟨t₂, ht₂⟩ := hpre₀ w₂ hw₂S
+  have ht₂_ne : t₂ ≠ [] := by
+    intro hnil
+    subst hnil
+    rw [List.append_nil] at ht₂
+    subst ht₂
+    omega
+  rcases List.exists_cons_of_ne_nil ht₂_ne with ⟨c₂, r₂, rfl⟩
+  have hpre_c₂ : w₀ ++ [c₂] <+: w₂ := by
+    refine ⟨r₂, ?_⟩
+    simpa [List.append_assoc] using ht₂
+  have hc₂_bd : 1 ≤ c₂ ∧ c₂ ≤ N :=
+    w₂_bd c₂ (ht₂ ▸ List.mem_append_right w₀ List.mem_cons_self)
+  have hc_ne : c₁ ≠ c₂ := by
+    intro hceq
+    subst hceq
+    exact hnot_pre₂ hpre_c₂
+  exact ⟨w₀, c₁, c₂, u₁, w₂, hlen₀ ▸ hk_lt_m, hw₀_bd, hpre₀, hu₁, hw₂S, hc_ne,
+    hc₁_bd.1, hc₁_bd.2, hc₂_bd.1, hc₂_bd.2, hpre_c₁, hpre_c₂⟩
+
+private lemma sum_wordWeight_inter_Ioo_le {N m : ℕ} {d : ℝ} (hN : 1 ≤ N)
+    (hd0 : 0 < d) (hd1 : d < 1)
+    (hN_bound : (2 : ℝ) ^ (d - 1) ≤ 1 - 2 / ((N : ℝ) + 1))
+    {u v : ℝ} (huv : u < v) (hm1 : 1 ≤ m) (hm_len : 1 / (v - u) ≤ (m : ℝ))
+    {S : Finset (List ℕ)} (hS : S ⊆ boundedWords N m)
+    (hinter : ∀ w ∈ S, (wordSlice N w ∩ Set.Ioo u v).Nonempty) :
+    ∑ w ∈ S, wordWeight N w ≤ (2 * ((N : ℝ) + 1) ^ 3) ^ d * (v - u) ^ d := by
+  set L : ℝ := v - u
+  have hL_pos : 0 < L := sub_pos.mpr huv
+  set K : ℝ := 2 * ((N : ℝ) + 1) ^ 3
+  have hK1 : 1 ≤ K := by
+    dsimp [K]
+    have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    have h1_le_N1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by
+      linarith
+    have hpow : (1 : ℝ) ≤ ((N : ℝ) + 1) ^ 3 := one_le_pow₀ h1_le_N1
+    linarith
+  by_cases hcard : S.card ≤ 1
+  · rcases Finset.card_le_one_iff_subset_singleton.mp hcard with ⟨w, hw_sub⟩
+    by_cases hwS : w ∈ S
+    · have hS_eq : S = {w} :=
+        Finset.Subset.antisymm hw_sub (Finset.singleton_subset_iff.mpr hwS)
+      rw [hS_eq, Finset.sum_singleton]
+      obtain ⟨hw_len, hw_bd⟩ := mem_boundedWords_iff.mp (hS hwS)
+      have hw1 : ∀ b ∈ w, 1 ≤ b := fun b hb ↦ (hw_bd b hb).1
+      have hw_wlen : wordLen w ≤ L := by
+        have h1 : wordLen w ≤ 1 / (m : ℝ) := by
+          rw [← hw_len]
+          exact wordLen_le_one_div_length hw1 (hw_len ▸ hm1)
+        have h2 : 1 / (m : ℝ) ≤ L := by
+          have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm1
+          rw [div_le_iff₀ hm_pos]
+          have hmul := (div_le_iff₀ hL_pos).mp hm_len
+          linarith
+        exact h1.trans h2
+      have hK_pow : 1 ≤ K ^ d := Real.one_le_rpow hK1 hd0.le
+      calc
+        wordWeight N w ≤ wordLen w ^ d := wordWeight_le_rpow_wordLen hd1 hN_bound hw1
+        _ ≤ L ^ d := Real.rpow_le_rpow (wordLen_pos hw1).le hw_wlen hd0.le
+        _ = 1 * L ^ d := (one_mul _).symm
+        _ ≤ K ^ d * L ^ d := mul_le_mul_of_nonneg_right hK_pow (Real.rpow_nonneg hL_pos.le d)
+    · have hS_emp : S = ∅ := by
+        ext z
+        simp only [Finset.notMem_empty, iff_false]
+        intro hz
+        have hzw : z = w := Finset.mem_singleton.mp (hw_sub hz)
+        exact hwS (hzw ▸ hz)
+      rw [hS_emp, Finset.sum_empty]
+      positivity
+  · push Not at hcard
+    obtain ⟨u₁, hu₁, u₂, hu₂, hne⟩ := Finset.one_lt_card.mp hcard
+    obtain ⟨w₀, c₁, c₂, w₁, w₂, hw₀_lt, hw₀_bd, hpre₀, hw₁S, hw₂S, hc_ne,
+      hc₁, hc₁N, hc₂, hc₂N, hpre₁, hpre₂⟩ :=
+      exists_common_prefix_split hS hu₁ hu₂ hne
+    have hw₀_1 : ∀ b ∈ w₀, 1 ≤ b := fun b hb ↦ (hw₀_bd b hb).1
+    obtain ⟨x₁, hx₁_sl, hx₁_uv⟩ := hinter w₁ hw₁S
+    obtain ⟨x₂, hx₂_sl, hx₂_uv⟩ := hinter w₂ hw₂S
+    have hx₁_sib : x₁ ∈ wordSlice N (w₀ ++ [c₁]) := wordSlice_mono_of_prefix hpre₁ hx₁_sl
+    have hx₂_sib : x₂ ∈ wordSlice N (w₀ ++ [c₂]) := wordSlice_mono_of_prefix hpre₂ hx₂_sl
+    have hgap : wordLen w₀ / K ≤ |x₁ - x₂| :=
+      wordSlice_sibling_gap hw₀_1 hc₁ hc₁N hc₂ hc₂N hc_ne hx₁_sib hx₂_sib
+    have habs_le : |x₁ - x₂| ≤ L := by
+      rw [abs_le]
+      constructor
+      · linarith [hx₁_uv.1, hx₂_uv.2]
+      · linarith [hx₁_uv.2, hx₂_uv.1]
+    have hK_pos : 0 < K := lt_of_lt_of_le zero_lt_one hK1
+    have hlen_le : wordLen w₀ ≤ K * L := by
+      have hm := (div_le_iff₀ hK_pos).mp (hgap.trans habs_le)
+      linarith
+    calc
+      ∑ w ∈ S, wordWeight N w ≤ wordWeight N w₀ :=
+        sum_wordWeight_le_of_prefix hN hS hw₀_1 hw₀_lt.le hpre₀
+      _ ≤ wordLen w₀ ^ d := wordWeight_le_rpow_wordLen hd1 hN_bound hw₀_1
+      _ ≤ (K * L) ^ d := Real.rpow_le_rpow (wordLen_pos hw₀_1).le hlen_le hd0.le
+      _ = K ^ d * L ^ d := Real.mul_rpow hK_pos.le hL_pos.le
+
+end OpenIntervalBound
+
+/-! ### Hausdorff Measure Positivity and Jarník's Full-Dimension Limit -/
+
+section JarnikTheorem
+
+private lemma rpow_add_le_add_rpow {a b d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hd0 : 0 < d)
+    (hd1 : d ≤ 1) :
+    (a + b) ^ d ≤ a ^ d + b ^ d := by
+  by_cases hab : a + b = 0
+  · have ha0 : a = 0 := by
+      linarith
+    have hb0 : b = 0 := by
+      linarith
+    rw [ha0, hb0, add_zero, Real.zero_rpow hd0.ne', add_zero]
+  · have hpos : 0 < a + b := lt_of_le_of_ne (add_nonneg ha hb) (Ne.symm hab)
+    have hself_le (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : t ≤ t ^ d := by
+      by_cases ht_zero : t = 0
+      · rw [ht_zero, Real.zero_rpow hd0.ne']
+      · have htp : 0 < t := lt_of_le_of_ne ht0 (Ne.symm ht_zero)
+        conv_lhs => rw [← Real.rpow_one t]
+        exact Real.rpow_le_rpow_of_exponent_ge htp ht1 hd1
+    have hp1 : a / (a + b) ≤ 1 := by
+      rw [div_le_one hpos]
+      linarith
+    have hq1 : b / (a + b) ≤ 1 := by
+      rw [div_le_one hpos]
+      linarith
+    have hp := hself_le (a / (a + b)) (div_nonneg ha hpos.le) hp1
+    have hq := hself_le (b / (a + b)) (div_nonneg hb hpos.le) hq1
+    rw [Real.div_rpow ha hpos.le] at hp
+    rw [Real.div_rpow hb hpos.le] at hq
+    have hsum1 : 1 ≤ (a ^ d + b ^ d) / (a + b) ^ d := by
+      calc
+        (1 : ℝ) = a / (a + b) + b / (a + b) := by
+          rw [← add_div, div_self hpos.ne']
+        _ ≤ a ^ d / (a + b) ^ d + b ^ d / (a + b) ^ d := add_le_add hp hq
+        _ = (a ^ d + b ^ d) / (a + b) ^ d := (add_div _ _ _).symm
+    have hpow_pos : 0 < (a + b) ^ d := Real.rpow_pos_of_pos hpos d
+    exact (one_le_div hpow_pos).mp hsum1
+
+private lemma sum_half_pow_succ_le_one (M : ℕ) :
+    ∑ k ∈ Finset.range M, ((1 / 2 : ℝ) ^ (k + 1)) ≤ 1 := by
+  have hident : ∀ n : ℕ, ∑ k ∈ Finset.range n, ((1 / 2 : ℝ) ^ (k + 1)) =
+      1 - (1 / 2 : ℝ) ^ n := by
+    intro n
+    induction n with
+    | zero =>
+      simp
+    | succ n ih =>
+      rw [Finset.sum_range_succ, ih]
+      ring
+  rw [hident M]
+  have hpow : 0 ≤ (1 / 2 : ℝ) ^ M := by
+    positivity
+  linarith
+
+private lemma finset_sum_biUnion_le_of_nonneg {ι α : Type*} [DecidableEq α]
+    (s : Finset ι) (t : ι → Finset α) {f : α → ℝ} (hf : ∀ a, 0 ≤ f a) :
+    ∑ a ∈ s.biUnion t, f a ≤ ∑ i ∈ s, ∑ a ∈ t i, f a := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp
+  | insert i₀ s hi₀ ih =>
+    rw [Finset.biUnion_insert, Finset.sum_insert hi₀]
+    have hunion : ∑ a ∈ t i₀ ∪ s.biUnion t, f a ≤
+        ∑ a ∈ t i₀, f a + ∑ a ∈ s.biUnion t, f a := by
+      rw [← Finset.union_sdiff_self_eq_union,
+        Finset.sum_union disjoint_sdiff_self_right]
+      have hsdiff : ∑ a ∈ s.biUnion t \ t i₀, f a ≤ ∑ a ∈ s.biUnion t, f a :=
+        Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset fun a _ _ ↦ hf a
+      linarith
+    linarith
+
+private lemma hausdorffMeasure_boundedDigitSet_ne_zero {d : ℝ≥0} {N : ℕ}
+    (hd0 : 0 < (d : ℝ)) (hd1 : (d : ℝ) < 1) (hN : 2 ≤ N)
+    (hN_bound : (2 : ℝ) ^ ((d : ℝ) - 1) ≤ 1 - 2 / ((N : ℝ) + 1)) :
+    μH[(d : ℝ)] (boundedDigitSet N) ≠ 0 := by
+  classical
+  have hN1 : 1 ≤ N := Nat.one_le_of_lt hN
+  have h2_pos : (0 : ℝ) < 2 := two_pos
+  have h2_nn : (0 : ℝ) ≤ 2 := zero_le_two
+  have hbase_pos : 0 < 2 * ((N : ℝ) + 1) ^ 3 := by
+    positivity
+  set C₀ : ℝ := (2 * ((N : ℝ) + 1) ^ 3) ^ (d : ℝ)
+  have hC₀_pos : 0 < C₀ := Real.rpow_pos_of_pos hbase_pos (d : ℝ)
+  have h2d_pos : 0 < (2 : ℝ) ^ (d : ℝ) := Real.rpow_pos_of_pos h2_pos (d : ℝ)
+  set c_low : ℝ := 3 / (4 * C₀ * (2 : ℝ) ^ (d : ℝ))
+  have hc_low_pos : 0 < c_low := by
+    dsimp [c_low]
+    positivity
+  suffices hle : ENNReal.ofReal c_low ≤ μH[(d : ℝ)] (boundedDigitSet N) by
+    exact ((ENNReal.ofReal_pos.mpr hc_low_pos).trans_le hle).ne'
+  rw [MeasureTheory.Measure.hausdorffMeasure_apply]
+  refine le_iSup₂_of_le (1 : ℝ≥0∞) zero_lt_one ?_
+  refine le_iInf₂ fun t hcov ↦ le_iInf fun hdiam ↦ ?_
+  let D : ℕ → ℝ := fun k ↦ Metric.diam (t k)
+  let δ : ℕ → ℝ := fun k ↦ ((1 / (4 * C₀)) * (1 / 2 : ℝ) ^ (k + 1)) ^ (1 / (d : ℝ))
+  have hδ_pos : ∀ k, 0 < δ k := fun k ↦ by
+    have hinner : 0 < (1 / (4 * C₀)) * (1 / 2 : ℝ) ^ (k + 1) := by
+      positivity
+    exact Real.rpow_pos_of_pos hinner (1 / (d : ℝ))
+  have hδ_rpow : ∀ k, δ k ^ (d : ℝ) = (1 / (4 * C₀)) * (1 / 2 : ℝ) ^ (k + 1) := fun k ↦ by
+    have hinner_nn : 0 ≤ (1 / (4 * C₀)) * (1 / 2 : ℝ) ^ (k + 1) := by
+      positivity
+    dsimp [δ]
+    rw [← Real.rpow_mul hinner_nn, one_div_mul_cancel hd0.ne', Real.rpow_one]
+  let u : ℕ → ℝ := fun k ↦
+    if h : (t k ∩ boundedDigitSet N).Nonempty then h.some - D k - δ k / 2 else 0
+  let v : ℕ → ℝ := fun k ↦
+    if h : (t k ∩ boundedDigitSet N).Nonempty then h.some + D k + δ k / 2 else δ k
+  have huv : ∀ k, u k < v k := fun k ↦ by
+    dsimp [u, v]
+    split_ifs with h
+    · have hDk : 0 ≤ D k := Metric.diam_nonneg
+      have hδk : 0 < δ k := hδ_pos k
+      linarith
+    · exact hδ_pos k
+  have hcov_open : boundedDigitSet N ⊆ ⋃ k : ℕ, Set.Ioo (u k) (v k) := by
+    intro x hx
+    obtain ⟨k, hxt⟩ := Set.mem_iUnion.mp (hcov hx)
+    have hne : (t k ∩ boundedDigitSet N).Nonempty := ⟨x, hxt, hx⟩
+    refine Set.mem_iUnion.mpr ⟨k, ?_⟩
+    dsimp [u, v]
+    split_ifs
+    have hbdd : Bornology.IsBounded (t k) :=
+      Metric.isBounded_iff_ediam_ne_top.mpr ((hdiam k).trans_lt ENNReal.one_lt_top).ne
+    have hdist : |x - hne.some| ≤ D k := by
+      simpa only [Real.dist_eq] using Metric.dist_le_diam_of_mem hbdd hxt hne.some_mem.1
+    rw [abs_le] at hdist
+    have hδk : 0 < δ k := hδ_pos k
+    constructor
+    · linarith
+    · linarith
+  obtain ⟨F, hF_cov⟩ :=
+    (isCompact_boundedDigitSet N).elim_finite_subcover (fun k ↦ Set.Ioo (u k) (v k))
+      (fun _ ↦ isOpen_Ioo) hcov_open
+  let B : ℝ := ∑ j ∈ F, 1 / (v j - u j)
+  obtain ⟨m₀, hm₀⟩ := exists_nat_gt B
+  set m := m₀ + 1
+  have hm1 : 1 ≤ m := Nat.succ_pos m₀
+  have hm_len : ∀ k ∈ F, 1 / (v k - u k) ≤ (m : ℝ) := fun k hkF ↦ by
+    have hk_le_B : 1 / (v k - u k) ≤ B :=
+      Finset.single_le_sum (f := fun j ↦ 1 / (v j - u j))
+        (fun j _ ↦ div_nonneg zero_le_one (sub_pos.mpr (huv j)).le) hkF
+    exact hk_le_B.trans (hm₀.trans (Nat.cast_lt.mpr (Nat.lt_succ_self m₀))).le
+  let S_k : ℕ → Finset (List ℕ) := fun k ↦
+    (boundedWords N m).filter fun w ↦ (wordSlice N w ∩ Set.Ioo (u k) (v k)).Nonempty
+  have hcov_words : boundedWords N m ⊆ F.biUnion S_k := fun w hw ↦ by
+    obtain ⟨hx_sl, hx_bd⟩ := wordSeq_mem_wordSlice hN1 hw
+    obtain ⟨k, hkF, hx_uv⟩ := Set.mem_iUnion₂.mp (hF_cov hx_bd)
+    exact Finset.mem_biUnion.mpr ⟨k, hkF, Finset.mem_filter.mpr ⟨hw, ⟨_, hx_sl, hx_uv⟩⟩⟩
+  let wgt : List ℕ → ℝ := fun w ↦ max 0 (wordWeight N w)
+  have hwgt_eq : ∀ w ∈ boundedWords N m, wgt w = wordWeight N w := fun w hw ↦
+    max_eq_right (wordWeight_nonneg hN1 fun b hb ↦ ((mem_boundedWords_iff.mp hw).2 b hb).1)
+  have hsum_one : (1 : ℝ) ≤ ∑ k ∈ F, ∑ w ∈ S_k k, wordWeight N w := by
+    calc
+      (1 : ℝ) = ∑ w ∈ boundedWords N m, wordWeight N w :=
+        (sum_wordWeight_boundedWords hN1 m).symm
+      _ = ∑ w ∈ boundedWords N m, wgt w :=
+        (Finset.sum_congr rfl fun w hw ↦ hwgt_eq w hw).symm
+      _ ≤ ∑ w ∈ F.biUnion S_k, wgt w :=
+        Finset.sum_le_sum_of_subset_of_nonneg hcov_words fun w _ _ ↦ le_max_left 0 _
+      _ ≤ ∑ k ∈ F, ∑ w ∈ S_k k, wgt w :=
+        finset_sum_biUnion_le_of_nonneg F S_k fun w ↦ le_max_left 0 _
+      _ = ∑ k ∈ F, ∑ w ∈ S_k k, wordWeight N w :=
+        Finset.sum_congr rfl fun k _ ↦
+          Finset.sum_congr rfl fun w hw ↦ hwgt_eq w (Finset.mem_filter.mp hw).1
+  let termReal : ℕ → ℝ := fun k ↦ if (t k).Nonempty then D k ^ (d : ℝ) else 0
+  have hterm_nonneg : ∀ k, 0 ≤ termReal k := fun k ↦ by
+    dsimp [termReal]
+    split_ifs
+    · exact Real.rpow_nonneg Metric.diam_nonneg (d : ℝ)
+    · exact le_rfl
+  have hSk_le : ∀ k ∈ F,
+      ∑ w ∈ S_k k, wordWeight N w ≤
+        C₀ * (2 : ℝ) ^ (d : ℝ) * termReal k + (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ (k + 1) := by
+    intro k hkF
+    have h1 : ∑ w ∈ S_k k, wordWeight N w ≤ C₀ * (v k - u k) ^ (d : ℝ) :=
+      sum_wordWeight_inter_Ioo_le hN1 hd0 hd1 hN_bound (huv k) hm1 (hm_len k hkF)
+        (Finset.filter_subset _ _) fun w hw ↦ (Finset.mem_filter.mp hw).2
+    have hlen_rpow : (v k - u k) ^ (d : ℝ) ≤
+        (2 : ℝ) ^ (d : ℝ) * termReal k + (1 / (4 * C₀)) * (1 / 2 : ℝ) ^ (k + 1) := by
+      dsimp [u, v]
+      split_ifs with hne
+      · have htne : (t k).Nonempty := ⟨hne.some, hne.some_mem.1⟩
+        have hterm_eq : termReal k = D k ^ (d : ℝ) := by
+          simp [termReal, htne]
+        have hsub_eq : hne.some + D k + δ k / 2 - (hne.some - D k - δ k / 2) =
+            2 * D k + δ k := by
+          ring
+        rw [hsub_eq, hterm_eq]
+        have hDk : 0 ≤ D k := Metric.diam_nonneg
+        have hadd := rpow_add_le_add_rpow (mul_nonneg h2_nn hDk) (hδ_pos k).le hd0 hd1.le
+        rwa [Real.mul_rpow h2_nn hDk, hδ_rpow k] at hadd
+      · rw [sub_zero, hδ_rpow k]
+        have ht_nn : 0 ≤ (2 : ℝ) ^ (d : ℝ) * termReal k := mul_nonneg h2d_pos.le (hterm_nonneg k)
+        linarith
+    calc
+      ∑ w ∈ S_k k, wordWeight N w ≤ C₀ * (v k - u k) ^ (d : ℝ) := h1
+      _ ≤ C₀ * ((2 : ℝ) ^ (d : ℝ) * termReal k + (1 / (4 * C₀)) * (1 / 2 : ℝ) ^ (k + 1)) :=
+        mul_le_mul_of_nonneg_left hlen_rpow hC₀_pos.le
+      _ = C₀ * (2 : ℝ) ^ (d : ℝ) * termReal k + (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ (k + 1) := by
+        field_simp [hC₀_pos.ne']
+  have hF_geom : ∑ k ∈ F, (1 / 2 : ℝ) ^ (k + 1) ≤ 1 := by
+    let M_sup : ℕ := F.sup id + 1
+    have hF_sub : F ⊆ Finset.range M_sup := fun k hkF ↦ by
+      rw [Finset.mem_range]
+      have hsup : k ≤ F.sup id := Finset.le_sup (f := id) hkF
+      dsimp [M_sup]
+      omega
+    have hle_range : ∑ k ∈ F, (1 / 2 : ℝ) ^ (k + 1) ≤
+        ∑ k ∈ Finset.range M_sup, (1 / 2 : ℝ) ^ (k + 1) := by
+      refine Finset.sum_le_sum_of_subset_of_nonneg hF_sub fun _ _ _ ↦ ?_
+      positivity
+    exact hle_range.trans (sum_half_pow_succ_le_one M_sup)
+  have hsum_bound : (1 : ℝ) ≤
+      C₀ * (2 : ℝ) ^ (d : ℝ) * (∑ k ∈ F, termReal k) + 1 / 4 := by
+    have h2 : ∑ k ∈ F, ∑ w ∈ S_k k, wordWeight N w ≤
+        ∑ k ∈ F, (C₀ * (2 : ℝ) ^ (d : ℝ) * termReal k +
+          (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ (k + 1)) :=
+      Finset.sum_le_sum hSk_le
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at h2
+    linarith [hsum_one.trans h2]
+  have hc_le_sum : c_low ≤ ∑ k ∈ F, termReal k := by
+    have h34 : (3 / 4 : ℝ) ≤ (∑ k ∈ F, termReal k) * (C₀ * (2 : ℝ) ^ (d : ℝ)) := by
+      linarith
+    have hdiv : (3 / 4 : ℝ) / (C₀ * (2 : ℝ) ^ (d : ℝ)) ≤ ∑ k ∈ F, termReal k :=
+      (div_le_iff₀ (mul_pos hC₀_pos h2d_pos)).mpr h34
+    have heq_c : c_low = (3 / 4 : ℝ) / (C₀ * (2 : ℝ) ^ (d : ℝ)) := by
+      dsimp [c_low]
+      ring
+    rwa [heq_c]
+  have hterm_enn : ∀ k,
+      ENNReal.ofReal (termReal k) = ⨆ _ : (t k).Nonempty, Metric.ediam (t k) ^ (d : ℝ) := by
+    intro k
+    by_cases htne : (t k).Nonempty
+    · rw [ciSup_pos htne]
+      simp only [termReal, htne, ↓reduceIte]
+      have hed_ne_top : Metric.ediam (t k) ≠ ⊤ :=
+        ((hdiam k).trans_lt ENNReal.one_lt_top).ne
+      have hed_eq : Metric.ediam (t k) = ENNReal.ofReal (D k) :=
+        (ENNReal.ofReal_toReal hed_ne_top).symm
+      rw [hed_eq, ENNReal.ofReal_rpow_of_nonneg Metric.diam_nonneg hd0.le]
+    · simp [termReal, htne]
+  calc
+    ENNReal.ofReal c_low ≤ ENNReal.ofReal (∑ k ∈ F, termReal k) :=
+      ENNReal.ofReal_le_ofReal hc_le_sum
+    _ = ∑ k ∈ F, ENNReal.ofReal (termReal k) :=
+      ENNReal.ofReal_sum_of_nonneg fun k _ ↦ hterm_nonneg k
+    _ = ∑ k ∈ F, ⨆ _ : (t k).Nonempty, Metric.ediam (t k) ^ (d : ℝ) :=
+      Finset.sum_congr rfl fun k _ ↦ hterm_enn k
+    _ ≤ ∑' k : ℕ, ⨆ _ : (t k).Nonempty, Metric.ediam (t k) ^ (d : ℝ) :=
+      sum_le_tsum F
+
+/-- Quantitative Hausdorff-dimension lower bound for `boundedDigitSet N`: whenever
+`(d : ℝ) < 1`, `2 ≤ N`, and `2 ^ ((d : ℝ) - 1) ≤ 1 - 2 / (N + 1)`, one has
+`(d : ℝ≥0∞) ≤ dimH (boundedDigitSet N)`. -/
+theorem le_dimH_boundedDigitSet {d : ℝ≥0} {N : ℕ} (hd : (d : ℝ) < 1) (hN : 2 ≤ N)
+    (hN_bound : (2 : ℝ) ^ ((d : ℝ) - 1) ≤ 1 - 2 / ((N : ℝ) + 1)) :
+    (d : ℝ≥0∞) ≤ dimH (boundedDigitSet N) := by
+  rcases eq_or_lt_of_le (zero_le : (0 : ℝ≥0) ≤ d) with rfl | hd_pos
+  · simp
+  · have hd0 : (0 : ℝ) < (d : ℝ) := NNReal.coe_pos.mpr hd_pos
+    exact le_dimH_of_hausdorffMeasure_ne_zero
+      (hausdorffMeasure_boundedDigitSet_ne_zero hd0 hd hN hN_bound)
+
+/-- Jarník's full-dimension limit for bounded-digit continued fractions:
+`dimH (boundedDigitSet N) → 1` as `N → ∞`. -/
+theorem tendsto_dimH_boundedDigitSet_atTop :
+    Filter.Tendsto (fun N : ℕ ↦ dimH (boundedDigitSet N)) Filter.atTop (nhds 1) := by
+  rw [tendsto_order]
+  refine ⟨fun a ha ↦ ?_, fun b hb ↦ Filter.Eventually.of_forall fun N ↦
+    (dimH_boundedDigitSet_le_one N).trans_lt hb⟩
+  obtain ⟨d, had, hd1_enn⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp ha
+  have hd1 : (d : ℝ) < 1 := by
+    exact_mod_cast hd1_enn
+  have hd_sub_neg : (d : ℝ) - 1 < 0 := by
+    linarith
+  have h2lt1 : (2 : ℝ) ^ ((d : ℝ) - 1) < 1 := by
+    calc
+      (2 : ℝ) ^ ((d : ℝ) - 1) < (2 : ℝ) ^ (0 : ℝ) :=
+        Real.rpow_lt_rpow_of_exponent_lt one_lt_two hd_sub_neg
+      _ = 1 := Real.rpow_zero 2
+  set δ : ℝ := 1 - (2 : ℝ) ^ ((d : ℝ) - 1)
+  have hδ_pos : 0 < δ := sub_pos.mpr h2lt1
+  obtain ⟨N₁, hN₁⟩ := exists_nat_gt (2 / δ)
+  let N₀ : ℕ := max 2 N₁
+  filter_upwards [Filter.eventually_ge_atTop N₀] with N hN
+  have hN2 : 2 ≤ N := (le_max_left 2 N₁).trans hN
+  have hN_gt : 2 / δ < (N : ℝ) + 1 := by
+    have hN_N1 : (N₁ : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr ((le_max_right 2 N₁).trans hN)
+    linarith
+  have hN1_pos : (0 : ℝ) < (N : ℝ) + 1 := by
+    positivity
+  have hdiv_lt : 2 / ((N : ℝ) + 1) < δ := by
+    rw [div_lt_iff₀ hN1_pos]
+    have hmul := (div_lt_iff₀ hδ_pos).mp hN_gt
+    linarith
+  have hN_bound : (2 : ℝ) ^ ((d : ℝ) - 1) ≤ 1 - 2 / ((N : ℝ) + 1) := by
+    dsimp [δ] at hdiv_lt
+    linarith
+  exact had.trans_le (le_dimH_boundedDigitSet hd1 hN2 hN_bound)
+
+end JarnikTheorem
+
+end GenContFract

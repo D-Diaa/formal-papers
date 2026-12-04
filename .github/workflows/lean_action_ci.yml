@@ -1,0 +1,115 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Lean Action CI
+
+on:
+  push:
+    branches:
+      - merge
+  pull_request:
+    branches:
+      - main
+      - merge
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    name: Metadata & Script CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - name: Validate root formalization.yaml
+        run: python3 scripts/formalization_yaml.py validate formalization.yaml
+
+      - name: Run Formal Papers Python unit tests
+        run: python3 -m unittest discover -s scripts -t scripts -p "test_*.py"
+
+  build:
+    name: Build, Lint & Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Raise vm.max_map_count for large .olean environments
+        run: |
+          target=1048576
+          if [ "$(cat /proc/sys/vm/max_map_count)" -lt "$target" ]; then
+            sudo -n sysctl -w vm.max_map_count="$target" >/dev/null 2>&1 \
+              || sysctl -w vm.max_map_count="$target" >/dev/null 2>&1 || true
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - name: Run static source, companion, and forbidden-path gates
+        run: |
+          set -euo pipefail
+          python3 scripts/check_source_options.py --all
+          python3 - <<'PY'
+          import subprocess, sys
+          sys.path.insert(0, "scripts")
+          import pre_commit
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          if errs := pre_commit.check_forbidden_paths([p for p in paths if p]):
+            raise SystemExit("\n".join(errs))
+          PY
+          if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
+            python3 scripts/pre_commit.py --diff-base HEAD^1 --fast
+          fi
+
+      - name: Fetch Mathlib, TauCeti, and PaperLib caches
+        run: |
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
+            | sh -s -- -y --default-toolchain none --no-modify-path
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+          bash scripts/fetch_lake_cache.sh \
+            --root . \
+            --cache-dir "${RUNNER_TEMP:-$PWD/.lake}/lake-cache-store"
+
+      - name: Run Lean Action CI
+        uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+          use-mathlib-cache: false
+          lint: false
+
+      - name: Run PaperLib scoped lint, module-system, and axiom audits
+        run: |
+          set -euo pipefail
+          if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
+            python3 scripts/reverse_cone_ci.py --diff-base HEAD^1 --execute
+          else
+            python3 scripts/reverse_cone_ci.py --check-dag-only
+          fi
+          lake exe module-system PaperLib
+          lake exe axioms

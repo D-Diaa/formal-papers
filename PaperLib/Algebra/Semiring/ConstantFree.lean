@@ -1,0 +1,892 @@
+module
+
+public import PaperLib.Algebra.Semiring.AdditivelyIdempotent
+
+import PaperLib.Algebra.Semiring.TwoElementIdempotent
+
+/-!
+# Constant-Free Semirings, Additive Bands, and AI-Quotients
+
+Equational hierarchy below `AddIdempSemiring` in `FirstOrder.Language.addIdempSemiring` (`(+, *)`):
+`ConstantFreeSemiring` (associative `+` and `*`, two-sided distributivity), `AddBandSemiring`
+(`a + a = a` without `+`-commutativity), positive additive multiples (`addSucc`, `addSuccTerm`),
+equational bases (`semiringAxioms`, `addBandSemiringAxioms`) and model classes (`semiringClass`,
+`addBandSemiringClass`), Green's `\mathcal{D}_+` congruence and universal `AddIdempSemiring`
+quotient `AiQuotient B`, and separation witnesses (`ZMod 3`, `Bool × AddIdempSemiring.D2`).
+
+## Main declarations
+
+- `ConstantFreeSemiring`, `AddBandSemiring`, `AddIdempSemiring.toAddBandSemiring`,
+  `ConstantFreeSemiring.toStructure`, `ConstantFreeSemiring.instCompatibleToStructure`,
+  `AddIdempSemiring.toStructure_eq_constantFree`, `ConstantFreeSemiring.mkHom`,
+  `ConstantFreeSemiring.mkEquiv`, `ConstantFreeSemiring.instSubstructure`,
+  `AddBandSemiring.instSubstructure`,
+  `AddIdempSemiring.AbsorberExtension.instConstantFreeSemiring`,
+  `AddIdempSemiring.AbsorberExtension.instAddBandSemiring`,
+  `AddIdempSemiring.AbsorberExtension.constantFreeEmbedding`.
+- `ConstantFreeSemiring.addSucc`, `ConstantFreeSemiring.addSuccTerm`,
+  `ConstantFreeSemiring.addSucc_add`, `ConstantFreeSemiring.add_addSucc`,
+  `ConstantFreeSemiring.addSucc_addSucc`, `ConstantFreeSemiring.addSucc_mul`,
+  `ConstantFreeSemiring.mul_addSucc`, `AddBandSemiring.addSucc_eq_self`.
+- `ConstantFreeSemiring.SemiringEquationalAxiom`, `ConstantFreeSemiring.semiringAxioms`,
+  `AddBandSemiring.addBandSemiringAxioms`, `FirstOrder.Language.semiringClass`,
+  `FirstOrder.Language.addBandSemiringClass`, `ConstantFreeSemiring.bundled`,
+  `AddBandSemiring.bundled`, `ConstantFreeSemiring.ofMemSemiringClass`,
+  `ConstantFreeSemiring.mem_semiringClass_iff`, `AddBandSemiring.ofMemAddBandSemiringClass`,
+  `AddBandSemiring.mem_addBandSemiringClass_iff`, `AddIdempSemiring.aiAxioms_eq_insert_addComm`,
+  `FirstOrder.Language.aiSemiringClass_subset_addBandSemiringClass`,
+  `FirstOrder.Language.addBandSemiringClass_subset_semiringClass`,
+  `ConstantFreeSemiring.satisfies_semiringAxioms`,
+  `AddBandSemiring.satisfies_addBandSemiringAxioms`.
+- `AddBandSemiring.band_absorb_mid`, `AddBandSemiring.band_absorb_of_eq_add`,
+  `AddBandSemiring.addBandDPlus`, `AddBandSemiring.addBandCongruence`,
+  `AddBandSemiring.AiQuotient`, `AddBandSemiring.instAddIdempSemiringAiQuotient`,
+  `AddBandSemiring.toStructure_aiQuotient_eq`, `AddBandSemiring.aiQuotMk`,
+  `AddBandSemiring.aiQuotMk_surjective`, `AddBandSemiring.aiQuotMk_eq_iff`,
+  `AddBandSemiring.aiQuotMk_add`, `AddBandSemiring.aiQuotMk_mul`, `AddBandSemiring.aiQuotLift`.
+- `ConstantFreeSemiring.ofNonUnitalSemiring`,
+  `ConstantFreeSemiring.exists_nontrivial_constantFreeSemiring_not_addBandSemiring`,
+  `AddBandSemiring.exists_addBandSemiring_not_addIdempSemiring_nontrivial_aiQuotient`.
+-/
+
+@[expose] public section
+
+universe u v w
+
+open FirstOrder FirstOrder.Language
+open CategoryTheory (Bundled)
+
+/-! ### Constant-Free Semirings and Additive-Band Semirings -/
+
+/-- Constant-free semiring: `(S, +)` and `(S, *)` are associative semigroups and `*` distributes
+over `+` on both sides. -/
+class ConstantFreeSemiring (S : Type*) extends AddSemigroup S, Semigroup S, Distrib S
+
+/-- Additive-band semiring: a constant-free semiring whose addition is idempotent (`a + a = a`),
+without requiring additive commutativity. -/
+class AddBandSemiring (S : Type*) extends ConstantFreeSemiring S where
+  /-- Addition is idempotent: `a + a = a`. -/
+  add_self (a : S) : a + a = a
+
+attribute [simp] AddBandSemiring.add_self
+
+/-- Every constant-free additively idempotent semiring is an `AddBandSemiring`. -/
+instance (priority := 90) AddIdempSemiring.toAddBandSemiring {S : Type*} [AddIdempSemiring S] :
+    AddBandSemiring S := { add_self := AddIdempSemiring.add_self }
+
+namespace ConstantFreeSemiring
+
+/-- Low-priority canonical `addIdempSemiring.Structure` on any `ConstantFreeSemiring`. -/
+instance (priority := 80) toStructure {S : Type*} [ConstantFreeSemiring S] :
+    addIdempSemiring.Structure S where
+  funMap | .add, x => x 0 + x 1 | .mul, x => x 0 * x 1
+  RelMap r _ := r.elim
+
+/-- `ConstantFreeSemiring.toStructure` is compatible with the carrier's `+` and `*`. -/
+instance (priority := 80) instCompatibleToStructure {S : Type*} [ConstantFreeSemiring S] :
+    AddIdempSemiring.CompatibleAddIdempSemiring S := ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩
+
+end ConstantFreeSemiring
+
+/-- `AddIdempSemiring.toStructure` is definitionally equal to `ConstantFreeSemiring.toStructure`. -/
+theorem AddIdempSemiring.toStructure_eq_constantFree {S : Type*} [AddIdempSemiring S] :
+    AddIdempSemiring.toStructure (S := S) = ConstantFreeSemiring.toStructure := rfl
+
+/-! ### Canonical Constructions and Homomorphism Builders -/
+
+namespace ConstantFreeSemiring
+
+/-- Direct product of two constant-free semirings. -/
+instance (priority := 80) instProd {S T : Type*} [ConstantFreeSemiring S]
+    [ConstantFreeSemiring T] : ConstantFreeSemiring (S × T) := {}
+/-- Indexed dependent product of constant-free semirings. -/
+instance (priority := 80) instPi {ι : Type*} {S : ι → Type*} [∀ i, ConstantFreeSemiring (S i)] :
+    ConstantFreeSemiring (∀ i, S i) := {}
+/-- Multiplicative opposite of a constant-free semiring. -/
+instance (priority := 80) instMulOpposite {S : Type*} [ConstantFreeSemiring S] :
+    ConstantFreeSemiring Sᵐᵒᵖ := {}
+/-- Universe lift of a constant-free semiring. -/
+instance (priority := 80) instULift {S : Type u} [ConstantFreeSemiring S] :
+    ConstantFreeSemiring (ULift.{v} S) := {}
+
+/-- Any `addIdempSemiring`-substructure of a `ConstantFreeSemiring` inherits a
+`ConstantFreeSemiring` instance with restricted `+` and `*` (scoped to `ConstantFreeSemiring` to
+avoid preempting `AddIdempSemiring.instSubstructure`). -/
+scoped instance instSubstructure {T : Type u} [ConstantFreeSemiring T]
+    [addIdempSemiring.Structure T] [AddIdempSemiring.CompatibleAddIdempSemiring T]
+    (S : addIdempSemiring.Substructure T) : ConstantFreeSemiring S where
+  add a b := ⟨a.1 + b.1, by
+    simpa using S.fun_mem addIdempAddFunc ![a.1, b.1]
+      fun i ↦ by fin_cases i <;> [exact a.2; exact b.2]⟩
+  add_assoc a b c := Subtype.ext (add_assoc a.1 b.1 c.1)
+  mul a b := ⟨a.1 * b.1, by
+    simpa using S.fun_mem addIdempMulFunc ![a.1, b.1]
+      fun i ↦ by fin_cases i <;> [exact a.2; exact b.2]⟩
+  mul_assoc a b c := Subtype.ext (mul_assoc a.1 b.1 c.1)
+  left_distrib a b c := Subtype.ext (left_distrib a.1 b.1 c.1)
+  right_distrib a b c := Subtype.ext (right_distrib a.1 b.1 c.1)
+
+section SubstructureAPI
+open scoped ConstantFreeSemiring
+
+/-- Addition in a substructure coerces to addition in the ambient `ConstantFreeSemiring`. -/
+theorem coe_substructure_add {T : Type u} [ConstantFreeSemiring T]
+    (S : addIdempSemiring.Substructure T) (a b : S) : ((a + b : S) : T) = a.1 + b.1 := rfl
+/-- Multiplication in a substructure coerces to multiplication in the ambient semiring. -/
+theorem coe_substructure_mul {T : Type u} [ConstantFreeSemiring T]
+    (S : addIdempSemiring.Substructure T) (a b : S) : ((a * b : S) : T) = a.1 * b.1 := rfl
+/-- `Substructure.inducedStructure` is compatible with `ConstantFreeSemiring.instSubstructure`. -/
+scoped instance instCompatibleSubstructure {T : Type u} [ConstantFreeSemiring T]
+    (S : addIdempSemiring.Substructure T) : AddIdempSemiring.CompatibleAddIdempSemiring S :=
+  ⟨fun _ ↦ Subtype.ext rfl, fun _ ↦ Subtype.ext rfl⟩
+/-- On `S : addIdempSemiring.Substructure T`, `toStructure` equals
+`Substructure.inducedStructure`. -/
+theorem toStructure_substructure_eq {T : Type u} [ConstantFreeSemiring T]
+    (S : addIdempSemiring.Substructure T) :
+    @toStructure S (instSubstructure S) = Substructure.inducedStructure := by
+  ext n f xs; · cases f <;> rfl
+  · exact Empty.elim f
+
+end SubstructureAPI
+
+private lemma eq_of_structure_fields {M : Type*} {s₁ s₂ : addIdempSemiring.Structure M}
+    (hf : ∀ {n} (f : addIdempSemiring.Functions n) (x : Fin n → M),
+      @Structure.funMap _ _ s₁ n f x = @Structure.funMap _ _ s₂ n f x) : s₁ = s₂ := by
+  rcases s₁ with ⟨_, _⟩; rcases s₂ with ⟨_, _⟩; congr <;>
+    [funext _ f x; funext _ r] <;> [exact hf f x; exact r.elim]
+
+/-- On `S × T`, `ConstantFreeSemiring.toStructure` coincides with `prodStructure`. -/
+theorem toStructure_prod_eq_prodStructure (S T : Type*) [ConstantFreeSemiring S]
+    [ConstantFreeSemiring T] : @toStructure (S × T) instProd = prodStructure :=
+  eq_of_structure_fields fun f _ ↦ by cases f <;> rfl
+/-- On `∀ i, S i`, `ConstantFreeSemiring.toStructure` coincides with `piStructure`. -/
+theorem toStructure_pi_eq_piStructure {ι : Type*} (S : ι → Type*)
+    [∀ i, ConstantFreeSemiring (S i)] : @toStructure (∀ i, S i) instPi = piStructure :=
+  eq_of_structure_fields fun f _ ↦ by cases f <;> rfl
+/-- On `ULift.{v} S`, `ConstantFreeSemiring.toStructure` coincides with `uliftLanguageStructure`. -/
+theorem toStructure_ulift_eq_uliftStructure (S : Type u) [ConstantFreeSemiring S] :
+    @toStructure (ULift.{v} S) instULift = uliftLanguageStructure :=
+  eq_of_structure_fields fun f _ ↦ by cases f <;> rfl
+
+/-- Build an `addIdempSemiring`-homomorphism from a map preserving `+` and `*`. -/
+def mkHom {S : Type u} {T : Type v} [ConstantFreeSemiring S] [ConstantFreeSemiring T]
+    (f : S → T) (hadd : ∀ a b, f (a + b) = f a + f b)
+    (hmul : ∀ a b, f (a * b) = f a * f b) : S →[addIdempSemiring] T where
+  toFun := f
+  map_fun' := fun {_} g xs ↦ by
+    cases g with | add => exact hadd (xs 0) (xs 1) | mul => exact hmul (xs 0) (xs 1)
+  map_rel' := fun {_} r _ ↦ Empty.elim r
+theorem mkHom_def {S : Type u} {T : Type v} [ConstantFreeSemiring S] [ConstantFreeSemiring T]
+    (f : S → T) (hadd : ∀ a b, f (a + b) = f a + f b)
+    (hmul : ∀ a b, f (a * b) = f a * f b) : (mkHom f hadd hmul).toFun = f := rfl
+@[simp] theorem mkHom_apply {S : Type u} {T : Type v} [ConstantFreeSemiring S]
+    [ConstantFreeSemiring T] (f : S → T) (hadd : ∀ a b, f (a + b) = f a + f b)
+    (hmul : ∀ a b, f (a * b) = f a * f b) (a : S) : mkHom f hadd hmul a = f a := rfl
+
+/-- Build an `addIdempSemiring`-isomorphism from an equivalence preserving `+` and `*`. -/
+def mkEquiv {S : Type u} {T : Type v} [ConstantFreeSemiring S] [ConstantFreeSemiring T]
+    (e : S ≃ T) (hadd : ∀ a b, e (a + b) = e a + e b)
+    (hmul : ∀ a b, e (a * b) = e a * e b) : S ≃[addIdempSemiring] T where
+  toEquiv := e
+  map_fun' := fun {_} g xs ↦ by
+    cases g with | add => exact hadd (xs 0) (xs 1) | mul => exact hmul (xs 0) (xs 1)
+  map_rel' := fun {_} r _ ↦ Empty.elim r
+theorem mkEquiv_def {S : Type u} {T : Type v} [ConstantFreeSemiring S] [ConstantFreeSemiring T]
+    (e : S ≃ T) (hadd : ∀ a b, e (a + b) = e a + e b)
+    (hmul : ∀ a b, e (a * b) = e a * e b) : (mkEquiv e hadd hmul).toEquiv = e := rfl
+@[simp] theorem mkEquiv_apply {S : Type u} {T : Type v} [ConstantFreeSemiring S]
+    [ConstantFreeSemiring T] (e : S ≃ T) (hadd : ∀ a b, e (a + b) = e a + e b)
+    (hmul : ∀ a b, e (a * b) = e a * e b) (a : S) : mkEquiv e hadd hmul a = e a := rfl
+@[simp] theorem mkEquiv_symm_apply {S : Type u} {T : Type v} [ConstantFreeSemiring S]
+    [ConstantFreeSemiring T] (e : S ≃ T) (hadd : ∀ a b, e (a + b) = e a + e b)
+    (hmul : ∀ a b, e (a * b) = e a * e b) (b : T) : (mkEquiv e hadd hmul).symm b = e.symm b := rfl
+
+end ConstantFreeSemiring
+
+namespace AddBandSemiring
+/-- Direct product of two additive-band semirings. -/
+instance (priority := 85) instProd {S T : Type*} [AddBandSemiring S] [AddBandSemiring T] :
+    AddBandSemiring (S × T) := { add_self := fun p ↦ Prod.ext (add_self p.1) (add_self p.2) }
+/-- Indexed dependent product of additive-band semirings. -/
+instance (priority := 85) instPi {ι : Type*} {S : ι → Type*} [∀ i, AddBandSemiring (S i)] :
+    AddBandSemiring (∀ i, S i) := { add_self := fun f ↦ funext fun i ↦ add_self (f i) }
+/-- Multiplicative opposite of an additive-band semiring. -/
+instance (priority := 85) instMulOpposite {S : Type*} [AddBandSemiring S] :
+    AddBandSemiring Sᵐᵒᵖ := { add_self := fun a ↦ MulOpposite.unop_injective (add_self a.unop) }
+/-- Universe lift of an additive-band semiring. -/
+instance (priority := 85) instULift {S : Type u} [AddBandSemiring S] :
+    AddBandSemiring (ULift.{v} S) := { add_self := fun a ↦ congrArg ULift.up (add_self a.down) }
+/-- Any `addIdempSemiring`-substructure of an `AddBandSemiring` inherits an `AddBandSemiring`
+(scoped to `AddBandSemiring` to avoid preempting `AddIdempSemiring.toAddBandSemiring`). -/
+scoped instance instSubstructure {T : Type u} [AddBandSemiring T]
+    [addIdempSemiring.Structure T] [AddIdempSemiring.CompatibleAddIdempSemiring T]
+    (S : addIdempSemiring.Substructure T) : AddBandSemiring S :=
+  { toConstantFreeSemiring := ConstantFreeSemiring.instSubstructure S
+    add_self := fun a ↦ Subtype.ext (add_self a.1) }
+@[simp] theorem add_self_right {B : Type*} [AddBandSemiring B] (a b : B) :
+    a + b + b = a + b := by rw [add_assoc, add_self]
+@[simp] theorem add_self_left {B : Type*} [AddBandSemiring B] (a b : B) :
+    a + (a + b) = a + b := by rw [← add_assoc, add_self]
+end AddBandSemiring
+
+namespace AddIdempSemiring.AbsorberExtension
+/-- `AbsorberExtension S` is a `ConstantFreeSemiring` whenever `S` is. -/
+instance (priority := 80) instConstantFreeSemiring {S : Type u} [ConstantFreeSemiring S] :
+    ConstantFreeSemiring (AbsorberExtension S) where
+  add_assoc a b c := by cases a <;> cases b <;> cases c <;> simp [add_assoc]
+  mul_assoc a b c := by cases a <;> cases b <;> cases c <;> simp [mul_assoc]
+  left_distrib a b c := by cases a <;> cases b <;> cases c <;> simp [left_distrib]
+  right_distrib a b c := by cases a <;> cases b <;> cases c <;> simp [right_distrib]
+/-- `AbsorberExtension S` is an `AddBandSemiring` whenever `S` is. -/
+instance (priority := 85) instAddBandSemiring {S : Type u} [AddBandSemiring S] :
+    AddBandSemiring (AbsorberExtension S) where
+  add_self a := by cases a <;> simp
+/-- Canonical `addIdempSemiring`-embedding `S ↪ AbsorberExtension S` for a
+`ConstantFreeSemiring S`. -/
+def constantFreeEmbedding (S : Type u) [ConstantFreeSemiring S] :
+    S ↪[addIdempSemiring] AbsorberExtension S :=
+  ⟨⟨.some, fun _ _ h ↦ by cases h; rfl⟩, fun f _ ↦ by cases f <;> rfl, fun r _ ↦ r.elim⟩
+theorem constantFreeEmbedding_def (S : Type u) [ConstantFreeSemiring S] :
+    (constantFreeEmbedding S).toFun = AbsorberExtension.some := rfl
+@[simp, grind =] theorem constantFreeEmbedding_apply {S : Type u} [ConstantFreeSemiring S]
+    (a : S) : constantFreeEmbedding S a = .some a := rfl
+end AddIdempSemiring.AbsorberExtension
+
+/-! ### Positive Additive Multiples and Syntactic Multiple Terms -/
+
+namespace ConstantFreeSemiring
+section AddSucc
+/-- Positive additive multiple `(n + 1) • x` (`x + ⋯ + x` with `n + 1` summands). -/
+def addSucc {M : Type*} [Add M] (x : M) : ℕ → M | 0 => x | n + 1 => addSucc x n + x
+theorem addSucc_def {M : Type*} [Add M] (x : M) :
+    addSucc x = fun n ↦ match n with | 0 => x | n + 1 => addSucc x n + x := by ext (_ | _) <;> rfl
+@[simp, grind =] theorem addSucc_zero {M : Type*} [Add M] (x : M) : addSucc x 0 = x := rfl
+@[simp, grind =] theorem addSucc_succ {M : Type*} [Add M] (x : M) (n : ℕ) :
+    addSucc x (n + 1) = addSucc x n + x := rfl
+/-- Right addition of `x` increments `addSucc x n` by one step. -/
+theorem addSucc_add {M : Type*} [Add M] (x : M) (n : ℕ) : addSucc x n + x = addSucc x (n + 1) := rfl
+/-- Left addition of `x` increments `addSucc x n` by one step in an `[AddSemigroup M]`. -/
+theorem add_addSucc {M : Type*} [AddSemigroup M] (x : M) (n : ℕ) :
+    x + addSucc x n = addSucc x (n + 1) := by
+  induction n with | zero => rfl | succ k ih => rw [addSucc_succ, ← add_assoc, ih]; rfl
+/-- Sum of two positive additive multiples of the same element in an `[AddSemigroup M]`. -/
+theorem addSucc_addSucc {M : Type*} [AddSemigroup M] (x : M) (m n : ℕ) :
+    addSucc x m + addSucc x n = addSucc x (m + n + 1) := by
+  induction n with
+  | zero => rfl
+  | succ k ih => rw [addSucc_succ, ← add_assoc, ih, ← addSucc_succ, ← Nat.add_assoc m k 1]
+/-- Right multiplication distributes over positive additive multiples. -/
+theorem addSucc_mul {S : Type*} [ConstantFreeSemiring S] (x y : S) (n : ℕ) :
+    addSucc x n * y = addSucc (x * y) n := by
+  induction n with | zero => rfl | succ k ih => rw [addSucc_succ, right_distrib, ih, addSucc_succ]
+/-- Left multiplication distributes over positive additive multiples. -/
+theorem mul_addSucc {S : Type*} [ConstantFreeSemiring S] (x y : S) (n : ℕ) :
+    x * addSucc y n = addSucc (x * y) n := by
+  induction n with | zero => rfl | succ k ih => rw [addSucc_succ, left_distrib, ih, addSucc_succ]
+
+section AddSuccTerm
+variable {α β : Type*}
+/-- Positive additive multiple term constructor `addSuccTerm t n` representing `(n + 1) • t`. -/
+def addSuccTerm (t : addIdempSemiring.Term α) : ℕ → addIdempSemiring.Term α
+  | 0 => t | n + 1 => AddIdempSemiring.addTerm (addSuccTerm t n) t
+theorem addSuccTerm_def (t : addIdempSemiring.Term α) :
+    addSuccTerm t = fun n ↦ match n with
+      | 0 => t | n + 1 => AddIdempSemiring.addTerm (addSuccTerm t n) t := by ext (_ | _) <;> rfl
+@[simp, grind =] theorem addSuccTerm_zero (t : addIdempSemiring.Term α) :
+    addSuccTerm t 0 = t := rfl
+@[simp, grind =] theorem addSuccTerm_succ (t : addIdempSemiring.Term α) (n : ℕ) :
+    addSuccTerm t (n + 1) = AddIdempSemiring.addTerm (addSuccTerm t n) t := rfl
+@[simp, grind =] theorem realize_addSuccTerm {S : Type*} [Add S] [Mul S]
+    [addIdempSemiring.Structure S] [AddIdempSemiring.CompatibleAddIdempSemiring S]
+    (t : addIdempSemiring.Term α) (n : ℕ) (v : α → S) :
+    (addSuccTerm t n).realize v = addSucc (t.realize v) n := by
+  induction n with | zero => rfl | succ _ ih => simp [ih]
+@[simp, grind =] theorem subst_addSuccTerm (t : addIdempSemiring.Term α) (n : ℕ)
+    (σ : α → addIdempSemiring.Term β) : (addSuccTerm t n).subst σ = addSuccTerm (t.subst σ) n := by
+  induction n with | zero => rfl | succ _ ih => simp [ih]
+@[simp, grind =] theorem relabel_addSuccTerm (t : addIdempSemiring.Term α) (n : ℕ) (g : α → β) :
+    (addSuccTerm t n).relabel g = addSuccTerm (t.relabel g) n := by
+  induction n with | zero => rfl | succ _ ih => simp [ih]
+@[simp, grind =] theorem varFinset_addSuccTerm [DecidableEq α] (t : addIdempSemiring.Term α)
+    (n : ℕ) : (addSuccTerm t n).varFinset = t.varFinset := by
+  induction n with | zero => rfl | succ _ ih => simp [ih]
+end AddSuccTerm
+end AddSucc
+end ConstantFreeSemiring
+
+namespace AddBandSemiring
+/-- In every `AddBandSemiring`, every positive additive multiple `addSucc a n` collapses to `a`. -/
+@[simp, grind =] theorem addSucc_eq_self {B : Type*} [AddBandSemiring B] (a : B) (n : ℕ) :
+    ConstantFreeSemiring.addSucc a n = a := by
+  induction n with | zero => rfl | succ k ih => rw [ConstantFreeSemiring.addSucc_succ, ih, add_self]
+end AddBandSemiring
+
+/-! ### Equational Presentations and Bundled Model Classes -/
+
+namespace ConstantFreeSemiring
+
+/-- Enumeration of the four equational axioms of constant-free semirings. -/
+inductive SemiringEquationalAxiom : Type
+  | addAssoc | mulAssoc | leftDistrib | rightDistrib
+  deriving DecidableEq
+/-- `Fintype` instance on `SemiringEquationalAxiom`. -/
+instance instFintypeSemiringEquationalAxiom : Fintype SemiringEquationalAxiom :=
+  ⟨{.addAssoc, .mulAssoc, .leftDistrib, .rightDistrib}, fun x ↦ by cases x <;> simp⟩
+
+/-- Finitary equation associated to each `SemiringEquationalAxiom`. -/
+def SemiringEquationalAxiom.toFinEquation : SemiringEquationalAxiom → addIdempSemiring.FinEquation
+  | .addAssoc => ⟨3, AddIdempSemiring.addTerm
+      (AddIdempSemiring.addTerm (.var 0) (.var 1)) (.var 2),
+      AddIdempSemiring.addTerm (.var 0) (AddIdempSemiring.addTerm (.var 1) (.var 2))⟩
+  | .mulAssoc => ⟨3, AddIdempSemiring.mulTerm
+      (AddIdempSemiring.mulTerm (.var 0) (.var 1)) (.var 2),
+      AddIdempSemiring.mulTerm (.var 0) (AddIdempSemiring.mulTerm (.var 1) (.var 2))⟩
+  | .leftDistrib => ⟨3, AddIdempSemiring.mulTerm (.var 0)
+      (AddIdempSemiring.addTerm (.var 1) (.var 2)),
+      AddIdempSemiring.addTerm (AddIdempSemiring.mulTerm (.var 0) (.var 1))
+        (AddIdempSemiring.mulTerm (.var 0) (.var 2))⟩
+  | .rightDistrib => ⟨3, AddIdempSemiring.mulTerm
+      (AddIdempSemiring.addTerm (.var 0) (.var 1)) (.var 2),
+      AddIdempSemiring.addTerm (AddIdempSemiring.mulTerm (.var 0) (.var 2))
+        (AddIdempSemiring.mulTerm (.var 1) (.var 2))⟩
+
+/-- The four finitary equations axiomatizing constant-free semirings. -/
+def semiringAxioms : Finset addIdempSemiring.FinEquation :=
+  Finset.univ.image SemiringEquationalAxiom.toFinEquation
+theorem semiringAxioms_def :
+    semiringAxioms = Finset.univ.image SemiringEquationalAxiom.toFinEquation := rfl
+theorem mem_semiringAxioms_of_axiom (ax : SemiringEquationalAxiom) :
+    ax.toFinEquation ∈ semiringAxioms := Finset.mem_image.mpr ⟨ax, Finset.mem_univ ax, rfl⟩
+
+/-- Every compatible `ConstantFreeSemiring` satisfies all four axioms in `semiringAxioms`. -/
+theorem satisfies_semiringAxioms {S : Type*} [ConstantFreeSemiring S]
+    [addIdempSemiring.Structure S] [AddIdempSemiring.CompatibleAddIdempSemiring S] :
+    ∀ e ∈ semiringAxioms, SatisfiesEquation S e.2.1 e.2.2 := by
+  intro e he; rcases Finset.mem_image.mp he with ⟨ax, _, rfl⟩
+  cases ax <;> dsimp [SemiringEquationalAxiom.toFinEquation] <;> intro v <;>
+    simp [add_assoc, mul_assoc, left_distrib, right_distrib]
+
+private lemma fin2_eta {α : Type*} (x : Fin 2 → α) : x = ![x 0, x 1] :=
+  funext fun i ↦ by fin_cases i <;> rfl
+private lemma realize_addTerm_raw {S α : Type*} [addIdempSemiring.Structure S]
+    (t₁ t₂ : addIdempSemiring.Term α) (v : α → S) :
+    (AddIdempSemiring.addTerm t₁ t₂).realize v =
+      Structure.funMap addIdempAddFunc ![t₁.realize v, t₂.realize v] := by
+  rw [AddIdempSemiring.addTerm_def]; exact (Term.realize_func _ _ _).trans (congrArg _ (fin2_eta _))
+private lemma realize_mulTerm_raw {S α : Type*} [addIdempSemiring.Structure S]
+    (t₁ t₂ : addIdempSemiring.Term α) (v : α → S) :
+    (AddIdempSemiring.mulTerm t₁ t₂).realize v =
+      Structure.funMap addIdempMulFunc ![t₁.realize v, t₂.realize v] := by
+  rw [AddIdempSemiring.mulTerm_def]; exact (Term.realize_func _ _ _).trans (congrArg _ (fin2_eta _))
+
+/-- Build a `ConstantFreeSemiring S` from an `addIdempSemiring.Structure S` modeling
+`semiringAxioms`. -/
+@[instance_reducible] def constantFreeSemiringOfModels (S : Type*) [addIdempSemiring.Structure S]
+    (h : ∀ e ∈ semiringAxioms, SatisfiesEquation S e.2.1 e.2.2) : ConstantFreeSemiring S :=
+  let hax (ax : SemiringEquationalAxiom) := h _ (mem_semiringAxioms_of_axiom ax)
+  let addOp (a b : S) : S := Structure.funMap addIdempAddFunc ![a, b]
+  let mulOp (a b : S) : S := Structure.funMap addIdempMulFunc ![a, b]
+  { add := addOp, mul := mulOp
+    add_assoc a b c := show addOp (addOp a b) c = addOp a (addOp b c) by
+      simpa [SemiringEquationalAxiom.toFinEquation, realize_addTerm_raw, addOp] using
+        hax .addAssoc ![a, b, c]
+    mul_assoc a b c := show mulOp (mulOp a b) c = mulOp a (mulOp b c) by
+      simpa [SemiringEquationalAxiom.toFinEquation, realize_mulTerm_raw, mulOp] using
+        hax .mulAssoc ![a, b, c]
+    left_distrib a b c := show mulOp a (addOp b c) = addOp (mulOp a b) (mulOp a c) by
+      simpa [SemiringEquationalAxiom.toFinEquation, realize_addTerm_raw, realize_mulTerm_raw,
+        addOp, mulOp] using hax .leftDistrib ![a, b, c]
+    right_distrib a b c := show mulOp (addOp a b) c = addOp (mulOp a c) (mulOp b c) by
+      simpa [SemiringEquationalAxiom.toFinEquation, realize_addTerm_raw, realize_mulTerm_raw,
+        addOp, mulOp] using hax .rightDistrib ![a, b, c] }
+
+/-- Compatibility of `constantFreeSemiringOfModels` with the ambient structure. -/
+theorem compatible_constantFreeSemiringOfModels (S : Type*) [addIdempSemiring.Structure S]
+    (h : ∀ e ∈ semiringAxioms, SatisfiesEquation S e.2.1 e.2.2) :
+    @AddIdempSemiring.CompatibleAddIdempSemiring S
+      (constantFreeSemiringOfModels S h).toAdd (constantFreeSemiringOfModels S h).toMul _ :=
+  @AddIdempSemiring.CompatibleAddIdempSemiring.mk S
+    (constantFreeSemiringOfModels S h).toAdd (constantFreeSemiringOfModels S h).toMul _
+    (fun x ↦ congrArg (Structure.funMap addIdempAddFunc) (fin2_eta x))
+    (fun x ↦ congrArg (Structure.funMap addIdempMulFunc) (fin2_eta x))
+
+/-- An `addIdempSemiring.Structure S` satisfies `semiringAxioms` iff it is compatible with some
+`ConstantFreeSemiring S` instance. -/
+theorem models_semiringAxioms_iff (S : Type*) [addIdempSemiring.Structure S] :
+    (∀ e ∈ semiringAxioms, SatisfiesEquation S e.2.1 e.2.2) ↔
+      ∃ inst : ConstantFreeSemiring S,
+        @AddIdempSemiring.CompatibleAddIdempSemiring S inst.toAdd inst.toMul _ :=
+  ⟨fun h ↦ ⟨constantFreeSemiringOfModels S h, compatible_constantFreeSemiringOfModels S h⟩,
+   fun ⟨inst, hc⟩ ↦ @satisfies_semiringAxioms S inst _ hc⟩
+
+end ConstantFreeSemiring
+
+namespace AddBandSemiring
+
+/-- The additive idempotence finitary equation `x₀ + x₀ ≈ x₀`. -/
+def addIdempFinEq : addIdempSemiring.FinEquation :=
+  ⟨1, AddIdempSemiring.addTerm (.var 0) (.var 0), .var 0⟩
+theorem addIdempFinEq_def :
+    addIdempFinEq = ⟨1, AddIdempSemiring.addTerm (.var 0) (.var 0), .var 0⟩ := rfl
+private lemma addIdempFinEq_eq :
+    addIdempFinEq = AddIdempSemiring.AiEquationalAxiom.addIdemp.toFinEquation := rfl
+
+/-- The five finitary equations axiomatizing additive-band semirings. -/
+def addBandSemiringAxioms : Finset addIdempSemiring.FinEquation :=
+  insert addIdempFinEq ConstantFreeSemiring.semiringAxioms
+theorem addBandSemiringAxioms_def :
+    addBandSemiringAxioms = insert addIdempFinEq ConstantFreeSemiring.semiringAxioms := rfl
+
+/-- Every compatible `AddBandSemiring` satisfies all five axioms in `addBandSemiringAxioms`. -/
+theorem satisfies_addBandSemiringAxioms {B : Type*} [AddBandSemiring B]
+    [addIdempSemiring.Structure B] [AddIdempSemiring.CompatibleAddIdempSemiring B] :
+    ∀ e ∈ addBandSemiringAxioms, SatisfiesEquation B e.2.1 e.2.2 := by
+  intro e he; rw [addBandSemiringAxioms_def, Finset.mem_insert] at he
+  rcases he with he | hmem
+  · rw [he, addIdempFinEq_def]; intro v; simp
+  · exact ConstantFreeSemiring.satisfies_semiringAxioms e hmem
+
+/-- Build an `AddBandSemiring B` from an `addIdempSemiring.Structure B` modeling
+`addBandSemiringAxioms`. -/
+@[instance_reducible] def addBandSemiringOfModels (B : Type*) [addIdempSemiring.Structure B]
+    (h : ∀ e ∈ addBandSemiringAxioms, SatisfiesEquation B e.2.1 e.2.2) : AddBandSemiring B :=
+  let hc : ∀ e ∈ ConstantFreeSemiring.semiringAxioms, SatisfiesEquation B e.2.1 e.2.2 :=
+    fun e he ↦ h e (Finset.mem_insert_of_mem he)
+  let addOp (a b : B) : B := Structure.funMap addIdempAddFunc ![a, b]
+  { toConstantFreeSemiring := ConstantFreeSemiring.constantFreeSemiringOfModels B hc
+    add_self a := show addOp a a = a by
+      simpa [addIdempFinEq, ConstantFreeSemiring.realize_addTerm_raw, addOp] using
+        h addIdempFinEq (Finset.mem_insert_self _ _) ![a] }
+
+/-- An `addIdempSemiring.Structure B` satisfies `addBandSemiringAxioms` iff it is compatible with
+some `AddBandSemiring B` instance. -/
+theorem models_addBandSemiringAxioms_iff (B : Type*) [addIdempSemiring.Structure B] :
+    (∀ e ∈ addBandSemiringAxioms, SatisfiesEquation B e.2.1 e.2.2) ↔
+      ∃ inst : AddBandSemiring B,
+        @AddIdempSemiring.CompatibleAddIdempSemiring B inst.toAdd inst.toMul _ :=
+  ⟨fun h ↦ ⟨addBandSemiringOfModels B h,
+    ConstantFreeSemiring.compatible_constantFreeSemiringOfModels B
+      (fun e he ↦ h e (Finset.mem_insert_of_mem he))⟩,
+   fun ⟨inst, hc⟩ ↦ @satisfies_addBandSemiringAxioms B inst _ hc⟩
+
+end AddBandSemiring
+
+/-- The six `AddIdempSemiring` axioms equal `aiAxioms` obtained by adjoining additive commutativity
+to `addBandSemiringAxioms`. -/
+theorem AddIdempSemiring.aiAxioms_eq_insert_addComm :
+    AddIdempSemiring.aiAxioms =
+      insert AddIdempSemiring.AiEquationalAxiom.addComm.toFinEquation
+        AddBandSemiring.addBandSemiringAxioms := by
+  ext e
+  simp only [AddIdempSemiring.aiAxioms_def, AddBandSemiring.addBandSemiringAxioms_def,
+    ConstantFreeSemiring.semiringAxioms_def, Finset.mem_insert, Finset.mem_image,
+    Finset.mem_univ, true_and]
+  refine ⟨?_, ?_⟩
+  · rintro ⟨ax, rfl⟩
+    cases ax with
+    | addComm => exact Or.inl rfl
+    | addIdemp => exact Or.inr (Or.inl AddBandSemiring.addIdempFinEq_eq.symm)
+    | addAssoc => exact Or.inr (Or.inr ⟨.addAssoc, rfl⟩)
+    | mulAssoc => exact Or.inr (Or.inr ⟨.mulAssoc, rfl⟩)
+    | leftDistrib => exact Or.inr (Or.inr ⟨.leftDistrib, rfl⟩)
+    | rightDistrib => exact Or.inr (Or.inr ⟨.rightDistrib, rfl⟩)
+  · rintro (rfl | rfl | ⟨ax, rfl⟩)
+    · exact ⟨.addComm, rfl⟩
+    · exact ⟨.addIdemp, AddBandSemiring.addIdempFinEq_eq⟩
+    · cases ax with
+      | addAssoc => exact ⟨.addAssoc, rfl⟩
+      | mulAssoc => exact ⟨.mulAssoc, rfl⟩
+      | leftDistrib => exact ⟨.leftDistrib, rfl⟩
+      | rightDistrib => exact ⟨.rightDistrib, rfl⟩
+
+namespace FirstOrder.Language
+
+/-- The equational variety of all constant-free semirings. -/
+def semiringClass : Set (Bundled.{w} addIdempSemiring.Structure) :=
+  modelsFinEquations (ConstantFreeSemiring.semiringAxioms : Set addIdempSemiring.FinEquation)
+theorem semiringClass_def :
+    semiringClass.{w} = modelsFinEquations
+      (ConstantFreeSemiring.semiringAxioms : Set addIdempSemiring.FinEquation) := rfl
+/-- The class `semiringClass` of constant-free semirings is finitely based. -/
+theorem isFinitelyBasedClass_semiringClass : IsFinitelyBasedClass semiringClass.{w} :=
+  ⟨(ConstantFreeSemiring.semiringAxioms : Set addIdempSemiring.FinEquation),
+    ConstantFreeSemiring.semiringAxioms.finite_toSet, semiringClass_def⟩
+
+/-- The equational variety of all additive-band semirings. -/
+def addBandSemiringClass : Set (Bundled.{w} addIdempSemiring.Structure) :=
+  modelsFinEquations (AddBandSemiring.addBandSemiringAxioms : Set addIdempSemiring.FinEquation)
+theorem addBandSemiringClass_def :
+    addBandSemiringClass.{w} = modelsFinEquations
+      (AddBandSemiring.addBandSemiringAxioms : Set addIdempSemiring.FinEquation) := rfl
+/-- The class `addBandSemiringClass` of additive-band semirings is finitely based. -/
+theorem isFinitelyBasedClass_addBandSemiringClass : IsFinitelyBasedClass addBandSemiringClass.{w} :=
+  ⟨(AddBandSemiring.addBandSemiringAxioms : Set addIdempSemiring.FinEquation),
+    AddBandSemiring.addBandSemiringAxioms.finite_toSet, addBandSemiringClass_def⟩
+
+/-- Every ai-semiring lies in `addBandSemiringClass`: `aiSemiringClass ⊆ addBandSemiringClass`. -/
+theorem aiSemiringClass_subset_addBandSemiringClass :
+    aiSemiringClass.{w} ⊆ addBandSemiringClass.{w} := by
+  rw [aiSemiringClass_def, addBandSemiringClass_def, AddIdempSemiring.aiAxioms_eq_insert_addComm]
+  exact modelsFinEquations_anti (Finset.subset_insert _ _)
+/-- Every additive-band semiring lies in `semiringClass`: `addBandSemiringClass ⊆ semiringClass`. -/
+theorem addBandSemiringClass_subset_semiringClass :
+    addBandSemiringClass.{w} ⊆ semiringClass.{w} := by
+  rw [addBandSemiringClass_def, semiringClass_def, AddBandSemiring.addBandSemiringAxioms_def]
+  exact modelsFinEquations_anti (Finset.subset_insert _ _)
+
+end FirstOrder.Language
+
+private lemma structure_eq_of_funMap_fin2 {M : Type*} {s₁ s₂ : addIdempSemiring.Structure M}
+    (hadd : ∀ xs : Fin 2 → M, @Structure.funMap _ _ s₁ 2 addIdempAddFunc xs =
+      @Structure.funMap _ _ s₂ 2 addIdempAddFunc ![xs 0, xs 1])
+    (hmul : ∀ xs : Fin 2 → M, @Structure.funMap _ _ s₁ 2 addIdempMulFunc xs =
+      @Structure.funMap _ _ s₂ 2 addIdempMulFunc ![xs 0, xs 1]) : s₁ = s₂ := by
+  ext n f xs
+  · cases f with
+    | add => exact (hadd xs).trans (congrArg _ (funext fun i ↦ by fin_cases i <;> rfl))
+    | mul => exact (hmul xs).trans (congrArg _ (funext fun i ↦ by fin_cases i <;> rfl))
+  · exact Empty.elim f
+
+namespace ConstantFreeSemiring
+/-- Bundled `addIdempSemiring`-structure of a `ConstantFreeSemiring S`. -/
+def bundled (S : Type u) [ConstantFreeSemiring S] : Bundled.{u} addIdempSemiring.Structure :=
+  ⟨S, toStructure⟩
+theorem bundled_def (S : Type u) [ConstantFreeSemiring S] : bundled S = ⟨S, toStructure⟩ := rfl
+/-- Every `ConstantFreeSemiring` belongs to `semiringClass`. -/
+theorem bundled_mem_semiringClass (S : Type u) [ConstantFreeSemiring S] :
+    bundled S ∈ semiringClass.{u} := by
+  rw [semiringClass_def, mem_modelsFinEquations_iff]
+  exact fun e he ↦ satisfies_semiringAxioms (S := S) e (Finset.mem_coe.mp he)
+/-- Reconstruct a `ConstantFreeSemiring` instance from any member of `semiringClass`. -/
+@[instance_reducible] def ofMemSemiringClass {A : Bundled.{u} addIdempSemiring.Structure}
+    (hA : A ∈ semiringClass.{u}) : ConstantFreeSemiring A :=
+  constantFreeSemiringOfModels A fun e he ↦
+    mem_modelsFinEquations_iff.mp hA e (Finset.mem_coe.mpr he)
+/-- A bundled `addIdempSemiring`-structure lies in `semiringClass` iff it arises from some
+`ConstantFreeSemiring` instance on its carrier. -/
+theorem mem_semiringClass_iff {A : Bundled.{u} addIdempSemiring.Structure} :
+    A ∈ semiringClass.{u} ↔ ∃ inst : ConstantFreeSemiring A, @toStructure A inst = A.str :=
+  ⟨fun hA ↦ ⟨ofMemSemiringClass hA, structure_eq_of_funMap_fin2 (fun _ ↦ rfl) (fun _ ↦ rfl)⟩,
+   fun ⟨inst, hstr⟩ ↦ by
+     rcases A with ⟨α, str⟩; dsimp only at inst hstr ⊢; subst hstr
+     exact @bundled_mem_semiringClass α inst⟩
+end ConstantFreeSemiring
+
+namespace AddBandSemiring
+/-- Bundled `addIdempSemiring`-structure of an `AddBandSemiring B`. -/
+def bundled (B : Type u) [AddBandSemiring B] : Bundled.{u} addIdempSemiring.Structure :=
+  ⟨B, ConstantFreeSemiring.toStructure⟩
+theorem bundled_def (B : Type u) [AddBandSemiring B] :
+    bundled B = ⟨B, ConstantFreeSemiring.toStructure⟩ := rfl
+/-- Every `AddBandSemiring` belongs to `addBandSemiringClass`. -/
+theorem bundled_mem_addBandSemiringClass (B : Type u) [AddBandSemiring B] :
+    bundled B ∈ addBandSemiringClass.{u} := by
+  rw [addBandSemiringClass_def, mem_modelsFinEquations_iff]
+  exact fun e he ↦ satisfies_addBandSemiringAxioms (B := B) e (Finset.mem_coe.mp he)
+/-- Reconstruct an `AddBandSemiring` instance from any member of `addBandSemiringClass`. -/
+@[instance_reducible] def ofMemAddBandSemiringClass {A : Bundled.{u} addIdempSemiring.Structure}
+    (hA : A ∈ addBandSemiringClass.{u}) : AddBandSemiring A :=
+  addBandSemiringOfModels A fun e he ↦ mem_modelsFinEquations_iff.mp hA e (Finset.mem_coe.mpr he)
+/-- A bundled `addIdempSemiring`-structure lies in `addBandSemiringClass` iff it arises from some
+`AddBandSemiring` instance on its carrier. -/
+theorem mem_addBandSemiringClass_iff {A : Bundled.{u} addIdempSemiring.Structure} :
+    A ∈ addBandSemiringClass.{u} ↔
+      ∃ inst : AddBandSemiring A,
+        @ConstantFreeSemiring.toStructure A inst.toConstantFreeSemiring = A.str :=
+  ⟨fun hA ↦ ⟨ofMemAddBandSemiringClass hA, structure_eq_of_funMap_fin2 (fun _ ↦ rfl) (fun _ ↦ rfl)⟩,
+   fun ⟨inst, hstr⟩ ↦ by
+     rcases A with ⟨α, str⟩; dsimp only at inst hstr ⊢
+     rw [← hstr]; exact @bundled_mem_addBandSemiringClass α inst⟩
+
+/-! ### Green's `\mathcal{D}_+` Congruence and AI-Quotient -/
+
+section GreenDPlus
+variable {B : Type*} [AddBandSemiring B]
+
+/-- Middle-absorption identity in any additive band: `(x + y + z) + y + (x + y + z) = x + y + z`. -/
+theorem band_absorb_mid (x y z : B) : (x + y + z) + y + (x + y + z) = x + y + z := by
+  have h1 : (x + y + z + y) + z = x + y + z := by
+    calc (x + y + z + y) + z = (x + y + z) + (y + z) := add_assoc _ _ _
+      _ = x + ((y + z) + (y + z)) := by simp only [add_assoc]
+      _ = x + (y + z) := by rw [add_self]
+      _ = x + y + z := (add_assoc x y z).symm
+  calc (x + y + z) + y + (x + y + z) = (x + y + z + y) + ((x + y + z + y) + z) := by rw [h1]
+    _ = ((x + y + z + y) + (x + y + z + y)) + z := (add_assoc _ _ _).symm
+    _ = (x + y + z + y) + z := by rw [add_self]
+    _ = x + y + z := h1
+/-- Absorption consequence of an additive sandwich decomposition `u = x + y + z`. -/
+theorem band_absorb_of_eq_add {u x y z : B} (h : u = x + y + z) : u + y + u = u := by
+  rw [h, band_absorb_mid]
+
+/-- Green's `\mathcal{D}_+` relation on an additive-band semiring `B`. -/
+def addBandDPlus (a b : B) : Prop := a + b + a = a ∧ b + a + b = b
+theorem addBandDPlus_def (a b : B) : addBandDPlus a b = (a + b + a = a ∧ b + a + b = b) := rfl
+@[simp, grind =] theorem addBandDPlus_iff {a b : B} :
+    addBandDPlus a b ↔ a + b + a = a ∧ b + a + b = b := Iff.rfl
+/-- Reflexivity of `addBandDPlus`. -/
+@[refl] theorem addBandDPlus_refl (a : B) : addBandDPlus a a :=
+  ⟨by rw [add_self, add_self], by rw [add_self, add_self]⟩
+/-- Symmetry of `addBandDPlus`. -/
+theorem addBandDPlus_symm {a b : B} (h : addBandDPlus a b) : addBandDPlus b a := ⟨h.2, h.1⟩
+/-- Transitivity of `addBandDPlus`. -/
+theorem addBandDPlus_trans {a b c : B} (hab : addBandDPlus a b) (hbc : addBandDPlus b c) :
+    addBandDPlus a c := by
+  refine ⟨band_absorb_of_eq_add (x := a + b) (z := b + a) ?_,
+    band_absorb_of_eq_add (x := c + b) (z := b + c) ?_⟩
+  · calc a = a + b + a := hab.1.symm
+      _ = a + (b + c + b) + a := by rw [hbc.1]
+      _ = (a + b) + c + (b + a) := by simp only [add_assoc]
+  · calc c = c + b + c := hbc.2.symm
+      _ = c + (b + a + b) + c := by rw [hab.2]
+      _ = (c + b) + a + (b + c) := by simp only [add_assoc]
+
+/-- Every commutator pair `(x + y, y + x)` is `\mathcal{D}_+`-equivalent. -/
+theorem addBandDPlus_add_comm (x y : B) : addBandDPlus (x + y) (y + x) := by
+  have h : ∀ u v : B, (u + v) + (v + u) + (u + v) = u + v := fun u v ↦ by
+    calc (u + v) + (v + u) + (u + v) = (((u + v) + v) + u) + (u + v) := by simp only [add_assoc]
+      _ = ((u + v) + u) + (u + v) := by rw [add_self_right]
+      _ = (u + v) + (u + (u + v)) := add_assoc _ _ _
+      _ = (u + v) + (u + v) := by rw [add_self_left]
+      _ = u + v := add_self _
+  exact ⟨h x y, h y x⟩
+
+private lemma addBandDPlus_add_right_half {a b : B} (hab : a + b + a = a) (c : B) :
+    (a + c) + (b + c) + (a + c) = a + c := by
+  refine band_absorb_of_eq_add (x := a + c) (y := b + c) (z := b + a + c) ?_
+  have hdup : (a + b + a) + (c + b) + (a + c) = (a + b + a) + (c + b + (c + b)) + (a + c) := by
+    rw [add_self (c + b)]
+  calc a + c = (a + b + a) + c := by rw [hab]
+    _ = a + (b + a + c) := by simp only [add_assoc]
+    _ = a + ((b + a + c) + (b + a + c)) := by rw [add_self]
+    _ = (a + b + a) + (c + b) + (a + c) := by simp only [add_assoc]
+    _ = (a + b + a) + (c + b + (c + b)) + (a + c) := hdup
+    _ = ((a + b + a) + c) + (b + c) + (b + a + c) := by simp only [add_assoc]
+    _ = (a + c) + (b + c) + (b + a + c) := by rw [hab]
+/-- Right addition respects `addBandDPlus`. -/
+theorem addBandDPlus_add_right {a b : B} (hab : addBandDPlus a b) (c : B) :
+    addBandDPlus (a + c) (b + c) :=
+  ⟨addBandDPlus_add_right_half hab.1 c, addBandDPlus_add_right_half hab.2 c⟩
+
+private lemma addBandDPlus_add_left_half (c : B) {a b : B} (hab : a + b + a = a) :
+    (c + a) + (c + b) + (c + a) = c + a := by
+  refine band_absorb_of_eq_add (x := c + a + b) (y := c + b) (z := c + a) ?_
+  have hdup : (c + a) + (b + c) + (a + b + a) = (c + a) + ((b + c) + (b + c)) + (a + b + a) := by
+    rw [add_self (b + c)]
+  calc c + a = c + (a + b + a) := by rw [hab]
+    _ = (c + a + b) + a := by simp only [add_assoc]
+    _ = ((c + a + b) + (c + a + b)) + a := by rw [add_self]
+    _ = (c + a) + (b + c) + (a + b + a) := by simp only [add_assoc]
+    _ = (c + a) + ((b + c) + (b + c)) + (a + b + a) := hdup
+    _ = (c + a + b) + (c + b) + (c + (a + b + a)) := by simp only [add_assoc]
+    _ = (c + a + b) + (c + b) + (c + a) := by rw [hab]
+/-- Left addition respects `addBandDPlus`. -/
+theorem addBandDPlus_add_left (c : B) {a b : B} (hab : addBandDPlus a b) :
+    addBandDPlus (c + a) (c + b) :=
+  ⟨addBandDPlus_add_left_half c hab.1, addBandDPlus_add_left_half c hab.2⟩
+/-- Addition respects `addBandDPlus` in both arguments. -/
+theorem addBandDPlus_add {a b c d : B} (hab : addBandDPlus a b) (hcd : addBandDPlus c d) :
+    addBandDPlus (a + c) (b + d) :=
+  addBandDPlus_trans (addBandDPlus_add_right hab c) (addBandDPlus_add_left b hcd)
+/-- Right multiplication respects `addBandDPlus`. -/
+theorem addBandDPlus_mul_right {a b : B} (hab : addBandDPlus a b) (c : B) :
+    addBandDPlus (a * c) (b * c) :=
+  ⟨by rw [← right_distrib, ← right_distrib, hab.1], by rw [← right_distrib, ← right_distrib, hab.2]⟩
+/-- Left multiplication respects `addBandDPlus`. -/
+theorem addBandDPlus_mul_left (c : B) {a b : B} (hab : addBandDPlus a b) :
+    addBandDPlus (c * a) (c * b) :=
+  ⟨by rw [← left_distrib, ← left_distrib, hab.1], by rw [← left_distrib, ← left_distrib, hab.2]⟩
+/-- Multiplication respects `addBandDPlus` in both arguments. -/
+theorem addBandDPlus_mul {a b c d : B} (hab : addBandDPlus a b) (hcd : addBandDPlus c d) :
+    addBandDPlus (a * c) (b * d) :=
+  addBandDPlus_trans (addBandDPlus_mul_right hab c) (addBandDPlus_mul_left b hcd)
+end GreenDPlus
+
+section AiQuotientSection
+/-- Green's `\mathcal{D}_+` congruence on any additive-band semiring `B`. -/
+def addBandCongruence (B : Type u) [AddBandSemiring B] : addIdempSemiring.Congruence B where
+  r := addBandDPlus
+  iseqv := ⟨addBandDPlus_refl, fun h ↦ addBandDPlus_symm h, fun h₁ h₂ ↦ addBandDPlus_trans h₁ h₂⟩
+  fun_equiv' := fun {_} f {_ _} h ↦ by
+    cases f with
+    | add => exact addBandDPlus_add (h 0) (h 1)
+    | mul => exact addBandDPlus_mul (h 0) (h 1)
+theorem addBandCongruence_def (B : Type u) [AddBandSemiring B] :
+    (addBandCongruence B : B → B → Prop) = addBandDPlus := rfl
+@[simp, grind =] theorem addBandCongruence_rel {B : Type u} [AddBandSemiring B] {a b : B} :
+    addBandCongruence B a b ↔ addBandDPlus a b := Iff.rfl
+
+/-- The universal ai-semiring quotient `B / \mathcal{D}_+` of an additive-band semiring `B`. -/
+def AiQuotient (B : Type u) [AddBandSemiring B] : Type u := (addBandCongruence B).Quotient
+theorem AiQuotient.def_eq (B : Type u) [AddBandSemiring B] :
+    AiQuotient B = (addBandCongruence B).Quotient := rfl
+/-- Induction principle on `AiQuotient B`. -/
+@[elab_as_elim] theorem AiQuotient.induction_on {B : Type u} [AddBandSemiring B]
+    {P : AiQuotient B → Prop} (q : AiQuotient B)
+    (h : ∀ a : B, P ((addBandCongruence B).toQuotient a)) : P q := Congruence.induction_on q h
+
+/-- Canonical `AddIdempSemiring` instance on `AiQuotient B`. -/
+instance instAddIdempSemiringAiQuotient (B : Type u) [AddBandSemiring B] :
+    AddIdempSemiring (AiQuotient B) where
+  add := _root_.Quotient.lift₂ (fun a b ↦ (addBandCongruence B).toQuotient (a + b))
+    fun _ _ _ _ h₁ h₂ ↦ (addBandCongruence B).toQuotient_eq_iff.mpr (addBandDPlus_add h₁ h₂)
+  add_assoc := fun x y z ↦ _root_.Quotient.inductionOn₃ x y z fun a b c ↦
+    congrArg (addBandCongruence B).toQuotient (add_assoc a b c)
+  add_comm := fun x y ↦ _root_.Quotient.inductionOn₂ x y fun a b ↦
+    (addBandCongruence B).toQuotient_eq_iff.mpr (addBandDPlus_add_comm a b)
+  add_self := fun x ↦ AiQuotient.induction_on x fun a ↦
+    congrArg (addBandCongruence B).toQuotient (add_self a)
+  mul := _root_.Quotient.lift₂ (fun a b ↦ (addBandCongruence B).toQuotient (a * b))
+    fun _ _ _ _ h₁ h₂ ↦ (addBandCongruence B).toQuotient_eq_iff.mpr (addBandDPlus_mul h₁ h₂)
+  mul_assoc := fun x y z ↦ _root_.Quotient.inductionOn₃ x y z fun a b c ↦
+    congrArg (addBandCongruence B).toQuotient (mul_assoc a b c)
+  left_distrib := fun x y z ↦ _root_.Quotient.inductionOn₃ x y z fun a b c ↦
+    congrArg (addBandCongruence B).toQuotient (left_distrib a b c)
+  right_distrib := fun x y z ↦ _root_.Quotient.inductionOn₃ x y z fun a b c ↦
+    congrArg (addBandCongruence B).toQuotient (right_distrib a b c)
+
+/-- `AddIdempSemiring.toStructure` on `AiQuotient B` coincides with the quotient structure
+`(addBandCongruence B).instStructureQuotient`. -/
+theorem toStructure_aiQuotient_eq (B : Type u) [AddBandSemiring B] :
+    @AddIdempSemiring.toStructure (AiQuotient B) (instAddIdempSemiringAiQuotient B) =
+      (addBandCongruence B).instStructureQuotient := by
+  ext n f q
+  · induction q using Congruence.induction_on_fin with | h x
+    cases f with
+    | add =>
+      change (addBandCongruence B).toQuotient (x 0 + x 1) =
+        @Structure.funMap _ _ (addBandCongruence B).instStructureQuotient 2
+          addIdempAddFunc (fun i ↦ (addBandCongruence B).toQuotient (x i))
+      rw [Congruence.funMap_toQuotient]; rfl
+    | mul =>
+      change (addBandCongruence B).toQuotient (x 0 * x 1) =
+        @Structure.funMap _ _ (addBandCongruence B).instStructureQuotient 2
+          addIdempMulFunc (fun i ↦ (addBandCongruence B).toQuotient (x i))
+      rw [Congruence.funMap_toQuotient]; rfl
+  · exact Empty.elim f
+
+/-- Canonical quotient homomorphism `B →[addIdempSemiring] AiQuotient B`. -/
+def aiQuotMk (B : Type u) [AddBandSemiring B] : B →[addIdempSemiring] AiQuotient B :=
+  ConstantFreeSemiring.mkHom (addBandCongruence B).toQuotient (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+theorem aiQuotMk_def (B : Type u) [AddBandSemiring B] :
+    (aiQuotMk B).toFun = (addBandCongruence B).toQuotient := rfl
+/-- The canonical quotient homomorphism `aiQuotMk B` is surjective. -/
+theorem aiQuotMk_surjective (B : Type u) [AddBandSemiring B] : Function.Surjective (aiQuotMk B) :=
+  (addBandCongruence B).toQuotient_surjective
+@[simp, grind =] theorem aiQuotMk_eq_iff {B : Type u} [AddBandSemiring B] {a b : B} :
+    aiQuotMk B a = aiQuotMk B b ↔ addBandDPlus a b := (addBandCongruence B).toQuotient_eq_iff
+@[simp] theorem aiQuotMk_add {B : Type u} [AddBandSemiring B] (a b : B) :
+    aiQuotMk B (a + b) = aiQuotMk B a + aiQuotMk B b := rfl
+@[simp] theorem aiQuotMk_mul {B : Type u} [AddBandSemiring B] (a b : B) :
+    aiQuotMk B (a * b) = aiQuotMk B a * aiQuotMk B b := rfl
+
+/-- Any homomorphism out of an `AddBandSemiring` into an `AddIdempSemiring` identifies
+`\mathcal{D}_+`-equivalent elements. -/
+theorem map_eq_of_addBandDPlus {B : Type u} {S : Type v} [AddBandSemiring B] [AddIdempSemiring S]
+    (f : B →[addIdempSemiring] S) {a b : B} (hab : addBandDPlus a b) : f a = f b := by
+  have hfa : f (a + b + a) = f a := congrArg f hab.1
+  have hfb : f (b + a + b) = f b := congrArg f hab.2
+  have hadd : ∀ x y : B, f (x + y) = f x + f y := fun x y ↦ by
+    simpa only [AddIdempSemiring.CompatibleAddIdempSemiring.funMap_add, Function.comp_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one] using f.map_fun addIdempAddFunc ![x, y]
+  rw [hadd, hadd] at hfa hfb
+  have ha : f a + f b = f a := by
+    calc f a + f b = f a + (f b + f a) := by
+          rw [add_comm (f b) (f a), ← add_assoc, AddIdempSemiring.add_self]
+      _ = f a + f b + f a := (add_assoc _ _ _).symm
+      _ = f a := hfa
+  have hb : f a + f b = f b := by
+    calc f a + f b = f b + (f a + f b) := by
+          rw [add_comm (f a) (f b), ← add_assoc, AddIdempSemiring.add_self, add_comm]
+      _ = f b + f a + f b := (add_assoc _ _ _).symm
+      _ = f b := hfb
+  exact ha.symm.trans hb
+
+/-- Universal property of `AiQuotient B`: every `addIdempSemiring`-homomorphism from `B` into an
+`AddIdempSemiring S` factors uniquely through `aiQuotMk B`. -/
+def aiQuotLift {B : Type u} {S : Type v} [AddBandSemiring B] [AddIdempSemiring S]
+    (f : B →[addIdempSemiring] S) : AiQuotient B →[addIdempSemiring] S :=
+  AddIdempSemiring.mkHom (_root_.Quotient.lift f fun _ _ hab ↦ map_eq_of_addBandDPlus f hab)
+    (fun x y ↦ _root_.Quotient.inductionOn₂ x y fun a b ↦ by
+      change f (a + b) = f a + f b
+      simpa only [AddIdempSemiring.CompatibleAddIdempSemiring.funMap_add, Function.comp_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one] using f.map_fun addIdempAddFunc ![a, b])
+    (fun x y ↦ _root_.Quotient.inductionOn₂ x y fun a b ↦ by
+      change f (a * b) = f a * f b
+      simpa only [AddIdempSemiring.CompatibleAddIdempSemiring.funMap_mul, Function.comp_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one] using f.map_fun addIdempMulFunc ![a, b])
+
+@[simp, grind =] theorem aiQuotLift_mk {B : Type u} {S : Type v} [AddBandSemiring B]
+    [AddIdempSemiring S] (f : B →[addIdempSemiring] S) (a : B) :
+    aiQuotLift f (aiQuotMk B a) = f a := rfl
+@[simp] theorem aiQuotLift_comp_aiQuotMk {B : Type u} {S : Type v} [AddBandSemiring B]
+    [AddIdempSemiring S] (f : B →[addIdempSemiring] S) : (aiQuotLift f).comp (aiQuotMk B) = f :=
+  Hom.ext fun _ ↦ rfl
+/-- Uniqueness of the factorization through `aiQuotMk B`. -/
+theorem aiQuotLift_unique {B : Type u} {S : Type v} [AddBandSemiring B] [AddIdempSemiring S]
+    (f : B →[addIdempSemiring] S) {g : AiQuotient B →[addIdempSemiring] S}
+    (hg : g.comp (aiQuotMk B) = f) : g = aiQuotLift f :=
+  Hom.ext fun x ↦ by obtain ⟨a, rfl⟩ := aiQuotMk_surjective B x; exact DFunLike.congr_fun hg a
+
+end AiQuotientSection
+end AddBandSemiring
+
+/-! ### Separation Witnesses -/
+
+namespace ConstantFreeSemiring
+
+/-- Every `NonUnitalSemiring` yields a `ConstantFreeSemiring` (kept as a `def` to avoid diamonds
+with idempotent semirings). -/
+@[instance_reducible] def ofNonUnitalSemiring (S : Type*) [NonUnitalSemiring S] :
+    ConstantFreeSemiring S := {}
+
+/-- Positive and negative separation witness: `ZMod 3` is a nontrivial `ConstantFreeSemiring` in
+`semiringClass \ addBandSemiringClass` failing `a + a = a`. -/
+theorem exists_nontrivial_constantFreeSemiring_not_addBandSemiring :
+    ∃ (S : Type) (inst : ConstantFreeSemiring S), Nontrivial S ∧ (∃ a : S, a + a ≠ a) ∧
+      @bundled S inst ∈ semiringClass.{0} \ addBandSemiringClass.{0} := by
+  let inst : ConstantFreeSemiring (ZMod 3) := ofNonUnitalSemiring (ZMod 3)
+  refine ⟨ZMod 3, inst, inferInstance, ⟨1, by decide⟩,
+    @bundled_mem_semiringClass (ZMod 3) inst, fun hmem ↦ ?_⟩
+  have h01 : (1 : ZMod 3) + 1 = 1 :=
+    (mem_modelsFinEquations_iff.mp hmem) _ (Finset.mem_coe.mpr (Finset.mem_insert_self _ _))
+      ![(1 : ZMod 3)]
+  exact (by decide : (1 : ZMod 3) + 1 ≠ 1) h01
+
+end ConstantFreeSemiring
+
+namespace AddBandSemiring
+
+/-- Positive and negative separation witness: `Bool × AddIdempSemiring.D2` with left-zero
+addition on `Bool` is a non-commutative `AddBandSemiring` in
+`addBandSemiringClass \ aiSemiringClass` whose `AiQuotient` is nontrivial. -/
+theorem exists_addBandSemiring_not_addIdempSemiring_nontrivial_aiQuotient :
+    ∃ (B : Type) (inst : AddBandSemiring B),
+      (∃ a b : B, a + b ≠ b + a) ∧
+        @bundled B inst ∈ addBandSemiringClass.{0} \ aiSemiringClass.{0} ∧
+        @Nontrivial (@AiQuotient B inst) := by
+  let instBool : AddBandSemiring Bool :=
+    { add := fun a _ ↦ a, add_assoc := fun _ _ _ ↦ rfl, add_self := fun _ ↦ rfl,
+      mul := (· && ·), mul_assoc := fun a b c ↦ by cases a <;> cases b <;> cases c <;> rfl,
+      left_distrib := fun _ _ _ ↦ rfl, right_distrib := fun _ _ _ ↦ rfl }
+  let instProd : AddBandSemiring (Bool × AddIdempSemiring.D2) :=
+    @AddBandSemiring.instProd Bool AddIdempSemiring.D2 instBool AddIdempSemiring.toAddBandSemiring
+  refine ⟨Bool × AddIdempSemiring.D2, instProd,
+    ⟨(false, AddIdempSemiring.D2.zero), (true, AddIdempSemiring.D2.zero), fun h ↦ by
+      cases congrArg Prod.fst h⟩,
+    ⟨@bundled_mem_addBandSemiringClass (Bool × AddIdempSemiring.D2) instProd, fun hmem ↦ ?_⟩,
+    ⟨@aiQuotMk (Bool × AddIdempSemiring.D2) instProd (false, AddIdempSemiring.D2.zero),
+      @aiQuotMk (Bool × AddIdempSemiring.D2) instProd (false, AddIdempSemiring.D2.one),
+      fun hq ↦ ?_⟩⟩
+  · have hcomm := (mem_modelsFinEquations_iff.mp hmem)
+      AddIdempSemiring.AiEquationalAxiom.addComm.toFinEquation
+      (Finset.mem_coe.mpr (AddIdempSemiring.mem_aiAxioms_of_axiom .addComm))
+      ![(false, AddIdempSemiring.D2.zero), (true, AddIdempSemiring.D2.zero)]
+    exact Bool.false_ne_true (congrArg Prod.fst hcomm)
+  · have hd := (@aiQuotMk_eq_iff (Bool × AddIdempSemiring.D2) instProd
+      (false, AddIdempSemiring.D2.zero) (false, AddIdempSemiring.D2.one)).mp hq
+    have hsnd : AddIdempSemiring.D2.zero + AddIdempSemiring.D2.one +
+        AddIdempSemiring.D2.zero = AddIdempSemiring.D2.zero := congrArg Prod.snd hd.1
+    cases hsnd
+
+end AddBandSemiring
+

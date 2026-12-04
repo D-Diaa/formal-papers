@@ -1,0 +1,739 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
+
+/-!
+# Weighted Bergman Simplex Integrals and Reinhardt Change of Variables
+
+Develops the Reinhardt ball base `Complex.reinhardtBallBase m`, the standard open simplex
+`Complex.stdOpenSimplex m`, the Gamma orthant machinery, the multi-dimensional Dirichlet
+Beta--Gamma simplex integral `Complex.setIntegral_stdOpenSimplex_dirichlet`, and the square-root
+change of variables `Complex.setIntegral_reinhardtBallBase_eq_stdOpenSimplex`.
+
+## Main declarations
+
+* `Complex.reinhardtBallBase`, `Complex.stdOpenSimplex`, `Complex.measurableSet_reinhardtBallBase`,
+  `Complex.isOpen_stdOpenSimplex`, `Complex.measurableSet_stdOpenSimplex`:
+  Reinhardt base $\tau(\mathbb{B}^m)$ and standard open simplex $\Delta_m$.
+* `Complex.setLIntegral_stdOpenSimplex_dirichlet`, `Complex.integrableOn_stdOpenSimplex_dirichlet`,
+  `Complex.setIntegral_stdOpenSimplex_dirichlet`, `Complex.integrableOn_stdOpenSimplex_of_bdd`:
+  multi-dimensional Dirichlet Beta--Gamma integral and boundedness integrability criterion.
+* `Complex.setIntegral_reinhardtBallBase_eq_stdOpenSimplex_smul`,
+  `Complex.setIntegral_reinhardtBallBase_eq_stdOpenSimplex_real`,
+  `Complex.setIntegral_reinhardtBallBase_eq_stdOpenSimplex`:
+  square-root change of variables between $\tau(\mathbb{B}^m)$ and $\Delta_m$.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory Metric Set Topology
+open scoped ENNReal Real Function
+
+namespace Complex
+
+/-! ### Section 1: Reinhardt Ball Base and Standard Open Simplex -/
+
+/-- The Reinhardt base $\tau(\mathbb{B}^m) = \{r \in \mathbb{R}^m : r_j \ge 0,\; |r| < 1\}$ of the
+open unit ball. -/
+def reinhardtBallBase (m : ℕ) : Set (EuclideanSpace ℝ (Fin m)) :=
+  {r | (∀ j, 0 ≤ r j) ∧ ‖r‖ < 1}
+
+/-- Definitional unfolding of `Complex.reinhardtBallBase`. -/
+theorem reinhardtBallBase_def (m : ℕ) :
+    reinhardtBallBase m = {r : EuclideanSpace ℝ (Fin m) | (∀ j, 0 ≤ r j) ∧ ‖r‖ < 1} := rfl
+
+@[simp, grind =]
+theorem mem_reinhardtBallBase_iff {m : ℕ} {r : EuclideanSpace ℝ (Fin m)} :
+    r ∈ reinhardtBallBase m ↔ (∀ j, 0 ≤ r j) ∧ ‖r‖ < 1 := Iff.rfl
+
+/-- `reinhardtBallBase m` is a Borel measurable set in `EuclideanSpace ℝ (Fin m)`. -/
+theorem measurableSet_reinhardtBallBase (m : ℕ) : MeasurableSet (reinhardtBallBase m) := by
+  have heq : reinhardtBallBase m =
+      (⋂ j : Fin m, (PiLp.proj (𝕜 := ℝ) (p := 2) (β := fun _ : Fin m ↦ ℝ) j) ⁻¹' Ici 0) ∩
+        ball (0 : EuclideanSpace ℝ (Fin m)) 1 := by ext r; simp [reinhardtBallBase]
+  rw [heq]
+  exact (MeasurableSet.iInter fun j ↦ measurableSet_Ici.preimage
+    (PiLp.proj (𝕜 := ℝ) (p := 2) (β := fun _ : Fin m ↦ ℝ) j).continuous.measurable).inter
+    measurableSet_ball
+
+/-- The standard open simplex $\Delta_m = \{\rho \in (0, \infty)^m : \sum_{j=1}^m \rho_j < 1\}$. -/
+def stdOpenSimplex (m : ℕ) : Set (Fin m → ℝ) :=
+  {ρ | (∀ j, 0 < ρ j) ∧ ∑ j, ρ j < 1}
+
+/-- Definitional unfolding of `Complex.stdOpenSimplex`. -/
+theorem stdOpenSimplex_def (m : ℕ) :
+    stdOpenSimplex m = {ρ : Fin m → ℝ | (∀ j, 0 < ρ j) ∧ ∑ j, ρ j < 1} := rfl
+
+@[simp, grind =]
+theorem mem_stdOpenSimplex_iff {m : ℕ} {ρ : Fin m → ℝ} :
+    ρ ∈ stdOpenSimplex m ↔ (∀ j, 0 < ρ j) ∧ ∑ j, ρ j < 1 := Iff.rfl
+
+/-- `stdOpenSimplex m` is an open subset of `Fin m → ℝ`. -/
+theorem isOpen_stdOpenSimplex (m : ℕ) : IsOpen (stdOpenSimplex m) := by
+  have heq : stdOpenSimplex m =
+      (⋂ j : Fin m, (fun ρ : Fin m → ℝ ↦ ρ j) ⁻¹' Ioi 0) ∩
+        (fun ρ : Fin m → ℝ ↦ ∑ j, ρ j) ⁻¹' Iio 1 := by ext ρ; simp [stdOpenSimplex]
+  rw [heq]
+  exact (isOpen_iInter_of_finite fun j ↦ isOpen_Ioi.preimage (continuous_apply j)).inter
+    (isOpen_Iio.preimage (by fun_prop))
+
+/-- `stdOpenSimplex m` is measurable. -/
+theorem measurableSet_stdOpenSimplex (m : ℕ) : MeasurableSet (stdOpenSimplex m) :=
+  (isOpen_stdOpenSimplex m).measurableSet
+
+/-! ### Section 2: Orthant Gamma Measures and Multi-Dimensional Dirichlet Integral -/
+
+private lemma measurableSet_orthant (ι : Type*) [Countable ι] :
+    MeasurableSet {x : ι → ℝ | ∀ i, 0 < x i} := by
+  have hq : {x : ι → ℝ | ∀ i, 0 < x i} = ⋂ i, (fun x : ι → ℝ ↦ x i) ⁻¹' Ioi 0 := by ext x; simp
+  rw [hq]; exact MeasurableSet.iInter fun i ↦ measurableSet_Ioi.preimage (measurable_pi_apply i)
+
+private lemma setLIntegral_Ioo_beta_scaled {a u v : ℝ} (ha : 0 < a) (hu : 0 < u) (hv : 0 < v) :
+    ∫⁻ t in Ioo (0 : ℝ) a, ENNReal.ofReal ((a - t) ^ (v - 1) * t ^ (u - 1)) =
+      ENNReal.ofReal (a ^ (v + u - 1) * (Real.Gamma v * Real.Gamma u / Real.Gamma (v + u))) := by
+  let uc : ℂ := u; let vc : ℂ := v
+  have huc : 0 < uc.re := by simp [uc, hu]
+  have hvc : 0 < vc.re := by simp [vc, hv]
+  have hconv := Complex.betaIntegral_convergent huc hvc
+  have hint_c : IntegrableOn (fun x : ℝ ↦ (x : ℂ) ^ (uc - 1) * (1 - (x : ℂ)) ^ (vc - 1))
+      (Ioo (0 : ℝ) 1) volume :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mp hconv
+  have hcast_eq : ∀ x ∈ Ioo (0 : ℝ) 1,
+      (x : ℂ) ^ (uc - 1) * (1 - (x : ℂ)) ^ (vc - 1) =
+        (((1 - x) ^ (v - 1) * x ^ (u - 1) : ℝ) : ℂ) := fun x ⟨hx0, hx1⟩ ↦ by
+    have h1 : (x : ℂ) ^ (uc - 1) = ((x ^ (u - 1) : ℝ) : ℂ) := by
+      rw [show uc - 1 = ((u - 1 : ℝ) : ℂ) by simp [uc], ← Complex.ofReal_cpow hx0.le]
+    have h2 : (1 - (x : ℂ)) ^ (vc - 1) = (((1 - x) ^ (v - 1) : ℝ) : ℂ) := by
+      rw [show (1 : ℂ) - (x : ℂ) = ((1 - x : ℝ) : ℂ) by push_cast; ring,
+        show vc - 1 = ((v - 1 : ℝ) : ℂ) by simp [vc], ← Complex.ofReal_cpow (sub_pos.mpr hx1).le]
+    rw [h1, h2, ← Complex.ofReal_mul, mul_comm]
+  have hint_01 : IntegrableOn (fun x : ℝ ↦ (1 - x) ^ (v - 1) * x ^ (u - 1))
+      (Ioo (0 : ℝ) 1) volume :=
+    IntegrableOn.congr_fun hint_c.norm (fun x hx ↦ by
+      rw [hcast_eq x hx, Complex.norm_real, Real.norm_of_nonneg
+        (mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hx.2).le _) (Real.rpow_nonneg hx.1.le _))])
+      measurableSet_Ioo
+  have hval_01 : ∫ x in Ioo (0 : ℝ) 1, (1 - x) ^ (v - 1) * x ^ (u - 1) =
+      Real.Gamma v * Real.Gamma u / Real.Gamma (v + u) := by
+    have hre : (Complex.betaIntegral uc vc).re =
+        ∫ x in Ioo (0 : ℝ) 1, (1 - x) ^ (v - 1) * x ^ (u - 1) := by
+      rw [Complex.betaIntegral, ← Complex.reCLM_apply,
+        ← Complex.reCLM.intervalIntegral_comp_comm hconv,
+        intervalIntegral.integral_of_le zero_le_one, MeasureTheory.integral_Ioc_eq_integral_Ioo]
+      refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
+      change Complex.reCLM ((x : ℂ) ^ (uc - 1) * (1 - (x : ℂ)) ^ (vc - 1)) = _
+      rw [hcast_eq x hx, Complex.reCLM_apply, Complex.ofReal_re]
+    rw [← hre, Complex.betaIntegral_eq_Gamma_mul_div uc vc huc hvc,
+      show uc + vc = ((v + u : ℝ) : ℂ) by simp [uc, vc, add_comm],
+      Complex.Gamma_ofReal, Complex.Gamma_ofReal, Complex.Gamma_ofReal]
+    norm_cast; rw [mul_comm (Real.Gamma u)]
+  have hlint_01 : ∫⁻ x in Ioo (0 : ℝ) 1, ENNReal.ofReal ((1 - x) ^ (v - 1) * x ^ (u - 1)) =
+      ENNReal.ofReal (Real.Gamma v * Real.Gamma u / Real.Gamma (v + u)) := by
+    rw [← ofReal_integral_eq_lintegral_ofReal hint_01
+      ((ae_restrict_mem measurableSet_Ioo).mono fun x ⟨hx0, hx1⟩ ↦
+        mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hx1).le _) (Real.rpow_nonneg hx0.le _)), hval_01]
+  let mulA : ℝ → ℝ := fun x ↦ a * x
+  let f' : ℝ →L[ℝ] ℝ := a • ContinuousLinearMap.id ℝ ℝ
+  have hfderiv : ∀ x ∈ Ioo (0 : ℝ) 1, HasFDerivWithinAt mulA f' (Ioo (0 : ℝ) 1) x := fun x _ ↦ by
+    have hd : HasDerivAt mulA a x := by simpa [mulA] using (hasDerivAt_id x).const_mul a
+    refine HasFDerivAt.hasFDerivWithinAt ?_
+    convert hd.hasFDerivAt using 1; ext; simp [f', mul_comm]
+  have himg : mulA '' Ioo (0 : ℝ) 1 = Ioo (0 : ℝ) a := by
+    ext t
+    exact ⟨fun ⟨x, ⟨hx0, hx1⟩, htx⟩ ↦ ⟨htx ▸ mul_pos ha hx0, by simp [mulA] at htx; nlinarith⟩,
+      fun ⟨ht0, hta⟩ ↦ ⟨t / a, ⟨div_pos ht0 ha, (div_lt_one ha).mpr hta⟩, mul_div_cancel₀ t ha.ne'⟩⟩
+  rw [← himg, lintegral_image_eq_lintegral_abs_det_fderiv_mul volume measurableSet_Ioo hfderiv
+    (mul_right_injective₀ ha.ne').injOn]
+  have hdet : |f'.det| = a := by
+    rw [ContinuousLinearMap.det, ContinuousLinearMap.toLinearMap_smul, LinearMap.det_smul,
+      ContinuousLinearMap.coe_id, LinearMap.det_id, Module.finrank_self, pow_one, mul_one,
+      abs_of_pos ha]
+  have hcongr : ∀ x ∈ Ioo (0 : ℝ) 1,
+      ENNReal.ofReal |f'.det| * ENNReal.ofReal ((a - mulA x) ^ (v - 1) * (mulA x) ^ (u - 1)) =
+      ENNReal.ofReal (a ^ (v + u - 1)) * ENNReal.ofReal ((1 - x) ^ (v - 1) * x ^ (u - 1)) := by
+    intro x ⟨hx0, hx1⟩; dsimp only [mulA]
+    rw [hdet, show a - a * x = a * (1 - x) by ring,
+      Real.mul_rpow ha.le (sub_pos.mpr hx1).le, Real.mul_rpow ha.le hx0.le,
+      ← ENNReal.ofReal_mul ha.le, ← ENNReal.ofReal_mul (Real.rpow_nonneg ha.le _)]
+    congr 1
+    calc a * ((a ^ (v - 1) * (1 - x) ^ (v - 1)) * (a ^ (u - 1) * x ^ (u - 1)))
+        = (a ^ (1 : ℝ) * a ^ (v - 1) * a ^ (u - 1)) * ((1 - x) ^ (v - 1) * x ^ (u - 1)) := by
+          rw [Real.rpow_one]; ring
+      _ = a ^ (v + u - 1) * ((1 - x) ^ (v - 1) * x ^ (u - 1)) := by
+          rw [← Real.rpow_add ha, ← Real.rpow_add ha]; ring_nf
+  have hmeas_g : Measurable (fun x : ℝ ↦ ENNReal.ofReal ((1 - x) ^ (v - 1) * x ^ (u - 1))) :=
+    (((measurable_const.sub measurable_id).pow_const _).mul
+      (measurable_id.pow_const _)).ennreal_ofReal
+  rw [setLIntegral_congr_fun measurableSet_Ioo hcongr,
+    ← lintegral_indicator measurableSet_Ioo]
+  simp_rw [indicator_const_mul]
+  rw [lintegral_const_mul _ (hmeas_g.indicator measurableSet_Ioo),
+    lintegral_indicator measurableSet_Ioo, hlint_01,
+    ← ENNReal.ofReal_mul (Real.rpow_nonneg ha.le _)]
+
+/-- Weighted 1D orthant measure `t ^ (a - 1) dt` on `(0, ∞)`. -/
+def gammaIoiMeasure (a : ℝ) : Measure ℝ :=
+  (volume.restrict (Ioi (0 : ℝ))).withDensity (fun t ↦ ENNReal.ofReal (t ^ (a - 1)))
+
+instance instSigmaFiniteGammaIoiMeasure (a : ℝ) : SigmaFinite (gammaIoiMeasure a) :=
+  SigmaFinite.withDensity_of_ne_top' fun _ ↦ ENNReal.ofReal_ne_top
+
+private lemma map_add_gammaIoiMeasure {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
+    ((gammaIoiMeasure u).prod (gammaIoiMeasure v)).map (fun p : ℝ × ℝ ↦ p.1 + p.2) =
+      ENNReal.ofReal (Real.Gamma u * Real.Gamma v / Real.Gamma (u + v)) •
+        gammaIoiMeasure (u + v) := by
+  refine Measure.ext fun A hA ↦ ?_
+  have hm_u : Measurable (fun t : ℝ ↦ ENNReal.ofReal (t ^ (u - 1))) :=
+    (measurable_id.pow_const _).ennreal_ofReal
+  have hm_v : Measurable (fun r : ℝ ↦ ENNReal.ofReal (r ^ (v - 1))) :=
+    (measurable_id.pow_const _).ennreal_ofReal
+  rw [Measure.map_apply measurable_add hA, gammaIoiMeasure, gammaIoiMeasure,
+    prod_withDensity hm_u hm_v, withDensity_apply _ (hA.preimage measurable_add),
+    Measure.prod_restrict, Measure.restrict_restrict (hA.preimage measurable_add),
+    ← Measure.volume_eq_prod]
+  let F : ℝ × ℝ → ℝ≥0∞ :=
+    (((fun p : ℝ × ℝ ↦ p.1 + p.2) ⁻¹' A) ∩ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ)).indicator
+      (fun z ↦ ENNReal.ofReal (z.1 ^ (u - 1)) * ENNReal.ofReal (z.2 ^ (v - 1)))
+  have hF_meas : Measurable F :=
+    ((hm_u.comp measurable_fst).mul (hm_v.comp measurable_snd)).indicator
+      ((hA.preimage measurable_add).inter (measurableSet_Ioi.prod measurableSet_Ioi))
+  rw [← lintegral_indicator
+    ((hA.preimage measurable_add).inter (measurableSet_Ioi.prod measurableSet_Ioi))]
+  change ∫⁻ p, F p = _
+  rw [Measure.volume_eq_prod, lintegral_prod F hF_meas.aemeasurable]
+  have hshift : ∀ t : ℝ, ∫⁻ r : ℝ, F (t, r) =
+      ∫⁻ s : ℝ, {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A}.indicator
+        (fun p ↦ ENNReal.ofReal ((p.2 - p.1) ^ (v - 1) * p.1 ^ (u - 1))) (t, s) := fun t ↦ by
+    have hmp : MeasurePreserving (fun r : ℝ ↦ t + r) volume volume :=
+      measurePreserving_add_left volume t
+    symm
+    rw [← hmp.lintegral_comp_emb (measurableEmbedding_addLeft t)]
+    refine lintegral_congr fun r ↦ ?_
+    dsimp only [F, Function.comp_apply]
+    by_cases ht : 0 < t ∧ 0 < r ∧ t + r ∈ A
+    · have h1 : (t, r) ∈ ((fun p : ℝ × ℝ ↦ p.1 + p.2) ⁻¹' A) ∩ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ) :=
+        ⟨ht.2.2, ht.1, ht.2.1⟩
+      have h2 : (t, t + r) ∈ {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A} :=
+        ⟨ht.1, by linarith, ht.2.2⟩
+      rw [indicator_of_mem h2, indicator_of_mem h1, add_sub_cancel_left,
+        ENNReal.ofReal_mul (Real.rpow_nonneg ht.2.1.le _), mul_comm]
+    · have h1 : (t, r) ∉ ((fun p : ℝ × ℝ ↦ p.1 + p.2) ⁻¹' A) ∩ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ) :=
+        fun ⟨ha, ht0, hr0⟩ ↦ ht ⟨ht0, hr0, ha⟩
+      have h2 : (t, t + r) ∉ {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A} :=
+        fun ⟨ht0, hlt, ha⟩ ↦ ht ⟨ht0, by linarith, ha⟩
+      rw [indicator_of_notMem h2, indicator_of_notMem h1]
+  simp_rw [hshift]
+  have hreg : MeasurableSet {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A} :=
+    (isOpen_lt continuous_const continuous_fst).measurableSet.inter
+      ((isOpen_lt continuous_fst continuous_snd).measurableSet.inter (hA.preimage measurable_snd))
+  have h2d_meas : Measurable (Function.uncurry fun t s ↦
+      {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A}.indicator
+        (fun p ↦ ENNReal.ofReal ((p.2 - p.1) ^ (v - 1) * p.1 ^ (u - 1))) (t, s)) :=
+    ((((measurable_snd.sub measurable_fst).pow_const _).mul
+      (measurable_fst.pow_const _)).ennreal_ofReal).indicator hreg
+  rw [lintegral_lintegral_swap h2d_meas.aemeasurable]
+  have hs_eval : ∀ s : ℝ,
+      (∫⁻ t : ℝ, {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A}.indicator
+        (fun p ↦ ENNReal.ofReal ((p.2 - p.1) ^ (v - 1) * p.1 ^ (u - 1))) (t, s)) =
+      ENNReal.ofReal (Real.Gamma u * Real.Gamma v / Real.Gamma (u + v)) *
+        (A ∩ Ioi (0 : ℝ)).indicator (fun s ↦ ENNReal.ofReal (s ^ (u + v - 1))) s := fun s ↦ by
+    by_cases hs : s ∈ A ∧ 0 < s
+    · have hs' : s ∈ A ∩ Ioi (0 : ℝ) := hs
+      rw [indicator_of_mem hs']
+      have heq : (fun t : ℝ ↦ {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A}.indicator
+          (fun p ↦ ENNReal.ofReal ((p.2 - p.1) ^ (v - 1) * p.1 ^ (u - 1))) (t, s)) =
+          (Ioo (0 : ℝ) s).indicator
+            (fun t ↦ ENNReal.ofReal ((s - t) ^ (v - 1) * t ^ (u - 1))) := by
+        ext t; by_cases ht : t ∈ Ioo (0 : ℝ) s
+        · have ht' : (t, s) ∈ {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A} := ⟨ht.1, ht.2, hs.1⟩
+          rw [indicator_of_mem ht', indicator_of_mem ht]
+        · have ht' : (t, s) ∉ {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A} :=
+            fun ⟨h1, h2, _⟩ ↦ ht ⟨h1, h2⟩
+          rw [indicator_of_notMem ht', indicator_of_notMem ht]
+      rw [heq, lintegral_indicator measurableSet_Ioo, setLIntegral_Ioo_beta_scaled hs.2 hu hv,
+        ENNReal.ofReal_mul (Real.rpow_nonneg hs.2.le _), add_comm v u, mul_comm (Real.Gamma v),
+        mul_comm]
+    · have hnot : s ∉ A ∩ Ioi (0 : ℝ) := fun ⟨h1, h2⟩ ↦ hs ⟨h1, h2⟩
+      rw [indicator_of_notMem hnot, mul_zero]
+      have h0 : ∀ t : ℝ, {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2 ∧ p.2 ∈ A}.indicator
+          (fun p ↦ ENNReal.ofReal ((p.2 - p.1) ^ (v - 1) * p.1 ^ (u - 1))) (t, s) = 0 := fun t ↦
+        indicator_of_notMem (fun h : 0 < t ∧ t < s ∧ s ∈ A ↦ hs ⟨h.2.2, lt_trans h.1 h.2.1⟩) _
+      simp [h0]
+  simp_rw [hs_eval]
+  have hmeas_s : Measurable (fun s : ℝ ↦
+      (A ∩ Ioi (0 : ℝ)).indicator (fun s ↦ ENNReal.ofReal (s ^ (u + v - 1))) s) :=
+    ((measurable_id.pow_const _).ennreal_ofReal).indicator (hA.inter measurableSet_Ioi)
+  rw [lintegral_const_mul _ hmeas_s, lintegral_indicator (hA.inter measurableSet_Ioi),
+    smul_apply, smul_eq_mul, gammaIoiMeasure, withDensity_apply _ hA, Measure.restrict_restrict hA]
+
+/-- Product of 1D Gamma orthant measures equals the joint orthant density measure. -/
+lemma pi_gammaIoiMeasure_eq_withDensity {ι : Type*} [Fintype ι] (β : ι → ℝ) :
+    (Measure.pi fun i : ι ↦ gammaIoiMeasure (β i)) =
+      (volume.restrict {x : ι → ℝ | ∀ i, 0 < x i}).withDensity
+        (fun x ↦ ENNReal.ofReal (∏ i, (x i) ^ (β i - 1))) := by
+  have hfin : ∀ (k : ℕ) (γ : Fin k → ℝ),
+      (Measure.pi fun j : Fin k ↦ gammaIoiMeasure (γ j)) =
+        (volume.restrict {y : Fin k → ℝ | ∀ j, 0 < y j}).withDensity
+          (fun y ↦ ENNReal.ofReal (∏ j, (y j) ^ (γ j - 1))) := by
+    intro k; induction k with
+    | zero =>
+      intro γ
+      have hset : {y : Fin 0 → ℝ | ∀ j, 0 < y j} = Set.univ := by ext y; simp
+      rw [hset, Measure.restrict_univ]
+      simp only [Finset.univ_eq_empty, Finset.prod_empty, ENNReal.ofReal_one]
+      have h1 : (fun _ : Fin 0 → ℝ ↦ (1 : ℝ≥0∞)) = 1 := rfl
+      rw [h1, withDensity_one, MeasureTheory.Measure.volume_pi_eq_dirac (0 : Fin 0 → ℝ),
+        Measure.pi_of_empty (fun j : Fin 0 ↦ gammaIoiMeasure (γ j)) 0]
+    | succ k ih =>
+      intro γ
+      let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) 0
+      have hmp1 := measurePreserving_piFinSuccAbove (fun j : Fin (k + 1) ↦ gammaIoiMeasure (γ j)) 0
+      have hmp2 := volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) 0
+      refine Measure.ext fun s hs ↦ ?_
+      rw [← hmp1.symm.map_eq, Measure.map_apply e.symm.measurable hs]
+      simp_rw [Fin.zero_succAbove]
+      rw [ih (fun j ↦ γ j.succ), gammaIoiMeasure]
+      have hpw := prod_withDensity (μ := volume.restrict (Ioi (0 : ℝ)))
+        (ν := volume.restrict {y : Fin k → ℝ | ∀ j, 0 < y j})
+        (f := fun t : ℝ ↦ ENNReal.ofReal (t ^ (γ 0 - 1)))
+        (g := fun y : Fin k → ℝ ↦ ENNReal.ofReal (∏ j, (y j) ^ (γ j.succ - 1)))
+        ((measurable_id.pow_const (γ 0 - 1)).ennreal_ofReal)
+        ((Finset.measurable_prod (Finset.univ : Finset (Fin k)) fun j _ ↦
+          (measurable_pi_apply j).pow_const (γ j.succ - 1)).ennreal_ofReal)
+      rw [hpw, withDensity_apply _ (hs.preimage e.symm.measurable), withDensity_apply _ hs,
+        Measure.prod_restrict, Measure.restrict_restrict (hs.preimage e.symm.measurable),
+        ← Measure.volume_eq_prod,
+        ← lintegral_indicator ((hs.preimage e.symm.measurable).inter
+          (measurableSet_Ioi.prod (measurableSet_orthant (Fin k)))),
+        Measure.restrict_restrict hs,
+        ← lintegral_indicator (hs.inter (measurableSet_orthant (Fin (k + 1)))),
+        ← hmp2.symm.lintegral_comp_emb e.symm.measurableEmbedding]
+      refine lintegral_congr fun ⟨t, y'⟩ ↦ ?_
+      have he0 : e.symm (t, y') 0 = t := by simp [e, MeasurableEquiv.piFinSuccAbove_symm_apply]
+      have hes : ∀ j : Fin k, e.symm (t, y') j.succ = y' j := fun j ↦ by
+        simp [e, MeasurableEquiv.piFinSuccAbove_symm_apply]
+      have hmem : e.symm (t, y') ∈ s ∩ {y : Fin (k + 1) → ℝ | ∀ j, 0 < y j} ↔
+          (t, y') ∈ e.symm ⁻¹' s ∩ Ioi (0 : ℝ) ×ˢ {y' : Fin k → ℝ | ∀ j, 0 < y' j} := by
+        simp [Fin.forall_fin_succ, he0, hes]
+      by_cases hp : (t, y') ∈ e.symm ⁻¹' s ∩ Ioi (0 : ℝ) ×ˢ {y' : Fin k → ℝ | ∀ j, 0 < y' j}
+      · rw [indicator_of_mem hp]
+        change _ = (s ∩ {x : Fin (k + 1) → ℝ | ∀ j, 0 < x j}).indicator
+          (fun a ↦ ENNReal.ofReal (∏ j, a j ^ (γ j - 1))) (e.symm (t, y'))
+        rw [indicator_of_mem (hmem.mpr hp), Fin.prod_univ_succ, he0]
+        simp_rw [hes]
+        rw [ENNReal.ofReal_mul (Real.rpow_nonneg (mem_Ioi.mp hp.2.1).le _)]
+      · rw [indicator_of_notMem hp]
+        change 0 = (s ∩ {x : Fin (k + 1) → ℝ | ∀ j, 0 < x j}).indicator
+          (fun a ↦ ENNReal.ofReal (∏ j, a j ^ (γ j - 1))) (e.symm (t, y'))
+        rw [indicator_of_notMem (mt hmem.mp hp)]
+  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
+  let me : (ι → ℝ) ≃ᵐ (Fin (Fintype.card ι) → ℝ) := MeasurableEquiv.piCongrLeft (fun _ ↦ ℝ) e
+  have hmp_g : MeasurePreserving me (Measure.pi fun i ↦ gammaIoiMeasure (β i))
+      (Measure.pi fun j ↦ gammaIoiMeasure (β (e.symm j))) := by
+    convert measurePreserving_piCongrLeft (fun j ↦ gammaIoiMeasure (β (e.symm j))) e using 2
+    ext i; simp
+  have hmp_v : MeasurePreserving me volume volume :=
+    volume_measurePreserving_piCongrLeft (fun _ ↦ ℝ) e
+  refine Measure.ext fun s hs ↦ ?_
+  let S_pre := me.symm ⁻¹' s ∩ {y : Fin (Fintype.card ι) → ℝ | ∀ j, 0 < y j}
+  have hm_pre : MeasurableSet S_pre :=
+    (hs.preimage me.symm.measurable).inter (measurableSet_orthant (Fin (Fintype.card ι)))
+  rw [← hmp_g.symm.map_eq, Measure.map_apply me.symm.measurable hs,
+    hfin (Fintype.card ι) (fun j ↦ β (e.symm j)),
+    withDensity_apply _ (hs.preimage me.symm.measurable), withDensity_apply _ hs,
+    Measure.restrict_restrict (hs.preimage me.symm.measurable), Measure.restrict_restrict hs,
+    ← lintegral_indicator hm_pre, ← lintegral_indicator (hs.inter (measurableSet_orthant ι)),
+    ← hmp_v.lintegral_comp_emb me.measurableEmbedding
+      (Set.indicator S_pre fun y ↦ ENNReal.ofReal (∏ j, (y j) ^ (β (e.symm j) - 1)))]
+  refine lintegral_congr fun x ↦ ?_
+  have hme_app : ∀ j : Fin (Fintype.card ι), me x j = x (e.symm j) := fun j ↦ by
+    simp [me, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply]
+  have hmem : me x ∈ S_pre ↔ x ∈ s ∩ {x : ι → ℝ | ∀ i, 0 < x i} := by
+    simp only [S_pre, mem_inter_iff, mem_preimage, MeasurableEquiv.symm_apply_apply, mem_ofPred_eq,
+      hme_app]
+    exact and_congr_right fun _ ↦ ⟨fun h i ↦ by simpa using h (e i), fun h j ↦ h (e.symm j)⟩
+  change S_pre.indicator (fun y ↦ ENNReal.ofReal (∏ j, y j ^ (β (e.symm j) - 1))) (me x) = _
+  by_cases hx : x ∈ s ∩ {x : ι → ℝ | ∀ i, 0 < x i}
+  · rw [indicator_of_mem (hmem.mpr hx), indicator_of_mem hx]
+    simp_rw [hme_app]
+    rw [e.symm.prod_comp (fun i ↦ (x i) ^ (β i - 1))]
+  · rw [indicator_of_notMem (mt hmem.mp hx), indicator_of_notMem hx]
+
+/-- Pushforward of the product of 1D Gamma orthant measures under coordinate sum. -/
+lemma map_sum_pi_gammaIoiMeasure {ι : Type*} [Fintype ι] [Nonempty ι]
+    {β : ι → ℝ} (hβ : ∀ i, 0 < β i) :
+    (Measure.pi fun i : ι ↦ gammaIoiMeasure (β i)).map (fun x : ι → ℝ ↦ ∑ i, x i) =
+      ENNReal.ofReal ((∏ i, Real.Gamma (β i)) / Real.Gamma (∑ i, β i)) •
+        gammaIoiMeasure (∑ i, β i) := by
+  have hfin : ∀ (k : ℕ) {γ : Fin (k + 1) → ℝ}, (∀ j, 0 < γ j) →
+      (Measure.pi fun j : Fin (k + 1) ↦ gammaIoiMeasure (γ j)).map
+          (fun y : Fin (k + 1) → ℝ ↦ ∑ j, y j) =
+        ENNReal.ofReal ((∏ j, Real.Gamma (γ j)) / Real.Gamma (∑ j, γ j)) •
+          gammaIoiMeasure (∑ j, γ j) := by
+    intro k; induction k with
+    | zero =>
+      intro γ hγ
+      have hsum1 : (fun y : Fin 1 → ℝ ↦ ∑ j, y j) =
+          MeasurableEquiv.piUnique (fun _ : Fin 1 ↦ ℝ) := by ext y; simp
+      have hmap1 : (Measure.pi fun j : Fin 1 ↦ gammaIoiMeasure (γ j)).map
+          (MeasurableEquiv.piUnique (fun _ : Fin 1 ↦ ℝ)) = gammaIoiMeasure (γ 0) := by
+        refine Measure.ext fun s hs ↦ ?_
+        rw [Measure.map_apply (MeasurableEquiv.piUnique _).measurable hs,
+          show (MeasurableEquiv.piUnique (fun _ : Fin 1 ↦ ℝ)) ⁻¹' s = Set.univ.pi fun _ ↦ s by
+            ext x; simp [Fin.forall_fin_one],
+          Measure.pi_pi, Fin.prod_univ_one]
+      have hG1 : (∏ j : Fin 1, Real.Gamma (γ j)) / Real.Gamma (∑ j : Fin 1, γ j) = 1 := by
+        simp [div_self (Real.Gamma_pos_of_pos (hγ 0)).ne']
+      rw [hsum1, hmap1, hG1, ENNReal.ofReal_one, one_smul, Fin.sum_univ_one]
+    | succ k ih =>
+      intro γ hγ
+      have hmp := measurePreserving_piFinSuccAbove (fun j : Fin (k + 2) ↦ gammaIoiMeasure (γ j)) 0
+      have hsum_comp : (fun y : Fin (k + 2) → ℝ ↦ ∑ j, y j) =
+          (fun p : ℝ × ℝ ↦ p.1 + p.2) ∘
+            Prod.map id (fun y' : Fin (k + 1) → ℝ ↦ ∑ j, y' j) ∘
+            MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 2) ↦ ℝ) 0 := by
+        ext y; simp only [Function.comp_apply, Fin.sum_univ_succ]; rfl
+      have hm1 : Measurable (fun p : ℝ × ℝ ↦ p.1 + p.2) := measurable_add
+      have hm2 : Measurable (Prod.map (id : ℝ → ℝ) (fun y' : Fin (k + 1) → ℝ ↦ ∑ j, y' j)) :=
+        measurable_id.prodMap (Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j)
+      have hm3 : Measurable (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 2) ↦ ℝ) 0) :=
+        (MeasurableEquiv.piFinSuccAbove _ 0).measurable
+      rw [hsum_comp, ← Measure.map_map hm1 (hm2.comp hm3), ← Measure.map_map hm2 hm3, hmp.map_eq]
+      let B' : ℝ := ∑ j : Fin (k + 1), γ j.succ
+      have hB' : 0 < B' := Finset.sum_pos (fun j _ ↦ hγ j.succ) Finset.univ_nonempty
+      have hc1 : 0 ≤ (∏ j : Fin (k + 1), Real.Gamma (γ j.succ)) / Real.Gamma B' :=
+        div_nonneg (Finset.prod_nonneg fun j _ ↦ (Real.Gamma_pos_of_pos (hγ j.succ)).le)
+          (Real.Gamma_pos_of_pos hB').le
+      have hih_succ : (Measure.pi fun j : Fin (k + 1) ↦ gammaIoiMeasure (γ (Fin.succAbove 0 j))).map
+          (fun y' : Fin (k + 1) → ℝ ↦ ∑ j, y' j) =
+          ENNReal.ofReal ((∏ j : Fin (k + 1), Real.Gamma (γ j.succ)) / Real.Gamma B') •
+            gammaIoiMeasure B' := by
+        simpa [Fin.zero_succAbove, B'] using ih (fun j ↦ hγ j.succ)
+      have hsf_sum : SigmaFinite
+          ((Measure.pi fun j : Fin (k + 1) ↦ gammaIoiMeasure (γ (Fin.succAbove 0 j))).map
+            (fun y' : Fin (k + 1) → ℝ ↦ ∑ j, y' j)) := by
+        let cNN : NNReal := ((∏ j : Fin (k + 1), Real.Gamma (γ j.succ)) / Real.Gamma B').toNNReal
+        have heq_nn : (Measure.pi fun j : Fin (k + 1) ↦ gammaIoiMeasure (γ (Fin.succAbove 0 j))).map
+            (fun y' : Fin (k + 1) → ℝ ↦ ∑ j, y' j) = cNN • gammaIoiMeasure B' := by
+          rw [hih_succ, ENNReal.smul_def]; rfl
+        rw [heq_nn]
+        exact inferInstance
+      rw [← Measure.map_prod_map _ _ measurable_id
+        (Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j),
+        Measure.map_id, hih_succ, Measure.prod_smul_right,
+        Measure.map_smul _ measurable_add.aemeasurable,
+        map_add_gammaIoiMeasure (hγ 0) hB', smul_smul]
+      congr 1
+      · rw [← ENNReal.ofReal_mul hc1, Fin.prod_univ_succ (f := fun j ↦ Real.Gamma (γ j)),
+          Fin.sum_univ_succ]
+        congr 1
+        have hGB' : Real.Gamma B' ≠ 0 := (Real.Gamma_pos_of_pos hB').ne'
+        rw [show (∏ x : Fin (k + 1), Real.Gamma (γ x.succ)) =
+            Real.Gamma (γ 1) * ∏ i : Fin k, Real.Gamma (γ i.succ.succ) from
+          Fin.prod_univ_succ (f := fun j : Fin (k + 1) ↦ Real.Gamma (γ j.succ))]
+        change _ = (Real.Gamma (γ 0) *
+          (Real.Gamma (γ 1) * ∏ i : Fin k, Real.Gamma (γ i.succ.succ))) /
+          Real.Gamma (γ 0 + B')
+        field_simp [hGB']
+      · rw [Fin.sum_univ_succ]
+  let k : ℕ := Fintype.card ι - 1
+  have hk : Fintype.card ι = k + 1 := (Nat.sub_add_cancel Fintype.card_pos).symm
+  let e : ι ≃ Fin (k + 1) := (Fintype.equivFin ι).trans (finCongr hk)
+  have hmp : MeasurePreserving (MeasurableEquiv.piCongrLeft (fun _ : Fin (k + 1) ↦ ℝ) e)
+      (Measure.pi fun i ↦ gammaIoiMeasure (β i))
+      (Measure.pi fun j ↦ gammaIoiMeasure (β (e.symm j))) := by
+    convert measurePreserving_piCongrLeft (fun j : Fin (k + 1) ↦ gammaIoiMeasure (β (e.symm j))) e
+      using 2
+    ext i; simp
+  have hsum_eq : (fun x : ι → ℝ ↦ ∑ i, x i) =
+      (fun y : Fin (k + 1) → ℝ ↦ ∑ j, y j) ∘
+        MeasurableEquiv.piCongrLeft (fun _ : Fin (k + 1) ↦ ℝ) e := by
+    ext x; simp only [Function.comp_apply, MeasurableEquiv.coe_piCongrLeft]
+    rw [← e.sum_comp (fun j ↦ (Equiv.piCongrLeft (fun _ ↦ ℝ) e x) j)]
+    exact Finset.sum_congr rfl fun i _ ↦ by simp [Equiv.piCongrLeft_apply]
+  rw [hsum_eq, ← Measure.map_map (Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j)
+    (MeasurableEquiv.piCongrLeft _ e).measurable, hmp.map_eq,
+    hfin k (fun j ↦ hβ (e.symm j)), e.symm.prod_comp (fun i ↦ Real.Gamma (β i)),
+    e.symm.sum_comp β]
+
+/-- Exact `ℝ≥0∞` Dirichlet Beta--Gamma integral over `stdOpenSimplex m`. -/
+theorem setLIntegral_stdOpenSimplex_dirichlet {m : ℕ} {β₀ : ℝ} (hβ₀ : 0 < β₀)
+    {β : Fin m → ℝ} (hβ : ∀ j, 0 < β j) :
+    ∫⁻ ρ in stdOpenSimplex m,
+        ENNReal.ofReal ((1 - ∑ j, ρ j) ^ (β₀ - 1) * ∏ j, ρ j ^ (β j - 1)) =
+      ENNReal.ofReal ((Real.Gamma β₀ * ∏ j, Real.Gamma (β j)) /
+        Real.Gamma (β₀ + ∑ j, β j)) := by
+  cases m with
+  | zero =>
+    have hset : stdOpenSimplex 0 = Set.univ := by ext ρ; simp [stdOpenSimplex]
+    have hvol : (volume : Measure (Fin 0 → ℝ)) Set.univ = 1 := by
+      rw [MeasureTheory.Measure.volume_pi_eq_dirac 0]; simp
+    rw [hset, setLIntegral_univ]
+    simp only [Finset.univ_eq_empty, Finset.sum_empty, sub_zero, Real.one_rpow, Finset.prod_empty,
+      mul_one, add_zero, lintegral_const, hvol, div_self (Real.Gamma_pos_of_pos hβ₀).ne']
+  | succ m =>
+    let w : ℝ → ℝ≥0∞ := (Iio (1 : ℝ)).indicator (fun s ↦ ENNReal.ofReal ((1 - s) ^ (β₀ - 1)))
+    have hw_meas : Measurable w :=
+      ((measurable_const.sub measurable_id).pow_const _).ennreal_ofReal.indicator measurableSet_Iio
+    have hsum_meas : Measurable (fun ρ : Fin (m + 1) → ℝ ↦ ∑ j, ρ j) :=
+      Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j
+    have hLHS : (∫⁻ ρ in stdOpenSimplex (m + 1),
+          ENNReal.ofReal ((1 - ∑ j, ρ j) ^ (β₀ - 1) * ∏ j, ρ j ^ (β j - 1))) =
+        ∫⁻ ρ, w (∑ j, ρ j) ∂Measure.pi (fun j : Fin (m + 1) ↦ gammaIoiMeasure (β j)) := by
+      have h1 : (∫⁻ ρ, (w ∘ fun ρ ↦ ∑ j, ρ j) ρ ∂(volume.restrict
+            {x : Fin (m + 1) → ℝ | ∀ i, 0 < x i}).withDensity
+            (fun x ↦ ENNReal.ofReal (∏ i, (x i) ^ (β i - 1)))) =
+          ∫⁻ ρ, (fun x ↦ ENNReal.ofReal (∏ i, (x i) ^ (β i - 1))) ρ * w (∑ j, ρ j)
+            ∂volume.restrict {x : Fin (m + 1) → ℝ | ∀ i, 0 < x i} :=
+        lintegral_withDensity_eq_lintegral_mul _
+          ((Finset.measurable_prod _ fun j _ ↦ (measurable_pi_apply j).pow_const _).ennreal_ofReal)
+          (hw_meas.comp hsum_meas)
+      rw [pi_gammaIoiMeasure_eq_withDensity]
+      change _ = ∫⁻ ρ, (w ∘ fun ρ ↦ ∑ j, ρ j) ρ ∂(volume.restrict
+        {x : Fin (m + 1) → ℝ | ∀ i, 0 < x i}).withDensity
+        (fun x ↦ ENNReal.ofReal (∏ i, (x i) ^ (β i - 1)))
+      rw [h1, ← lintegral_indicator (measurableSet_stdOpenSimplex (m + 1)),
+        ← lintegral_indicator (measurableSet_orthant (Fin (m + 1)))]
+      refine lintegral_congr fun ρ ↦ ?_
+      dsimp only [w]
+      by_cases hpos : ρ ∈ {x : Fin (m + 1) → ℝ | ∀ j, 0 < x j}
+      · rw [indicator_of_mem hpos]
+        by_cases hsum : ∑ j, ρ j < 1
+        · have hs1 : ρ ∈ stdOpenSimplex (m + 1) := ⟨hpos, hsum⟩
+          have hnn_p : 0 ≤ ∏ j : Fin (m + 1), ρ j ^ (β j - 1) :=
+            Finset.prod_nonneg fun j _ ↦ Real.rpow_nonneg (hpos j).le _
+          rw [indicator_of_mem hs1, indicator_of_mem hsum, ← ENNReal.ofReal_mul hnn_p]
+          congr 1; ring
+        · have hs1 : ρ ∉ stdOpenSimplex (m + 1) := fun h ↦ hsum h.2
+          rw [indicator_of_notMem hs1, indicator_of_notMem hsum, mul_zero]
+      · have hs1 : ρ ∉ stdOpenSimplex (m + 1) := fun h ↦ hpos h.1
+        rw [indicator_of_notMem hs1, indicator_of_notMem hpos]
+    have hB : 0 < ∑ j : Fin (m + 1), β j := Finset.sum_pos (fun j _ ↦ hβ j) Finset.univ_nonempty
+    rw [hLHS, ← lintegral_map hw_meas hsum_meas, map_sum_pi_gammaIoiMeasure hβ,
+      lintegral_smul_measure, smul_eq_mul, gammaIoiMeasure]
+    have h2 : (∫⁻ a, w a ∂(volume.restrict (Ioi (0 : ℝ))).withDensity
+          (fun t ↦ ENNReal.ofReal (t ^ ((∑ i, β i) - 1)))) =
+        ∫⁻ s in Ioi (0 : ℝ), ENNReal.ofReal (s ^ ((∑ j, β j) - 1)) * w s :=
+      lintegral_withDensity_eq_lintegral_mul (volume.restrict (Ioi (0 : ℝ)))
+        ((measurable_id.pow_const ((∑ j : Fin (m + 1), β j) - 1)).ennreal_ofReal) hw_meas
+    change _ * ∫⁻ a, w a ∂(volume.restrict (Ioi (0 : ℝ))).withDensity
+      (fun t ↦ ENNReal.ofReal (t ^ ((∑ i, β i) - 1))) = _
+    rw [h2, ← lintegral_indicator measurableSet_Ioi]
+    have h1d : (∫⁻ s : ℝ, (Ioi (0 : ℝ)).indicator
+          (fun s ↦ ENNReal.ofReal (s ^ ((∑ j, β j) - 1)) * w s) s) =
+        ∫⁻ s in Ioo (0 : ℝ) 1,
+          ENNReal.ofReal ((1 - s) ^ (β₀ - 1) * s ^ ((∑ j, β j) - 1)) := by
+      rw [← lintegral_indicator measurableSet_Ioo]
+      refine lintegral_congr fun s ↦ ?_
+      dsimp only [w]
+      by_cases hs : s ∈ Ioo (0 : ℝ) 1
+      · rw [indicator_of_mem hs.1, indicator_of_mem hs.2, indicator_of_mem hs, mul_comm,
+          ENNReal.ofReal_mul (Real.rpow_nonneg (sub_pos.mpr hs.2).le _)]
+      · rw [indicator_of_notMem hs]
+        by_cases hs0 : 0 < s
+        · rw [indicator_of_mem hs0, indicator_of_notMem (fun hs1 ↦ hs ⟨hs0, hs1⟩), mul_zero]
+        · rw [indicator_of_notMem hs0]
+    rw [h1d, setLIntegral_Ioo_beta_scaled one_pos hB hβ₀, Real.one_rpow, one_mul,
+      ← ENNReal.ofReal_mul (div_nonneg
+        (Finset.prod_nonneg fun j _ ↦ (Real.Gamma_pos_of_pos (hβ j)).le)
+        (Real.Gamma_pos_of_pos hB).le)]
+    congr 1
+    have hGB : Real.Gamma (∑ j, β j) ≠ 0 := (Real.Gamma_pos_of_pos hB).ne'
+    field_simp [hGB]
+
+/-- The Dirichlet density `(1 - ∑ j, ρ j) ^ (β₀ - 1) * ∏ j, ρ j ^ (β j - 1)` is integrable on
+`stdOpenSimplex m` for `0 < β₀` and `∀ j, 0 < β j`. -/
+theorem integrableOn_stdOpenSimplex_dirichlet {m : ℕ} {β₀ : ℝ} (hβ₀ : 0 < β₀)
+    {β : Fin m → ℝ} (hβ : ∀ j, 0 < β j) :
+    IntegrableOn (fun ρ : Fin m → ℝ ↦ (1 - ∑ j, ρ j) ^ (β₀ - 1) * ∏ j, ρ j ^ (β j - 1))
+      (stdOpenSimplex m) volume := by
+  refine ⟨(((measurable_const.sub (Finset.measurable_sum _ fun j _ ↦
+    measurable_pi_apply j)).pow_const _).mul (Finset.measurable_prod _ fun j _ ↦
+      (measurable_pi_apply j).pow_const _)).aestronglyMeasurable, ?_⟩
+  rw [hasFiniteIntegral_iff_ofReal
+    ((ae_restrict_mem (measurableSet_stdOpenSimplex m)).mono fun ρ ⟨hpos, hsum⟩ ↦
+      mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hsum).le _)
+        (Finset.prod_nonneg fun j _ ↦ Real.rpow_nonneg (hpos j).le _)),
+    setLIntegral_stdOpenSimplex_dirichlet hβ₀ hβ]
+  exact ENNReal.ofReal_lt_top
+
+/-- Multi-dimensional Dirichlet Beta--Gamma integral on the standard open simplex $\Delta_m$. -/
+theorem setIntegral_stdOpenSimplex_dirichlet {m : ℕ} {β₀ : ℝ} (hβ₀ : 0 < β₀)
+    {β : Fin m → ℝ} (hβ : ∀ j, 0 < β j) :
+    ∫ ρ in stdOpenSimplex m, (1 - ∑ j, ρ j) ^ (β₀ - 1) * (∏ j, ρ j ^ (β j - 1)) =
+      (Real.Gamma β₀ * ∏ j, Real.Gamma (β j)) / Real.Gamma (β₀ + ∑ j, β j) := by
+  have hint := integrableOn_stdOpenSimplex_dirichlet hβ₀ hβ
+  rw [integral_eq_lintegral_of_nonneg_ae
+    ((ae_restrict_mem (measurableSet_stdOpenSimplex m)).mono fun ρ ⟨hpos, hsum⟩ ↦
+      mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hsum).le _)
+        (Finset.prod_nonneg fun j _ ↦ Real.rpow_nonneg (hpos j).le _))
+    hint.aestronglyMeasurable,
+    setLIntegral_stdOpenSimplex_dirichlet hβ₀ hβ,
+    ENNReal.toReal_ofReal (div_nonneg
+      (mul_nonneg (Real.Gamma_pos_of_pos hβ₀).le
+        (Finset.prod_nonneg fun j _ ↦ (Real.Gamma_pos_of_pos (hβ j)).le))
+      (Real.Gamma_pos_of_pos (add_pos_of_pos_of_nonneg hβ₀
+        (Finset.sum_nonneg fun j _ ↦ (hβ j).le))).le)]
+
+/-! ### Section 3: Reinhardt-Base Square-Root Change of Variables -/
+
+/-- Square-root change of variables between `reinhardtBallBase m` and `stdOpenSimplex m`
+(vector-valued form). -/
+theorem setIntegral_reinhardtBallBase_eq_stdOpenSimplex_smul {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {m : ℕ} (ν : ℝ) (p : Fin m → ℕ) (g : (Fin m → ℝ) → E) :
+    (2 : ℝ) ^ m • ∫ r in reinhardtBallBase m,
+        ((1 - ‖r‖ ^ 2) ^ ν * ∏ j, (r j) ^ (2 * p j + 1)) • g (fun j ↦ r j) =
+      ∫ ρ in stdOpenSimplex m,
+        ((1 - ∑ j, ρ j) ^ ν * ∏ j, (ρ j) ^ (p j)) • g (fun j ↦ Real.sqrt (ρ j)) := by
+  let sPos : Set (Fin m → ℝ) := {r | (∀ j, 0 < r j) ∧ ∑ j, (r j) ^ 2 < 1}
+  let sNonneg : Set (Fin m → ℝ) := {r | (∀ j, 0 ≤ r j) ∧ ∑ j, (r j) ^ 2 < 1}
+  have hsPos_open : IsOpen sPos := by
+    have heq : sPos = (⋂ j : Fin m, (fun r : Fin m → ℝ ↦ r j) ⁻¹' Ioi 0) ∩
+        (fun r : Fin m → ℝ ↦ ∑ j, (r j) ^ 2) ⁻¹' Iio 1 := by ext r; simp [sPos]
+    rw [heq]
+    exact (isOpen_iInter_of_finite fun j ↦ isOpen_Ioi.preimage (continuous_apply j)).inter
+      (isOpen_Iio.preimage (by fun_prop))
+  let sqMap : (Fin m → ℝ) → (Fin m → ℝ) := fun r j ↦ (r j) ^ 2
+  let f' : (Fin m → ℝ) → (Fin m → ℝ) →L[ℝ] (Fin m → ℝ) := fun r ↦
+    ContinuousLinearMap.pi fun j ↦
+      ((2 * r j) • ContinuousLinearMap.id ℝ ℝ).comp (ContinuousLinearMap.proj j)
+  have hfderiv : ∀ r ∈ sPos, HasFDerivWithinAt sqMap (f' r) sPos r := fun r _ ↦ by
+    refine (hasFDerivAt_pi.mpr fun j ↦ ?_).hasFDerivWithinAt
+    have hd : HasFDerivAt (fun x : ℝ ↦ x ^ 2) ((2 * r j) • ContinuousLinearMap.id ℝ ℝ) (r j) := by
+      convert (hasDerivAt_pow 2 (r j)).hasFDerivAt using 1; ext; simp [mul_comm]
+    exact hd.comp (f := fun z : Fin m → ℝ ↦ z j) r (hasFDerivAt_apply j r)
+  have hinj : InjOn sqMap sPos := fun r₁ hr₁ r₂ hr₂ heq ↦ by
+    ext j; have hj : (r₁ j) ^ 2 = (r₂ j) ^ 2 := congr_fun heq j
+    nlinarith [hr₁.1 j, hr₂.1 j, sq_nonneg (r₁ j - r₂ j)]
+  have himg : sqMap '' sPos = stdOpenSimplex m := by
+    ext ρ; refine ⟨fun ⟨r, ⟨hr_pos, hr_sum⟩, h⟩ ↦ h ▸ ⟨fun j ↦ pow_pos (hr_pos j) 2, hr_sum⟩,
+      fun ⟨hρ_pos, hρ_sum⟩ ↦ ⟨fun j ↦ Real.sqrt (ρ j), ⟨fun j ↦ Real.sqrt_pos.mpr (hρ_pos j), ?_⟩,
+        funext fun j ↦ Real.sq_sqrt (hρ_pos j).le⟩⟩
+    simp_rw [Real.sq_sqrt (hρ_pos _).le]; exact hρ_sum
+  have hdet : ∀ r ∈ sPos, |(f' r).det| = (2 : ℝ) ^ m * ∏ j, r j := fun r hr ↦ by
+    have hpi : (f' r).det = ∏ j : Fin m, (2 * r j) := by
+      dsimp only [f']; rw [ContinuousLinearMap.det_pi]
+      refine Finset.prod_congr rfl fun j _ ↦ ?_
+      rw [ContinuousLinearMap.det, ContinuousLinearMap.toLinearMap_smul, LinearMap.det_smul,
+        ContinuousLinearMap.coe_id, LinearMap.det_id, Module.finrank_self, pow_one, mul_one]
+    rw [hpi, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_fin,
+      abs_of_pos (mul_pos (pow_pos two_pos m) (Finset.prod_pos fun j _ ↦ hr.1 j))]
+  rw [← himg,
+    integral_image_eq_integral_abs_det_fderiv_smul volume hsPos_open.measurableSet hfderiv hinj]
+  have hcongr_pos : ∀ r ∈ sPos,
+      |(f' r).det| • (((1 - ∑ j, sqMap r j) ^ ν * ∏ j, (sqMap r j) ^ (p j)) •
+          g (fun j ↦ Real.sqrt (sqMap r j))) =
+        (2 : ℝ) ^ m • (((1 - ∑ j, (r j) ^ 2) ^ ν * ∏ j, (r j) ^ (2 * p j + 1)) • g r) := by
+    intro r hr; rw [hdet r hr]
+    have hsqrt : (fun j ↦ Real.sqrt ((r j) ^ 2)) = r := funext fun j ↦ Real.sqrt_sq (hr.1 j).le
+    have hprod : (∏ j, r j) * ∏ j, ((r j) ^ 2) ^ (p j) = ∏ j, (r j) ^ (2 * p j + 1) := by
+      rw [← Finset.prod_mul_distrib]
+      exact Finset.prod_congr rfl fun j _ ↦ by rw [← pow_mul, ← pow_succ']
+    dsimp only [sqMap]
+    rw [hsqrt, smul_smul, smul_smul, mul_assoc ((2 : ℝ) ^ m), ← mul_assoc (∏ j, r j),
+      mul_comm (∏ j, r j) ((1 - ∑ j, r j ^ 2) ^ ν), mul_assoc ((1 - ∑ j, r j ^ 2) ^ ν), hprod]
+  rw [setIntegral_congr_fun hsPos_open.measurableSet hcongr_pos, integral_smul ((2 : ℝ) ^ m)]
+  refine congr_arg ((2 : ℝ) ^ m • ·) ?_
+  have hind_eq : sPos.indicator (fun r : Fin m → ℝ ↦
+        ((1 - ∑ j, (r j) ^ 2) ^ ν * ∏ j, (r j) ^ (2 * p j + 1)) • g r) =
+      sNonneg.indicator (fun r : Fin m → ℝ ↦
+        ((1 - ∑ j, (r j) ^ 2) ^ ν * ∏ j, (r j) ^ (2 * p j + 1)) • g r) := by
+    ext r
+    by_cases hr : r ∈ sPos
+    · have hr' : r ∈ sNonneg := ⟨fun j ↦ (hr.1 j).le, hr.2⟩
+      rw [indicator_of_mem hr, indicator_of_mem hr']
+    · rw [indicator_of_notMem hr]
+      by_cases hr' : r ∈ sNonneg
+      · rw [indicator_of_mem hr']
+        have hex : ∃ j : Fin m, r j = 0 := by
+          by_contra! hne
+          have h1 : r ∈ sPos := ⟨fun j ↦ lt_of_le_of_ne (hr'.1 j) (hne j).symm, hr'.2⟩
+          exact hr h1
+        obtain ⟨j₀, hj₀⟩ := hex
+        have hprod0 : (∏ j : Fin m, (r j) ^ (2 * p j + 1)) = 0 :=
+          Finset.prod_eq_zero (Finset.mem_univ j₀) (by rw [hj₀, zero_pow (by omega)])
+        rw [hprod0, mul_zero, zero_smul]
+      · rw [indicator_of_notMem hr']
+  have hpre : (WithLp.ofLp ⁻¹' sNonneg : Set (EuclideanSpace ℝ (Fin m))) = reinhardtBallBase m := by
+    ext r; simp only [mem_preimage, sNonneg, mem_ofPred_eq, mem_reinhardtBallBase_iff]
+    exact and_congr_right fun _ ↦ by
+      rw [← sq_lt_one_iff₀ (norm_nonneg r), EuclideanSpace.real_norm_sq_eq]
+  let hIndR : (Fin m → ℝ) → E :=
+    sNonneg.indicator (fun r ↦ ((1 - ∑ j, (r j) ^ 2) ^ ν * ∏ j, (r j) ^ (2 * p j + 1)) • g r)
+  have hcomp_eq : (reinhardtBallBase m).indicator
+      (fun r : EuclideanSpace ℝ (Fin m) ↦
+        ((1 - ‖r‖ ^ 2) ^ ν * ∏ j, (r j) ^ (2 * p j + 1)) • g (fun j ↦ r j)) =
+      fun r ↦ hIndR (WithLp.ofLp r) := by
+    ext r
+    by_cases hr : r ∈ reinhardtBallBase m
+    · have hr' : WithLp.ofLp r ∈ sNonneg := by rwa [← mem_preimage, hpre]
+      simp [hIndR, indicator_of_mem hr, indicator_of_mem hr', EuclideanSpace.real_norm_sq_eq]
+    · have hr' : WithLp.ofLp r ∉ sNonneg := by rwa [← mem_preimage, hpre]
+      simp [hIndR, indicator_of_notMem hr, indicator_of_notMem hr']
+  rw [← integral_indicator (measurableSet_reinhardtBallBase m), hcomp_eq,
+    (PiLp.volume_preserving_ofLp (Fin m)).integral_comp
+      (MeasurableEquiv.toLp 2 (Fin m → ℝ)).symm.measurableEmbedding hIndR,
+    ← integral_indicator hsPos_open.measurableSet, hind_eq]
+
+/-- Square-root change of variables between `reinhardtBallBase m` and `stdOpenSimplex m`
+for real-valued integrands. -/
+theorem setIntegral_reinhardtBallBase_eq_stdOpenSimplex_real {m : ℕ} (ν : ℝ) (p : Fin m → ℕ)
+    (g : (Fin m → ℝ) → ℝ) :
+    (2 : ℝ) ^ m * ∫ r in reinhardtBallBase m,
+        g (fun j ↦ r j) * ((1 - ‖r‖ ^ 2) ^ ν * ∏ j, (r j) ^ (2 * p j + 1)) =
+      ∫ ρ in stdOpenSimplex m,
+        g (fun j ↦ Real.sqrt (ρ j)) * ((1 - ∑ j, ρ j) ^ ν * ∏ j, (ρ j) ^ (p j)) := by
+  simpa [smul_eq_mul, mul_comm (g _)] using
+    setIntegral_reinhardtBallBase_eq_stdOpenSimplex_smul ν p g
+
+/-- Square-root change of variables between `reinhardtBallBase m` and `stdOpenSimplex m`
+for complex-valued integrands. -/
+theorem setIntegral_reinhardtBallBase_eq_stdOpenSimplex {m : ℕ} (ν : ℝ) (p : Fin m → ℕ)
+    (g : (Fin m → ℝ) → ℂ) :
+    (2 : ℂ) ^ m * ∫ r in reinhardtBallBase m,
+        g (fun j ↦ r j) * (((1 - ‖r‖ ^ 2) ^ ν * ∏ j, (r j) ^ (2 * p j + 1) : ℝ) : ℂ) =
+      ∫ ρ in stdOpenSimplex m,
+        g (fun j ↦ Real.sqrt (ρ j)) * (((1 - ∑ j, ρ j) ^ ν * ∏ j, (ρ j) ^ (p j) : ℝ) : ℂ) := by
+  have h := setIntegral_reinhardtBallBase_eq_stdOpenSimplex_smul ν p g
+  simpa only [Complex.real_smul, ofReal_pow, ofReal_ofNat, mul_comm (g _)] using h
+
+/-- Bounded measurable profiles on `stdOpenSimplex m` are integrable against the simplex weight
+`(1 - ∑ j, ρ j) ^ ν * ∏ j, (ρ j) ^ (p j)` whenever `-1 < ν`. -/
+theorem integrableOn_stdOpenSimplex_of_bdd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {m : ℕ} {ν : ℝ} (hν : -1 < ν) (p : Fin m → ℕ) {g : (Fin m → ℝ) → E}
+    (hg_meas : AEStronglyMeasurable (fun ρ : Fin m → ℝ ↦ g (fun j ↦ Real.sqrt (ρ j)))
+      (volume.restrict (stdOpenSimplex m)))
+    {C : ℝ} (hg_bdd : ∀ ρ ∈ stdOpenSimplex m, ‖g (fun j ↦ Real.sqrt (ρ j))‖ ≤ C) :
+    IntegrableOn (fun ρ : Fin m → ℝ ↦
+        ((1 - ∑ j, ρ j) ^ ν * ∏ j, (ρ j) ^ (p j)) • g (fun j ↦ Real.sqrt (ρ j)))
+      (stdOpenSimplex m) volume := by
+  have hdir := (integrableOn_stdOpenSimplex_dirichlet (m := m) (β₀ := ν + 1) (by linarith)
+    (β := fun j ↦ (p j : ℝ) + 1) (fun j ↦ by positivity)).const_mul (max C 0)
+  have hweight_meas : Measurable (fun ρ : Fin m → ℝ ↦
+      (1 - ∑ j, ρ j) ^ ν * ∏ j, (ρ j) ^ (p j)) :=
+    ((measurable_const.sub (Finset.measurable_sum _ fun j _ ↦ measurable_pi_apply j)).pow_const
+      ν).mul (Finset.measurable_prod _ fun j _ ↦ (measurable_pi_apply j).pow_const (p j))
+  refine Integrable.mono' hdir (hweight_meas.aestronglyMeasurable.smul hg_meas) ?_
+  filter_upwards [ae_restrict_mem (measurableSet_stdOpenSimplex m)] with ρ ⟨hpos, hsum⟩
+  rw [norm_smul, Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hsum).le _)
+    (Finset.prod_nonneg fun j _ ↦ pow_nonneg (hpos j).le _))]
+  have hpow_eq : (1 - ∑ j, ρ j) ^ ν * (∏ j, (ρ j) ^ (p j)) =
+      (1 - ∑ j, ρ j) ^ ((ν + 1) - 1) * ∏ j, (ρ j) ^ (((p j : ℝ) + 1) - 1) := by
+    rw [add_sub_cancel_right]; congr 1
+    exact Finset.prod_congr rfl fun j _ ↦ by rw [add_sub_cancel_right, Real.rpow_natCast]
+  rw [hpow_eq, mul_comm]
+  exact mul_le_mul_of_nonneg_right ((hg_bdd ρ ⟨hpos, hsum⟩).trans (le_max_left C 0))
+    (mul_nonneg (Real.rpow_nonneg (sub_pos.mpr hsum).le _)
+      (Finset.prod_nonneg fun j _ ↦ Real.rpow_nonneg (hpos j).le _))
+
+end Complex

@@ -1,0 +1,363 @@
+module
+
+public import Mathlib.Analysis.Normed.Lp.lpSpace
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Topology.ContinuousMap.ZeroAtInfty
+
+/-!
+# Bounded Borel Maps into Real Normed Spaces
+
+Bounded measurable maps from a measurable space `X` into a second-countable real normed Borel space
+`E` form a real normed space under pointwise operations and the uniform supremum norm. They are
+realized as the real submodule `MeasureTheory.boundedBorelSubmodule X E` of `ℓ^∞(X, E)` (that is,
+`lp (fun _ : X ↦ E) ∞`) cut out by measurability. Since pointwise sequential limits of measurable
+maps into a metrizable Borel space are measurable, this submodule is closed
+(`MeasureTheory.isClosed_boundedBorelSubmodule`), so `MeasureTheory.BoundedBorelMap X E` is a Banach
+space whenever `E` is complete.
+
+Equality is pointwise with no almost-everywhere quotient: on an empty domain every map has norm
+zero, whereas on a nonempty domain with nontrivial codomain the space is nontrivial and constant
+maps satisfy `‖const c‖ = ‖c‖`. Norm convergence is uniform convergence, every bounded Borel map
+is Bochner integrable against any finite measure, pointwise evaluation (`evalCLM`) and measurable
+pullback (`compL`) are contractive continuous `ℝ`-linear maps, `X →ᵇ E` and `C₀(X, E)` embed
+linearly and isometrically whenever open sets of `X` are measurable, and postcomposition with a
+`K`-Lipschitz map `φ : E → F` is `K`-Lipschitz (`postcompLipschitz`).
+
+## Main declarations
+
+- `MeasureTheory.boundedBorelSubmodule`, `MeasureTheory.mem_boundedBorelSubmodule`,
+  `MeasureTheory.isClosed_boundedBorelSubmodule`, `MeasureTheory.BoundedBorelMap`: closed real
+  submodule of measurable maps in `ℓ^∞(X, E)`, with `CompleteSpace`, `FunLike`, and `Nontrivial`
+  instances.
+- `MeasureTheory.BoundedBorelMap.norm_eq_iSup_norm`,
+  `MeasureTheory.BoundedBorelMap.norm_coe_le_norm`, `MeasureTheory.BoundedBorelMap.norm_le`,
+  `MeasureTheory.BoundedBorelMap.norm_eq_zero_of_empty`,
+  `MeasureTheory.BoundedBorelMap.tendsto_iff_tendstoUniformly`,
+  `MeasureTheory.BoundedBorelMap.exists_bound`, `MeasureTheory.BoundedBorelMap.integrable`:
+  supremum-norm calculus, uniform convergence, and finite-measure integrability.
+- `MeasureTheory.BoundedBorelMap.ofFunction`, `MeasureTheory.BoundedBorelMap.const`,
+  `MeasureTheory.BoundedBorelMap.evalCLM`, `MeasureTheory.BoundedBorelMap.compL`,
+  `MeasureTheory.BoundedBorelMap.ofBoundedContinuousFunction`,
+  `MeasureTheory.BoundedBorelMap.ofZeroAtInftyContinuousMap`,
+  `MeasureTheory.BoundedBorelMap.postcompLipschitz`: constructors, evaluation, measurable pullback,
+  isometric continuous embeddings, and Lipschitz postcomposition.
+-/
+
+public section
+
+noncomputable section
+
+open Filter Topology
+open scoped BoundedContinuousFunction ENNReal NNReal ZeroAtInfty
+
+namespace MeasureTheory
+
+variable (X E : Type*) [MeasurableSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+
+/-- The real vector subspace of `ℓ^∞(X, E)` consisting of measurable bounded maps. -/
+def boundedBorelSubmodule : Submodule ℝ (lp (fun _ : X ↦ E) ∞) where
+  carrier := {f | Measurable (f : X → E)}
+  zero_mem' := measurable_const
+  add_mem' hf hg := hf.add hg
+  smul_mem' c _ hf := hf.const_smul c
+
+/-- An element of `ℓ^∞(X, E)` belongs to `boundedBorelSubmodule X E` if and only if it is
+measurable. -/
+@[simp] theorem mem_boundedBorelSubmodule (f : lp (fun _ : X ↦ E) ∞) :
+    f ∈ boundedBorelSubmodule X E ↔ Measurable (f : X → E) :=
+  Iff.rfl
+
+/-- Uniform limits of measurable maps into a normed Borel space are measurable, so
+`boundedBorelSubmodule X E` is closed in `ℓ^∞(X, E)`. -/
+theorem isClosed_boundedBorelSubmodule :
+    IsClosed (boundedBorelSubmodule X E : Set (lp (fun _ : X ↦ E) ∞)) :=
+  IsSeqClosed.isClosed fun _ _ hF hFf ↦
+    measurable_of_tendsto_metrizable hF ((lp.uniformContinuous_coe.continuous.tendsto _).comp hFf)
+
+/-- Bounded measurable maps from `X` into `E`, endowed with pointwise real vector space operations
+and the supremum norm of `ℓ^∞(X, E)`. -/
+abbrev BoundedBorelMap : Type _ := ↥(boundedBorelSubmodule X E)
+
+namespace BoundedBorelMap
+
+/-- Bounded Borel maps into a Banach space form a Banach space, as a closed subspace of
+`ℓ^∞(X, E)`. -/
+instance instCompleteSpace [CompleteSpace E] : CompleteSpace (BoundedBorelMap X E) :=
+  (isClosed_boundedBorelSubmodule X E).completeSpace_coe
+
+variable {X E}
+
+/-- Coercion of bounded Borel maps to functions `X → E`. -/
+instance instFunLike : FunLike (BoundedBorelMap X E) X E where
+  coe f := (f : lp (fun _ : X ↦ E) ∞)
+  coe_injective _ _ h := Subtype.ext (lp.ext h)
+
+@[simp] theorem coe_val (f : BoundedBorelMap X E) : ⇑(f : lp (fun _ : X ↦ E) ∞) = ⇑f := rfl
+
+/-- Coercion to `X → E` determines a bounded Borel map uniquely. -/
+theorem coe_injective : Function.Injective (DFunLike.coe : BoundedBorelMap X E → X → E) :=
+  DFunLike.coe_injective
+
+@[simp] theorem coe_zero : ⇑(0 : BoundedBorelMap X E) = 0 := rfl
+
+@[simp] theorem coe_add (f g : BoundedBorelMap X E) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
+@[simp] theorem coe_neg (f : BoundedBorelMap X E) : ⇑(-f) = -⇑f := rfl
+
+@[simp] theorem coe_sub (f g : BoundedBorelMap X E) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
+@[simp] theorem coe_smul (c : ℝ) (f : BoundedBorelMap X E) : ⇑(c • f) = c • ⇑f := rfl
+
+/-- Two bounded Borel maps are equal if and only if they agree pointwise. -/
+@[ext] theorem ext {f g : BoundedBorelMap X E} (h : ∀ x, f x = g x) : f = g :=
+  DFunLike.ext _ _ h
+
+/-- Evaluation of a bounded Borel map is measurable. -/
+@[fun_prop] theorem measurable (f : BoundedBorelMap X E) : Measurable f :=
+  f.property
+
+@[simp] theorem zero_apply (x : X) : (0 : BoundedBorelMap X E) x = 0 := rfl
+
+@[simp] theorem add_apply (f g : BoundedBorelMap X E) (x : X) : (f + g) x = f x + g x := rfl
+
+@[simp] theorem neg_apply (f : BoundedBorelMap X E) (x : X) : (-f) x = -f x := rfl
+
+@[simp] theorem sub_apply (f g : BoundedBorelMap X E) (x : X) : (f - g) x = f x - g x := rfl
+
+@[simp] theorem smul_apply (c : ℝ) (f : BoundedBorelMap X E) (x : X) :
+    (c • f) x = c • f x := rfl
+
+/-- The norm of a bounded Borel map is the supremum of the pointwise norms of its values. -/
+theorem norm_eq_iSup_norm (f : BoundedBorelMap X E) : ‖f‖ = ⨆ x, ‖f x‖ :=
+  lp.norm_eq_ciSup (f : lp (fun _ : X ↦ E) ∞)
+
+/-- Every value of a bounded Borel map is bounded in norm by the supremum norm. -/
+theorem norm_coe_le_norm (f : BoundedBorelMap X E) (x : X) : ‖f x‖ ≤ ‖f‖ :=
+  lp.norm_apply_le_norm ENNReal.top_ne_zero (f : lp (fun _ : X ↦ E) ∞) x
+
+/-- A nonnegative constant bounds `‖f‖` if and only if it bounds `‖f x‖` for every `x`. -/
+theorem norm_le {f : BoundedBorelMap X E} {C : ℝ} (hC : 0 ≤ C) :
+    ‖f‖ ≤ C ↔ ∀ x, ‖f x‖ ≤ C :=
+  ⟨fun h x ↦ (norm_coe_le_norm f x).trans h, lp.norm_le_of_forall_le hC⟩
+
+/-- On an empty domain every bounded Borel map has norm zero. -/
+theorem norm_eq_zero_of_empty [IsEmpty X] (f : BoundedBorelMap X E) : ‖f‖ = 0 := by
+  simp [Subsingleton.elim f 0]
+
+/-- Convergence in the supremum norm on `BoundedBorelMap X E` coincides with uniform convergence
+of the underlying functions. -/
+theorem tendsto_iff_tendstoUniformly {ι : Type*} {F : ι → BoundedBorelMap X E}
+    {f : BoundedBorelMap X E} {l : Filter ι} :
+    Tendsto F l (𝓝 f) ↔ TendstoUniformly (fun i ↦ ⇑(F i)) f l := by
+  refine ⟨fun h ↦ Metric.tendstoUniformly_iff.2 fun ε hε ↦ ?_,
+    fun h ↦ Metric.tendsto_nhds.2 fun ε hε ↦ ?_⟩
+  · filter_upwards [Metric.tendsto_nhds.1 h ε hε] with i hi x
+    rw [dist_comm, dist_eq_norm] at hi
+    simpa [dist_eq_norm] using (norm_coe_le_norm (f - F i) x).trans_lt hi
+  · filter_upwards [Metric.tendstoUniformly_iff.1 h (ε / 2) (half_pos hε)] with i hi
+    rw [dist_comm, dist_eq_norm]
+    refine ((norm_le (half_pos hε).le).2 fun x ↦ ?_).trans_lt (half_lt_self hε)
+    simpa [dist_eq_norm] using (hi x).le
+
+/-- Every bounded Borel map admits a nonnegative uniform pointwise bound, including on an empty
+domain. -/
+theorem exists_bound (f : BoundedBorelMap X E) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ x, ‖f x‖ ≤ M :=
+  ⟨‖f‖, norm_nonneg f, norm_coe_le_norm f⟩
+
+/-- Every bounded Borel map is Bochner integrable with respect to any finite measure. -/
+theorem integrable (f : BoundedBorelMap X E) (μ : Measure X) [IsFiniteMeasure μ] :
+    Integrable f μ :=
+  .of_bound f.measurable.aestronglyMeasurable ‖f‖ (.of_forall (norm_coe_le_norm f))
+
+/-- Bundle a measurable map `f : X → E` together with a nonnegative uniform norm bound. -/
+def ofFunction (f : X → E) (hf : Measurable f)
+    (hbound : ∃ M : ℝ, 0 ≤ M ∧ ∀ x, ‖f x‖ ≤ M) : BoundedBorelMap X E :=
+  ⟨⟨f, memℓp_infty <| hbound.elim fun M hM ↦ ⟨M, Set.forall_mem_range.2 hM.2⟩⟩, hf⟩
+
+@[simp] theorem ofFunction_apply (f : X → E) (hf : Measurable f) (hbound) (x : X) :
+    ofFunction f hf hbound x = f x := by rfl
+
+/-- The constant bounded Borel map taking value `c : E` at every point of `X`. -/
+def const (c : E) : BoundedBorelMap X E :=
+  ofFunction (fun _ ↦ c) measurable_const ⟨‖c‖, norm_nonneg c, fun _ ↦ le_rfl⟩
+
+@[simp] theorem const_apply (c : E) (x : X) : (const c : BoundedBorelMap X E) x = c := by rfl
+
+/-- The supremum norm of a constant bounded Borel map is at most the norm of its value. -/
+theorem norm_const_le (c : E) : ‖(const c : BoundedBorelMap X E)‖ ≤ ‖c‖ :=
+  (norm_le (norm_nonneg c)).2 fun _ ↦ le_rfl
+
+/-- On a nonempty domain, the supremum norm of a constant bounded Borel map equals the norm of its
+value. -/
+theorem norm_const [Nonempty X] (c : E) : ‖(const c : BoundedBorelMap X E)‖ = ‖c‖ :=
+  le_antisymm (norm_const_le c) <| ‹Nonempty X›.elim fun x ↦ norm_coe_le_norm (const c) x
+
+/-- Bounded Borel maps form a nontrivial space whenever the domain is nonempty and the codomain is
+nontrivial. -/
+instance instNontrivial [Nonempty X] [Nontrivial E] : Nontrivial (BoundedBorelMap X E) := by
+  obtain ⟨c, hc⟩ := exists_ne (0 : E)
+  refine ⟨⟨const c, 0, fun h ↦ ?_⟩⟩
+  obtain ⟨x⟩ := ‹Nonempty X›
+  exact hc (DFunLike.congr_fun h x)
+
+/-- Pointwise evaluation at `x : X` as a continuous `ℝ`-linear map. -/
+def evalCLM (x : X) : BoundedBorelMap X E →L[ℝ] E :=
+  LinearMap.mkContinuous
+    { toFun := fun f ↦ f x
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+    1 fun f ↦ by
+      change ‖f x‖ ≤ 1 * ‖f‖
+      rw [one_mul]
+      exact norm_coe_le_norm f x
+
+@[simp] theorem evalCLM_apply (x : X) (f : BoundedBorelMap X E) : evalCLM x f = f x := by rfl
+
+/-- Pointwise evaluation has operator norm at most `1`. -/
+theorem norm_evalCLM_le (x : X) : ‖(evalCLM x : BoundedBorelMap X E →L[ℝ] E)‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
+
+section Pullback
+
+variable {Y Z : Type*} [MeasurableSpace Y] [MeasurableSpace Z]
+
+/-- Pullback of bounded Borel maps along a measurable map `g : X → Y`, as a contractive continuous
+`ℝ`-linear map. -/
+def compL (g : X → Y) (hg : Measurable g) :
+    BoundedBorelMap Y E →L[ℝ] BoundedBorelMap X E :=
+  LinearMap.mkContinuous
+    { toFun := fun f ↦ ofFunction (f ∘ g) (f.measurable.comp hg) <| by
+        obtain ⟨M, hM, hfM⟩ := f.exists_bound
+        exact ⟨M, hM, fun x ↦ hfM (g x)⟩
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+    1 fun f ↦ by
+      rw [one_mul]
+      exact (norm_le (norm_nonneg f)).2 fun x ↦ norm_coe_le_norm f (g x)
+
+@[simp] theorem compL_apply (g : X → Y) (hg : Measurable g)
+    (f : BoundedBorelMap Y E) (x : X) : compL g hg f x = f (g x) := by rfl
+
+/-- Pullback along a measurable map has operator norm at most `1`. -/
+theorem norm_compL_le (g : X → Y) (hg : Measurable g) :
+    ‖(compL g hg : BoundedBorelMap Y E →L[ℝ] BoundedBorelMap X E)‖ ≤ 1 :=
+  LinearMap.mkContinuous_norm_le _ zero_le_one _
+
+@[simp] theorem compL_id :
+    (compL (X := X) (E := E) id measurable_id) =
+      ContinuousLinearMap.id ℝ (BoundedBorelMap X E) := by
+  ext f x
+  rfl
+
+/-- Pullback along a composite of measurable maps is the composition of pullbacks. -/
+theorem compL_comp (g : X → Y) (hg : Measurable g) (h : Y → Z) (hh : Measurable h) :
+    (compL (E := E) (h ∘ g) (hh.comp hg)) = (compL g hg).comp (compL h hh) := by
+  ext f x
+  rfl
+
+end Pullback
+
+section ContinuousEmbeddings
+
+variable [TopologicalSpace X] [OpensMeasurableSpace X]
+
+/-- Isometric continuous `ℝ`-linear embedding of bounded continuous functions `X →ᵇ E` into
+`BoundedBorelMap X E` when open sets of `X` are measurable. -/
+def ofBoundedContinuousFunction : (X →ᵇ E) →L[ℝ] BoundedBorelMap X E :=
+  LinearMap.mkContinuous
+    { toFun := fun f ↦
+        ofFunction f f.continuous.measurable ⟨‖f‖, norm_nonneg f, f.norm_coe_le_norm⟩
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+    1 fun f ↦ by
+      rw [one_mul]
+      exact (norm_le (norm_nonneg f)).2 f.norm_coe_le_norm
+
+@[simp] theorem ofBoundedContinuousFunction_apply (f : X →ᵇ E) (x : X) :
+    ofBoundedContinuousFunction f x = f x := by rfl
+
+/-- Embedding a bounded continuous function into `BoundedBorelMap X E` preserves its supremum
+norm. -/
+theorem norm_ofBoundedContinuousFunction (f : X →ᵇ E) :
+    ‖ofBoundedContinuousFunction f‖ = ‖f‖ := by
+  rw [norm_eq_iSup_norm, BoundedContinuousFunction.norm_eq_iSup_norm]
+  rfl
+
+/-- The inclusion `ofBoundedContinuousFunction` is an isometry. -/
+theorem isometry_ofBoundedContinuousFunction :
+    Isometry (ofBoundedContinuousFunction (X := X) (E := E)) :=
+  AddMonoidHomClass.isometry_of_norm _ norm_ofBoundedContinuousFunction
+
+/-- Isometric continuous `ℝ`-linear embedding of continuous functions vanishing at infinity
+`C₀(X, E)` into `BoundedBorelMap X E` when open sets of `X` are measurable. -/
+def ofZeroAtInftyContinuousMap : C₀(X, E) →L[ℝ] BoundedBorelMap X E :=
+  LinearMap.mkContinuous
+    { toFun := fun f ↦ ofBoundedContinuousFunction f.toBCF
+      map_add' := fun _ _ ↦ by ext x; rfl
+      map_smul' := fun _ _ ↦ by ext x; rfl }
+    1 fun f ↦ by
+      change ‖ofBoundedContinuousFunction f.toBCF‖ ≤ 1 * ‖f‖
+      rw [one_mul, norm_ofBoundedContinuousFunction, ZeroAtInftyContinuousMap.norm_toBCF_eq_norm]
+
+@[simp] theorem ofZeroAtInftyContinuousMap_apply (f : C₀(X, E)) (x : X) :
+    ofZeroAtInftyContinuousMap f x = f x := by rfl
+
+/-- Embedding a continuous function vanishing at infinity into `BoundedBorelMap X E` preserves its
+supremum norm. -/
+theorem norm_ofZeroAtInftyContinuousMap (f : C₀(X, E)) :
+    ‖ofZeroAtInftyContinuousMap f‖ = ‖f‖ := by
+  change ‖ofBoundedContinuousFunction f.toBCF‖ = ‖f‖
+  rw [norm_ofBoundedContinuousFunction, ZeroAtInftyContinuousMap.norm_toBCF_eq_norm]
+
+/-- The inclusion `ofZeroAtInftyContinuousMap` is an isometry. -/
+theorem isometry_ofZeroAtInftyContinuousMap :
+    Isometry (ofZeroAtInftyContinuousMap (X := X) (E := E)) :=
+  AddMonoidHomClass.isometry_of_norm _ norm_ofZeroAtInftyContinuousMap
+
+end ContinuousEmbeddings
+
+section Postcomp
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F]
+  [BorelSpace F] [SecondCountableTopology F]
+
+/-- Postcomposition of a bounded Borel map with a globally `K`-Lipschitz map `φ : E → F`. -/
+def postcompLipschitz {K : ℝ≥0} (φ : E → F) (hφ : LipschitzWith K φ)
+    (f : BoundedBorelMap X E) : BoundedBorelMap X F :=
+  ofFunction (φ ∘ f) (hφ.continuous.measurable.comp f.measurable)
+    ⟨(K : ℝ) * ‖f‖ + ‖φ 0‖, by positivity, fun x ↦ by
+      have hlip : dist (φ (f x)) (φ 0) ≤ K * dist (f x) 0 := hφ.dist_le_mul (f x) 0
+      rw [dist_eq_norm, dist_zero_right] at hlip
+      calc ‖φ (f x)‖ = ‖(φ (f x) - φ 0) + φ 0‖ := by rw [sub_add_cancel]
+        _ ≤ ‖φ (f x) - φ 0‖ + ‖φ 0‖ := norm_add_le _ _
+        _ ≤ (K : ℝ) * ‖f x‖ + ‖φ 0‖ := add_le_add_left hlip _
+        _ ≤ (K : ℝ) * ‖f‖ + ‖φ 0‖ := by
+          gcongr
+          exact norm_coe_le_norm f x⟩
+
+@[simp] theorem postcompLipschitz_apply {K : ℝ≥0} (φ : E → F) (hφ : LipschitzWith K φ)
+    (f : BoundedBorelMap X E) (x : X) :
+    postcompLipschitz φ hφ f x = φ (f x) := by rfl
+
+/-- Postcomposition with a `K`-Lipschitz map is `K`-Lipschitz on bounded Borel maps. -/
+theorem lipschitzWith_postcompLipschitz {K : ℝ≥0} (φ : E → F) (hφ : LipschitzWith K φ) :
+    LipschitzWith K (postcompLipschitz (X := X) φ hφ) := by
+  rw [lipschitzWith_iff_dist_le_mul]
+  intro f g
+  rw [dist_eq_norm, dist_eq_norm]
+  refine (norm_le (by positivity)).2 fun x ↦ ?_
+  calc ‖φ (f x) - φ (g x)‖ = dist (φ (f x)) (φ (g x)) := (dist_eq_norm _ _).symm
+    _ ≤ K * dist (f x) (g x) := hφ.dist_le_mul (f x) (g x)
+    _ = K * ‖(f - g) x‖ := by rw [dist_eq_norm, sub_apply]
+    _ ≤ K * ‖f - g‖ := by
+      gcongr
+      exact norm_coe_le_norm (f - g) x
+
+end Postcomp
+
+end BoundedBorelMap
+
+end MeasureTheory
+

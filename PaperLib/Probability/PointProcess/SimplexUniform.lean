@@ -1,0 +1,552 @@
+module
+
+public import TauCeti.Probability.Renewal.Exponential.Basic
+
+import TauCeti.MeasureTheory.Measure.PiWithDensity
+import TauCeti.Probability.Independence.DisjointBlocks
+
+/-!
+# Conditional Simplex Uniformity of Exponential Interarrival Times
+
+For an exponential renewal process with independent, identically distributed $\mathrm{Exp}(r)$
+interarrival times $(H_n)_{n \ge 0}$ and counting process $N_t = \mathrm{renewalCountNat}(H, t)$,
+conditioning on the event $\{N_t = k\}$ renders the first $k$ completed interarrival times
+$(H_0, \dots, H_{k-1})$ uniformly distributed on the closed $k$-simplex
+$\Delta_k(t) = \{x \in \mathbb{R}^k : x_i \ge 0,\; \sum_{i=0}^{k-1} x_i \le t\}$ of Lebesgue
+volume $t^k / k!$.
+
+## Main declarations
+
+- `ProbabilityTheory.closedSimplex`: the closed $k$-dimensional simplex
+  $\{x \in \mathbb{R}^k : (\forall i,\, 0 \le x_i) \wedge \sum_i x_i \le t\}$, together with its
+  closedness, measurability, compactness, and exact Lebesgue volume
+  `ProbabilityTheory.volume_closedSimplex` / `ProbabilityTheory.volume_real_closedSimplex`.
+- `ProbabilityTheory.simplexUniformMeasure`: the normalized Lebesgue measure on `closedSimplex k t`,
+  together with `ProbabilityTheory.isProbabilityMeasure_simplexUniformMeasure`,
+  `ProbabilityTheory.simplexUniformMeasure_eq_cond_volume`, and
+  `ProbabilityTheory.integral_simplexUniformMeasure`.
+- `TauCeti.Probability.measure_inter_renewalCountNat_eq_simplexUniform`: exact product
+  factorization of the joint event $\{(H_0, \dots, H_{k-1}) \in B \wedge N_t = k\}$ into
+  $P(N_t = k)$ times the simplex uniform measure of $B$.
+- `TauCeti.Probability.cond_interarrival_eq_simplexUniform`: conditional law
+  `HasLaw (fun ω (i : Fin k) ↦ (H i.1 ω : ℝ)) (simplexUniformMeasure k t) (P[| {ω | N_t = k}])`.
+- `TauCeti.Probability.setIntegral_renewalCountNat_eq_simplexUniform`,
+  `TauCeti.Probability.setIntegral_renewalCountNat_eq_volume`,
+  `TauCeti.Probability.integral_cond_renewalCountNat_eq_simplexUniform`: conditional expectation
+  and set-integral identities over $\{N_t = k\}$.
+- `ProbabilityTheory.volume_closedSimplex_two`,
+  `TauCeti.Probability.measure_renewalCountNat_zero_eq_zero`: concrete planar simplex volume and
+  $t = 0$ conditioning sharpness witnesses.
+-/
+
+public section
+
+noncomputable section
+
+open Filter Function MeasureTheory ProbabilityTheory Real Set TauCeti TauCeti.Probability
+open scoped ENNReal NNReal ProbabilityTheory
+
+namespace ProbabilityTheory
+
+/-! ### Closed $k$-Simplex and Exact Lebesgue Volume -/
+
+/-- The closed $k$-dimensional simplex of nonnegative real tuples with coordinate sum at most $t$:
+$\Delta_k(t) = \{x \in \mathbb{R}^k : (\forall i,\, 0 \le x_i) \wedge \sum_i x_i \le t\}$. -/
+def closedSimplex (k : ℕ) (t : ℝ) : Set (Fin k → ℝ) :=
+  {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ t}
+
+/-- Defining equation for `ProbabilityTheory.closedSimplex`. -/
+theorem closedSimplex_def (k : ℕ) (t : ℝ) :
+    closedSimplex k t = {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ t} := by rfl
+
+@[simp, grind =]
+theorem mem_closedSimplex_iff {k : ℕ} {t : ℝ} {x : Fin k → ℝ} :
+    x ∈ closedSimplex k t ↔ (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ t := by rfl
+
+@[simp]
+theorem closedSimplex_zero_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
+    closedSimplex 0 t = Set.univ := by
+  ext x
+  simp [ht]
+
+theorem closedSimplex_eq_empty_of_neg {k : ℕ} {t : ℝ} (ht : t < 0) :
+    closedSimplex k t = ∅ := by
+  ext x
+  simp only [mem_closedSimplex_iff, mem_empty_iff_false, iff_false, not_and, not_le]
+  intro hx
+  exact ht.trans_le (Finset.sum_nonneg fun i _ ↦ hx i)
+
+theorem closedSimplex_mono {k : ℕ} {s t : ℝ} (hst : s ≤ t) :
+    closedSimplex k s ⊆ closedSimplex k t :=
+  fun _ hx ↦ ⟨hx.1, hx.2.trans hst⟩
+
+theorem zero_mem_closedSimplex {k : ℕ} {t : ℝ} (ht : 0 ≤ t) :
+    (0 : Fin k → ℝ) ∈ closedSimplex k t := by
+  simp [ht]
+
+/-- The closed $k$-simplex $\Delta_k(t)$ is nonempty whenever $t \ge 0$. -/
+theorem closedSimplex_nonempty {k : ℕ} {t : ℝ} (ht : 0 ≤ t) :
+    (closedSimplex k t).Nonempty :=
+  ⟨0, zero_mem_closedSimplex ht⟩
+
+/-- Non-membership witness on the nontrivial carrier $\mathbb{R}^2$: every simplex $\Delta_2(t)$
+omits some point of $\mathbb{R}^2$. -/
+theorem exists_notMem_closedSimplex_two (t : ℝ) :
+    ∃ x : Fin 2 → ℝ, x ∉ closedSimplex 2 t := by
+  refine ⟨fun _ ↦ -1, fun h ↦ ?_⟩
+  have := h.1 0
+  norm_num at this
+
+/-- The closed $k$-simplex $\Delta_k(t)$ is closed in $\mathbb{R}^k$. -/
+theorem isClosed_closedSimplex (k : ℕ) (t : ℝ) : IsClosed (closedSimplex k t) := by
+  have h1 : IsClosed {x : Fin k → ℝ | ∀ i, 0 ≤ x i} := by
+    simpa [Set.ofPred_forall] using
+      isClosed_iInter fun i : Fin k ↦ isClosed_le continuous_const (continuous_apply i)
+  have h2 : IsClosed {x : Fin k → ℝ | ∑ i, x i ≤ t} :=
+    isClosed_le (by fun_prop) continuous_const
+  exact h1.inter h2
+
+/-- The closed $k$-simplex $\Delta_k(t)$ is Borel measurable in $\mathbb{R}^k$. -/
+theorem measurableSet_closedSimplex (k : ℕ) (t : ℝ) : MeasurableSet (closedSimplex k t) :=
+  (isClosed_closedSimplex k t).measurableSet
+
+/-- The closed $k$-simplex $\Delta_k(t)$ is compact in $\mathbb{R}^k$. -/
+theorem isCompact_closedSimplex (k : ℕ) (t : ℝ) : IsCompact (closedSimplex k t) := by
+  have hsub : closedSimplex k t ⊆ Set.pi Set.univ fun _ : Fin k ↦ Set.Icc 0 t := by
+    intro x hx i _
+    exact ⟨hx.1 i, (Finset.single_le_sum (fun j _ ↦ hx.1 j) (Finset.mem_univ i)).trans hx.2⟩
+  exact (isCompact_univ_pi fun _ ↦ isCompact_Icc).of_isClosed_subset
+    (isClosed_closedSimplex k t) hsub
+
+/-- Exact Lebesgue volume of the closed $k$-simplex: for every $k \in \mathbb{N}$ and $t \ge 0$,
+$\lambda_k(\Delta_k(t)) = t^k / k!$. -/
+theorem volume_closedSimplex {k : ℕ} {t : ℝ} (ht : 0 ≤ t) :
+    volume (closedSimplex k t) = ENNReal.ofReal (t ^ k / (k.factorial : ℝ)) := by
+  induction k generalizing t with
+  | zero =>
+    rw [closedSimplex_zero_of_nonneg ht, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
+      ENNReal.ofReal_one]
+    change (Measure.pi fun _ : Fin 0 ↦ (volume : Measure ℝ)) Set.univ = 1
+    simp
+  | succ k ih =>
+    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) 0
+    have hmp : MeasurePreserving e.symm (volume.prod volume) volume :=
+      (volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) 0).symm
+    have hpre : MeasurableSet (e.symm ⁻¹' closedSimplex (k + 1) t) :=
+      e.symm.measurable (measurableSet_closedSimplex (k + 1) t)
+    rw [← hmp.measure_preimage (measurableSet_closedSimplex (k + 1) t).nullMeasurableSet,
+      Measure.prod_apply hpre]
+    have hfiber (u : ℝ) :
+        volume (Prod.mk u ⁻¹' (e.symm ⁻¹' closedSimplex (k + 1) t)) =
+          (Icc 0 t).indicator
+            (fun u ↦ ENNReal.ofReal ((t - u) ^ k / (k.factorial : ℝ))) u := by
+      have hsec : Prod.mk u ⁻¹' (e.symm ⁻¹' closedSimplex (k + 1) t) =
+          if 0 ≤ u then closedSimplex k (t - u) else ∅ := by
+        ext y
+        simp only [mem_preimage, mem_closedSimplex_iff, e,
+          MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv_apply,
+          Fin.insertNth_zero, Fin.forall_fin_succ, Fin.cons_zero, Fin.cons_succ,
+          Fin.sum_univ_succ, cast_eq]
+        split_ifs with hu
+        · constructor
+          · rintro ⟨⟨_, hy⟩, hsum⟩
+            exact ⟨hy, by linarith⟩
+          · rintro ⟨hy, hsum⟩
+            exact ⟨⟨hu, hy⟩, by linarith⟩
+        · simp [hu]
+      rw [hsec]
+      by_cases hu : u ∈ Icc 0 t
+      · rw [indicator_of_mem hu, ite_eq_left hu.1, ih (sub_nonneg.2 hu.2)]
+      · rw [indicator_of_notMem hu]
+        split_ifs with hu0
+        · have htu : t - u < 0 := by
+            have : t < u := lt_of_not_ge fun hle ↦ hu ⟨hu0, hle⟩
+            linarith
+          rw [closedSimplex_eq_empty_of_neg htu, measure_empty]
+        · rw [measure_empty]
+    simp_rw [hfiber]
+    rw [lintegral_indicator measurableSet_Icc]
+    have hcont : Continuous fun u : ℝ ↦ (t - u) ^ k / (k.factorial : ℝ) := by fun_prop
+    have hint : IntegrableOn (fun u : ℝ ↦ (t - u) ^ k / (k.factorial : ℝ)) (Icc 0 t) volume :=
+      hcont.continuousOn.integrableOn_Icc
+    have hnonneg : ∀ᵐ u ∂volume.restrict (Icc 0 t), 0 ≤ (t - u) ^ k / (k.factorial : ℝ) := by
+      filter_upwards [ae_restrict_mem measurableSet_Icc] with u hu
+      exact div_nonneg (pow_nonneg (sub_nonneg.2 hu.2) k) (Nat.cast_nonneg _)
+    rw [← ofReal_integral_eq_lintegral_ofReal hint hnonneg]
+    congr 1
+    rw [← Measure.restrict_congr_set Ioc_ae_eq_Icc, ← intervalIntegral.integral_of_le ht,
+      intervalIntegral.integral_div, intervalIntegral.integral_comp_sub_left (fun x ↦ x ^ k) t,
+      sub_self, sub_zero, integral_pow, zero_pow (Nat.succ_ne_zero k), sub_zero, div_div,
+      mul_comm ((k : ℝ) + 1), Nat.factorial_succ]
+    push_cast
+    ring
+
+/-- Real-valued Lebesgue volume of the closed $k$-simplex $\Delta_k(t)$ for $t \ge 0$. -/
+theorem volume_real_closedSimplex {k : ℕ} {t : ℝ} (ht : 0 ≤ t) :
+    volume.real (closedSimplex k t) = t ^ k / (k.factorial : ℝ) := by
+  rw [measureReal_def, volume_closedSimplex ht,
+    ENNReal.toReal_ofReal (div_nonneg (pow_nonneg ht k) (Nat.cast_nonneg _))]
+
+/-- Concrete planar witness: the 2-dimensional simplex $\Delta_2(t)$ has area $t^2 / 2$. -/
+theorem volume_closedSimplex_two {t : ℝ} (ht : 0 ≤ t) :
+    volume (closedSimplex 2 t) = ENNReal.ofReal (t ^ 2 / 2) := by
+  simpa [Nat.factorial_two] using volume_closedSimplex (k := 2) ht
+
+/-- Real-valued planar witness: the 2-dimensional simplex $\Delta_2(t)$ has real area $t^2 / 2$. -/
+theorem volume_real_closedSimplex_two {t : ℝ} (ht : 0 ≤ t) :
+    volume.real (closedSimplex 2 t) = t ^ 2 / 2 := by
+  simpa [Nat.factorial_two] using volume_real_closedSimplex (k := 2) ht
+
+/-! ### Uniform Probability Measure on the Closed $k$-Simplex -/
+
+/-- The uniform measure on the closed $k$-simplex $\Delta_k(t)$, defined as Lebesgue measure
+restricted to `closedSimplex k t` and scaled by $k! / t^k$. For $t > 0$ (and also for $k = 0$,
+$t = 0$) this is a probability measure on $\mathbb{R}^k$. -/
+def simplexUniformMeasure (k : ℕ) (t : ℝ) : Measure (Fin k → ℝ) :=
+  ENNReal.ofReal ((k.factorial : ℝ) / t ^ k) • volume.restrict (closedSimplex k t)
+
+/-- Defining equation for `ProbabilityTheory.simplexUniformMeasure`. -/
+theorem simplexUniformMeasure_def (k : ℕ) (t : ℝ) :
+    simplexUniformMeasure k t =
+      ENNReal.ofReal ((k.factorial : ℝ) / t ^ k) • volume.restrict (closedSimplex k t) := by rfl
+
+@[simp, grind =]
+theorem simplexUniformMeasure_apply (k : ℕ) (t : ℝ) (s : Set (Fin k → ℝ)) :
+    simplexUniformMeasure k t s =
+      ENNReal.ofReal ((k.factorial : ℝ) / t ^ k) * volume (s ∩ closedSimplex k t) := by
+  rw [simplexUniformMeasure_def, smul_apply, smul_eq_mul,
+    Measure.restrict_apply' (measurableSet_closedSimplex k t)]
+
+theorem simplexUniformMeasure_real_apply {k : ℕ} {t : ℝ} (ht : 0 ≤ t) (s : Set (Fin k → ℝ)) :
+    (simplexUniformMeasure k t).real s =
+      ((k.factorial : ℝ) / t ^ k) * volume.real (s ∩ closedSimplex k t) := by
+  rw [measureReal_def, simplexUniformMeasure_apply, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (div_nonneg (Nat.cast_nonneg _) (pow_nonneg ht k)), measureReal_def]
+
+/-- For $t > 0$, `simplexUniformMeasure k t` agrees with Lebesgue measure conditioned on
+`closedSimplex k t`. -/
+theorem simplexUniformMeasure_eq_cond_volume {k : ℕ} {t : ℝ} (ht : 0 < t) :
+    simplexUniformMeasure k t = volume[|closedSimplex k t] := by
+  rw [simplexUniformMeasure_def, ProbabilityTheory.cond, volume_closedSimplex ht.le]
+  have hpos : 0 < t ^ k / (k.factorial : ℝ) :=
+    div_pos (pow_pos ht k) (Nat.cast_pos.2 (Nat.factorial_pos k))
+  rw [← ENNReal.ofReal_inv_of_pos hpos, inv_div]
+
+/-- For every $k \in \mathbb{N}$ and $t \in \mathbb{R}$, `simplexUniformMeasure k t` is a finite
+measure on $\mathbb{R}^k$. -/
+instance instIsFiniteMeasureSimplexUniformMeasure (k : ℕ) (t : ℝ) :
+    IsFiniteMeasure (simplexUniformMeasure k t) := by
+  constructor
+  rw [simplexUniformMeasure_apply, Set.univ_inter]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (isCompact_closedSimplex k t).measure_lt_top
+
+/-- For every $k \in \mathbb{N}$ and $t > 0$, `simplexUniformMeasure k t` is a probability
+measure on $\mathbb{R}^k$. -/
+theorem isProbabilityMeasure_simplexUniformMeasure {k : ℕ} {t : ℝ} (ht : 0 < t) :
+    IsProbabilityMeasure (simplexUniformMeasure k t) := by
+  constructor
+  rw [simplexUniformMeasure_apply, Set.univ_inter, volume_closedSimplex ht.le,
+    ← ENNReal.ofReal_mul (div_nonneg (Nat.cast_nonneg _) (pow_nonneg ht.le k))]
+  have hk : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero k)
+  have ht' : t ^ k ≠ 0 := pow_ne_zero k ht.ne'
+  have hmul : (k.factorial : ℝ) / t ^ k * (t ^ k / (k.factorial : ℝ)) = 1 := by field_simp
+  rw [hmul, ENNReal.ofReal_one]
+
+/-- The uniform measure on $\Delta_k(t)$ is supported on `closedSimplex k t`. -/
+theorem ae_mem_closedSimplex_simplexUniformMeasure (k : ℕ) (t : ℝ) :
+    ∀ᵐ x ∂(simplexUniformMeasure k t), x ∈ closedSimplex k t := by
+  rw [simplexUniformMeasure_def]
+  exact Measure.ae_smul_measure (ae_restrict_mem (measurableSet_closedSimplex k t)) _
+
+/-- Lebesgue integral against `simplexUniformMeasure k t`. -/
+theorem lintegral_simplexUniformMeasure (k : ℕ) (t : ℝ) (f : (Fin k → ℝ) → ℝ≥0∞) :
+    ∫⁻ x, f x ∂(simplexUniformMeasure k t) =
+      ENNReal.ofReal ((k.factorial : ℝ) / t ^ k) * ∫⁻ x in closedSimplex k t, f x := by
+  rw [simplexUniformMeasure_def, lintegral_smul_measure, smul_eq_mul]
+
+/-- Bochner integral against `simplexUniformMeasure k t` for $t \ge 0$. -/
+theorem integral_simplexUniformMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {k : ℕ} {t : ℝ} (ht : 0 ≤ t) (g : (Fin k → ℝ) → E) :
+    ∫ x, g x ∂(simplexUniformMeasure k t) =
+      ((k.factorial : ℝ) / t ^ k) • ∫ x in closedSimplex k t, g x := by
+  rw [simplexUniformMeasure_def, integral_smul_measure,
+    ENNReal.toReal_ofReal (div_nonneg (Nat.cast_nonneg _) (pow_nonneg ht k))]
+
+/-- Integrability with respect to `simplexUniformMeasure k t` ($t > 0$) coincides with
+integrability on `closedSimplex k t` with respect to Lebesgue measure. -/
+theorem integrable_simplexUniformMeasure_iff {E : Type*} [NormedAddCommGroup E]
+    {k : ℕ} {t : ℝ} (ht : 0 < t) {g : (Fin k → ℝ) → E} :
+    Integrable g (simplexUniformMeasure k t) ↔ IntegrableOn g (closedSimplex k t) volume := by
+  have hpos : 0 < (k.factorial : ℝ) / t ^ k :=
+    div_pos (Nat.cast_pos.2 (Nat.factorial_pos k)) (pow_pos ht k)
+  rw [simplexUniformMeasure_def, integrable_smul_measure (ENNReal.ofReal_ne_zero_iff.2 hpos)
+    ENNReal.ofReal_ne_top]
+  rfl
+
+end ProbabilityTheory
+
+namespace TauCeti.Probability
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {H : ℕ → Ω → ℝ≥0} {r : ℝ≥0}
+
+/-! ### Conditional Simplex Uniformity of Exponential Interarrival Times -/
+
+/-- For independent exponential interarrival times, the natural count event $\{N_t = k\}$
+agrees $P$-almost surely with the arrival-bracket event $\{S_k \le t < S_{k+1}\}$. -/
+theorem ae_eq_renewalCountNat_eq_arrival (hindep : iIndepFun H P)
+    (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P) (t : ℝ≥0) (k : ℕ) :
+    {ω | renewalCountNat H t ω = k} =ᵐ[P]
+      {ω | arrival H k ω ≤ t ∧ t < arrival H (k + 1) ω} := by
+  filter_upwards [ae_tendsto_arrival_atTop_of_expMeasure hindep hlaw] with ω hω
+  exact renewalCountNat_eq_iff hω
+
+/-- Joint measure identity for the first $k$ completed exponential interarrival times on the
+count slice $\{N_t = k\}$: for every measurable $B \subseteq \mathbb{R}^k$ and every $t \ge 0$,
+$P\bigl((H_0, \dots, H_{k-1}) \in B \wedge N_t = k\bigr)
+= r^k e^{-rt}\,\lambda_k(B \cap \Delta_k(t))$. -/
+theorem measure_inter_renewalCountNat_eq_mul_volume (hH : ∀ n, Measurable (H n))
+    (hindep : iIndepFun H P) (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    (t : ℝ≥0) (k : ℕ) {B : Set (Fin k → ℝ)} (hB : MeasurableSet B) :
+    P {ω | (fun i : Fin k ↦ (H i.1 ω : ℝ)) ∈ B ∧ renewalCountNat H t ω = k} =
+      ENNReal.ofReal ((r : ℝ) ^ k * Real.exp (-((r : ℝ) * (t : ℝ)))) *
+        volume (B ∩ closedSimplex k t) := by
+  have := hindep.isProbabilityMeasure
+  have hr : 0 < (r : ℝ) := by exact_mod_cast pos_of_hasLaw_expMeasure (hlaw 0)
+  have := isProbabilityMeasure_expMeasure hr
+  let X : Ω → Fin k → ℝ := fun ω i ↦ (H i.1 ω : ℝ)
+  let Y : Ω → ℝ := fun ω ↦ (H k ω : ℝ)
+  have hX : Measurable X :=
+    Measurable.of_eval fun i ↦ (hH i.1).coe_nnreal_real
+  have hY : Measurable Y := (hH k).coe_nnreal_real
+  have hXlaw : HasLaw X (Measure.pi fun _ : Fin k ↦ expMeasure r) P := by
+    have hindepK : iIndepFun (fun i : Fin k ↦ fun ω ↦ (H i.1 ω : ℝ)) P :=
+      (hindep.precomp Fin.val_injective).comp (fun _ x ↦ (x : ℝ))
+        fun _ ↦ measurable_coe_nnreal_real
+    exact hindepK.hasLaw_pi fun i ↦ hlaw i.1
+  have hXYindep : IndepFun X Y P := by
+    have hpre := hindep.indepFun_prefix hH k
+    have hlift : Measurable (fun (z : Fin k → ℝ≥0) (i : Fin k) ↦ (z i : ℝ)) :=
+      Measurable.of_eval fun i ↦ measurable_coe_nnreal_real.comp (measurable_pi_apply i)
+    exact hpre.comp hlift measurable_coe_nnreal_real
+  have hXYlaw : HasLaw (fun ω ↦ (X ω, Y ω))
+      ((Measure.pi fun _ : Fin k ↦ expMeasure r).prod (expMeasure r)) P :=
+    hXYindep.hasLaw_prod hXlaw (hlaw k)
+  let S : Set ((Fin k → ℝ) × ℝ) :=
+    {p | p.1 ∈ B ∧ p.1 ∈ closedSimplex k t ∧ (t : ℝ) < (∑ i, p.1 i) + p.2}
+  have hS : MeasurableSet S :=
+    (hB.preimage measurable_fst).inter
+      (((measurableSet_closedSimplex k t).preimage measurable_fst).inter
+        (measurableSet_lt measurable_const
+          ((Finset.measurable_sum _ fun i _ ↦
+            (measurable_pi_apply i).comp measurable_fst).add measurable_snd)))
+  have hsum (ω : Ω) : (arrival H k ω : ℝ) = ∑ i : Fin k, X ω i := by
+    rw [arrival_def, NNReal.coe_sum, ← Fin.sum_univ_eq_sum_range]
+  have hevent : {ω | X ω ∈ B ∧ renewalCountNat H t ω = k} =ᵐ[P]
+      (fun ω ↦ (X ω, Y ω)) ⁻¹' S := by
+    filter_upwards [ae_tendsto_arrival_atTop_of_expMeasure hindep hlaw] with ω hω
+    simp only [mem_ofPred_eq, mem_preimage, S, mem_closedSimplex_iff,
+      renewalCountNat_eq_iff hω, arrival_succ, NNReal.coe_le_coe.symm, NNReal.coe_lt_coe.symm,
+      NNReal.coe_add, hsum]
+    have hnonneg : ∀ i : Fin k, 0 ≤ X ω i := fun i ↦ (H i.1 ω).coe_nonneg
+    exact ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h1, ⟨hnonneg, h2⟩, h3⟩, fun ⟨h1, ⟨_, h2⟩, h3⟩ ↦ ⟨h1, h2, h3⟩⟩
+  rw [measure_congr hevent, ← Measure.map_apply (hX.prodMk hY) hS, hXYlaw.map_eq,
+    Measure.prod_apply hS]
+  have hfiber (x : Fin k → ℝ) :
+      expMeasure r (Prod.mk x ⁻¹' S) =
+        (B ∩ closedSimplex k t).indicator
+          (fun x ↦ ENNReal.ofReal (Real.exp (-((r : ℝ) * ((t : ℝ) - ∑ i, x i))))) x := by
+    by_cases hx : x ∈ B ∩ closedSimplex k t
+    · rw [indicator_of_mem hx]
+      have hpre : Prod.mk x ⁻¹' S = Ioi ((t : ℝ) - ∑ i, x i) := by
+        ext u
+        simp only [mem_preimage, S, mem_ofPred_eq, hx.1, hx.2, true_and, mem_Ioi]
+        constructor <;> intro h <;> linarith
+      rw [hpre, measure_Ioi_expMeasure hr, ite_eq_left (sub_nonneg.2 hx.2.2)]
+    · rw [indicator_of_notMem hx]
+      have hpre : Prod.mk x ⁻¹' S = ∅ := by
+        ext u
+        simp only [mem_preimage, S, mem_ofPred_eq, mem_empty_iff_false, iff_false]
+        exact fun h ↦ hx ⟨h.1, h.2.1⟩
+      rw [hpre, measure_empty]
+  simp_rw [hfiber]
+  have hBsim : MeasurableSet (B ∩ closedSimplex k t) := hB.inter (measurableSet_closedSimplex k t)
+  rw [lintegral_indicator hBsim]
+  have hmPDF : Measurable (exponentialPDF (r : ℝ)) :=
+    (measurable_exponentialPDFReal (r : ℝ)).ennreal_ofReal
+  have hpi : (Measure.pi fun _ : Fin k ↦ expMeasure r) =
+      (volume : Measure (Fin k → ℝ)).withDensity fun x ↦ ∏ i : Fin k, exponentialPDF r (x i) := by
+    have hdens : (fun _ : Fin k ↦ expMeasure r) =
+        fun _ : Fin k ↦ (volume : Measure ℝ).withDensity (exponentialPDF (r : ℝ)) :=
+      funext fun _ ↦ expMeasure_eq_withDensity (r : ℝ)
+    let _ : SigmaFinite ((volume : Measure ℝ).withDensity (exponentialPDF (r : ℝ))) := by
+      rw [← expMeasure_eq_withDensity]
+      infer_instance
+    rw [hdens, TauCeti.pi_withDensity (fun _ : Fin k ↦ (volume : Measure ℝ)) fun _ ↦ hmPDF]
+    rfl
+  have hmProd : Measurable fun x : Fin k → ℝ ↦ ∏ i : Fin k, exponentialPDF (r : ℝ) (x i) :=
+    Finset.measurable_prod _ fun i _ ↦ hmPDF.comp (measurable_pi_apply i)
+  rw [hpi, setLIntegral_withDensity_eq_setLIntegral_mul _ hmProd (by fun_prop) hBsim]
+  have hconst : ∀ x ∈ B ∩ closedSimplex k t,
+      (∏ i : Fin k, exponentialPDF r (x i)) *
+          ENNReal.ofReal (Real.exp (-((r : ℝ) * ((t : ℝ) - ∑ i, x i)))) =
+        ENNReal.ofReal ((r : ℝ) ^ k * Real.exp (-((r : ℝ) * (t : ℝ)))) := by
+    intro x hx
+    have hprod : (∏ i : Fin k, exponentialPDF r (x i)) =
+        ENNReal.ofReal ((r : ℝ) ^ k * Real.exp (-((r : ℝ) * ∑ i, x i))) := by
+      have hterm : ∀ i ∈ (Finset.univ : Finset (Fin k)),
+          exponentialPDF r (x i) = ENNReal.ofReal ((r : ℝ) * Real.exp (-((r : ℝ) * x i))) :=
+        fun i _ ↦ exponentialPDF_of_nonneg (hx.2.1 i)
+      rw [Finset.prod_congr rfl hterm,
+        ← ENNReal.ofReal_prod_of_nonneg (fun i _ ↦ mul_nonneg hr.le (Real.exp_nonneg _)),
+        Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+        ← Real.exp_sum, Finset.sum_neg_distrib, ← Finset.mul_sum]
+    rw [hprod, ← ENNReal.ofReal_mul (mul_nonneg (pow_nonneg hr.le k) (Real.exp_nonneg _)),
+      mul_assoc, ← Real.exp_add]
+    have hexp : -((r : ℝ) * ∑ i, x i) + -((r : ℝ) * ((t : ℝ) - ∑ i, x i)) =
+        -((r : ℝ) * (t : ℝ)) := by ring
+    rw [hexp]
+  simp_rw [Pi.mul_apply]
+  rw [setLIntegral_congr_fun hBsim hconst, setLIntegral_const]
+
+/-- Exact `ℝ≥0∞`-valued Poisson probability mass of $\{N_t = k\}$ for exponential increments. -/
+theorem measure_renewalCountNat_eq_of_expMeasure (_hH : ∀ n, Measurable (H n))
+    (hindep : iIndepFun H P) (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    (t : ℝ≥0) (k : ℕ) :
+    P {ω | renewalCountNat H t ω = k} =
+      ENNReal.ofReal (Real.exp (-((r : ℝ) * (t : ℝ))) * ((r : ℝ) * (t : ℝ)) ^ k /
+        (k.factorial : ℝ)) := by
+  have := hindep.isProbabilityMeasure
+  rw [← ofReal_measureReal, measureReal_renewalCountNat_eq_of_expMeasure hindep hlaw t k]
+
+/-- For $t > 0$, every count slice $\{N_t = k\}$ has strictly positive probability. -/
+theorem measure_renewalCountNat_eq_pos (hH : ∀ n, Measurable (H n))
+    (hindep : iIndepFun H P) (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {t : ℝ≥0} (ht : 0 < t) (k : ℕ) :
+    0 < P {ω | renewalCountNat H t ω = k} := by
+  have := hindep.isProbabilityMeasure
+  have hr : 0 < (r : ℝ) := by exact_mod_cast pos_of_hasLaw_expMeasure (hlaw 0)
+  have ht' : 0 < (t : ℝ) := by exact_mod_cast ht
+  rw [measure_renewalCountNat_eq_of_expMeasure hH hindep hlaw t k, ENNReal.ofReal_pos]
+  positivity
+
+/-- Exact product factorization of the joint event $\{(H_0, \dots, H_{k-1}) \in B \wedge N_t = k\}$
+into $P(N_t = k)$ times the uniform simplex measure of $B$. -/
+theorem measure_inter_renewalCountNat_eq_simplexUniform (hH : ∀ n, Measurable (H n))
+    (hindep : iIndepFun H P) (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {t : ℝ≥0} (ht : 0 < t) (k : ℕ) {B : Set (Fin k → ℝ)} (hB : MeasurableSet B) :
+    P {ω | (fun i : Fin k ↦ (H i.1 ω : ℝ)) ∈ B ∧ renewalCountNat H t ω = k} =
+      P {ω | renewalCountNat H t ω = k} * simplexUniformMeasure k t B := by
+  have := hindep.isProbabilityMeasure
+  have ht' : 0 < (t : ℝ) := by exact_mod_cast ht
+  have huniv : P {ω | renewalCountNat H t ω = k} =
+      ENNReal.ofReal ((r : ℝ) ^ k * Real.exp (-((r : ℝ) * (t : ℝ)))) *
+        volume (closedSimplex k t) := by
+    simpa [Set.univ_inter] using
+      measure_inter_renewalCountNat_eq_mul_volume hH hindep hlaw t k MeasurableSet.univ
+  rw [measure_inter_renewalCountNat_eq_mul_volume hH hindep hlaw t k hB, huniv,
+    simplexUniformMeasure_apply, volume_closedSimplex ht'.le, mul_assoc]
+  congr 1
+  rw [← mul_assoc, ← ENNReal.ofReal_mul (div_nonneg (pow_nonneg ht'.le k) (Nat.cast_nonneg _))]
+  have hk : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero k)
+  have htk : (t : ℝ) ^ k ≠ 0 := pow_ne_zero k ht'.ne'
+  have hmul : (t : ℝ) ^ k / (k.factorial : ℝ) * ((k.factorial : ℝ) / (t : ℝ) ^ k) = 1 := by
+    field_simp
+  rw [hmul, ENNReal.ofReal_one, one_mul]
+
+/-- Measure-level pushforward identity: restricting $P$ to $\{N_t = k\}$ and pushing forward along
+the first $k$ interarrival times yields $P(N_t = k) \cdot \mathrm{Unif}(\Delta_k(t))$. -/
+theorem map_interarrival_restrict_renewalCountNat_eq_smul_simplexUniform
+    (hH : ∀ n, Measurable (H n)) (hindep : iIndepFun H P)
+    (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {t : ℝ≥0} (ht : 0 < t) (k : ℕ) :
+    (P.restrict {ω | renewalCountNat H t ω = k}).map (fun ω (i : Fin k) ↦ (H i.1 ω : ℝ)) =
+      P {ω | renewalCountNat H t ω = k} • simplexUniformMeasure k t := by
+  have hX : Measurable (fun ω (i : Fin k) ↦ (H i.1 ω : ℝ)) :=
+    Measurable.of_eval fun i ↦ (hH i.1).coe_nnreal_real
+  ext B hB
+  rw [Measure.map_apply hX hB, Measure.restrict_apply (hX hB), smul_apply, smul_eq_mul]
+  exact measure_inter_renewalCountNat_eq_simplexUniform hH hindep hlaw ht k hB
+
+/-- **Conditional simplex uniformity of exponential interarrival times.** Given $N_t = k$ with
+$t > 0$, the first $k$ interarrival times $(H_0, \dots, H_{k-1})$ have the uniform probability law
+`simplexUniformMeasure k t` on $\Delta_k(t)$. -/
+theorem cond_interarrival_eq_simplexUniform (hH : ∀ n, Measurable (H n))
+    (hindep : iIndepFun H P) (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {t : ℝ≥0} (ht : 0 < t) (k : ℕ) :
+    HasLaw (fun ω (i : Fin k) ↦ (H i.1 ω : ℝ)) (simplexUniformMeasure k t)
+      (P[| {ω | renewalCountNat H t ω = k}]) := by
+  have := hindep.isProbabilityMeasure
+  have hX : Measurable (fun ω (i : Fin k) ↦ (H i.1 ω : ℝ)) :=
+    Measurable.of_eval fun i ↦ (hH i.1).coe_nnreal_real
+  have hpos : P {ω | renewalCountNat H t ω = k} ≠ 0 :=
+    (measure_renewalCountNat_eq_pos hH hindep hlaw ht k).ne'
+  refine ⟨hX.aemeasurable, ?_⟩
+  rw [ProbabilityTheory.cond, Measure.map_smul _ hX.aemeasurable,
+    map_interarrival_restrict_renewalCountNat_eq_smul_simplexUniform hH hindep hlaw ht k,
+    smul_smul, ENNReal.inv_mul_cancel hpos (measure_ne_top P _), one_smul]
+
+/-- Conditional expectation of any measurable observable of the first $k$ interarrival times
+given $\{N_t = k\}$ ($t > 0$) equals its expectation under `simplexUniformMeasure k t`. -/
+theorem integral_cond_renewalCountNat_eq_simplexUniform {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (hH : ∀ n, Measurable (H n)) (hindep : iIndepFun H P)
+    (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {t : ℝ≥0} (ht : 0 < t) (k : ℕ) {g : (Fin k → ℝ) → E}
+    (hg : AEStronglyMeasurable g (simplexUniformMeasure k t)) :
+    ∫ ω, g (fun i : Fin k ↦ (H i.1 ω : ℝ)) ∂(P[| {ω | renewalCountNat H t ω = k}]) =
+      ∫ x, g x ∂(simplexUniformMeasure k t) :=
+  (cond_interarrival_eq_simplexUniform hH hindep hlaw ht k).integral_comp hg
+
+/-- Set-integral identity on the count slice $\{N_t = k\}$ ($t > 0$) in terms of
+`simplexUniformMeasure k t`. -/
+theorem setIntegral_renewalCountNat_eq_simplexUniform {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (hH : ∀ n, Measurable (H n)) (hindep : iIndepFun H P)
+    (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {t : ℝ≥0} (ht : 0 < t) (k : ℕ) {g : (Fin k → ℝ) → E}
+    (hg : AEStronglyMeasurable g (simplexUniformMeasure k t)) :
+    ∫ ω in {ω | renewalCountNat H t ω = k}, g (fun i : Fin k ↦ (H i.1 ω : ℝ)) ∂P =
+      P.real {ω | renewalCountNat H t ω = k} • ∫ x, g x ∂(simplexUniformMeasure k t) := by
+  have hX : Measurable (fun ω (i : Fin k) ↦ (H i.1 ω : ℝ)) :=
+    Measurable.of_eval fun i ↦ (hH i.1).coe_nnreal_real
+  have hmap := map_interarrival_restrict_renewalCountNat_eq_smul_simplexUniform hH hindep hlaw ht k
+  have hg' : AEStronglyMeasurable g
+      ((P.restrict {ω | renewalCountNat H t ω = k}).map fun ω (i : Fin k) ↦ (H i.1 ω : ℝ)) := by
+    rw [hmap]
+    exact hg.smul_measure _
+  rw [← integral_map hX.aemeasurable hg', hmap, integral_smul_measure, measureReal_def]
+
+/-- Set-integral identity on the count slice $\{N_t = k\}$ ($t > 0$) expressed directly as a
+Lebesgue integral over `closedSimplex k t`. -/
+theorem setIntegral_renewalCountNat_eq_volume {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (hH : ∀ n, Measurable (H n)) (hindep : iIndepFun H P)
+    (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {t : ℝ≥0} (ht : 0 < t) (k : ℕ) {g : (Fin k → ℝ) → E}
+    (hg : AEStronglyMeasurable g (volume.restrict (closedSimplex k t))) :
+    ∫ ω in {ω | renewalCountNat H t ω = k}, g (fun i : Fin k ↦ (H i.1 ω : ℝ)) ∂P =
+      (P.real {ω | renewalCountNat H t ω = k} * ((k.factorial : ℝ) / (t : ℝ) ^ k)) •
+        ∫ x in closedSimplex k t, g x := by
+  have hg' : AEStronglyMeasurable g (simplexUniformMeasure k t) := by
+    rw [simplexUniformMeasure_def]
+    exact hg.smul_measure _
+  rw [setIntegral_renewalCountNat_eq_simplexUniform hH hindep hlaw ht k hg',
+    integral_simplexUniformMeasure (NNReal.coe_nonneg t), smul_smul]
+
+/-- Sharpness witness at $t = 0$: for every $k \ge 1$, the event $\{N_0 = k\}$ has probability
+zero, so conditioning on $\{N_0 = k\}$ degenerates and requires $t > 0$. -/
+theorem measure_renewalCountNat_zero_eq_zero (hH : ∀ n, Measurable (H n))
+    (hindep : iIndepFun H P) (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {k : ℕ} (hk : 1 ≤ k) :
+    P {ω | renewalCountNat H 0 ω = k} = 0 := by
+  rw [measure_renewalCountNat_eq_of_expMeasure hH hindep hlaw 0 k]
+  simp [zero_pow (Nat.pos_of_ne_zero (Nat.one_le_iff_ne_zero.1 hk)).ne']
+
+/-- Sharpness corollary at $t = 0$: the conditional measure $P[\,\cdot \mid N_0 = k]$ vanishes
+for every $k \ge 1$, so it cannot match any probability measure. -/
+theorem cond_renewalCountNat_zero_eq_zero (hH : ∀ n, Measurable (H n))
+    (hindep : iIndepFun H P) (hlaw : ∀ n, HasLaw (fun ω ↦ (H n ω : ℝ)) (expMeasure r) P)
+    {k : ℕ} (hk : 1 ≤ k) :
+    P[| {ω | renewalCountNat H 0 ω = k}] = 0 := by
+  rw [ProbabilityTheory.cond,
+    Measure.restrict_eq_zero.2 (measure_renewalCountNat_zero_eq_zero hH hindep hlaw hk),
+    smul_zero]
+
+end TauCeti.Probability

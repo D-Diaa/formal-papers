@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Unit tests for `scripts/new_work.py`."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+  sys.path.insert(0, str(SCRIPT_DIR))
+
+import formalization_yaml  # noqa: E402
+import new_work  # noqa: E402
+
+
+class NewWorkTest(unittest.TestCase):
+
+  def test_parse_arxiv_id(self) -> None:
+    for raw, expected in (
+        ("https://arxiv.org/abs/2501.00102v2", ("2501.00102", "v2", "2025")),
+        ("math/0008020", ("math/0008020", "", "2000")),
+        ("alg-geom/9712012", ("alg-geom/9712012", "", "1997")),
+    ):
+      self.assertEqual(new_work._parse_arxiv_id(raw), expected)
+
+  def test_scaffold_arxiv_work(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      out = Path(tmp) / "formal-papers-2025"
+      work_dir = new_work.scaffold_work(
+          out_repo=out, arxiv="2501.00102v1", paperlib_rev="a" * 40, fetch_source=False
+      )
+      self.assertEqual(work_dir, out / "arxiv" / "2501.00102")
+      for rel in ("lakefile.toml", ".gitignore", "formalization.yaml", "README.md", "Papers/arxiv_2501_00102/Main.lean"):
+        self.assertTrue((work_dir / rel).is_file(), rel)
+      lf = (work_dir / "lakefile.toml").read_text(encoding="utf-8")
+      self.assertIn("enableArtifactCache = true", lf)
+      self.assertIn("restoreAllArtifacts = true", lf)
+      self.assertIn("/.source/", (work_dir / ".gitignore").read_text(encoding="utf-8"))
+      pkg0 = json.loads((work_dir / "lake-manifest.json").read_text())["packages"][0]
+      self.assertEqual((pkg0["name"], pkg0["rev"]), ("PaperLib", "a" * 40))
+
+      doc, errs = formalization_yaml.validate_formalization_yaml_file(
+          work_dir / "formalization.yaml", require_intake_license=True
+      )
+      self.assertEqual(errs, [])
+      assert doc is not None
+      self.assertEqual(doc["version"], "v0.4")
+      self.assertEqual((doc["sources"][0]["arxiv"], doc["sources"][0]["arxiv_version"]), ("2501.00102", "v1"))
+      self.assertNotIn("axioms", doc["status"])
+
+  def test_scaffold_historical_non_arxiv_work(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      out = Path(tmp) / "formal-papers-1960s"
+      work_dir = new_work.scaffold_work(
+          out_repo=out,
+          slug="gale-shapley-1962",
+          year=1962,
+          category="journals",
+          title="College Admissions and the Stability of Marriage",
+          authors=["D. Gale", "L. S. Shapley"],
+          source_url="https://doi.org/10.2307/2312726",
+          paperlib_rev="b" * 40,
+          fetch_source=False,
+      )
+      self.assertEqual(work_dir, out / "1962" / "journals" / "gale-shapley-1962")
+      self.assertIn(
+          "namespace Papers.gale_shapley_1962",
+          (work_dir / "Papers/gale_shapley_1962/Main.lean").read_text(),
+      )
+      doc, errs = formalization_yaml.validate_formalization_yaml_file(
+          work_dir / "formalization.yaml", require_intake_license=True
+      )
+      self.assertEqual(errs, [])
+      assert doc is not None
+      self.assertEqual((doc["sources"][0]["year"], doc["sources"][0]["source_category"]), (1962, "journals"))
+      self.assertNotIn("axioms", doc["status"])
+
+
+if __name__ == "__main__":
+  unittest.main()

@@ -1,0 +1,789 @@
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Nat.Log
+
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Nat.Bitwise
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Binary Bit Supports, Power Partitions, and Binary Carries
+
+This module develops the finite binary-support infrastructure on `ℕ` used in additive number theory
+and asymptotic basis theory (following Nathanson, 1988):
+
+1. **Binary bit support (`Nat.bitSupport`)**: the finite set of bit positions `t` where
+   `n.testBit t = true`, with uniqueness (`Nat.bitSupport_inj`), binary reconstruction
+   (`Nat.sum_two_pow_bitSupport`, `Nat.bitSupport_sum_two_pow`), disjoint additivity, subset
+   subtraction, dyadic prefix bounds (`Nat.sum_two_pow_lt_two_pow`,
+   `Nat.lt_two_pow_iff_bitSupport_subset_range`), modular truncation
+   (`Nat.sum_two_pow_mod_two_pow`), and maximum bit position (`Nat.max'_bitSupport_eq_log_two`,
+   `Nat.max'_bitSupport_lt_iff`).
+2. **Nathanson's binary power partition lemma (`Nat.exists_partition_two_pow_sum`)**: decomposing a
+   sum of powers of `2` equal to a strictly increasing sum `∑ r, 2 ^ (y r)` into a disjoint
+   partition of index sets whose sub-sums equal each `2 ^ (y r)`.
+3. **Sub-support sum decomposition (`Nat.exists_bitSupport_subset_sum`)**: lifting a subset
+   `n'.bitSupport ⊆ (∑ l, b l).bitSupport` to summands `b' l` with `∑ l, b' l = n'` and
+   `(b' l).bitSupport ⊆ (b l).bitSupport`.
+4. **Bounded-digit binary representation criterion (`Nat.exists_bounded_two_pow_sum_iff`)**:
+   characterizing when `n < 2 ^ M` admits a base-`2` expansion `∑ t < M, d t * 2 ^ t` with
+   `d t ≤ q t` via prefix remainder bounds `n % 2 ^ r ≤ ∑ t < r, q t * 2 ^ t`.
+5. **Binary carry sequence (`Nat.binaryCarry`)**: the carry sequence
+   `(∑ u < t, d u * 2 ^ u) / 2 ^ t`, its base-`2` bit recurrence (`Nat.binaryCarry_rec`), and
+   the sharp carry bound `Nat.binaryCarry d t ≤ h - 1` when `0 ≤ d t ≤ h`.
+
+## Main declarations
+
+- `Nat.bitSupport`, `Nat.bitSupport_def`, `Nat.mem_bitSupport_iff`, `Nat.bitSupport_zero`,
+  `Nat.bitSupport_eq_empty_iff`, `Nat.bitSupport_nonempty_iff`, `Nat.bitSupport_inj`,
+  `Nat.sum_two_pow_bitSupport`, `Nat.bitSupport_sum_two_pow`, `Nat.bitSupport_two_pow`,
+  `Nat.bitSupport_add_of_disjoint`, `Nat.bitSupport_finset_sum_of_pairwiseDisjoint`,
+  `Nat.sum_two_pow_le_of_subset_bitSupport`, `Nat.bitSupport_sub_sum_two_pow`,
+  `Nat.sum_two_pow_lt_two_pow`, `Nat.lt_two_pow_iff_bitSupport_subset_range`,
+  `Nat.sum_two_pow_mod_two_pow`, `Nat.max'_bitSupport_eq_log_two`,
+  `Nat.max'_bitSupport_lt_iff`: binary bit support and dyadic support arithmetic on `ℕ`.
+- `Nat.exists_partition_two_pow_sum`: Nathanson's binary power partition lemma.
+- `Nat.exists_bitSupport_subset_sum`: sub-support inheritance under finite sums.
+- `Nat.exists_bounded_two_pow_sum_iff`: bounded-digit base-`2` representation criterion.
+- `Nat.binaryCarry`, `Nat.binaryCarry_def`, `Nat.binaryCarry_zero`, `Nat.binaryCarry_rec`,
+  `Nat.binaryCarry_le`: binary carry sequence, bit recurrence, and sharp upper bound.
+-/
+
+@[expose] public section
+
+namespace Nat
+
+/-! ### 1. Binary bit support (`Nat.bitSupport`) -/
+
+section BitSupport
+
+/-- The finite set of binary bit positions `t` at which `n.testBit t = true`. -/
+def bitSupport (n : ℕ) : Finset ℕ :=
+  (Finset.range (n + 1)).filter (fun t ↦ n.testBit t)
+
+/-- Definitional unfolding of `Nat.bitSupport`. -/
+theorem bitSupport_def (n : ℕ) :
+    n.bitSupport = (Finset.range (n + 1)).filter (fun t ↦ n.testBit t) :=
+  rfl
+
+/-- Membership in `n.bitSupport` is equivalent to `n.testBit t = true`. -/
+@[simp, grind =]
+theorem mem_bitSupport_iff {n t : ℕ} : t ∈ n.bitSupport ↔ n.testBit t = true := by
+  rw [bitSupport_def, Finset.mem_filter, Finset.mem_range]
+  refine ⟨fun h ↦ h.2, fun h ↦ ⟨?_, h⟩⟩
+  have hpow : 2 ^ t ≤ n := Nat.ge_two_pow_of_testBit h
+  have hlt : t < 2 ^ t := Nat.lt_pow_self (by omega : 1 < 2)
+  omega
+
+/-- The binary bit support of `0` is empty. -/
+@[simp, grind =]
+theorem bitSupport_zero : (0 : ℕ).bitSupport = ∅ := by
+  ext t
+  simp
+
+/-- A natural number has empty binary bit support if and only if it is `0`. -/
+@[simp, grind =]
+theorem bitSupport_eq_empty_iff {n : ℕ} : n.bitSupport = ∅ ↔ n = 0 := by
+  constructor
+  · intro h
+    apply Nat.eq_of_testBit_eq
+    intro t
+    rw [Nat.zero_testBit]
+    cases ht : n.testBit t with
+    | false => rfl
+    | true =>
+      exfalso
+      have hmem : t ∈ n.bitSupport := mem_bitSupport_iff.mpr ht
+      rw [h] at hmem
+      simp at hmem
+  · rintro rfl
+    exact bitSupport_zero
+
+/-- A natural number has nonempty binary bit support if and only if it is nonzero. -/
+@[simp, grind =]
+theorem bitSupport_nonempty_iff {n : ℕ} : n.bitSupport.Nonempty ↔ n ≠ 0 :=
+  Finset.nonempty_iff_ne_empty.trans bitSupport_eq_empty_iff.not
+
+/-- Two natural numbers are equal if and only if their binary bit supports are equal. -/
+theorem bitSupport_inj {m n : ℕ} : m.bitSupport = n.bitSupport ↔ m = n := by
+  constructor
+  · intro h
+    apply Nat.eq_of_testBit_eq
+    intro t
+    rw [Bool.eq_iff_iff, ← mem_bitSupport_iff, ← mem_bitSupport_iff, h]
+  · rintro rfl
+    rfl
+
+/-- Every natural number equals the sum of `2 ^ t` over `t ∈ n.bitSupport`. -/
+@[simp, grind =]
+theorem sum_two_pow_bitSupport (n : ℕ) : ∑ t ∈ n.bitSupport, 2 ^ t = n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    · have hdiv : n / 2 < n := Nat.div_lt_self hn (by omega)
+      have hpart : n.bitSupport =
+          (if n % 2 = 1 then ({0} : Finset ℕ) else ∅) ∪
+            (n / 2).bitSupport.image (· + 1) := by
+        ext t
+        rcases t with _ | t
+        · split_ifs with hmod <;> simp [Nat.testBit_zero, hmod]
+        · split_ifs <;> simp [Nat.testBit_succ]
+      have hdisj : Disjoint (if n % 2 = 1 then ({0} : Finset ℕ) else ∅)
+          ((n / 2).bitSupport.image (· + 1)) := by
+        rw [Finset.disjoint_left]
+        intro a ha ha'
+        rw [Finset.mem_image] at ha'
+        rcases ha' with ⟨b, _, rfl⟩
+        split_ifs at ha with hmod
+        · rw [Finset.mem_singleton] at ha
+          omega
+        · simp at ha
+      rw [hpart, Finset.sum_union hdisj,
+        Finset.sum_image (fun a _ b _ hab ↦ Nat.add_right_cancel hab)]
+      have hshift :
+          ∑ x ∈ (n / 2).bitSupport, 2 ^ (x + 1) = 2 * ∑ x ∈ (n / 2).bitSupport, 2 ^ x := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun x _ ↦ ?_
+        rw [Nat.pow_succ, Nat.mul_comm]
+      rw [hshift, ih (n / 2) hdiv]
+      split_ifs with hmod
+      · simp only [Finset.sum_singleton, Nat.pow_zero]
+        omega
+      · simp only [Finset.sum_empty, Nat.zero_add]
+        omega
+
+private lemma sum_range_two_pow_add_one (m : ℕ) :
+    (∑ t ∈ Finset.range m, 2 ^ t) + 1 = 2 ^ m := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Finset.sum_range_succ, Nat.pow_succ]
+    omega
+
+/-- Any sum of distinct powers `2 ^ t` with `t < m` for all `t ∈ F` is strictly less than
+`2 ^ m`. -/
+theorem sum_two_pow_lt_two_pow {F : Finset ℕ} {m : ℕ} (hF : ∀ t ∈ F, t < m) :
+    ∑ t ∈ F, 2 ^ t < 2 ^ m := by
+  have hsub : F ⊆ Finset.range m := fun t ht ↦ Finset.mem_range.mpr (hF t ht)
+  have hle : ∑ t ∈ F, 2 ^ t ≤ ∑ t ∈ Finset.range m, 2 ^ t := Finset.sum_le_sum_of_subset hsub
+  have hgeom := sum_range_two_pow_add_one m
+  omega
+
+private lemma testBit_sum_two_pow_eq_decide (F : Finset ℕ) (k : ℕ) :
+    (∑ t ∈ F, 2 ^ t).testBit k = decide (k ∈ F) := by
+  induction F using Finset.induction_on_max generalizing k with
+  | empty => simp
+  | insert m s hmax ih =>
+    have hm_notMem : m ∉ s := fun hm ↦ (hmax m hm).false
+    rw [Finset.sum_insert hm_notMem]
+    have ha : ∑ t ∈ s, 2 ^ t < 2 ^ m := sum_two_pow_lt_two_pow hmax
+    have hbit := Nat.testBit_two_pow_mul_add 1 ha k
+    rw [Nat.mul_one] at hbit
+    rw [hbit]
+    by_cases hkm : k < m
+    · simp only [hkm, ↓reduceIte, ih k, Finset.mem_insert]
+      have hne : k ≠ m := Nat.ne_of_lt hkm
+      simp [hne]
+    · simp only [hkm, ↓reduceIte, Finset.mem_insert]
+      have hmk : m ≤ k := Nat.le_of_not_lt hkm
+      have hnotMem_s : k ∉ s := fun hk ↦ Nat.not_lt_of_ge hmk (hmax k hk)
+      rw [Bool.eq_iff_iff, Nat.testBit_one_eq_true_iff_self_eq_zero, decide_eq_true_iff]
+      simp only [hnotMem_s, or_false]
+      omega
+
+/-- The binary bit support of a finite sum of distinct powers `∑ t ∈ F, 2 ^ t` equals `F`. -/
+@[simp, grind =]
+theorem bitSupport_sum_two_pow (F : Finset ℕ) : (∑ t ∈ F, 2 ^ t).bitSupport = F := by
+  ext k
+  rw [mem_bitSupport_iff, testBit_sum_two_pow_eq_decide, decide_eq_true_iff]
+
+/-- The binary bit support of `2 ^ w` is the singleton `{w}`. -/
+@[simp, grind =]
+theorem bitSupport_two_pow (w : ℕ) : (2 ^ w).bitSupport = {w} := by
+  simpa using bitSupport_sum_two_pow {w}
+
+/-- Addition of natural numbers with disjoint binary supports takes the union of supports. -/
+theorem bitSupport_add_of_disjoint {m n : ℕ} (h : Disjoint m.bitSupport n.bitSupport) :
+    (m + n).bitSupport = m.bitSupport ∪ n.bitSupport := by
+  calc
+    (m + n).bitSupport
+      = ((∑ t ∈ m.bitSupport, 2 ^ t) + ∑ t ∈ n.bitSupport, 2 ^ t).bitSupport := by
+        rw [sum_two_pow_bitSupport, sum_two_pow_bitSupport]
+    _ = (∑ t ∈ m.bitSupport ∪ n.bitSupport, 2 ^ t).bitSupport := by rw [Finset.sum_union h]
+    _ = m.bitSupport ∪ n.bitSupport := bitSupport_sum_two_pow _
+
+/-- Summing natural numbers with pairwise disjoint binary supports yields the disjoint union of
+their supports. -/
+theorem bitSupport_finset_sum_of_pairwiseDisjoint {ι : Type*} {s : Finset ι} {f : ι → ℕ}
+    (h : (s : Set ι).PairwiseDisjoint (fun i ↦ (f i).bitSupport)) :
+    (∑ i ∈ s, f i).bitSupport = s.biUnion (fun i ↦ (f i).bitSupport) := by
+  calc
+    (∑ i ∈ s, f i).bitSupport
+      = (∑ i ∈ s, ∑ t ∈ (f i).bitSupport, 2 ^ t).bitSupport := by
+        simp only [sum_two_pow_bitSupport]
+    _ = (∑ t ∈ s.biUnion (fun i ↦ (f i).bitSupport), 2 ^ t).bitSupport := by
+        rw [Finset.sum_biUnion h]
+    _ = s.biUnion (fun i ↦ (f i).bitSupport) := bitSupport_sum_two_pow _
+
+/-- Any sub-sum over a subset `V ⊆ n.bitSupport` is at most `n`. -/
+theorem sum_two_pow_le_of_subset_bitSupport {n : ℕ} {V : Finset ℕ} (hV : V ⊆ n.bitSupport) :
+    ∑ v ∈ V, 2 ^ v ≤ n := by
+  calc
+    ∑ v ∈ V, 2 ^ v ≤ ∑ v ∈ n.bitSupport, 2 ^ v := Finset.sum_le_sum_of_subset hV
+    _ = n := sum_two_pow_bitSupport n
+
+/-- Subtracting a sub-sum `∑ v ∈ V, 2 ^ v` for `V ⊆ n.bitSupport` deletes `V` from `n.bitSupport`.
+-/
+theorem bitSupport_sub_sum_two_pow {n : ℕ} {V : Finset ℕ} (hV : V ⊆ n.bitSupport) :
+    (n - ∑ v ∈ V, 2 ^ v).bitSupport = n.bitSupport \ V := by
+  have hsdiff : ∑ t ∈ n.bitSupport \ V, 2 ^ t + ∑ v ∈ V, 2 ^ v = n := by
+    rw [Finset.sum_sdiff hV, sum_two_pow_bitSupport]
+  have hsub : n - ∑ v ∈ V, 2 ^ v = ∑ t ∈ n.bitSupport \ V, 2 ^ t := by omega
+  rw [hsub, bitSupport_sum_two_pow]
+
+/-- A natural number is strictly less than `2 ^ m` if and only if its binary support lies in
+`Finset.range m`. -/
+theorem lt_two_pow_iff_bitSupport_subset_range {n m : ℕ} :
+    n < 2 ^ m ↔ n.bitSupport ⊆ Finset.range m := by
+  constructor
+  · intro hn t ht
+    rw [Finset.mem_range]
+    rw [mem_bitSupport_iff] at ht
+    have hle : 2 ^ t ≤ n := Nat.ge_two_pow_of_testBit ht
+    exact (Nat.pow_lt_pow_iff_right (by omega : 1 < 2)).mp (lt_of_le_of_lt hle hn)
+  · intro hsub
+    rw [← sum_two_pow_bitSupport n]
+    exact sum_two_pow_lt_two_pow fun t ht ↦ Finset.mem_range.mp (hsub ht)
+
+/-- Remainder modulo `2 ^ r` of a sum of distinct powers of `2` retains precisely the exponents
+below `r`. -/
+theorem sum_two_pow_mod_two_pow (F : Finset ℕ) (r : ℕ) :
+    (∑ t ∈ F, 2 ^ t) % 2 ^ r = ∑ t ∈ F.filter (· < r), 2 ^ t := by
+  have hsplit := (Finset.sum_filter_add_sum_filter_not F (· < r) (fun t ↦ 2 ^ t)).symm
+  have hdvd : 2 ^ r ∣ ∑ t ∈ F.filter (fun t ↦ ¬ t < r), 2 ^ t := by
+    refine Finset.dvd_sum fun t ht ↦ ?_
+    rw [Finset.mem_filter] at ht
+    exact Nat.pow_dvd_pow 2 (Nat.le_of_not_lt ht.2)
+  rcases hdvd with ⟨k, hk⟩
+  have hlt : ∑ t ∈ F.filter (· < r), 2 ^ t < 2 ^ r :=
+    sum_two_pow_lt_two_pow fun t ht ↦ (Finset.mem_filter.mp ht).2
+  rw [hsplit, hk, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+
+/-- For a nonzero natural number `n`, the largest element of `n.bitSupport` equals `Nat.log 2 n`.
+-/
+theorem max'_bitSupport_eq_log_two {n : ℕ} (h : n.bitSupport.Nonempty) :
+    n.bitSupport.max' h = Nat.log 2 n := by
+  have hmem : n.bitSupport.max' h ∈ n.bitSupport := Finset.max'_mem _ h
+  have hle : 2 ^ (n.bitSupport.max' h) ≤ n :=
+    Nat.ge_two_pow_of_testBit (mem_bitSupport_iff.mp hmem)
+  have hsub : n.bitSupport ⊆ Finset.range (n.bitSupport.max' h + 1) := by
+    intro u hu
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.le_max' _ _ hu))
+  have hlt : n < 2 ^ (n.bitSupport.max' h + 1) :=
+    lt_two_pow_iff_bitSupport_subset_range.mpr hsub
+  exact (Nat.log_eq_of_pow_le_of_lt_pow hle hlt).symm
+
+/-- The maximum bit position of `n` is strictly below `s` if and only if every set bit of `n` is
+strictly below `s`. -/
+theorem max'_bitSupport_lt_iff {n : ℕ} (h : n.bitSupport.Nonempty) {s : ℕ} :
+    n.bitSupport.max' h < s ↔ ∀ u ∈ n.bitSupport, u < s :=
+  Finset.max'_lt_iff _ h
+
+end BitSupport
+
+/-! ### 2. Nathanson's binary power partition lemma -/
+
+section PowerPartition
+
+private lemma exists_subset_sum_two_pow_aux {α : Type*} [DecidableEq α]
+    (U : Finset α) (x : α → ℕ) (M : ℕ) (hmax : ∀ ρ ∈ U, x ρ ≤ M)
+    (hle : 2 ^ M ≤ ∑ ρ ∈ U, 2 ^ x ρ) :
+    ∀ (m : ℕ) (K : Finset α), K ⊆ U → U.card - K.card ≤ m →
+      ∑ ρ ∈ K, 2 ^ x ρ ≤ 2 ^ M → (∀ a ∈ K, ∀ b ∈ U \ K, x b ≤ x a) →
+      ∃ K' ⊆ U, ∑ ρ ∈ K', 2 ^ x ρ = 2 ^ M := by
+  intro m
+  induction m with
+  | zero =>
+    intro K hKU hcard hsumK _
+    have hKeq : K = U := Finset.eq_of_subset_of_card_le hKU (by omega)
+    subst hKeq
+    exact ⟨K, Finset.Subset.rfl, Nat.le_antisymm hsumK hle⟩
+  | succ m ih =>
+    intro K hKU hcard hsumK hord
+    rcases Nat.eq_or_lt_of_le hsumK with hEq | hLt
+    · exact ⟨K, hKU, hEq⟩
+    · have hne : (U \ K).Nonempty := by
+        by_contra hemp
+        rw [Finset.not_nonempty_iff_eq_empty, Finset.sdiff_eq_empty_iff_subset] at hemp
+        have hKeq : K = U := Finset.Subset.antisymm hKU hemp
+        rw [hKeq] at hLt
+        exact (Nat.not_lt_of_ge hle) hLt
+      obtain ⟨ρ₀, hρ₀, hρ₀max⟩ := Finset.exists_max_image (U \ K) x hne
+      have hρ₀U : ρ₀ ∈ U := (Finset.mem_sdiff.mp hρ₀).1
+      have hρ₀notK : ρ₀ ∉ K := (Finset.mem_sdiff.mp hρ₀).2
+      have hdvdK : 2 ^ x ρ₀ ∣ ∑ a ∈ K, 2 ^ x a := by
+        refine Finset.dvd_sum fun a ha ↦ ?_
+        exact Nat.pow_dvd_pow 2 (hord a ha ρ₀ hρ₀)
+      have hdvdM : 2 ^ x ρ₀ ∣ 2 ^ M := Nat.pow_dvd_pow 2 (hmax ρ₀ hρ₀U)
+      rcases hdvdK with ⟨q₁, hq₁⟩
+      rcases hdvdM with ⟨q₂, hq₂⟩
+      have hq_lt : q₁ < q₂ := by
+        rw [hq₁, hq₂] at hLt
+        exact Nat.lt_of_mul_lt_mul_left hLt
+      have hsumK' : ∑ a ∈ insert ρ₀ K, 2 ^ x a ≤ 2 ^ M := by
+        rw [Finset.sum_insert hρ₀notK, Nat.add_comm, hq₁, hq₂]
+        calc
+          2 ^ x ρ₀ * q₁ + 2 ^ x ρ₀ = 2 ^ x ρ₀ * (q₁ + 1) := by ring
+          _ ≤ 2 ^ x ρ₀ * q₂ := Nat.mul_le_mul_left _ hq_lt
+      have hKU' : insert ρ₀ K ⊆ U := Finset.insert_subset_iff.mpr ⟨hρ₀U, hKU⟩
+      have hcard' : U.card - (insert ρ₀ K).card ≤ m := by
+        rw [Finset.card_insert_of_notMem hρ₀notK]
+        have hKlt : K.card < U.card := by
+          have hss : K ⊂ U := Finset.ssubset_iff_subset_ne.mpr ⟨hKU, fun h ↦ by
+            rw [h] at hρ₀notK
+            exact hρ₀notK hρ₀U⟩
+          exact Finset.card_lt_card hss
+        omega
+      have hord' : ∀ a ∈ insert ρ₀ K, ∀ b ∈ U \ insert ρ₀ K, x b ≤ x a := by
+        intro a ha b hb
+        have hbUK : b ∈ U \ K := by
+          rw [Finset.mem_sdiff] at hb ⊢
+          exact ⟨hb.1, fun hbK ↦ hb.2 (Finset.mem_insert_of_mem hbK)⟩
+        rcases Finset.mem_insert.mp ha with rfl | haK
+        · exact hρ₀max b hbUK
+        · exact hord a haK b hbUK
+      exact ih (insert ρ₀ K) hKU' hcard' hsumK' hord'
+
+private lemma exists_subset_sum_two_pow {α : Type*}
+    (U : Finset α) (x : α → ℕ) (M : ℕ) (hmax : ∀ ρ ∈ U, x ρ ≤ M)
+    (hle : 2 ^ M ≤ ∑ ρ ∈ U, 2 ^ x ρ) :
+    ∃ K ⊆ U, ∑ ρ ∈ K, 2 ^ x ρ = 2 ^ M := by
+  classical
+  exact exists_subset_sum_two_pow_aux U x M hmax hle U.card ∅ (Finset.empty_subset U)
+    (by simp) (by simp) (by simp)
+
+private lemma exists_partition_two_pow_sum_finset {α : Type*} [DecidableEq α] :
+    ∀ (s : ℕ), 1 ≤ s → ∀ (U : Finset α) (x : α → ℕ) (y : Fin s → ℕ),
+      StrictMono y → ∑ ρ ∈ U, 2 ^ x ρ = ∑ r : Fin s, 2 ^ y r →
+      ∃ J : Fin s → Finset α, (Set.univ : Set (Fin s)).PairwiseDisjoint J ∧
+        Finset.univ.biUnion J = U ∧ ∀ r : Fin s, ∑ ρ ∈ J r, 2 ^ x ρ = 2 ^ y r := by
+  intro s
+  induction s with
+  | zero =>
+    intro hs
+    omega
+  | succ s ih =>
+    rcases s with _ | s'
+    · intro _ U x y _ hsum
+      refine ⟨fun _ ↦ U, ?_, ?_, fun r ↦ ?_⟩
+      · intro a _ b _ hab
+        exact (hab (Fin.ext (by omega))).elim
+      · ext ρ
+        simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
+        exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨0, h⟩⟩
+      · have hr0 : r = 0 := Fin.ext (by omega)
+        rw [hr0]
+        simpa using hsum
+    · intro _ U x y hy hsum
+      let M : ℕ := y (Fin.last (s' + 1))
+      have hsplit : ∑ r : Fin (s' + 2), 2 ^ y r =
+          (∑ r : Fin (s' + 1), 2 ^ y r.castSucc) + 2 ^ M :=
+        Fin.sum_univ_castSucc (fun r ↦ 2 ^ y r)
+      have hlt_pow : ∑ ρ ∈ U, 2 ^ x ρ < 2 ^ (M + 1) := by
+        rw [hsum]
+        have himg : ∑ r : Fin (s' + 2), 2 ^ y r =
+            ∑ u ∈ (Finset.univ : Finset (Fin (s' + 2))).image y, 2 ^ u :=
+          (Finset.sum_image (f := fun u ↦ 2 ^ u) fun a _ b _ hab ↦ hy.injective hab).symm
+        rw [himg]
+        refine sum_two_pow_lt_two_pow fun u hu ↦ ?_
+        rw [Finset.mem_image] at hu
+        rcases hu with ⟨r, _, rfl⟩
+        exact Nat.lt_succ_of_le (hy.monotone (Fin.le_last r))
+      have hmax : ∀ ρ ∈ U, x ρ ≤ M := by
+        intro ρ hρ
+        have hle_sum : 2 ^ x ρ ≤ ∑ ρ' ∈ U, 2 ^ x ρ' :=
+          Finset.single_le_sum (f := fun ρ' ↦ 2 ^ x ρ') (fun _ _ ↦ Nat.zero_le _) hρ
+        have hlt2 : 2 ^ x ρ < 2 ^ (M + 1) := lt_of_le_of_lt hle_sum hlt_pow
+        have hlt_exp : x ρ < M + 1 := (Nat.pow_lt_pow_iff_right (by omega : 1 < 2)).mp hlt2
+        omega
+      have hle_M : 2 ^ M ≤ ∑ ρ ∈ U, 2 ^ x ρ := by
+        rw [hsum, hsplit]
+        exact Nat.le_add_left _ _
+      obtain ⟨K, hKU, hsumK⟩ := exists_subset_sum_two_pow U x M hmax hle_M
+      have hsum_rest : ∑ ρ ∈ U \ K, 2 ^ x ρ = ∑ r : Fin (s' + 1), 2 ^ y r.castSucc := by
+        have hadd := Finset.sum_sdiff hKU (f := fun ρ ↦ 2 ^ x ρ)
+        rw [hsumK, hsum, hsplit] at hadd
+        omega
+      obtain ⟨J', hJ'_disj, hJ'_union, hJ'_sum⟩ :=
+        ih (Nat.succ_pos s') (U \ K) x (y ∘ Fin.castSucc) (hy.comp Fin.strictMono_castSucc)
+          hsum_rest
+      let J : Fin (s' + 2) → Finset α := Fin.lastCases K J'
+      refine ⟨J, ?_, ?_, ?_⟩
+      · intro a _ b _ hab
+        refine Fin.lastCases (motive := fun a ↦ ∀ b, a ≠ b → Disjoint (J a) (J b))
+          (fun b hab ↦ ?_) (fun a' b hab ↦ ?_) a b hab
+        · refine Fin.lastCases (motive := fun b ↦ Fin.last (s' + 1) ≠ b →
+              Disjoint (J (Fin.last (s' + 1))) (J b))
+            (fun hab ↦ (hab rfl).elim) (fun b' _ ↦ ?_) b hab
+          simp only [J, Fin.lastCases_last, Fin.lastCases_castSucc]
+          have hsub : J' b' ⊆ U \ K := by
+            rw [← hJ'_union]
+            exact Finset.subset_biUnion_of_mem J' (Finset.mem_univ b')
+          exact Finset.disjoint_left.mpr fun ρ hρK hρJ ↦ (Finset.mem_sdiff.mp (hsub hρJ)).2 hρK
+        · refine Fin.lastCases (motive := fun b ↦ a'.castSucc ≠ b → Disjoint (J a'.castSucc) (J b))
+            (fun _ ↦ ?_) (fun b' hab ↦ ?_) b hab
+          · simp only [J, Fin.lastCases_last, Fin.lastCases_castSucc]
+            have hsub : J' a' ⊆ U \ K := by
+              rw [← hJ'_union]
+              exact Finset.subset_biUnion_of_mem J' (Finset.mem_univ a')
+            exact Finset.disjoint_left.mpr fun ρ hρJ hρK ↦ (Finset.mem_sdiff.mp (hsub hρJ)).2 hρK
+          · simp only [J, Fin.lastCases_castSucc]
+            have ha'b' : a' ≠ b' := fun h ↦ hab (congrArg Fin.castSucc h)
+            exact hJ'_disj (Set.mem_univ a') (Set.mem_univ b') ha'b'
+      · have hunion : (Finset.univ : Finset (Fin (s' + 2))).biUnion J =
+            K ∪ (Finset.univ : Finset (Fin (s' + 1))).biUnion J' := by
+          ext ρ
+          simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_union]
+          constructor
+          · rintro ⟨r, hr⟩
+            refine Fin.lastCases (motive := fun r ↦ ρ ∈ J r → ρ ∈ K ∨ ∃ i, ρ ∈ J' i)
+              (fun hr ↦ Or.inl (by simpa [J] using hr))
+              (fun r' hr ↦ Or.inr ⟨r', by simpa [J] using hr⟩) r hr
+          · rintro (hK | ⟨r', hr'⟩)
+            · exact ⟨Fin.last (s' + 1), by simpa [J] using hK⟩
+            · exact ⟨r'.castSucc, by simpa [J] using hr'⟩
+        rw [hunion, hJ'_union, Finset.union_sdiff_of_subset hKU]
+      · intro r
+        refine Fin.lastCases (motive := fun r ↦ ∑ ρ ∈ J r, 2 ^ x ρ = 2 ^ y r)
+          ?_ (fun r' ↦ ?_) r
+        · simpa [J] using hsumK
+        · simpa [J] using hJ'_sum r'
+
+/-- **Nathanson's binary power partition lemma**: if `∑ ρ : Fin T, 2 ^ x ρ = ∑ r : Fin s, 2 ^ y r`
+with `y` strictly increasing and `1 ≤ T, s`, then `Fin T` admits a partition
+`J : Fin s → Finset (Fin T)` such that `∑ ρ ∈ J r, 2 ^ x ρ = 2 ^ y r` for every `r`. -/
+theorem exists_partition_two_pow_sum {T s : ℕ} (hT : 1 ≤ T) (hs : 1 ≤ s)
+    {x : Fin T → ℕ} {y : Fin s → ℕ} (hy : StrictMono y)
+    (hsum : ∑ ρ : Fin T, 2 ^ x ρ = ∑ r : Fin s, 2 ^ y r) :
+    ∃ J : Fin s → Finset (Fin T),
+      (Set.univ : Set (Fin s)).PairwiseDisjoint J ∧
+      Finset.univ.biUnion J = Finset.univ ∧
+      ∀ r : Fin s, ∑ ρ ∈ J r, 2 ^ x ρ = 2 ^ y r := by
+  obtain ⟨T', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : T ≠ 0)
+  exact exists_partition_two_pow_sum_finset s hs Finset.univ x y hy hsum
+
+end PowerPartition
+
+/-! ### 3. Sub-support sum decomposition -/
+
+section SubSupportSum
+
+/-- If `n'.bitSupport ⊆ (∑ l : Fin q, b l).bitSupport`, then `n' = ∑ l : Fin q, b' l` for
+summands `b' l` satisfying `(b' l).bitSupport ⊆ (b l).bitSupport` for every `l`. -/
+theorem exists_bitSupport_subset_sum {q : ℕ} (b : Fin q → ℕ) {n' : ℕ}
+    (hn' : n'.bitSupport ⊆ (∑ l : Fin q, b l).bitSupport) :
+    ∃ b' : Fin q → ℕ, ∑ l : Fin q, b' l = n' ∧
+      ∀ l : Fin q, (b' l).bitSupport ⊆ (b l).bitSupport := by
+  classical
+  rcases Nat.eq_zero_or_pos n' with rfl | hn'_pos
+  · refine ⟨fun _ ↦ 0, by simp, fun l ↦ by simp⟩
+  · let n : ℕ := ∑ l : Fin q, b l
+    let S : Finset ℕ := n.bitSupport
+    have hn'_ne : n'.bitSupport.Nonempty := bitSupport_nonempty_iff.mpr (Nat.ne_of_gt hn'_pos)
+    have hS_ne : S.Nonempty := hn'_ne.mono hn'
+    have hs : 1 ≤ S.card := Finset.card_pos.mpr hS_ne
+    let y : Fin S.card → ℕ := S.orderEmbOfFin rfl
+    have hy : StrictMono y := (S.orderEmbOfFin rfl).strictMono
+    have hy_sum : ∑ r : Fin S.card, 2 ^ y r = n := by
+      have himg : Finset.univ.image y = S := Finset.image_orderEmbOfFin_univ S rfl
+      calc
+        ∑ r : Fin S.card, 2 ^ y r
+          = ∑ u ∈ Finset.univ.image y, 2 ^ u :=
+            (Finset.sum_image (f := fun u ↦ 2 ^ u) fun a _ b _ hab ↦ hy.injective hab).symm
+        _ = ∑ u ∈ S, 2 ^ u := by rw [himg]
+        _ = n := sum_two_pow_bitSupport n
+    let ι := Σ l : Fin q, {t : ℕ // t ∈ (b l).bitSupport}
+    let T : ℕ := Fintype.card ι
+    let e : Fin T ≃ ι := (Fintype.equivFin ι).symm
+    let x : Fin T → ℕ := fun ρ ↦ (e ρ).2.1
+    have hx_sum : ∑ ρ : Fin T, 2 ^ x ρ = n := by
+      calc
+        ∑ ρ : Fin T, 2 ^ x ρ
+          = ∑ p : ι, 2 ^ p.2.1 := Fintype.sum_equiv e _ (fun p ↦ 2 ^ p.2.1) (fun _ ↦ rfl)
+        _ = ∑ l : Fin q, ∑ t : {t : ℕ // t ∈ (b l).bitSupport}, 2 ^ t.1 :=
+          Fintype.sum_sigma (f := fun p : ι ↦ 2 ^ p.2.1)
+        _ = ∑ l : Fin q, ∑ t ∈ (b l).bitSupport, 2 ^ t := by
+          refine Finset.sum_congr rfl fun l _ ↦ ?_
+          exact Finset.sum_coe_sort ((b l).bitSupport) (fun t ↦ 2 ^ t)
+        _ = n := by simp only [sum_two_pow_bitSupport, n]
+    have hT : 1 ≤ T := by
+      by_contra hT0
+      have hT_eq : T = 0 := by omega
+      have hn_pos : 0 < n := Nat.pos_of_ne_zero (bitSupport_nonempty_iff.mp hS_ne)
+      have hsum0 : ∑ ρ : Fin T, 2 ^ x ρ = 0 := by
+        have hEmpty : IsEmpty (Fin T) := ⟨fun i ↦ by have := i.isLt; omega⟩
+        exact Fintype.sum_empty _
+      omega
+    have hsum_eq : ∑ ρ : Fin T, 2 ^ x ρ = ∑ r : Fin S.card, 2 ^ y r := hx_sum.trans hy_sum.symm
+    obtain ⟨J, hJ_disj, _, hJ_sum⟩ := exists_partition_two_pow_sum hT hs hy hsum_eq
+    let R' : Finset (Fin S.card) := Finset.univ.filter (fun r ↦ y r ∈ n'.bitSupport)
+    let U_l : Fin q → Finset ℕ := fun l ↦
+      ((R'.biUnion J).filter (fun ρ ↦ (e ρ).1 = l)).image (fun ρ ↦ (e ρ).2.1)
+    let b' : Fin q → ℕ := fun l ↦ ∑ t ∈ U_l l, 2 ^ t
+    refine ⟨b', ?_, ?_⟩
+    · have hb'_eq : ∀ l : Fin q,
+          b' l = ∑ ρ ∈ (R'.biUnion J).filter (fun ρ ↦ (e ρ).1 = l), 2 ^ x ρ := by
+        intro l
+        refine Finset.sum_image ?_
+        intro ρ₁ hρ₁ ρ₂ hρ₂ hval
+        simp only [Finset.mem_coe, Finset.mem_filter] at hρ₁ hρ₂
+        apply e.injective
+        rcases h₁ : e ρ₁ with ⟨l₁, ⟨v₁, hv₁⟩⟩
+        rcases h₂ : e ρ₂ with ⟨l₂, ⟨v₂, hv₂⟩⟩
+        have hl₁ : l₁ = l := by
+          have := hρ₁.2
+          rw [h₁] at this
+          exact this
+        have hl₂ : l₂ = l := by
+          have := hρ₂.2
+          rw [h₂] at this
+          exact this
+        have hv : v₁ = v₂ := by
+          have : (e ρ₁).2.1 = (e ρ₂).2.1 := hval
+          rw [h₁, h₂] at this
+          exact this
+        subst hl₁ hl₂ hv
+        rfl
+      have hR'_img : R'.image y = n'.bitSupport := by
+        ext u
+        simp only [R', Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+        constructor
+        · rintro ⟨r, hr, rfl⟩
+          exact hr
+        · intro hu
+          have huS : u ∈ S := hn' hu
+          have himg : Finset.univ.image y = S := Finset.image_orderEmbOfFin_univ S rfl
+          rw [← himg, Finset.mem_image] at huS
+          rcases huS with ⟨r, _, rfl⟩
+          exact ⟨r, hu, rfl⟩
+      calc
+        ∑ l : Fin q, b' l
+          = ∑ l : Fin q, ∑ ρ ∈ (R'.biUnion J).filter (fun ρ ↦ (e ρ).1 = l), 2 ^ x ρ :=
+            Finset.sum_congr rfl fun l _ ↦ hb'_eq l
+        _ = ∑ ρ ∈ R'.biUnion J, 2 ^ x ρ := by
+            rw [← Finset.sum_fiberwise (R'.biUnion J) (fun ρ ↦ (e ρ).1) (fun ρ ↦ 2 ^ x ρ)]
+        _ = ∑ r ∈ R', ∑ ρ ∈ J r, 2 ^ x ρ :=
+            Finset.sum_biUnion (hJ_disj.subset (Set.subset_univ _))
+        _ = ∑ r ∈ R', 2 ^ y r := Finset.sum_congr rfl fun r _ ↦ hJ_sum r
+        _ = ∑ u ∈ n'.bitSupport, 2 ^ u := by
+            rw [← hR'_img, Finset.sum_image]
+            intro a _ b _ hab
+            exact hy.injective hab
+        _ = n' := sum_two_pow_bitSupport n'
+    · intro l t ht
+      rw [bitSupport_sum_two_pow] at ht
+      rw [Finset.mem_image] at ht
+      rcases ht with ⟨ρ, hρ, rfl⟩
+      rw [Finset.mem_filter] at hρ
+      have hl : (e ρ).1 = l := hρ.2
+      have ht_mem : (e ρ).2.1 ∈ (b (e ρ).1).bitSupport := (e ρ).2.2
+      exact hl ▸ ht_mem
+
+end SubSupportSum
+
+/-! ### 4. Bounded-digit binary representation criterion -/
+
+section BoundedDigits
+
+private lemma exists_bounded_two_pow_sum_aux (q : ℕ → ℕ) :
+    ∀ (k n : ℕ), n ≤ ∑ t ∈ Finset.range (k + 1), q t * 2 ^ t →
+      (∀ r, 1 ≤ r → r < k + 1 → n % 2 ^ r ≤ ∑ t ∈ Finset.range r, q t * 2 ^ t) →
+      ∃ d : ℕ → ℕ, (∀ t < k + 1, d t ≤ q t) ∧ n = ∑ t ∈ Finset.range (k + 1), d t * 2 ^ t := by
+  intro k
+  induction k with
+  | zero =>
+    intro n hn _
+    refine ⟨fun _ ↦ n, fun t ht ↦ ?_, by simp⟩
+    have ht0 : t = 0 := by omega
+    subst ht0
+    simpa using hn
+  | succ k ih =>
+    intro n hn_top hmod
+    let Q : ℕ := n / 2 ^ (k + 1)
+    let c : ℕ := min (q (k + 1)) Q
+    let n' : ℕ := n - c * 2 ^ (k + 1)
+    have hc_le_Q : c ≤ Q := min_le_right _ _
+    have hc_le_q : c ≤ q (k + 1) := min_le_left _ _
+    have hc_mul_le : c * 2 ^ (k + 1) ≤ n := by
+      calc
+        c * 2 ^ (k + 1) ≤ Q * 2 ^ (k + 1) := Nat.mul_le_mul_right _ hc_le_Q
+        _ = 2 ^ (k + 1) * (n / 2 ^ (k + 1)) := Nat.mul_comm _ _
+        _ ≤ 2 ^ (k + 1) * (n / 2 ^ (k + 1)) + n % 2 ^ (k + 1) := Nat.le_add_right _ _
+        _ = n := Nat.div_add_mod n (2 ^ (k + 1))
+    have hn_eq : n = n' + c * 2 ^ (k + 1) := by omega
+    have hn'_top : n' ≤ ∑ t ∈ Finset.range (k + 1), q t * 2 ^ t := by
+      rcases le_or_gt Q (q (k + 1)) with hQq | hqQ
+      · have hc_eq : c = Q := min_eq_right hQq
+        have hn'_mod : n' = n % 2 ^ (k + 1) := by
+          dsimp [n']
+          rw [hc_eq]
+          calc
+            n - Q * 2 ^ (k + 1)
+              = (2 ^ (k + 1) * (n / 2 ^ (k + 1)) + n % 2 ^ (k + 1)) -
+                  (n / 2 ^ (k + 1)) * 2 ^ (k + 1) := by
+                conv_lhs => rw [← Nat.div_add_mod n (2 ^ (k + 1))]
+            _ = (n / 2 ^ (k + 1) * 2 ^ (k + 1) + n % 2 ^ (k + 1)) -
+                  n / 2 ^ (k + 1) * 2 ^ (k + 1) := by rw [Nat.mul_comm]
+            _ = n % 2 ^ (k + 1) := Nat.add_sub_cancel_left _ _
+        rw [hn'_mod]
+        exact hmod (k + 1) (by omega) (by omega)
+      · have hc_eq : c = q (k + 1) := min_eq_left hqQ.le
+        rw [Finset.sum_range_succ] at hn_top
+        dsimp [n']
+        rw [hc_eq]
+        omega
+    have hn'_mod : ∀ r, 1 ≤ r → r < k + 1 → n' % 2 ^ r ≤ ∑ t ∈ Finset.range r, q t * 2 ^ t := by
+      intro r hr1 hrk
+      have hdvd : 2 ^ r ∣ c * 2 ^ (k + 1) :=
+        dvd_mul_of_dvd_right (Nat.pow_dvd_pow 2 (by omega)) c
+      rcases hdvd with ⟨m, hm⟩
+      have hmod_eq : n % 2 ^ r = n' % 2 ^ r := by
+        rw [hn_eq, hm, Nat.add_mul_mod_self_left]
+      rw [← hmod_eq]
+      exact hmod r hr1 (by omega)
+    obtain ⟨d₀, hd₀_le, hn'_eq⟩ := ih n' hn'_top hn'_mod
+    let d : ℕ → ℕ := fun t ↦ if t = k + 1 then c else d₀ t
+    refine ⟨d, ?_, ?_⟩
+    · intro t ht
+      by_cases htk : t = k + 1
+      · subst htk
+        simpa [d] using hc_le_q
+      · simp only [d, htk, ↓reduceIte]
+        exact hd₀_le t (by omega)
+    · rw [Finset.sum_range_succ]
+      have hcongr : ∑ t ∈ Finset.range (k + 1), d t * 2 ^ t =
+          ∑ t ∈ Finset.range (k + 1), d₀ t * 2 ^ t := by
+        refine Finset.sum_congr rfl fun t ht ↦ ?_
+        have hlt : t < k + 1 := Finset.mem_range.mp ht
+        have hne : t ≠ k + 1 := Nat.ne_of_lt hlt
+        simp [d, hne]
+      rw [hcongr, ← hn'_eq]
+      simp [d, hn_eq]
+
+/-- **Bounded-digit binary representation criterion**: an integer `n < 2 ^ M` (`1 ≤ M`) admits a
+representation `n = ∑ t ∈ Finset.range M, d t * 2 ^ t` with `d t ≤ q t` for all `t < M` if and
+only if `n % 2 ^ r ≤ ∑ t ∈ Finset.range r, q t * 2 ^ t` for every `1 ≤ r ≤ M`. -/
+theorem exists_bounded_two_pow_sum_iff {M : ℕ} (hM : 1 ≤ M) (q : ℕ → ℕ) {n : ℕ}
+    (hn : n < 2 ^ M) :
+    (∃ d : ℕ → ℕ, (∀ t < M, d t ≤ q t) ∧ n = ∑ t ∈ Finset.range M, d t * 2 ^ t) ↔
+      ∀ r, 1 ≤ r → r ≤ M → n % 2 ^ r ≤ ∑ t ∈ Finset.range r, q t * 2 ^ t := by
+  constructor
+  · rintro ⟨d, hd_le, hn_eq⟩ r _ hrM
+    have hsplit : M = r + (M - r) := by omega
+    have hn_split : n = ∑ t ∈ Finset.range r, d t * 2 ^ t +
+        ∑ t ∈ Finset.range (M - r), d (r + t) * 2 ^ (r + t) := by
+      conv_lhs => rw [hn_eq, hsplit, Finset.sum_range_add]
+    have hdvd : 2 ^ r ∣ ∑ t ∈ Finset.range (M - r), d (r + t) * 2 ^ (r + t) := by
+      refine Finset.dvd_sum fun t _ ↦ ?_
+      exact dvd_mul_of_dvd_right (Nat.pow_dvd_pow 2 (Nat.le_add_right r t)) _
+    rcases hdvd with ⟨k, hk⟩
+    calc
+      n % 2 ^ r
+        = (∑ t ∈ Finset.range r, d t * 2 ^ t + 2 ^ r * k) % 2 ^ r := by rw [hn_split, hk]
+      _ = (∑ t ∈ Finset.range r, d t * 2 ^ t) % 2 ^ r := Nat.add_mul_mod_self_left _ _ _
+      _ ≤ ∑ t ∈ Finset.range r, d t * 2 ^ t := Nat.mod_le _ _
+      _ ≤ ∑ t ∈ Finset.range r, q t * 2 ^ t := by
+          refine Finset.sum_le_sum fun t ht ↦ ?_
+          exact Nat.mul_le_mul_right _ (hd_le t (lt_of_lt_of_le (Finset.mem_range.mp ht) hrM))
+  · intro hmod
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : M ≠ 0)
+    have htop : n ≤ ∑ t ∈ Finset.range (k + 1), q t * 2 ^ t := by
+      have hM_mod := hmod (k + 1) hM le_rfl
+      rwa [Nat.mod_eq_of_lt hn] at hM_mod
+    exact exists_bounded_two_pow_sum_aux q k n htop fun r hr1 hrk ↦ hmod r hr1 hrk.le
+
+end BoundedDigits
+
+/-! ### 5. Binary carry sequence (`Nat.binaryCarry`) -/
+
+section BinaryCarry
+
+/-- The binary carry at bit position `t` associated with a digit sequence `d : ℕ → ℕ`, defined as
+`(∑ u ∈ Finset.range t, d u * 2 ^ u) / 2 ^ t`. -/
+def binaryCarry (d : ℕ → ℕ) (t : ℕ) : ℕ :=
+  (∑ u ∈ Finset.range t, d u * 2 ^ u) / 2 ^ t
+
+/-- Definitional unfolding of `Nat.binaryCarry`. -/
+theorem binaryCarry_def (d : ℕ → ℕ) (t : ℕ) :
+    binaryCarry d t = (∑ u ∈ Finset.range t, d u * 2 ^ u) / 2 ^ t :=
+  rfl
+
+/-- The initial binary carry at position `0` is `0`. -/
+@[simp, grind =]
+theorem binaryCarry_zero (d : ℕ → ℕ) : binaryCarry d 0 = 0 := by
+  simp [binaryCarry_def]
+
+/-- Carry recurrence: `d t + binaryCarry d t` decomposes into the `t`-th binary bit of
+`n = ∑ u < N, d u * 2 ^ u` plus `2 * binaryCarry d (t + 1)`. -/
+theorem binaryCarry_rec {d : ℕ → ℕ} {N n : ℕ}
+    (hn : n = ∑ u ∈ Finset.range N, d u * 2 ^ u)
+    (hd_zero : ∀ u ≥ N, d u = 0) (t : ℕ) :
+    d t + binaryCarry d t = (if n.testBit t then 1 else 0) + 2 * binaryCarry d (t + 1) := by
+  let S : ℕ := ∑ u ∈ Finset.range t, d u * 2 ^ u
+  have hS_next : ∑ u ∈ Finset.range (t + 1), d u * 2 ^ u = S + d t * 2 ^ t :=
+    Finset.sum_range_succ (fun u ↦ d u * 2 ^ u) t
+  have hdiv_t : (S + d t * 2 ^ t) / 2 ^ t = d t + binaryCarry d t := by
+    rw [Nat.add_mul_div_right _ _ (Nat.two_pow_pos t), Nat.add_comm, binaryCarry_def]
+  have hc_next : binaryCarry d (t + 1) = (d t + binaryCarry d t) / 2 := by
+    rw [binaryCarry_def, hS_next, Nat.pow_succ, ← Nat.div_div_eq_div_mul, hdiv_t]
+  let M : ℕ := max N (t + 1)
+  have hn_M : n = ∑ u ∈ Finset.range M, d u * 2 ^ u := by
+    rw [hn]
+    refine Finset.sum_subset (Finset.range_mono (le_max_left N (t + 1))) fun u hu huN ↦ ?_
+    have hu_ge : u ≥ N := Nat.le_of_not_lt (Finset.mem_range.not.mp huN)
+    simp [hd_zero u hu_ge]
+  have hM_split : M = (t + 1) + (M - (t + 1)) := by
+    have htM : t + 1 ≤ M := le_max_right N (t + 1)
+    omega
+  let K : ℕ := ∑ k ∈ Finset.range (M - (t + 1)), d (t + 1 + k) * 2 ^ k
+  have htail : ∑ k ∈ Finset.range (M - (t + 1)), d (t + 1 + k) * 2 ^ (t + 1 + k) =
+      2 ^ t * (2 * K) := by
+    rw [Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [Nat.pow_add, Nat.pow_succ]
+    ring
+  have hn_tail : n = (S + d t * 2 ^ t) + 2 ^ t * (2 * K) := by
+    rw [hn_M, hM_split, Finset.sum_range_add, hS_next, htail]
+  have hn_div : n / 2 ^ t = (d t + binaryCarry d t) + 2 * K := by
+    rw [hn_tail, Nat.add_mul_div_left _ _ (Nat.two_pow_pos t), hdiv_t]
+  have hmod : (n / 2 ^ t) % 2 = (d t + binaryCarry d t) % 2 := by
+    rw [hn_div, Nat.add_mul_mod_self_left]
+  have hbit : (if n.testBit t then 1 else 0) = (n / 2 ^ t) % 2 := by
+    rw [Nat.testBit_eq_decide_div_mod_eq]
+    rcases Nat.mod_two_eq_zero_or_one (n / 2 ^ t) with h0 | h1
+    · simp [h0]
+    · simp [h1]
+  rw [hbit, hmod, hc_next, Nat.mod_add_div]
+
+/-- Sharp carry bound: if `1 ≤ h` and `d t ≤ h` for all `t` (with `d` supported below `N` and
+summing to `n`), then `binaryCarry d t ≤ h - 1` for every `t`. -/
+theorem binaryCarry_le {d : ℕ → ℕ} {N n h : ℕ} (hh : 1 ≤ h)
+    (hn : n = ∑ u ∈ Finset.range N, d u * 2 ^ u)
+    (hd_zero : ∀ u ≥ N, d u = 0) (hd_le : ∀ t, d t ≤ h) (t : ℕ) :
+    binaryCarry d t ≤ h - 1 := by
+  induction t with
+  | zero =>
+    rw [binaryCarry_zero]
+    exact Nat.zero_le _
+  | succ t ih =>
+    have hrec := binaryCarry_rec hn hd_zero t
+    have hdt : d t ≤ h := hd_le t
+    omega
+
+end BinaryCarry
+
+end Nat

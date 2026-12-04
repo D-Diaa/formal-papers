@@ -1,0 +1,991 @@
+module
+
+public import PaperLib.Analysis.Fourier.PeriodicSobolev.Compactness
+public import PaperLib.Analysis.Fourier.PeriodicSobolev.Derivatives
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+
+import Mathlib.MeasureTheory.Measure.OpenPos
+import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
+
+/-!
+# Vector-Valued Periodic Sobolev Spaces on Scaled Tori
+
+This module lifts the scalar periodic Sobolev theory `UnitAddTorus.PeriodicSobolev d L m` to any
+finite-dimensional real Hilbert space `E` (`[NormedAddCommGroup E] [InnerProductSpace ℝ E]
+[FiniteDimensional ℝ E]`), constructing the complete real Hilbert space
+`PeriodicSobolevVec d L m E` ($H^m_{\mathrm{per}}([0, L]^d; E)$) via canonical coordinate
+projection onto `stdOrthonormalBasis ℝ E`.
+
+It provides vector-valued partial derivatives, second partial derivatives, periodic Laplacian,
+Dirichlet gradient energy, spatial mean, finite-frequency truncation, Rellich--Kondrachov
+compactness, canonical continuous representative, Poincaré inequalities, and the vector-valued
+Agmon $L^\infty$ ($d \le 3$) and Hölder ($d = 3$, $d = 2$) embeddings.
+
+## Main declarations
+
+* `UnitAddTorus.lpCoordL`, `UnitAddTorus.lpCoordEmbedL`,
+  `UnitAddTorus.sum_lpCoordEmbedL_lpCoordL`, `UnitAddTorus.inner_lp_eq_sum_lpCoordL`,
+  `UnitAddTorus.norm_sq_lp_eq_sum_lpCoordL`, `UnitAddTorus.torusCosCoeff_lpCoordL`,
+  `UnitAddTorus.torusSinCoeff_lpCoordL`:
+  orthonormal coordinate decomposition on $L^2([0, L]^d; E)$.
+* `UnitAddTorus.MemPeriodicSobolevVec`, `UnitAddTorus.memPeriodicSobolevVec_iff`,
+  `UnitAddTorus.PeriodicSobolevVec`, `UnitAddTorus.PeriodicSobolevVec.coord`,
+  `UnitAddTorus.PeriodicSobolevVec.coordCLM`, `UnitAddTorus.PeriodicSobolevVec.singleCLM`,
+  `UnitAddTorus.PeriodicSobolevVec.liftOp`, `UnitAddTorus.PeriodicSobolevVec.toL2`,
+  `UnitAddTorus.PeriodicSobolevVec.toLower`, `UnitAddTorus.PeriodicSobolevVec.freqTruncVec`,
+  `UnitAddTorus.PeriodicSobolevVec.tendsto_freqTruncVec`,
+  `UnitAddTorus.PeriodicSobolevVec.isCompactOperator_toLower_vec`:
+  complete real Hilbert space $H^m_{\mathrm{per}}([0, L]^d; E)$, coordinate lifting,
+  finite-frequency approximation, and Rellich--Kondrachov compactness.
+* `UnitAddTorus.periodicPartialVecL`, `UnitAddTorus.periodicSecondPartialVecL`,
+  `UnitAddTorus.periodicLaplacianVecL`, `UnitAddTorus.periodicGradEnergyVec`,
+  `UnitAddTorus.periodicMeanVec`, `UnitAddTorus.IsPeriodicZeroMeanVec`,
+  `UnitAddTorus.periodicPoincareVec_le`,
+  `UnitAddTorus.periodicGradEnergyVec_le_mul_norm_sq_periodicLaplacianVecL`,
+  `UnitAddTorus.inner_neg_periodicLaplacianVecL_eq_sum_gradInner`,
+  `UnitAddTorus.PeriodicSobolevVec.continuousRepVec`,
+  `UnitAddTorus.PeriodicSobolevVec.exists_agmon_linfty_bound_vec`,
+  `UnitAddTorus.PeriodicSobolevVec.exists_holder_half_three_vec`,
+  `UnitAddTorus.PeriodicSobolevVec.exists_holder_of_lt_one_two_vec`,
+  `UnitAddTorus.PeriodicSobolevVec.exists_nontrivial_vec_witness`:
+  lifted differential operators, Poincaré, continuous representative, Agmon $L^\infty$, Hölder
+  embeddings, and concrete nontrivial positive/negative witnesses.
+-/
+
+public section
+
+noncomputable section
+
+open Filter MeasureTheory Metric Set Topology
+open scoped ENNReal InnerProductSpace NNReal
+
+namespace UnitAddTorus
+
+/-! ### 1. Coordinate Decomposition and `PeriodicSobolevVec d L m E` -/
+
+section VectorSobolevCore
+
+variable {d : ℕ} {L : ℝ}
+
+/-- Any `L²(periodicBoxMeasure d L)` function is integrable with respect to unit-torus `volume`
+when `0 < L`. -/
+theorem integrable_volume_of_lp_periodic {F : Type*} [NormedAddCommGroup F] {hL : 0 < L}
+    (u : Lp F 2 (periodicBoxMeasure d L)) :
+    Integrable (u : UnitAddTorus (Fin d) → F) volume := by
+  have hint := (Lp.memLp u).integrable one_le_two
+  have hne : ENNReal.ofReal (L ^ d) ≠ 0 := by
+    rw [ne_eq, ENNReal.ofReal_eq_zero]; exact not_le.2 (pow_pos hL d)
+  exact (integrable_smul_measure hne ENNReal.ofReal_ne_top).1
+    (show Integrable (u : UnitAddTorus (Fin d) → F) (ENNReal.ofReal (L ^ d) • volume) from
+      periodicBoxMeasure_def d L ▸ hint)
+
+/-- Coordinate projection `Lp E 2 (periodicBoxMeasure d L) →L[ℝ] Lp ℝ 2 (periodicBoxMeasure d L)`
+onto the `r`-th vector of `stdOrthonormalBasis ℝ E`. -/
+def lpCoordL (d : ℕ) (L : ℝ) (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (r : Fin (Module.finrank ℝ E)) :
+    Lp E 2 (periodicBoxMeasure d L) →L[ℝ] Lp ℝ 2 (periodicBoxMeasure d L) :=
+  (innerSL ℝ (stdOrthonormalBasis ℝ E r)).compLpL 2 (periodicBoxMeasure d L)
+
+/-- Coordinate embedding `Lp ℝ 2 (periodicBoxMeasure d L) →L[ℝ] Lp E 2 (periodicBoxMeasure d L)`
+scaling the `r`-th vector of `stdOrthonormalBasis ℝ E`. -/
+def lpCoordEmbedL (d : ℕ) (L : ℝ) (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (r : Fin (Module.finrank ℝ E)) :
+    Lp ℝ 2 (periodicBoxMeasure d L) →L[ℝ] Lp E 2 (periodicBoxMeasure d L) :=
+  (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (stdOrthonormalBasis ℝ E r)).compLpL 2
+    (periodicBoxMeasure d L)
+
+section CoordLemmas
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+theorem coeFn_lpCoordL (r : Fin (Module.finrank ℝ E)) (u : Lp E 2 (periodicBoxMeasure d L)) :
+    (lpCoordL d L E r u : UnitAddTorus (Fin d) → ℝ) =ᵐ[periodicBoxMeasure d L]
+      fun x ↦ ⟪stdOrthonormalBasis ℝ E r, u x⟫_ℝ :=
+  (innerSL ℝ (stdOrthonormalBasis ℝ E r)).coeFn_compLpL u
+
+theorem coeFn_lpCoordEmbedL (r : Fin (Module.finrank ℝ E)) (f : Lp ℝ 2 (periodicBoxMeasure d L)) :
+    (lpCoordEmbedL d L E r f : UnitAddTorus (Fin d) → E) =ᵐ[periodicBoxMeasure d L]
+      fun x ↦ f x • stdOrthonormalBasis ℝ E r :=
+  (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (stdOrthonormalBasis ℝ E r)).coeFn_compLpL f
+
+/-- Reconstruction of an element of `Lp E 2 (periodicBoxMeasure d L)` from its orthonormal
+coordinate projections. -/
+theorem sum_lpCoordEmbedL_lpCoordL (u : Lp E 2 (periodicBoxMeasure d L)) :
+    ∑ r : Fin (Module.finrank ℝ E), lpCoordEmbedL d L E r (lpCoordL d L E r u) = u := by
+  let b := stdOrthonormalBasis ℝ E
+  apply Lp.ext
+  have hsum_ae : ∀ s : Finset (Fin (Module.finrank ℝ E)),
+      ((∑ r ∈ s, lpCoordEmbedL d L E r (lpCoordL d L E r u) : Lp E 2 (periodicBoxMeasure d L)) :
+          UnitAddTorus (Fin d) → E) =ᵐ[periodicBoxMeasure d L]
+        fun x ↦ ∑ r ∈ s, ⟪b r, u x⟫_ℝ • b r := by
+    intro s; classical
+    induction s using Finset.induction_on with
+    | empty => simp only [Finset.sum_empty]; exact Lp.coeFn_zero E 2 (periodicBoxMeasure d L)
+    | insert a s ha ih =>
+      simp only [Finset.sum_insert ha]
+      filter_upwards [Lp.coeFn_add (lpCoordEmbedL d L E a (lpCoordL d L E a u))
+        (∑ r ∈ s, lpCoordEmbedL d L E r (lpCoordL d L E r u)),
+        coeFn_lpCoordEmbedL a (lpCoordL d L E a u), coeFn_lpCoordL a u, ih] with x h1 h2 h3 h4
+      change _ = ⟪b a, u x⟫_ℝ • b a + ∑ r ∈ s, ⟪b r, u x⟫_ℝ • b r
+      rw [h1, Pi.add_apply, h2, h3, h4]
+  filter_upwards [hsum_ae Finset.univ] with x hx
+  rw [hx]; exact b.sum_repr' (u x)
+
+/-- Orthogonality of `lpCoordL` composed with `lpCoordEmbedL`. -/
+@[simp]
+theorem lpCoordL_lpCoordEmbedL (r s : Fin (Module.finrank ℝ E))
+    (f : Lp ℝ 2 (periodicBoxMeasure d L)) :
+    lpCoordL d L E r (lpCoordEmbedL d L E s f) = if r = s then f else 0 := by
+  let b := stdOrthonormalBasis ℝ E
+  apply Lp.ext
+  by_cases hrs : r = s
+  · subst hrs; simp only [↓reduceIte]
+    filter_upwards [coeFn_lpCoordL r (lpCoordEmbedL d L E r f),
+      coeFn_lpCoordEmbedL r f] with x h1 h2
+    rw [h1, h2, inner_smul_right, real_inner_self_eq_norm_sq, b.orthonormal.1 r, one_pow, mul_one]
+  · simp only [hrs, ↓reduceIte]
+    filter_upwards [coeFn_lpCoordL r (lpCoordEmbedL d L E s f), coeFn_lpCoordEmbedL s f,
+      Lp.coeFn_zero ℝ 2 (periodicBoxMeasure d L)] with x h1 h2 h0
+    rw [h1, h2, inner_smul_right, b.orthonormal.2 hrs, mul_zero, h0]; rfl
+
+/-- Coordinate decomposition of the $L^2$ inner product on `Lp E 2 (periodicBoxMeasure d L)`. -/
+theorem inner_lp_eq_sum_lpCoordL (u v : Lp E 2 (periodicBoxMeasure d L)) :
+    ⟪u, v⟫_ℝ = ∑ r : Fin (Module.finrank ℝ E), ⟪lpCoordL d L E r u, lpCoordL d L E r v⟫_ℝ := by
+  let b := stdOrthonormalBasis ℝ E
+  rw [L2.inner_def]
+  simp_rw [L2.inner_def]
+  rw [← integral_finsetSum Finset.univ fun r _ ↦ L2.integrable_inner _ _]
+  have hae : ∀ᵐ x ∂(periodicBoxMeasure d L), ∀ r : Fin (Module.finrank ℝ E),
+      lpCoordL d L E r u x = ⟪b r, u x⟫_ℝ ∧ lpCoordL d L E r v x = ⟪b r, v x⟫_ℝ :=
+    ae_all_iff.2 fun r ↦ (coeFn_lpCoordL r u).and (coeFn_lpCoordL r v)
+  refine integral_congr_ae (hae.mono fun x hx ↦ ?_)
+  dsimp only
+  have hsum : ∑ r : Fin (Module.finrank ℝ E), ⟪lpCoordL d L E r u x, lpCoordL d L E r v x⟫_ℝ =
+      ∑ r : Fin (Module.finrank ℝ E), ⟪u x, b r⟫_ℝ * ⟪b r, v x⟫_ℝ :=
+    Finset.sum_congr rfl fun r _ ↦ by
+      rw [(hx r).1, (hx r).2, Real.inner_apply, real_inner_comm (b r) (u x)]
+  rw [hsum, b.sum_inner_mul_inner (u x) (v x)]
+
+/-- Coordinate decomposition of the squared $L^2$ norm on `Lp E 2 (periodicBoxMeasure d L)`. -/
+theorem norm_sq_lp_eq_sum_lpCoordL (u : Lp E 2 (periodicBoxMeasure d L)) :
+    ‖u‖ ^ 2 = ∑ r : Fin (Module.finrank ℝ E), ‖lpCoordL d L E r u‖ ^ 2 := by
+  simpa only [real_inner_self_eq_norm_sq] using inner_lp_eq_sum_lpCoordL u u
+
+/-- Coordinate cosine Fourier coefficients of `u : Lp E 2 (periodicBoxMeasure d L)`. -/
+theorem torusCosCoeff_lpCoordL {hL : 0 < L} (r : Fin (Module.finrank ℝ E))
+    (u : Lp E 2 (periodicBoxMeasure d L)) (k : Fin d → ℤ) :
+    torusCosCoeff (lpCoordL d L E r u) k = ⟪stdOrthonormalBasis ℝ E r, torusCosCoeff u k⟫_ℝ := by
+  rw [torusCosCoeff_congr_ae ((ae_periodicBoxMeasure_iff hL).1 (coeFn_lpCoordL r u))]
+  exact torusCosCoeff_comp_clm (innerSL ℝ (stdOrthonormalBasis ℝ E r))
+    (integrable_volume_of_lp_periodic (hL := hL) u) k
+
+/-- Coordinate sine Fourier coefficients of `u : Lp E 2 (periodicBoxMeasure d L)`. -/
+theorem torusSinCoeff_lpCoordL {hL : 0 < L} (r : Fin (Module.finrank ℝ E))
+    (u : Lp E 2 (periodicBoxMeasure d L)) (k : Fin d → ℤ) :
+    torusSinCoeff (lpCoordL d L E r u) k = ⟪stdOrthonormalBasis ℝ E r, torusSinCoeff u k⟫_ℝ := by
+  rw [torusSinCoeff_congr_ae ((ae_periodicBoxMeasure_iff hL).1 (coeFn_lpCoordL r u))]
+  exact torusSinCoeff_comp_clm (innerSL ℝ (stdOrthonormalBasis ℝ E r))
+    (integrable_volume_of_lp_periodic (hL := hL) u) k
+
+end CoordLemmas
+
+/-- Membership predicate for the finite-dimensional Hilbert-space-valued periodic Sobolev space
+$H^m_{\mathrm{per}}([0, L]^d; E)$. -/
+def MemPeriodicSobolevVec (d : ℕ) (L : ℝ) (m : ℕ) {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (u : Lp E 2 (periodicBoxMeasure d L)) : Prop :=
+  ∀ r : Fin (Module.finrank ℝ E), MemPeriodicSobolev L m (lpCoordL d L E r u)
+
+/-- **Finite-dimensional Hilbert-space-valued periodic Sobolev space**
+$H^m_{\mathrm{per}}([0, L]^d; E)$ on the $d$-dimensional torus of period `L`. -/
+@[ext]
+structure PeriodicSobolevVec (d : ℕ) (L : ℝ) (m : ℕ) (E : Type*) [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] where
+  /-- The underlying `L²([0, L]^d; E)` function. -/
+  val : Lp E 2 (periodicBoxMeasure d L)
+  /-- Coordinatewise periodic Sobolev regularity of order `m`. -/
+  mem : MemPeriodicSobolevVec d L m val
+
+section MemLemmas
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+theorem memPeriodicSobolevVec_def (d : ℕ) (L : ℝ) (m : ℕ) (u : Lp E 2 (periodicBoxMeasure d L)) :
+    MemPeriodicSobolevVec d L m u ↔
+      ∀ r : Fin (Module.finrank ℝ E), MemPeriodicSobolev L m (lpCoordL d L E r u) := by rfl
+
+@[simp]
+theorem memPeriodicSobolevVec_iff (d : ℕ) (L : ℝ) (m : ℕ) (u : Lp E 2 (periodicBoxMeasure d L)) :
+    MemPeriodicSobolevVec d L m u ↔
+      ∀ r : Fin (Module.finrank ℝ E), MemPeriodicSobolev L m (lpCoordL d L E r u) := by rfl
+
+theorem memPeriodicSobolevVec_zero_order (hL : 0 < L) (u : Lp E 2 (periodicBoxMeasure d L)) :
+    MemPeriodicSobolevVec d L 0 u := fun r ↦ memPeriodicSobolev_zero_order hL (lpCoordL d L E r u)
+
+theorem memPeriodicSobolevVec_zero (hL : 0 < L) (m : ℕ) :
+    MemPeriodicSobolevVec d L m (0 : Lp E 2 (periodicBoxMeasure d L)) := fun r ↦ by
+  rw [map_zero]; exact memPeriodicSobolev_zero hL m
+
+theorem MemPeriodicSobolevVec.add (hL : 0 < L) {m : ℕ} {u v : Lp E 2 (periodicBoxMeasure d L)}
+    (hu : MemPeriodicSobolevVec d L m u) (hv : MemPeriodicSobolevVec d L m v) :
+    MemPeriodicSobolevVec d L m (u + v) := fun r ↦ by rw [map_add]; exact (hu r).add hL (hv r)
+
+theorem MemPeriodicSobolevVec.smul (hL : 0 < L) {m : ℕ} (c : ℝ)
+    {u : Lp E 2 (periodicBoxMeasure d L)} (hu : MemPeriodicSobolevVec d L m u) :
+    MemPeriodicSobolevVec d L m (c • u) := fun r ↦ by rw [map_smul]; exact (hu r).smul hL c
+
+theorem MemPeriodicSobolevVec.neg (hL : 0 < L) {m : ℕ} {u : Lp E 2 (periodicBoxMeasure d L)}
+    (hu : MemPeriodicSobolevVec d L m u) : MemPeriodicSobolevVec d L m (-u) := fun r ↦ by
+  rw [map_neg]; exact (hu r).neg hL
+
+theorem MemPeriodicSobolevVec.sub (hL : 0 < L) {m : ℕ} {u v : Lp E 2 (periodicBoxMeasure d L)}
+    (hu : MemPeriodicSobolevVec d L m u) (hv : MemPeriodicSobolevVec d L m v) :
+    MemPeriodicSobolevVec d L m (u - v) := fun r ↦ by rw [map_sub]; exact (hu r).sub hL (hv r)
+
+theorem MemPeriodicSobolevVec.of_le {m₁ m₂ : ℕ} (h : m₁ ≤ m₂)
+    {u : Lp E 2 (periodicBoxMeasure d L)} (hu : MemPeriodicSobolevVec d L m₂ u) :
+    MemPeriodicSobolevVec d L m₁ u := fun r ↦ (hu r).of_le h
+
+end MemLemmas
+
+namespace PeriodicSobolevVec
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {m : ℕ}
+
+theorem val_injective : Function.Injective
+    (PeriodicSobolevVec.val : PeriodicSobolevVec d L m E → Lp E 2 (periodicBoxMeasure d L)) :=
+  fun _ _ h ↦ PeriodicSobolevVec.ext h
+
+/-- The `r`-th scalar coordinate of `u : PeriodicSobolevVec d L m E`. -/
+def coord (r : Fin (Module.finrank ℝ E)) (u : PeriodicSobolevVec d L m E) : PeriodicSobolev d L m :=
+  ⟨lpCoordL d L E r u.val, u.mem r⟩
+
+@[simp]
+theorem val_coord (r : Fin (Module.finrank ℝ E)) (u : PeriodicSobolevVec d L m E) :
+    (coord r u).val = lpCoordL d L E r u.val := by rfl
+
+/-- Synthesize an element of `PeriodicSobolevVec d L m E` from a tuple of scalar coordinates. -/
+def ofCoords (f : Fin (Module.finrank ℝ E) → PeriodicSobolev d L m) : PeriodicSobolevVec d L m E :=
+  ⟨∑ r : Fin (Module.finrank ℝ E), lpCoordEmbedL d L E r (f r).val, fun s ↦ by
+    rw [map_sum]
+    have hsum : ∑ r : Fin (Module.finrank ℝ E), lpCoordL d L E s (lpCoordEmbedL d L E r (f r).val) =
+        (f s).val := by simp_rw [lpCoordL_lpCoordEmbedL]; simp
+    rw [hsum]; exact (f s).mem⟩
+
+@[simp]
+theorem coord_ofCoords (f : Fin (Module.finrank ℝ E) → PeriodicSobolev d L m)
+    (r : Fin (Module.finrank ℝ E)) : coord r (ofCoords f) = f r := by
+  apply PeriodicSobolev.ext
+  change lpCoordL d L E r (∑ s, lpCoordEmbedL d L E s (f s).val) = (f r).val
+  rw [map_sum]; simp_rw [lpCoordL_lpCoordEmbedL]; simp
+
+@[simp]
+theorem ofCoords_coord (u : PeriodicSobolevVec d L m E) : ofCoords (fun r ↦ coord r u) = u :=
+  PeriodicSobolevVec.ext (sum_lpCoordEmbedL_lpCoordL u.val)
+
+section Instances
+
+variable [hL : Fact (0 < L)]
+
+instance instZero : Zero (PeriodicSobolevVec d L m E) :=
+  ⟨⟨0, memPeriodicSobolevVec_zero hL.out m⟩⟩
+
+instance instAdd : Add (PeriodicSobolevVec d L m E) :=
+  ⟨fun u v ↦ ⟨u.val + v.val, u.mem.add hL.out v.mem⟩⟩
+
+instance instNeg : Neg (PeriodicSobolevVec d L m E) :=
+  ⟨fun u ↦ ⟨-u.val, u.mem.neg hL.out⟩⟩
+
+instance instSub : Sub (PeriodicSobolevVec d L m E) :=
+  ⟨fun u v ↦ ⟨u.val - v.val, u.mem.sub hL.out v.mem⟩⟩
+
+instance instSMulReal : SMul ℝ (PeriodicSobolevVec d L m E) :=
+  ⟨fun c u ↦ ⟨c • u.val, u.mem.smul hL.out c⟩⟩
+
+instance instSMulNat : SMul ℕ (PeriodicSobolevVec d L m E) := ⟨fun n u ↦ (n : ℝ) • u⟩
+instance instSMulInt : SMul ℤ (PeriodicSobolevVec d L m E) := ⟨fun n u ↦ (n : ℝ) • u⟩
+
+@[simp] theorem val_zero : (0 : PeriodicSobolevVec d L m E).val = 0 := by rfl
+@[simp] theorem val_add (u v : PeriodicSobolevVec d L m E) : (u + v).val = u.val + v.val := by rfl
+@[simp] theorem val_neg (u : PeriodicSobolevVec d L m E) : (-u).val = -u.val := by rfl
+@[simp] theorem val_sub (u v : PeriodicSobolevVec d L m E) : (u - v).val = u.val - v.val := by rfl
+@[simp] theorem val_smul (c : ℝ) (u : PeriodicSobolevVec d L m E) :
+    (c • u).val = c • u.val := by rfl
+
+instance instAddCommGroup : AddCommGroup (PeriodicSobolevVec d L m E) :=
+  val_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
+    (fun u n ↦ by change (n : ℝ) • u.val = n • u.val; exact Nat.cast_smul_eq_nsmul ℝ n u.val)
+    (fun u n ↦ by change (n : ℝ) • u.val = n • u.val; exact Int.cast_smul_eq_zsmul ℝ n u.val)
+
+instance instModuleReal : Module ℝ (PeriodicSobolevVec d L m E) :=
+  val_injective.module ℝ ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
+
+@[simp]
+theorem coord_zero (r : Fin (Module.finrank ℝ E)) :
+    coord r (0 : PeriodicSobolevVec d L m E) = 0 :=
+  PeriodicSobolev.ext (by rw [val_coord, val_zero, map_zero, PeriodicSobolev.val_zero])
+
+@[simp]
+theorem coord_add (r : Fin (Module.finrank ℝ E)) (u v : PeriodicSobolevVec d L m E) :
+    coord r (u + v) = coord r u + coord r v :=
+  PeriodicSobolev.ext (by rw [val_coord, val_add, map_add, PeriodicSobolev.val_add]; rfl)
+
+@[simp]
+theorem coord_smul (r : Fin (Module.finrank ℝ E)) (c : ℝ) (u : PeriodicSobolevVec d L m E) :
+    coord r (c • u) = c • coord r u :=
+  PeriodicSobolev.ext (by rw [val_coord, val_smul, map_smul, PeriodicSobolev.val_smul]; rfl)
+
+/-- Canonical linear embedding of `PeriodicSobolevVec d L m E` into the $\ell^2$ product
+`PiLp 2 (fun _ : Fin (Module.finrank ℝ E) ↦ PeriodicSobolev d L m)`. -/
+def toCoordPi :
+    PeriodicSobolevVec d L m E →ₗ[ℝ]
+      PiLp 2 (fun _ : Fin (Module.finrank ℝ E) ↦ PeriodicSobolev d L m) where
+  toFun u := WithLp.toLp 2 fun r ↦ coord r u
+  map_add' u v := by apply WithLp.ofLp_injective 2; funext r; exact coord_add r u v
+  map_smul' c u := by apply WithLp.ofLp_injective 2; funext r; exact coord_smul r c u
+
+theorem toCoordPi_injective :
+    Function.Injective (toCoordPi (d := d) (L := L) (m := m) (E := E)) := by
+  intro u v huv
+  rw [← ofCoords_coord u, ← ofCoords_coord v]
+  congr 1; funext r
+  exact congrFun (congrArg WithLp.ofLp huv) r
+
+theorem toCoordPi_surjective :
+    Function.Surjective (toCoordPi (d := d) (L := L) (m := m) (E := E)) := fun f ↦
+  ⟨ofCoords fun r ↦ f r, by
+    apply WithLp.ofLp_injective 2; funext r; exact coord_ofCoords (fun s ↦ f s) r⟩
+
+instance instNormedAddCommGroup : NormedAddCommGroup (PeriodicSobolevVec d L m E) :=
+  fast_instance% NormedAddCommGroup.induced _ _
+    (toCoordPi (d := d) (L := L) (m := m) (E := E)) toCoordPi_injective
+
+instance instNormedSpace : NormedSpace ℝ (PeriodicSobolevVec d L m E) :=
+  fast_instance% NormedSpace.induced ℝ _ _ (toCoordPi (d := d) (L := L) (m := m) (E := E))
+
+instance instInnerProductSpace : InnerProductSpace ℝ (PeriodicSobolevVec d L m E) :=
+  fast_instance% InnerProductSpace.induced (toCoordPi (d := d) (L := L) (m := m) (E := E))
+
+/-- `PeriodicSobolevVec d L m E` is a complete real Hilbert space. -/
+instance instCompleteSpace : CompleteSpace (PeriodicSobolevVec d L m E) := by
+  have hiso : Isometry (toCoordPi (d := d) (L := L) (m := m) (E := E)) :=
+    AddMonoidHomClass.isometry_of_norm _ fun _ ↦ rfl
+  refine (completeSpace_iff_isComplete_range hiso.isUniformInducing).2 ?_
+  rw [toCoordPi_surjective.range_eq]
+  exact isComplete_univ
+
+/-- Inner product formula on `PeriodicSobolevVec d L m E` as a sum over orthonormal coordinates. -/
+theorem inner_eq_sum_coord (u v : PeriodicSobolevVec d L m E) :
+    ⟪u, v⟫_ℝ = ∑ r : Fin (Module.finrank ℝ E), ⟪coord r u, coord r v⟫_ℝ := by
+  change ⟪toCoordPi u, toCoordPi v⟫_ℝ = _
+  rw [PiLp.inner_apply]; rfl
+
+/-- Squared norm formula on `PeriodicSobolevVec d L m E` as a sum over orthonormal coordinates. -/
+theorem norm_sq_eq_sum_coord (u : PeriodicSobolevVec d L m E) :
+    ‖u‖ ^ 2 = ∑ r : Fin (Module.finrank ℝ E), ‖coord r u‖ ^ 2 := by
+  simpa only [real_inner_self_eq_norm_sq] using inner_eq_sum_coord u u
+
+/-- Coordinate projection as a contractive continuous linear map
+`PeriodicSobolevVec d L m E →L[ℝ] PeriodicSobolev d L m`. -/
+def coordCLM (r : Fin (Module.finrank ℝ E)) :
+    PeriodicSobolevVec d L m E →L[ℝ] PeriodicSobolev d L m :=
+  LinearMap.mkContinuous
+    { toFun := coord r
+      map_add' := coord_add r
+      map_smul' := coord_smul r }
+    1 fun u ↦ by
+      rw [one_mul]; change ‖coord r u‖ ≤ ‖u‖
+      have hsq : ‖coord r u‖ ^ 2 ≤ ‖u‖ ^ 2 := by
+        rw [norm_sq_eq_sum_coord]
+        exact Finset.single_le_sum (f := fun s ↦ ‖coord s u‖ ^ 2) (fun _ _ ↦ sq_nonneg _)
+          (Finset.mem_univ r)
+      nlinarith [norm_nonneg (coord r u), norm_nonneg u]
+
+@[simp]
+theorem coordCLM_apply (r : Fin (Module.finrank ℝ E)) (u : PeriodicSobolevVec d L m E) :
+    coordCLM r u = coord r u := by rfl
+
+/-- Coordinate embedding `PeriodicSobolev d L m →L[ℝ] PeriodicSobolevVec d L m E`. -/
+def singleCLM (r : Fin (Module.finrank ℝ E)) :
+    PeriodicSobolev d L m →L[ℝ] PeriodicSobolevVec d L m E :=
+  LinearMap.mkContinuous
+    { toFun := fun f ↦ ofCoords fun s ↦ if s = r then f else 0
+      map_add' := fun f g ↦ by
+        apply PeriodicSobolevVec.ext
+        rw [val_add]
+        change ∑ s, lpCoordEmbedL d L E s (if s = r then f + g else 0).val =
+          (∑ s, lpCoordEmbedL d L E s (if s = r then f else 0).val) +
+          ∑ s, lpCoordEmbedL d L E s (if s = r then g else 0).val
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun s _ ↦ by split_ifs <;> simp
+      map_smul' := fun c f ↦ by
+        apply PeriodicSobolevVec.ext
+        rw [RingHom.id_apply, val_smul]
+        change ∑ s, lpCoordEmbedL d L E s (if s = r then c • f else 0).val =
+          c • ∑ s, lpCoordEmbedL d L E s (if s = r then f else 0).val
+        rw [Finset.smul_sum]
+        exact Finset.sum_congr rfl fun s _ ↦ by split_ifs <;> simp }
+    1 fun f ↦ by
+      rw [one_mul]; change ‖ofCoords fun s ↦ if s = r then f else 0‖ ≤ ‖f‖
+      have hsq : ‖ofCoords fun s ↦ if s = r then f else 0‖ ^ 2 = ‖f‖ ^ 2 := by
+        rw [norm_sq_eq_sum_coord]
+        simp_rw [coord_ofCoords]
+        rw [Finset.sum_eq_single r (fun s _ hs ↦ by simp [hs])
+          (fun h ↦ absurd (Finset.mem_univ r) h)]
+        simp
+      nlinarith [norm_nonneg (ofCoords fun s ↦ if s = r then f else 0), norm_nonneg f]
+
+@[simp]
+theorem coord_singleCLM (r s : Fin (Module.finrank ℝ E)) (f : PeriodicSobolev d L m) :
+    coord r (singleCLM s f) = if r = s then f else 0 :=
+  coord_ofCoords (fun t ↦ if t = s then f else 0) r
+
+/-- Lift a scalar operator `PeriodicSobolev d L m₁ →L[ℝ] PeriodicSobolev d L m₂` coordinatewise to
+`PeriodicSobolevVec d L m₁ E →L[ℝ] PeriodicSobolevVec d L m₂ E`. -/
+def liftOp {m₁ m₂ : ℕ} (T : PeriodicSobolev d L m₁ →L[ℝ] PeriodicSobolev d L m₂) :
+    PeriodicSobolevVec d L m₁ E →L[ℝ] PeriodicSobolevVec d L m₂ E :=
+  ∑ r : Fin (Module.finrank ℝ E), (singleCLM r).comp (T.comp (coordCLM r))
+
+@[simp]
+theorem coord_liftOp {m₁ m₂ : ℕ} (T : PeriodicSobolev d L m₁ →L[ℝ] PeriodicSobolev d L m₂)
+    (u : PeriodicSobolevVec d L m₁ E) (r : Fin (Module.finrank ℝ E)) :
+    coord r (liftOp T u) = T (coord r u) := by
+  have hsum : ∀ s : Finset (Fin (Module.finrank ℝ E)),
+      (∑ i ∈ s, (singleCLM i).comp (T.comp (coordCLM i))) u =
+        ∑ i ∈ s, singleCLM i (T (coord i u)) := by
+    intro s; classical
+    induction s using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih => simp [Finset.sum_insert ha, ih]
+  rw [← coordCLM_apply, liftOp, hsum Finset.univ, map_sum, Finset.sum_eq_single r]
+  · simp [coordCLM_apply]
+  · intro s _ hs; simp [coordCLM_apply, hs.symm]
+  · intro h; exact absurd (Finset.mem_univ r) h
+
+/-- Continuous linear inclusion
+`PeriodicSobolevVec d L m E →L[ℝ] Lp E 2 (periodicBoxMeasure d L)`. -/
+def toL2 : PeriodicSobolevVec d L m E →L[ℝ] Lp E 2 (periodicBoxMeasure d L) :=
+  LinearMap.mkContinuous
+    { toFun := PeriodicSobolevVec.val
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+    1 fun u ↦ by
+      rw [one_mul]; change ‖u.val‖ ≤ ‖u‖
+      have hsq : ‖u.val‖ ^ 2 ≤ ‖u‖ ^ 2 := by
+        rw [norm_sq_lp_eq_sum_lpCoordL, norm_sq_eq_sum_coord]
+        exact Finset.sum_le_sum fun r _ ↦
+          pow_le_pow_left₀ (norm_nonneg _) (PeriodicSobolev.norm_val_le (coord r u)) 2
+      nlinarith [norm_nonneg u.val, norm_nonneg u]
+
+@[simp] theorem toL2_apply (u : PeriodicSobolevVec d L m E) : toL2 u = u.val := by rfl
+
+theorem toL2_injective : Function.Injective (toL2 (d := d) (L := L) (m := m) (E := E)) :=
+  val_injective
+
+theorem norm_toL2_le (u : PeriodicSobolevVec d L m E) : ‖toL2 u‖ ≤ ‖u‖ :=
+  (ContinuousLinearMap.le_opNorm toL2 u).trans <| by
+    have h1 : ‖toL2 (d := d) (L := L) (m := m) (E := E)‖ ≤ 1 := by
+      unfold toL2; exact LinearMap.mkContinuous_norm_le _ zero_le_one _
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right h1 (norm_nonneg u)
+
+/-- Regularity-lowering inclusion
+`PeriodicSobolevVec d L m₂ E →L[ℝ] PeriodicSobolevVec d L m₁ E` for `m₁ ≤ m₂`. -/
+def toLower {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) :
+    PeriodicSobolevVec d L m₂ E →L[ℝ] PeriodicSobolevVec d L m₁ E :=
+  liftOp (PeriodicSobolev.toLower h)
+
+@[simp]
+theorem coord_toLower {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (u : PeriodicSobolevVec d L m₂ E)
+    (r : Fin (Module.finrank ℝ E)) :
+    coord r (toLower h u) = PeriodicSobolev.toLower h (coord r u) :=
+  coord_liftOp _ u r
+
+@[simp]
+theorem val_toLower {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (u : PeriodicSobolevVec d L m₂ E) :
+    (toLower h u).val = u.val := by
+  rw [← sum_lpCoordEmbedL_lpCoordL (toLower h u).val, ← sum_lpCoordEmbedL_lpCoordL u.val]
+  refine Finset.sum_congr rfl fun r _ ↦ congrArg (lpCoordEmbedL d L E r) ?_
+  change (coord r (toLower h u)).val = (coord r u).val
+  rw [coord_toLower, PeriodicSobolev.val_toLower]
+
+theorem toL2_toLower {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (u : PeriodicSobolevVec d L m₂ E) :
+    toL2 (toLower h u) = toL2 u := val_toLower h u
+
+/-- Finite-frequency symmetric truncation on `PeriodicSobolevVec d L m E`. -/
+def freqTruncVec (S : Finset (Fin d → ℤ)) :
+    PeriodicSobolevVec d L m E →L[ℝ] PeriodicSobolevVec d L m E :=
+  liftOp (PeriodicSobolev.freqTruncCLM le_rfl S)
+
+@[simp]
+theorem coord_freqTruncVec (S : Finset (Fin d → ℤ)) (u : PeriodicSobolevVec d L m E)
+    (r : Fin (Module.finrank ℝ E)) :
+    coord r (freqTruncVec S u) = PeriodicSobolev.freqTrunc S (coord r u) := by
+  rw [freqTruncVec, coord_liftOp, PeriodicSobolev.freqTruncCLM_apply, PeriodicSobolev.toLower_refl]
+
+/-- Finite-frequency truncations `freqTruncVec S u` converge to `u` in
+`PeriodicSobolevVec d L m E`. -/
+theorem tendsto_freqTruncVec (u : PeriodicSobolevVec d L m E) :
+    Tendsto (fun S : Finset (Fin d → ℤ) ↦ freqTruncVec S u) atTop (𝓝 u) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hsq : Tendsto (fun S : Finset (Fin d → ℤ) ↦ ‖freqTruncVec S u - u‖ ^ 2) atTop (𝓝 0) := by
+    have hfun : (fun S : Finset (Fin d → ℤ) ↦ ‖freqTruncVec S u - u‖ ^ 2) =
+        fun S ↦ ∑ r : Fin (Module.finrank ℝ E),
+          ‖PeriodicSobolev.freqTrunc S (coord r u) - coord r u‖ ^ 2 := funext fun S ↦ by
+      rw [norm_sq_eq_sum_coord]
+      refine Finset.sum_congr rfl fun r _ ↦ ?_
+      rw [← coordCLM_apply, map_sub, coordCLM_apply, coordCLM_apply, coord_freqTruncVec]
+    rw [hfun, show (0 : ℝ) = ∑ _r : Fin (Module.finrank ℝ E), (0 : ℝ) by simp]
+    refine tendsto_finsetSum Finset.univ fun r _ ↦ ?_
+    have h1 := (tendsto_iff_norm_sub_tendsto_zero.1
+      (PeriodicSobolev.tendsto_freqTrunc (coord r u))).pow 2
+    simpa only [zero_pow two_ne_zero] using h1
+  have hsqrt : Tendsto (fun S : Finset (Fin d → ℤ) ↦ Real.sqrt (‖freqTruncVec S u - u‖ ^ 2))
+      atTop (𝓝 (Real.sqrt 0)) := (Real.continuous_sqrt.tendsto 0).comp hsq
+  rw [Real.sqrt_zero] at hsqrt
+  exact hsqrt.congr fun S ↦ Real.sqrt_sq (norm_nonneg _)
+
+/-- **Rellich--Kondrachov compactness theorem** for finite-dimensional Hilbert-space-valued
+periodic Sobolev spaces: `toLower hlt.le` is compact whenever `m₁ < m₂`. -/
+theorem isCompactOperator_toLower_vec {m₁ m₂ : ℕ} (hlt : m₁ < m₂) :
+    IsCompactOperator (toLower (d := d) (L := L) (E := E) hlt.le) := by
+  have hterm (r : Fin (Module.finrank ℝ E)) :
+      IsCompactOperator (((singleCLM (d := d) (L := L) (m := m₁) (E := E) r).comp
+        ((PeriodicSobolev.toLower hlt.le).comp (coordCLM r))) :
+        PeriodicSobolevVec d L m₂ E →L[ℝ] PeriodicSobolevVec d L m₁ E) :=
+    ((PeriodicSobolev.isCompactOperator_toLower hlt).comp_clm (coordCLM r)).clm_comp (singleCLM r)
+  have hsum : ∀ s : Finset (Fin (Module.finrank ℝ E)),
+      IsCompactOperator ((∑ r ∈ s, (singleCLM (d := d) (L := L) (m := m₁) (E := E) r).comp
+        ((PeriodicSobolev.toLower hlt.le).comp (coordCLM r))) :
+        PeriodicSobolevVec d L m₂ E →L[ℝ] PeriodicSobolevVec d L m₁ E) := by
+    intro s; classical
+    induction s using Finset.induction_on with
+    | empty => rw [Finset.sum_empty]; exact isCompactOperator_zero
+    | insert a s ha ih => rw [Finset.sum_insert ha]; exact (hterm a).add ih
+  exact hsum Finset.univ
+
+end Instances
+
+end PeriodicSobolevVec
+
+end VectorSobolevCore
+
+/-! ### 2. Lifted Operators, Continuous Representative, Agmon, Hölder, and Poincaré -/
+
+section LiftedMeanDefs
+
+variable {d : ℕ} {L : ℝ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- Vector-valued spatial mean `(1 / L^d) ∫_{[0, L]^d} u = torusCosCoeff u 0`. -/
+def periodicMeanVec (u : Lp E 2 (periodicBoxMeasure d L)) : E := torusCosCoeff u 0
+
+theorem periodicMeanVec_def (u : Lp E 2 (periodicBoxMeasure d L)) :
+    periodicMeanVec u = torusCosCoeff u 0 := by rfl
+
+/-- Zero-spatial-mean predicate for `u : Lp E 2 (periodicBoxMeasure d L)`. -/
+def IsPeriodicZeroMeanVec (u : Lp E 2 (periodicBoxMeasure d L)) : Prop := periodicMeanVec u = 0
+
+@[simp]
+theorem isPeriodicZeroMeanVec_iff (u : Lp E 2 (periodicBoxMeasure d L)) :
+    IsPeriodicZeroMeanVec u ↔ torusCosCoeff u 0 = 0 := by rfl
+
+end LiftedMeanDefs
+
+/-- Vector-valued Dirichlet gradient energy
+$\mathcal{E}_{\nabla}(u) = \sum_r \mathcal{E}_{\nabla}(u_r)$ on `PeriodicSobolevVec d L 1 E`. -/
+def periodicGradEnergyVec (d : ℕ) (L : ℝ) {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (u : PeriodicSobolevVec d L 1 E) : ℝ :=
+  ∑ r : Fin (Module.finrank ℝ E), periodicGradEnergy d L (PeriodicSobolevVec.coord r u)
+
+/-- Vector-valued spectral coordinate partial derivative $\partial_{x_i}$. -/
+def periodicPartialVecL (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (E : Type*)
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (i : Fin d) :
+    PeriodicSobolevVec d L (m + 1) E →L[ℝ] PeriodicSobolevVec d L m E :=
+  PeriodicSobolevVec.liftOp (periodicPartialL d L m i)
+
+/-- Vector-valued spectral second partial derivative $\partial_{x_i}\partial_{x_j}$. -/
+def periodicSecondPartialVecL (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (E : Type*)
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (i j : Fin d) :
+    PeriodicSobolevVec d L (m + 2) E →L[ℝ] PeriodicSobolevVec d L m E :=
+  PeriodicSobolevVec.liftOp (periodicSecondPartialL d L m i j)
+
+/-- Vector-valued periodic Laplacian $\Delta$. -/
+def periodicLaplacianVecL (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (E : Type*)
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] :
+    PeriodicSobolevVec d L (m + 2) E →L[ℝ] PeriodicSobolevVec d L m E :=
+  PeriodicSobolevVec.liftOp (periodicLaplacianL d L m)
+
+section LiftedOperators
+
+variable {d : ℕ} {L : ℝ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E]
+
+theorem periodicGradEnergyVec_def (u : PeriodicSobolevVec d L 1 E) :
+    periodicGradEnergyVec d L u =
+      ∑ r : Fin (Module.finrank ℝ E), periodicGradEnergy d L (PeriodicSobolevVec.coord r u) := by
+  rfl
+
+variable [hL : Fact (0 < L)]
+
+theorem periodicGradEnergyVec_nonneg (u : PeriodicSobolevVec d L 1 E) :
+    0 ≤ periodicGradEnergyVec d L u :=
+  Finset.sum_nonneg fun r _ ↦ periodicGradEnergy_nonneg (PeriodicSobolevVec.coord r u)
+
+/-- Coordinate characterization of `IsPeriodicZeroMeanVec`. -/
+theorem isPeriodicZeroMeanVec_iff_coord (u : Lp E 2 (periodicBoxMeasure d L)) :
+    IsPeriodicZeroMeanVec u ↔
+      ∀ r : Fin (Module.finrank ℝ E), IsPeriodicZeroMean (lpCoordL d L E r u) := by
+  let b := stdOrthonormalBasis ℝ E
+  rw [isPeriodicZeroMeanVec_iff]
+  constructor
+  · intro h r
+    rw [isPeriodicZeroMean_iff, torusCosCoeff_lpCoordL (hL := hL.out), h, inner_zero_right]
+  · intro h
+    rw [← b.sum_repr' (torusCosCoeff u 0)]
+    refine Finset.sum_eq_zero fun r _ ↦ ?_
+    have hr := (isPeriodicZeroMean_iff _).1 (h r)
+    rw [torusCosCoeff_lpCoordL (hL := hL.out)] at hr
+    rw [hr, zero_smul]
+
+@[simp]
+theorem coord_periodicPartialVecL {m : ℕ} (i : Fin d) (u : PeriodicSobolevVec d L (m + 1) E)
+    (r : Fin (Module.finrank ℝ E)) :
+    PeriodicSobolevVec.coord r (periodicPartialVecL d L m E i u) =
+      periodicPartialL d L m i (PeriodicSobolevVec.coord r u) :=
+  PeriodicSobolevVec.coord_liftOp _ u r
+
+@[simp]
+theorem coord_periodicSecondPartialVecL {m : ℕ} (i j : Fin d)
+    (u : PeriodicSobolevVec d L (m + 2) E) (r : Fin (Module.finrank ℝ E)) :
+    PeriodicSobolevVec.coord r (periodicSecondPartialVecL d L m E i j u) =
+      periodicSecondPartialL d L m i j (PeriodicSobolevVec.coord r u) :=
+  PeriodicSobolevVec.coord_liftOp _ u r
+
+@[simp]
+theorem coord_periodicLaplacianVecL {m : ℕ} (u : PeriodicSobolevVec d L (m + 2) E)
+    (r : Fin (Module.finrank ℝ E)) :
+    PeriodicSobolevVec.coord r (periodicLaplacianVecL d L m E u) =
+      periodicLaplacianL d L m (PeriodicSobolevVec.coord r u) :=
+  PeriodicSobolevVec.coord_liftOp _ u r
+
+/-- Vector-valued gradient energy equals the sum of squared $L^2$ norms of coordinate partials. -/
+theorem sum_norm_sq_periodicPartialVecL_eq_periodicGradEnergyVec (u : PeriodicSobolevVec d L 1 E) :
+    ∑ i : Fin d, ‖(periodicPartialVecL d L 0 E i u).toL2‖ ^ 2 = periodicGradEnergyVec d L u := by
+  have h (i : Fin d) : ‖(periodicPartialVecL d L 0 E i u).toL2‖ ^ 2 =
+      ∑ r : Fin (Module.finrank ℝ E),
+        ‖(periodicPartialL d L 0 i (PeriodicSobolevVec.coord r u)).toL2‖ ^ 2 := by
+    rw [PeriodicSobolevVec.toL2_apply, norm_sq_lp_eq_sum_lpCoordL]
+    exact Finset.sum_congr rfl fun r _ ↦ by
+      rw [← PeriodicSobolevVec.val_coord, coord_periodicPartialVecL, PeriodicSobolev.toL2_apply]
+  simp_rw [h]; rw [Finset.sum_comm, periodicGradEnergyVec_def]
+  exact Finset.sum_congr rfl fun r _ ↦ sum_norm_sq_periodicPartialL_eq_periodicGradEnergy _
+
+/-- Vector-valued periodic Poincaré inequality on zero-mean $H^1_{\mathrm{per}}([0, L]^d; E)$. -/
+theorem periodicPoincareVec_le {u : PeriodicSobolevVec d L 1 E}
+    (hu : IsPeriodicZeroMeanVec u.toL2) :
+    (2 * Real.pi / L) ^ 2 * ‖u.toL2‖ ^ 2 ≤ periodicGradEnergyVec d L u := by
+  rw [PeriodicSobolevVec.toL2_apply] at hu ⊢
+  have hzm := (isPeriodicZeroMeanVec_iff_coord u.val).1 hu
+  rw [norm_sq_lp_eq_sum_lpCoordL, Finset.mul_sum, periodicGradEnergyVec_def]
+  refine Finset.sum_le_sum fun r _ ↦ ?_
+  have hr := periodicPoincare_le (u := PeriodicSobolevVec.coord r u)
+    (by rw [PeriodicSobolev.toL2_apply, PeriodicSobolevVec.val_coord]; exact hzm r)
+  rwa [PeriodicSobolev.toL2_apply, PeriodicSobolevVec.val_coord] at hr
+
+/-- Vector-valued Poincaré inequality between gradient energy and Laplacian $L^2$ norm. -/
+theorem periodicGradEnergyVec_le_mul_norm_sq_periodicLaplacianVecL
+    (u : PeriodicSobolevVec d L 2 E) :
+    periodicGradEnergyVec d L (u.toLower (by omega)) ≤
+      (L / (2 * Real.pi)) ^ 2 * ‖(periodicLaplacianVecL d L 0 E u).toL2‖ ^ 2 := by
+  rw [periodicGradEnergyVec_def, PeriodicSobolevVec.toL2_apply, norm_sq_lp_eq_sum_lpCoordL,
+    Finset.mul_sum]
+  refine Finset.sum_le_sum fun r _ ↦ ?_
+  have hc : PeriodicSobolevVec.coord r (u.toLower (m₁ := 1) (by omega)) =
+      (PeriodicSobolevVec.coord r u).toLower (m₁ := 1) (by omega) := by
+    rw [PeriodicSobolevVec.toLower, PeriodicSobolevVec.coord_liftOp]
+  rw [hc, ← PeriodicSobolevVec.val_coord, coord_periodicLaplacianVecL, ← PeriodicSobolev.toL2_apply]
+  exact periodicGradEnergy_le_mul_norm_sq_periodicLaplacianL (PeriodicSobolevVec.coord r u)
+
+/-- Vector-valued integration by parts for $-\Delta$. -/
+theorem inner_neg_periodicLaplacianVecL_eq_sum_gradInner (u : PeriodicSobolevVec d L 2 E)
+    (v : PeriodicSobolevVec d L 1 E) :
+    ⟪-(periodicLaplacianVecL d L 0 E u).toL2, v.toL2⟫_ℝ =
+      ∑ r : Fin (Module.finrank ℝ E),
+        periodicGradInner d L ((PeriodicSobolevVec.coord r u).toLower (by omega))
+          (PeriodicSobolevVec.coord r v) := by
+  rw [PeriodicSobolevVec.toL2_apply, PeriodicSobolevVec.toL2_apply, inner_lp_eq_sum_lpCoordL]
+  refine Finset.sum_congr rfl fun r _ ↦ ?_
+  have h1 : lpCoordL d L E r (-(periodicLaplacianVecL d L 0 E u).val) =
+      -(PeriodicSobolev.toL2 (periodicLaplacianL d L 0 (PeriodicSobolevVec.coord r u))) := by
+    rw [map_neg, ← PeriodicSobolevVec.val_coord, coord_periodicLaplacianVecL,
+      PeriodicSobolev.toL2_apply]
+  have h2 : lpCoordL d L E r v.val = PeriodicSobolev.toL2 (PeriodicSobolevVec.coord r v) := by
+    rw [PeriodicSobolev.toL2_apply, PeriodicSobolevVec.val_coord]
+  rw [h1, h2]
+  exact inner_neg_periodicLaplacianL_eq_periodicGradInner (PeriodicSobolevVec.coord r u)
+    (PeriodicSobolevVec.coord r v)
+
+namespace PeriodicSobolevVec
+
+/-- **Canonical continuous representative** of `u : PeriodicSobolevVec d L 2 E` for `d ≤ 3`. -/
+def continuousRepVec (hd : d ≤ 3) (u : PeriodicSobolevVec d L 2 E) : C(UnitAddTorus (Fin d), E) :=
+  ⟨fun x ↦ ∑ r : Fin (Module.finrank ℝ E),
+      PeriodicSobolev.continuousRep hd (coord r u) x • stdOrthonormalBasis ℝ E r, by fun_prop⟩
+
+/-- `continuousRepVec hd u` agrees with `u.val` almost everywhere on `periodicBoxMeasure d L`. -/
+theorem coeFn_continuousRepVec_ae_eq (hd : d ≤ 3) (u : PeriodicSobolevVec d L 2 E) :
+    (continuousRepVec hd u : UnitAddTorus (Fin d) → E) =ᵐ[periodicBoxMeasure d L] u.val := by
+  let b := stdOrthonormalBasis ℝ E
+  have hae : ∀ᵐ x ∂(periodicBoxMeasure d L), ∀ r : Fin (Module.finrank ℝ E),
+      PeriodicSobolev.continuousRep hd (coord r u) x = ⟪b r, u.val x⟫_ℝ :=
+    ae_all_iff.2 fun r ↦
+      (PeriodicSobolev.coeFn_continuousRep_ae_eq hd (coord r u)).trans (coeFn_lpCoordL r u.val)
+  filter_upwards [hae] with x hx
+  change ∑ r, PeriodicSobolev.continuousRep hd (coord r u) x • b r = u.val x
+  simp_rw [hx]; exact b.sum_repr' (u.val x)
+
+/-- Uniqueness of `continuousRepVec`. -/
+theorem eq_continuousRepVec_of_ae_eq (hd : d ≤ 3) {u : PeriodicSobolevVec d L 2 E}
+    {f : C(UnitAddTorus (Fin d), E)}
+    (hf : (f : UnitAddTorus (Fin d) → E) =ᵐ[periodicBoxMeasure d L] u.val) :
+    f = continuousRepVec hd u := by
+  have hae : (f : UnitAddTorus (Fin d) → E) =ᵐ[volume] continuousRepVec hd u :=
+    (ae_periodicBoxMeasure_iff hL.out).1 (hf.trans (coeFn_continuousRepVec_ae_eq hd u).symm)
+  have : Measure.IsOpenPosMeasure (volume : Measure (UnitAddTorus (Fin d))) := by
+    rw [TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle]; infer_instance
+  exact ContinuousMap.ext fun x ↦
+    congrFun (Measure.eq_of_ae_eq hae f.continuous (continuousRepVec hd u).continuous) x
+
+private theorem norm_laplacian_coord_le (u : PeriodicSobolevVec d L 2 E)
+    (r : Fin (Module.finrank ℝ E)) :
+    ‖(periodicLaplacianL d L 0 (coord r u)).toL2‖ ≤ ‖(periodicLaplacianVecL d L 0 E u).toL2‖ := by
+  have hsq : ‖(periodicLaplacianL d L 0 (coord r u)).toL2‖ ^ 2 ≤
+      ‖(periodicLaplacianVecL d L 0 E u).toL2‖ ^ 2 := by
+    rw [PeriodicSobolev.toL2_apply, toL2_apply,
+      norm_sq_lp_eq_sum_lpCoordL (E := E) (periodicLaplacianVecL d L 0 E u).val]
+    have h1 := Finset.single_le_sum (f := fun s : Fin (Module.finrank ℝ E) ↦
+      ‖lpCoordL d L E s (periodicLaplacianVecL d L 0 E u).val‖ ^ 2)
+      (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ r)
+    rw [← val_coord, coord_periodicLaplacianVecL] at h1
+    exact h1
+  nlinarith [norm_nonneg (periodicLaplacianL d L 0 (coord r u)).toL2,
+    norm_nonneg (periodicLaplacianVecL d L 0 E u).toL2]
+
+end PeriodicSobolevVec
+
+end LiftedOperators
+
+namespace PeriodicSobolevVec
+
+/-- **Vector-valued Agmon $L^\infty$ inequality** on scaled periodic tori for $d \le 3$. -/
+theorem exists_agmon_linfty_bound_vec {d : ℕ} (hd : d ≤ 3) (L : ℝ) [Fact (0 < L)]
+    (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] :
+    ∃ C > 0, ∀ u : PeriodicSobolevVec d L 2 E, IsPeriodicZeroMeanVec u.val →
+      ∀ x : UnitAddTorus (Fin d),
+        ‖continuousRepVec hd u x‖ ≤
+          C * (Real.sqrt (periodicGradEnergyVec d L (u.toLower (by omega)))) ^ (1 / 2 : ℝ) *
+            ‖(periodicLaplacianVecL d L 0 E u).toL2‖ ^ (1 / 2 : ℝ) := by
+  obtain ⟨C, hC, hbd⟩ := PeriodicSobolev.exists_agmon_linfty_bound hd L
+  let n : ℝ := Module.finrank ℝ E
+  refine ⟨C * (n + 1), mul_pos hC (by positivity), fun u hzm x ↦ ?_⟩
+  have hzm_r := (isPeriodicZeroMeanVec_iff_coord u.val).1 hzm
+  let b := stdOrthonormalBasis ℝ E
+  have hG_le (r : Fin (Module.finrank ℝ E)) :
+      Real.sqrt (periodicGradEnergy d L ((coord r u).toLower (m₁ := 1) (by omega))) ≤
+        Real.sqrt (periodicGradEnergyVec d L (u.toLower (m₁ := 1) (by omega))) := by
+    refine Real.sqrt_le_sqrt ?_
+    rw [periodicGradEnergyVec_def]
+    have hc : coord r (u.toLower (m₁ := 1) (by omega)) =
+        (coord r u).toLower (m₁ := 1) (by omega) := by rw [toLower, coord_liftOp]
+    rw [← hc]
+    exact Finset.single_le_sum (f := fun s ↦ periodicGradEnergy d L (coord s _))
+      (fun s _ ↦ periodicGradEnergy_nonneg _) (Finset.mem_univ r)
+  have hnorm_sum : ‖continuousRepVec hd u x‖ ≤
+      ∑ r : Fin (Module.finrank ℝ E), |PeriodicSobolev.continuousRep hd (coord r u) x| := by
+    change ‖∑ r, PeriodicSobolev.continuousRep hd (coord r u) x • b r‖ ≤ _
+    refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun r _ ↦ ?_)
+    rw [norm_smul, Real.norm_eq_abs, b.orthonormal.1 r, mul_one]
+  set R := (Real.sqrt (periodicGradEnergyVec d L (u.toLower (m₁ := 1) (by omega)))) ^ (1 / 2 : ℝ) *
+      ‖(periodicLaplacianVecL d L 0 E u).toL2‖ ^ (1 / 2 : ℝ)
+  have hR0 : 0 ≤ R := mul_nonneg (Real.rpow_nonneg (Real.sqrt_nonneg _) _)
+    (Real.rpow_nonneg (norm_nonneg _) _)
+  have hterm (r : Fin (Module.finrank ℝ E)) :
+      |PeriodicSobolev.continuousRep hd (coord r u) x| ≤ C * R := by
+    refine (hbd (coord r u) (hzm_r r) x).trans ?_
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left (mul_le_mul
+      (Real.rpow_le_rpow (Real.sqrt_nonneg _) (hG_le r) (by norm_num))
+      (Real.rpow_le_rpow (norm_nonneg _) (norm_laplacian_coord_le u r) (by norm_num))
+      (Real.rpow_nonneg (norm_nonneg _) _) (Real.rpow_nonneg (Real.sqrt_nonneg _) _)) hC.le
+  calc ‖continuousRepVec hd u x‖
+      ≤ ∑ r, |PeriodicSobolev.continuousRep hd (coord r u) x| := hnorm_sum
+    _ ≤ ∑ _r : Fin (Module.finrank ℝ E), (C * R) := Finset.sum_le_sum fun r _ ↦ hterm r
+    _ = n * (C * R) := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    _ ≤ (n + 1) * (C * R) := mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg hC.le hR0)
+    _ = C * (n + 1) * (Real.sqrt (periodicGradEnergyVec d L (u.toLower (by omega)))) ^ (1 / 2 : ℝ) *
+          ‖(periodicLaplacianVecL d L 0 E u).toL2‖ ^ (1 / 2 : ℝ) := by dsimp only [R]; ring
+
+private theorem exists_holder_vec_of_scalar {d : ℕ} (hd : d ≤ 3) (L : ℝ) [Fact (0 < L)]
+    (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (α : ℝ)
+    (hSc : ∃ C > 0, ∀ (u : PeriodicSobolev d L 2) (x y : UnitAddTorus (Fin d)),
+      |PeriodicSobolev.continuousRep hd u x - PeriodicSobolev.continuousRep hd u y| ≤
+        C * ‖(periodicLaplacianL d L 0 u).toL2‖ * dist x y ^ α) :
+    ∃ C > 0, ∀ (u : PeriodicSobolevVec d L 2 E) (x y : UnitAddTorus (Fin d)),
+      ‖continuousRepVec hd u x - continuousRepVec hd u y‖ ≤
+        C * ‖(periodicLaplacianVecL d L 0 E u).toL2‖ * dist x y ^ α := by
+  obtain ⟨C, hC, hbd⟩ := hSc
+  let n : ℝ := Module.finrank ℝ E; let b := stdOrthonormalBasis ℝ E
+  refine ⟨C * (n + 1), mul_pos hC (by positivity), fun u x y ↦ ?_⟩
+  have hdiff : continuousRepVec hd u x - continuousRepVec hd u y =
+      ∑ r : Fin (Module.finrank ℝ E),
+        (PeriodicSobolev.continuousRep hd (coord r u) x -
+          PeriodicSobolev.continuousRep hd (coord r u) y) • b r := by
+    change (∑ r, PeriodicSobolev.continuousRep hd (coord r u) x • b r) -
+      ∑ r, PeriodicSobolev.continuousRep hd (coord r u) y • b r = _
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun r _ ↦ (sub_smul _ _ _).symm
+  have hnorm_sum : ‖continuousRepVec hd u x - continuousRepVec hd u y‖ ≤
+      ∑ r : Fin (Module.finrank ℝ E),
+        |PeriodicSobolev.continuousRep hd (coord r u) x -
+          PeriodicSobolev.continuousRep hd (coord r u) y| := by
+    rw [hdiff]
+    refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun r _ ↦ ?_)
+    rw [norm_smul, Real.norm_eq_abs, b.orthonormal.1 r, mul_one]
+  set R := ‖(periodicLaplacianVecL d L 0 E u).toL2‖ * dist x y ^ α
+  have hR0 : 0 ≤ R := mul_nonneg (norm_nonneg _) (Real.rpow_nonneg dist_nonneg _)
+  calc ‖continuousRepVec hd u x - continuousRepVec hd u y‖
+      ≤ ∑ r, |PeriodicSobolev.continuousRep hd (coord r u) x -
+          PeriodicSobolev.continuousRep hd (coord r u) y| := hnorm_sum
+    _ ≤ ∑ _r : Fin (Module.finrank ℝ E), (C * R) := Finset.sum_le_sum fun r _ ↦
+        (hbd (coord r u) x y).trans (by
+          rw [mul_assoc]
+          exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (norm_laplacian_coord_le u r)
+            (Real.rpow_nonneg dist_nonneg _)) hC.le)
+    _ = n * (C * R) := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    _ ≤ (n + 1) * (C * R) := mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg hC.le hR0)
+    _ = C * (n + 1) * ‖(periodicLaplacianVecL d L 0 E u).toL2‖ * dist x y ^ α := by
+        dsimp only [R]; ring
+
+/-- **Vector-valued Hölder embedding**
+$H^2_{\mathrm{per}}([0, L]^3; E) \hookrightarrow C^{0, 1/2}(\mathbb{T}^3; E)$. -/
+theorem exists_holder_half_three_vec (L : ℝ) [Fact (0 < L)] (E : Type*)
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] :
+    ∃ C > 0, ∀ (u : PeriodicSobolevVec 3 L 2 E) (x y : UnitAddTorus (Fin 3)),
+      ‖continuousRepVec (by omega) u x - continuousRepVec (by omega) u y‖ ≤
+        C * ‖(periodicLaplacianVecL 3 L 0 E u).toL2‖ * dist x y ^ (1 / 2 : ℝ) :=
+  exists_holder_vec_of_scalar (by omega) L E (1 / 2 : ℝ)
+    (PeriodicSobolev.exists_holder_half_three L)
+
+/-- **Vector-valued Hölder embedding**
+$H^2_{\mathrm{per}}([0, L]^2; E) \hookrightarrow C^{0, \beta}(\mathbb{T}^2; E)$ for `0 < β < 1`. -/
+theorem exists_holder_of_lt_one_two_vec (L : ℝ) [Fact (0 < L)] (E : Type*)
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {β : ℝ}
+    (hβ0 : 0 < β) (hβ1 : β < 1) :
+    ∃ C > 0, ∀ (u : PeriodicSobolevVec 2 L 2 E) (x y : UnitAddTorus (Fin 2)),
+      ‖continuousRepVec (by omega) u x - continuousRepVec (by omega) u y‖ ≤
+        C * ‖(periodicLaplacianVecL 2 L 0 E u).toL2‖ * dist x y ^ β :=
+  exists_holder_vec_of_scalar (by omega) L E β
+    (PeriodicSobolev.exists_holder_of_lt_one_two L hβ0 hβ1)
+
+end PeriodicSobolevVec
+
+/-! ### 3. Concrete Nontrivial Positive and Negative Witnesses on `PeriodicSobolevVec` -/
+
+section VecWitnesses
+
+/-- Concrete nontrivial positive and negative witnesses on
+`PeriodicSobolevVec 1 1 2 (EuclideanSpace ℝ (Fin 2))`. -/
+theorem PeriodicSobolevVec.exists_nontrivial_vec_witness :
+    ∃ (uPos uConst : PeriodicSobolevVec 1 1 2 (EuclideanSpace ℝ (Fin 2))),
+      uPos ≠ 0 ∧ IsPeriodicZeroMeanVec uPos.val ∧
+      periodicPartialVecL 1 1 1 (EuclideanSpace ℝ (Fin 2)) 0 uPos ≠ 0 ∧
+      periodicLaplacianVecL 1 1 0 (EuclideanSpace ℝ (Fin 2)) uPos ≠ 0 ∧
+      0 < periodicGradEnergyVec 1 1 (uPos.toLower (by omega)) ∧
+      PeriodicSobolevVec.continuousRepVec (by omega) uPos ≠ 0 ∧
+      uConst ≠ 0 ∧ ¬ IsPeriodicZeroMeanVec uConst.val ∧
+      periodicPartialVecL 1 1 1 (EuclideanSpace ℝ (Fin 2)) 0 uConst = 0 ∧
+      periodicLaplacianVecL 1 1 0 (EuclideanSpace ℝ (Fin 2)) uConst = 0 ∧
+      periodicGradEnergyVec 1 1 (uConst.toLower (by omega)) = 0 := by
+  have : Fact ((0 : ℝ) < 1) := ⟨zero_lt_one⟩
+  obtain ⟨sPos, sConst, hsPos_ne, hsPos_zm, hsPos_part, hsPos_lap, hsPos_grad, hsPos_cont,
+    hsConst_ne, hsConst_nzm, hsConst_part, hsConst_lap, hsConst_grad⟩ :=
+    PeriodicSobolev.exists_nontrivial_partial_and_constant_witness
+  have hdim : 0 < Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) := by
+    rw [finrank_euclideanSpace_fin]; omega
+  let r0 : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin 2))) := ⟨0, hdim⟩
+  let uPos := PeriodicSobolevVec.singleCLM (d := 1) (L := 1) (m := 2)
+    (E := EuclideanSpace ℝ (Fin 2)) r0 sPos
+  let uConst := PeriodicSobolevVec.singleCLM (d := 1) (L := 1) (m := 2)
+    (E := EuclideanSpace ℝ (Fin 2)) r0 sConst
+  have hcp (r : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)))) :
+      PeriodicSobolevVec.coord r uPos = if r = r0 then sPos else 0 :=
+    PeriodicSobolevVec.coord_singleCLM r r0 sPos
+  have hcc (r : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)))) :
+      PeriodicSobolevVec.coord r uConst = if r = r0 then sConst else 0 :=
+    PeriodicSobolevVec.coord_singleCLM r r0 sConst
+  have hcp0 : PeriodicSobolevVec.coord r0 uPos = sPos := by simp [hcp]
+  have hcc0 : PeriodicSobolevVec.coord r0 uConst = sConst := by simp [hcc]
+  refine ⟨uPos, uConst,
+    fun h0 ↦ hsPos_ne (by
+      have h := congrArg (PeriodicSobolevVec.coord r0) h0
+      rwa [hcp0, PeriodicSobolevVec.coord_zero] at h),
+    (isPeriodicZeroMeanVec_iff_coord uPos.val).2 fun r ↦ by
+      rw [← PeriodicSobolevVec.val_coord, hcp]; split_ifs
+      · exact hsPos_zm
+      · exact isPeriodicZeroMean_zero zero_lt_one,
+    fun h0 ↦ hsPos_part (by
+      have h := congrArg (PeriodicSobolevVec.coord r0) h0
+      rwa [coord_periodicPartialVecL, hcp0, PeriodicSobolevVec.coord_zero] at h),
+    fun h0 ↦ hsPos_lap (by
+      have h := congrArg (PeriodicSobolevVec.coord r0) h0
+      rwa [coord_periodicLaplacianVecL, hcp0, PeriodicSobolevVec.coord_zero] at h),
+    by
+      rw [periodicGradEnergyVec_def]
+      have hterm : 0 < periodicGradEnergy 1 1
+          (PeriodicSobolevVec.coord r0 (uPos.toLower (m₁ := 1) (by omega))) := by
+        rw [PeriodicSobolevVec.toLower, PeriodicSobolevVec.coord_liftOp, hcp0]
+        exact hsPos_grad
+      exact lt_of_lt_of_le hterm (Finset.single_le_sum
+        (f := fun r ↦ periodicGradEnergy 1 1 (PeriodicSobolevVec.coord r _))
+        (fun r _ ↦ periodicGradEnergy_nonneg _) (Finset.mem_univ r0)),
+    fun h0 ↦ hsPos_cont (by
+      have hae := PeriodicSobolevVec.coeFn_continuousRepVec_ae_eq (by omega : 1 ≤ 3) uPos
+      rw [h0] at hae
+      have hval0 : uPos.val = 0 := Lp.ext (hae.symm.trans (Lp.coeFn_zero _ 2 _).symm)
+      have hs0 : sPos = 0 := by
+        have h := congrArg (lpCoordL 1 1 (EuclideanSpace ℝ (Fin 2)) r0) hval0
+        rw [map_zero, ← PeriodicSobolevVec.val_coord, hcp0] at h
+        exact PeriodicSobolev.ext h
+      rw [hs0, PeriodicSobolev.continuousRep_zero]),
+    fun h0 ↦ hsConst_ne (by
+      have h := congrArg (PeriodicSobolevVec.coord r0) h0
+      rwa [hcc0, PeriodicSobolevVec.coord_zero] at h),
+    fun hzm ↦ hsConst_nzm (by
+      have h := (isPeriodicZeroMeanVec_iff_coord uConst.val).1 hzm r0
+      rwa [← PeriodicSobolevVec.val_coord, hcc0] at h),
+    by
+      rw [← PeriodicSobolevVec.ofCoords_coord (periodicPartialVecL 1 1 1 _ 0 uConst),
+        ← PeriodicSobolevVec.ofCoords_coord
+          (0 : PeriodicSobolevVec 1 1 1 (EuclideanSpace ℝ (Fin 2)))]
+      congr 1; funext r
+      rw [coord_periodicPartialVecL, hcc, PeriodicSobolevVec.coord_zero]
+      split_ifs <;> [exact hsConst_part; exact map_zero _],
+    by
+      rw [← PeriodicSobolevVec.ofCoords_coord (periodicLaplacianVecL 1 1 0 _ uConst),
+        ← PeriodicSobolevVec.ofCoords_coord
+          (0 : PeriodicSobolevVec 1 1 0 (EuclideanSpace ℝ (Fin 2)))]
+      congr 1; funext r
+      rw [coord_periodicLaplacianVecL, hcc, PeriodicSobolevVec.coord_zero]
+      split_ifs <;> [exact hsConst_lap; exact map_zero _],
+    by
+      rw [periodicGradEnergyVec_def]
+      refine Finset.sum_eq_zero fun r _ ↦ ?_
+      rw [PeriodicSobolevVec.toLower, PeriodicSobolevVec.coord_liftOp, hcc]
+      split_ifs
+      · exact hsConst_grad
+      · rw [map_zero, periodicGradEnergy_def]
+        exact (tsum_congr fun k ↦ by
+          rw [PeriodicSobolev.val_zero, torusCosCoeff_zero_periodic zero_lt_one,
+            torusSinCoeff_zero_periodic zero_lt_one]; ring).trans tsum_zero⟩
+
+end VecWitnesses
+
+end UnitAddTorus

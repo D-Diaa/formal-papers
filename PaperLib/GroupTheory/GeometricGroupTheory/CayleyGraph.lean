@@ -1,0 +1,836 @@
+module
+
+public import PaperLib.GroupTheory.GeometricGroupTheory.WordMetric
+public import Mathlib.Combinatorics.SimpleGraph.Cayley
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.GroupTheory.FinitelyPresentedGroup
+
+import PaperLib.GroupTheory.GeometricGroupTheory.VirtuallyFree
+
+/-!
+# Right-Action Cayley Graphs, Walk-Word Correspondences, and Closed-Walk Presentations
+
+This module develops right-action simple Cayley graphs $\mathrm{Cay}(\Gamma, S)$, their
+isomorphism with Mathlib's left-invariant `SimpleGraph.mulCayley`, shortest-path word-length
+metrics, walk-to-word correspondences, and the closed-walk relator criterion for
+`Group.IsFinitelyPresented`:
+
+1. **Reversed free-group words and right-action Cayley graphs**: `FreeGroup.wordOfList`,
+   edge-labelled right-action Cayley arcs `Group.IsRightCayleyArc`, the right-action simple Cayley
+   graph `SimpleGraph.rightCayley`, and right-multiplication graph automorphisms
+   `SimpleGraph.rightCayleyMulRightIso`.
+2. **Symmetrization, inversion isomorphism, local finiteness, and word-length metric**:
+   `SimpleGraph.rightCayley_union_inv`, `SimpleGraph.rightCayley_sdiff_one`,
+   `SimpleGraph.rightCayley_inv`, `SimpleGraph.rightCayley_symmUnit`, the inversion isomorphism
+   `SimpleGraph.rightCayleyInvIso` onto `SimpleGraph.mulCayley S`, `MulEquiv.rightCayleyIso`,
+   vertex transitivity and distance invariance of right multiplication, local finiteness,
+   connectedness, exact identity `(rightCayley S).dist u v = Group.wordLength S (v * u⁻¹)` for
+   symmetric generating sets, finite closed balls, and bi-Lipschitz equivalence across finite
+   symmetric generating sets.
+3. **Sequential left action, walk-label correspondence, and closed-walk presentations**:
+   `SimpleGraph.rightCayleySeqAct`, `SimpleGraph.rightCayleyWalkOfList`,
+   `SimpleGraph.rightCayleyWalkLabels`, `SimpleGraph.rightCayleyWalkWord`, right-translation
+   uniqueness of walks with identical step labels, and
+   `Group.isFinitelyPresented_of_closedWalk_words`.
+
+## Main declarations
+
+* `FreeGroup.wordOfList`, `FreeGroup.wordOfList_nil`, `FreeGroup.wordOfList_cons`,
+  `FreeGroup.wordOfList_singleton`, `FreeGroup.wordOfList_append`.
+* `Group.IsRightCayleyArc`, `SimpleGraph.rightCayley`, `SimpleGraph.rightCayleyMulRightIso`,
+  `SimpleGraph.rightCayleyInvIso`, `MulEquiv.rightCayleyIso`.
+* `SimpleGraph.rightCayley_union_inv`, `SimpleGraph.rightCayley_sdiff_one`,
+  `SimpleGraph.rightCayley_inv`, `SimpleGraph.rightCayley_symmUnit`,
+  `SimpleGraph.locallyFiniteRightCayley`, `SimpleGraph.instLocallyFiniteRightCayley`,
+  `SimpleGraph.connected_rightCayley`,
+  `SimpleGraph.dist_rightCayley_eq_wordLength`, `SimpleGraph.finite_closedBall_rightCayley`,
+  `SimpleGraph.exists_biLipschitz_dist_rightCayley`.
+* `SimpleGraph.rightCayleySeqAct`, `SimpleGraph.rightCayleyWalkOfList`,
+  `SimpleGraph.rightCayleyWalkLabels`, `SimpleGraph.rightCayleyWalkWord`,
+  `SimpleGraph.rightCayleyWalkLabels_eq_iff`, `Group.isFinitelyPresented_of_closedWalk_words`.
+-/
+
+@[expose] public section
+
+open scoped Pointwise
+
+namespace FreeGroup
+
+section WordOfList
+variable {α : Type*}
+
+/-- Reversed free-group word $w(L) = \iota(s_k) \cdots \iota(s_1) \in \mathrm{FreeGroup}(\alpha)$
+associated to a list $L = [s_1, \dots, s_k]$, defined recursively by $w([]) = 1$ and
+$w(s :: L') = w(L') \cdot \iota(s)$. -/
+def wordOfList : List α → FreeGroup α
+  | [] => 1
+  | s :: L' => wordOfList L' * FreeGroup.of s
+
+/-- The reversed free-group word of the empty list is $1$. -/
+@[simp, grind =] lemma wordOfList_nil : wordOfList ([] : List α) = 1 := rfl
+
+/-- Recursive step `wordOfList (s :: L') = wordOfList L' * FreeGroup.of s`. -/
+@[simp, grind =] lemma wordOfList_cons (s : α) (L' : List α) :
+    wordOfList (s :: L') = wordOfList L' * FreeGroup.of s := rfl
+
+/-- The reversed free-group word of a singleton `[s]` is `FreeGroup.of s`. -/
+@[grind =] lemma wordOfList_singleton (s : α) :
+    wordOfList [s] = FreeGroup.of s := by simp
+
+/-- Reversed concatenation identity `wordOfList (L₁ ++ L₂) = wordOfList L₂ * wordOfList L₁`. -/
+@[simp, grind =] theorem wordOfList_append (L₁ L₂ : List α) :
+    wordOfList (L₁ ++ L₂) = wordOfList L₂ * wordOfList L₁ := by
+  induction L₁ with
+  | nil => simp
+  | cons s L₁' ih => rw [List.cons_append, wordOfList_cons, ih, mul_assoc, wordOfList_cons]
+
+end WordOfList
+
+end FreeGroup
+
+namespace Group
+
+section RightCayleyArc
+variable {Γ : Type*} [Group Γ]
+
+/-- A triple $(g, h, a) \in \Gamma^3$ is an edge-labelled right-action Cayley arc with respect to
+$S \subseteq \Gamma$ if $a \in S$ and $h = a g$. -/
+def IsRightCayleyArc (S : Set Γ) (g h a : Γ) : Prop := a ∈ S ∧ h = a * g
+
+/-- Definitional unfolding of `Group.IsRightCayleyArc`. -/
+lemma isRightCayleyArc_def (S : Set Γ) (g h a : Γ) :
+    IsRightCayleyArc S g h a = (a ∈ S ∧ h = a * g) := rfl
+
+/-- Logical characterization of `Group.IsRightCayleyArc`. -/
+@[simp, grind =] lemma isRightCayleyArc_iff {S : Set Γ} {g h a : Γ} :
+    IsRightCayleyArc S g h a ↔ a ∈ S ∧ h = a * g := Iff.rfl
+
+/-- Right-multiplication invariance of `Group.IsRightCayleyArc`. -/
+lemma IsRightCayleyArc.mul_right {S : Set Γ} {g h a : Γ} (harc : IsRightCayleyArc S g h a)
+    (γ : Γ) : IsRightCayleyArc S (g * γ) (h * γ) a :=
+  ⟨harc.1, by rw [harc.2, mul_assoc]⟩
+
+/-- Positive witness: in `Multiplicative ℤ` over `Group.intSymmetricGenSet`,
+`(1, ofAdd 1, ofAdd 1)` is a right-action Cayley arc. -/
+theorem isRightCayleyArc_intSymmetricGenSet_one :
+    IsRightCayleyArc intSymmetricGenSet 1 (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1) :=
+  ⟨by simp, by simp⟩
+
+/-- Over $\emptyset$, no triple in $\Gamma$ is a right-action Cayley arc. -/
+theorem not_isRightCayleyArc_empty (g h a : Γ) :
+    ¬ IsRightCayleyArc (∅ : Set Γ) g h a :=
+  fun harc ↦ Set.notMem_empty a harc.1
+
+/-- Negative witness on `Multiplicative ℤ`: `(1, 1, 1)` is not a right-action Cayley arc over
+`Group.intSymmetricGenSet` because $1 \notin \{\pm 1\}$. -/
+theorem not_isRightCayleyArc_intSymmetricGenSet_one :
+    ¬ IsRightCayleyArc intSymmetricGenSet 1 1 1 := by
+  intro ⟨hmem, _⟩
+  rw [ ← ofAdd_zero, mem_intSymmetricGenSet] at hmem
+  rcases hmem with h | h
+  · exact absurd (Multiplicative.ofAdd.injective h) (by decide)
+  · exact absurd (Multiplicative.ofAdd.injective h) (by decide)
+
+end RightCayleyArc
+
+end Group
+
+namespace SimpleGraph
+
+section RightCayleyBasic
+variable {Γ : Type*} [Group Γ]
+
+/-- The right-action simple Cayley graph $\mathrm{Cay}(\Gamma, S)$ on a group $\Gamma$ with respect
+to $S \subseteq \Gamma$: vertices $u, v \in \Gamma$ are adjacent iff $u \neq v$ and there exists
+$s \in S$ with $v = s u$ or $u = s v$. -/
+def rightCayley (S : Set Γ) : SimpleGraph Γ where
+  Adj u v := u ≠ v ∧ ∃ s ∈ S, v = s * u ∨ u = s * v
+  symm := ⟨fun u v h ↦ by
+    rcases h with ⟨hne, s, hs, hmul | hmul⟩
+    · exact ⟨hne.symm, s, hs, Or.inr hmul⟩
+    · exact ⟨hne.symm, s, hs, Or.inl hmul⟩⟩
+  loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
+/-- Adjacency characterization in `SimpleGraph.rightCayley S`. -/
+@[simp, grind =] lemma rightCayley_adj {S : Set Γ} {u v : Γ} :
+    (rightCayley S).Adj u v ↔ u ≠ v ∧ ∃ s ∈ S, v = s * u ∨ u = s * v := Iff.rfl
+
+/-- Ratio characterization of adjacency in `SimpleGraph.rightCayley S`: $u \sim v$ iff $u \neq v$
+and either $v u^{-1} \in S$ or $u v^{-1} \in S$. -/
+theorem rightCayley_adj_iff_mul_inv {S : Set Γ} {u v : Γ} :
+    (rightCayley S).Adj u v ↔ u ≠ v ∧ (v * u⁻¹ ∈ S ∨ u * v⁻¹ ∈ S) := by
+  rw [rightCayley_adj]
+  refine and_congr_right' ⟨?_, ?_⟩
+  · rintro ⟨s, hs, rfl | rfl⟩
+    · exact Or.inl (by simpa using hs)
+    · exact Or.inr (by simpa using hs)
+  · rintro (h | h)
+    · exact ⟨v * u⁻¹, h, Or.inl (inv_mul_cancel_right v u).symm⟩
+    · exact ⟨u * v⁻¹, h, Or.inr (inv_mul_cancel_right u v).symm⟩
+
+/-- Over a symmetric subset $S \subseteq \Gamma$ ($S^{-1} = S$), $u$ and $v$ are adjacent in
+`SimpleGraph.rightCayley S` iff $u \neq v$ and $v u^{-1} \in S$. -/
+theorem rightCayley_adj_of_symm {S : Set Γ} (hSymm : S⁻¹ = S) {u v : Γ} :
+    (rightCayley S).Adj u v ↔ u ≠ v ∧ v * u⁻¹ ∈ S := by
+  rw [rightCayley_adj_iff_mul_inv]
+  refine and_congr_right' ⟨?_, fun h ↦ Or.inl h⟩
+  rintro (h | h)
+  · exact h
+  · have hinv : (u * v⁻¹)⁻¹ ∈ S⁻¹ := Set.inv_mem_inv.mpr h
+    rwa [mul_inv_rev, inv_inv, hSymm] at hinv
+
+/-- Monotonicity of `SimpleGraph.rightCayley` in the generating subset. -/
+theorem rightCayley_mono {S T : Set Γ} (hST : S ⊆ T) : rightCayley S ≤ rightCayley T :=
+  fun _ _ ⟨hne, s, hs, hmul⟩ ↦ ⟨hne, s, hST hs, hmul⟩
+
+/-- Positive witness: $1$ and `Multiplicative.ofAdd 1` are adjacent in
+`SimpleGraph.rightCayley Group.intSymmetricGenSet`. -/
+theorem rightCayley_adj_intSymmetricGenSet_one :
+    (rightCayley Group.intSymmetricGenSet).Adj 1 (Multiplicative.ofAdd 1) := by
+  rw [rightCayley_adj]
+  refine ⟨?_, Multiplicative.ofAdd 1, by simp, Or.inl (by simp)⟩
+  intro h
+  exact zero_ne_one (Multiplicative.ofAdd.injective (ofAdd_zero.symm.trans h))
+
+/-- Over $\emptyset$, `SimpleGraph.rightCayley ∅` has no edges. -/
+theorem not_rightCayley_adj_empty (u v : Γ) :
+    ¬ (rightCayley (∅ : Set Γ)).Adj u v := by
+  simp
+
+/-- Negative witness on `Multiplicative ℤ`: $1$ and `Multiplicative.ofAdd 2` are not adjacent in
+`SimpleGraph.rightCayley Group.intSymmetricGenSet`. -/
+theorem not_rightCayley_adj_intSymmetricGenSet_two :
+    ¬ (rightCayley Group.intSymmetricGenSet).Adj 1 (Multiplicative.ofAdd 2) := by
+  rw [rightCayley_adj_of_symm Group.isSymmetricGeneratingSet_intSymmetricGenSet.inv_eq]
+  rintro ⟨_, hmem⟩
+  rw [inv_one, mul_one, Group.mem_intSymmetricGenSet] at hmem
+  rcases hmem with h | h
+  · exact absurd (Multiplicative.ofAdd.injective h) (by decide)
+  · exact absurd (Multiplicative.ofAdd.injective h) (by decide)
+
+/-- Right multiplication $\rho_\gamma(x) = x \gamma$ as a graph automorphism of
+`SimpleGraph.rightCayley S`, with inverse $\rho_{\gamma^{-1}}$. -/
+def rightCayleyMulRightIso (S : Set Γ) (γ : Γ) : rightCayley S ≃g rightCayley S where
+  toEquiv := Equiv.mulRight γ
+  map_rel_iff' {u v} := by
+    change (rightCayley S).Adj (u * γ) (v * γ) ↔ (rightCayley S).Adj u v
+    simp only [rightCayley_adj_iff_mul_inv, ne_eq, mul_left_inj, mul_inv_rev, mul_assoc,
+      mul_inv_cancel_left]
+
+/-- Evaluation of `SimpleGraph.rightCayleyMulRightIso` at $x \in \Gamma$. -/
+@[simp, grind =] lemma rightCayleyMulRightIso_apply (S : Set Γ) (γ x : Γ) :
+    rightCayleyMulRightIso S γ x = x * γ := rfl
+
+/-- Evaluation of `(rightCayleyMulRightIso S γ).toHom` at $x \in \Gamma$. -/
+@[simp] lemma rightCayleyMulRightIso_toHom_apply (S : Set Γ) (γ x : Γ) :
+    (rightCayleyMulRightIso S γ).toHom x = x * γ := rfl
+
+/-- Inverse evaluation of `SimpleGraph.rightCayleyMulRightIso` at $x \in \Gamma$. -/
+@[simp] lemma rightCayleyMulRightIso_symm_apply (S : Set Γ) (γ x : Γ) :
+    (rightCayleyMulRightIso S γ).symm x = x * γ⁻¹ := rfl
+
+/-- Inverse of `SimpleGraph.rightCayleyMulRightIso S γ` is right multiplication by $\gamma^{-1}$. -/
+@[simp, grind =] lemma rightCayleyMulRightIso_symm (S : Set Γ) (γ : Γ) :
+    (rightCayleyMulRightIso S γ).symm = rightCayleyMulRightIso S γ⁻¹ := by
+  ext x; rfl
+
+/-- At $\gamma = 1$, `SimpleGraph.rightCayleyMulRightIso S 1` is `SimpleGraph.Iso.refl`. -/
+@[simp] lemma rightCayleyMulRightIso_one (S : Set Γ) :
+    rightCayleyMulRightIso S (1 : Γ) = Iso.refl := by
+  ext x; simp
+
+/-- Composition law for right-multiplication automorphisms of `SimpleGraph.rightCayley S`. -/
+@[simp] lemma rightCayleyMulRightIso_mul (S : Set Γ) (γ₁ γ₂ : Γ) :
+    rightCayleyMulRightIso S (γ₁ * γ₂) =
+      (rightCayleyMulRightIso S γ₁).trans (rightCayleyMulRightIso S γ₂) := by
+  ext x; simp [mul_assoc]
+
+/-- Right multiplication preserves adjacency in `SimpleGraph.rightCayley S`. -/
+lemma rightCayley_adj_mul_right (S : Set Γ) (γ u v : Γ) :
+    (rightCayley S).Adj (u * γ) (v * γ) ↔ (rightCayley S).Adj u v :=
+  (rightCayleyMulRightIso S γ).map_rel_iff
+
+/-- Right-multiplication automorphisms act transitively on the vertex set $\Gamma$. -/
+theorem exists_rightCayleyMulRightIso_apply_eq (S : Set Γ) (u v : Γ) :
+    ∃ γ : Γ, rightCayleyMulRightIso S γ u = v :=
+  ⟨u⁻¹ * v, mul_inv_cancel_left u v⟩
+
+/-- Right multiplication preserves shortest-path distances in `SimpleGraph.rightCayley S`. -/
+@[simp, grind =] theorem dist_rightCayley_mul_right (S : Set Γ) (γ u v : Γ) :
+    (rightCayley S).dist (u * γ) (v * γ) = (rightCayley S).dist u v :=
+  (rightCayleyMulRightIso S γ).dist_eq u v
+
+/-- Pointwise inversion leaves `SimpleGraph.rightCayley` unchanged:
+$\mathrm{Cay}(\Gamma, S^{-1}) = \mathrm{Cay}(\Gamma, S)$. -/
+@[simp] theorem rightCayley_inv (S : Set Γ) : rightCayley S⁻¹ = rightCayley S := by
+  ext u v
+  simp only [rightCayley_adj_iff_mul_inv, Set.mem_inv, mul_inv_rev, inv_inv]
+  tauto
+
+/-- Symmetrizing $S$ to $S \cup S^{-1}$ leaves `SimpleGraph.rightCayley` unchanged. -/
+@[simp] theorem rightCayley_union_inv (S : Set Γ) : rightCayley (S ∪ S⁻¹) = rightCayley S := by
+  ext u v
+  simp only [rightCayley_adj_iff_mul_inv, Set.mem_union, Set.mem_inv, mul_inv_rev, inv_inv]
+  tauto
+
+/-- Deleting $1_\Gamma$ from $S$ leaves `SimpleGraph.rightCayley` unchanged. -/
+@[simp] theorem rightCayley_sdiff_one (S : Set Γ) : rightCayley (S \ {1}) = rightCayley S := by
+  ext u v
+  simp only [rightCayley_adj_iff_mul_inv, Set.mem_sdiff, Set.mem_singleton_iff]
+  refine and_congr_right fun hne ↦ ?_
+  have hvu : v * u⁻¹ ≠ 1 := mt mul_inv_eq_one.mp hne.symm
+  have huv : u * v⁻¹ ≠ 1 := mt mul_inv_eq_one.mp hne
+  simp [hvu, huv]
+
+/-- Replacing $S$ by its unital symmetrization `Group.symmUnit S` leaves `SimpleGraph.rightCayley`
+unchanged. -/
+@[simp] theorem rightCayley_symmUnit (S : Set Γ) :
+    rightCayley (Group.symmUnit S) = rightCayley S := by
+  ext u v
+  simp only [rightCayley_adj_iff_mul_inv, Group.mem_symmUnit_iff, mul_inv_rev, inv_inv]
+  refine and_congr_right fun hne ↦ ?_
+  have hvu : v * u⁻¹ ≠ 1 := mt mul_inv_eq_one.mp hne.symm
+  have huv : u * v⁻¹ ≠ 1 := mt mul_inv_eq_one.mp hne
+  simp only [hvu, huv, or_false]
+  tauto
+
+/-- Group inversion $g \mapsto g^{-1}$ defines a graph isomorphism from
+`SimpleGraph.rightCayley S` onto Mathlib's left-invariant `SimpleGraph.mulCayley S`. -/
+def rightCayleyInvIso (S : Set Γ) : rightCayley S ≃g mulCayley S where
+  toEquiv := Equiv.inv Γ
+  map_rel_iff' {u v} := by
+    change (mulCayley S).Adj u⁻¹ v⁻¹ ↔ (rightCayley S).Adj u v
+    simp only [mulCayley_adj, rightCayley_adj_iff_mul_inv, ne_eq, inv_inj, inv_inv]
+    tauto
+
+/-- Evaluation of `SimpleGraph.rightCayleyInvIso` at $g \in \Gamma$. -/
+@[simp, grind =] lemma rightCayleyInvIso_apply (S : Set Γ) (g : Γ) :
+    rightCayleyInvIso S g = g⁻¹ := rfl
+
+/-- Inverse evaluation of `SimpleGraph.rightCayleyInvIso` at $g \in \Gamma$. -/
+@[simp, grind =] lemma rightCayleyInvIso_symm_apply (S : Set Γ) (g : Γ) :
+    (rightCayleyInvIso S).symm g = g⁻¹ := rfl
+
+/-- When $S \subseteq \Gamma$ is finite, every neighbor set in `SimpleGraph.rightCayley S` is
+finite. -/
+theorem finite_neighborSet_rightCayley {S : Set Γ} (hFin : S.Finite) (u : Γ) :
+    ((rightCayley S).neighborSet u).Finite := by
+  refine ((hFin.union hFin.inv).image (· * u)).subset fun v hv ↦ ?_
+  rcases (rightCayley_adj_iff_mul_inv.mp hv).2 with h | h
+  · exact ⟨v * u⁻¹, Or.inl h, inv_mul_cancel_right v u⟩
+  · refine ⟨(u * v⁻¹)⁻¹, Or.inr (Set.inv_mem_inv.mpr h), ?_⟩
+    change (u * v⁻¹)⁻¹ * u = v
+    rw [mul_inv_rev, inv_inv, inv_mul_cancel_right]
+
+/-- When $S \subseteq \Gamma$ is finite, `SimpleGraph.rightCayley S` is locally finite. -/
+@[instance_reducible]
+noncomputable def locallyFiniteRightCayley {S : Set Γ} (hFin : S.Finite) :
+    (rightCayley S).LocallyFinite :=
+  fun u ↦ (finite_neighborSet_rightCayley hFin u).fintype
+
+/-- Typeclass `LocallyFinite` instance on `SimpleGraph.rightCayley S` under `[Fact S.Finite]`. -/
+noncomputable instance instLocallyFiniteRightCayley {S : Set Γ} [hFin : Fact S.Finite] :
+    (rightCayley S).LocallyFinite :=
+  locallyFiniteRightCayley hFin.out
+
+end RightCayleyBasic
+
+end SimpleGraph
+
+namespace MulEquiv
+
+section MulEquivIso
+
+/-- Any multiplicative group isomorphism $\varphi \colon \Gamma_1 \simeq^* \Gamma_2$ induces a
+graph isomorphism $\mathrm{Cay}(\Gamma_1, S) \simeq_g \mathrm{Cay}(\Gamma_2, \varphi(S))$. -/
+def rightCayleyIso {Γ₁ Γ₂ : Type*} [Group Γ₁] [Group Γ₂]
+    (φ : Γ₁ ≃* Γ₂) (S : Set Γ₁) :
+    SimpleGraph.rightCayley S ≃g SimpleGraph.rightCayley (φ '' S) where
+  toEquiv := φ.toEquiv
+  map_rel_iff' {u v} := by
+    change (SimpleGraph.rightCayley (φ '' S)).Adj (φ u) (φ v) ↔
+      (SimpleGraph.rightCayley S).Adj u v
+    rw [SimpleGraph.rightCayley_adj, SimpleGraph.rightCayley_adj, φ.injective.ne_iff]
+    refine and_congr_right' ⟨?_, ?_⟩
+    · rintro ⟨_, ⟨s, hs, rfl⟩, h | h⟩
+      · exact ⟨s, hs, Or.inl (φ.injective (h.trans (map_mul φ s u).symm))⟩
+      · exact ⟨s, hs, Or.inr (φ.injective (h.trans (map_mul φ s v).symm))⟩
+    · rintro ⟨s, hs, rfl | rfl⟩
+      · exact ⟨φ s, ⟨s, hs, rfl⟩, Or.inl (map_mul φ s u)⟩
+      · exact ⟨φ s, ⟨s, hs, rfl⟩, Or.inr (map_mul φ s v)⟩
+
+/-- Forward evaluation of `MulEquiv.rightCayleyIso`. -/
+@[simp, grind =] lemma rightCayleyIso_apply {Γ₁ Γ₂ : Type*} [Group Γ₁] [Group Γ₂]
+    (φ : Γ₁ ≃* Γ₂) (S : Set Γ₁) (g : Γ₁) : φ.rightCayleyIso S g = φ g := rfl
+
+/-- Inverse evaluation of `MulEquiv.rightCayleyIso`. -/
+@[simp, grind =] lemma rightCayleyIso_symm_apply {Γ₁ Γ₂ : Type*}
+    [Group Γ₁] [Group Γ₂] (φ : Γ₁ ≃* Γ₂) (S : Set Γ₁) (g : Γ₂) :
+    (φ.rightCayleyIso S).symm g = φ.symm g := rfl
+
+end MulEquivIso
+
+end MulEquiv
+
+namespace SimpleGraph
+
+section WalkCorrespondence
+variable {Γ : Type*} [Group Γ]
+
+/-- Sequential left action $\alpha(L, u) \in \Gamma$ of a list $L \in S^*$ on $u \in \Gamma$,
+defined recursively by $\alpha([], u) = u$ and $\alpha(s :: L', u) = \alpha(L', s u)$. -/
+def rightCayleySeqAct {S : Set Γ} : List S → Γ → Γ
+  | [], u => u
+  | s :: L', u => rightCayleySeqAct L' ((s : Γ) * u)
+
+/-- Base case `rightCayleySeqAct [] u = u`. -/
+@[simp, grind =] lemma rightCayleySeqAct_nil {S : Set Γ} (u : Γ) :
+    rightCayleySeqAct ([] : List S) u = u := rfl
+
+/-- Recursive step `rightCayleySeqAct (s :: L') u = rightCayleySeqAct L' (s * u)`. -/
+@[simp, grind =] lemma rightCayleySeqAct_cons {S : Set Γ} (s : S) (L' : List S) (u : Γ) :
+    rightCayleySeqAct (s :: L') u = rightCayleySeqAct L' ((s : Γ) * u) := rfl
+
+/-- Right-multiplication equivariance of `SimpleGraph.rightCayleySeqAct`. -/
+@[simp] lemma rightCayleySeqAct_mul_right {S : Set Γ} (L : List S) (u γ : Γ) :
+    rightCayleySeqAct L (u * γ) = rightCayleySeqAct L u * γ := by
+  induction L generalizing u with
+  | nil => rfl
+  | cons s L' ih => rw [rightCayleySeqAct_cons, rightCayleySeqAct_cons, ← mul_assoc, ih]
+
+/-- Evaluating `FreeGroup.wordOfList L` in $\Gamma$ and multiplying on the right by $u$ recovers
+`SimpleGraph.rightCayleySeqAct L u`. -/
+theorem lift_wordOfList_mul_eq_rightCayleySeqAct {S : Set Γ} (L : List S) (u : Γ) :
+    FreeGroup.lift (Subtype.val : S → Γ) (FreeGroup.wordOfList L) * u =
+      rightCayleySeqAct L u := by
+  induction L generalizing u with
+  | nil => simp
+  | cons s L' ih =>
+    rw [FreeGroup.wordOfList_cons, map_mul, FreeGroup.lift_apply_of, mul_assoc, ih,
+      rightCayleySeqAct_cons]
+
+/-- Evaluating `FreeGroup.wordOfList L` in $\Gamma$ equals `rightCayleySeqAct L 1`. -/
+theorem lift_wordOfList_eq_rightCayleySeqAct_one {S : Set Γ} (L : List S) :
+    FreeGroup.lift (Subtype.val : S → Γ) (FreeGroup.wordOfList L) = rightCayleySeqAct L 1 := by
+  simpa using lift_wordOfList_mul_eq_rightCayleySeqAct L 1
+
+/-- Lift $W(L, u)$ of a non-identity generator list $L \in S^*$ ($\forall s \in L, s \neq 1_\Gamma$)
+to a walk in `SimpleGraph.rightCayley S` from $u$ to `rightCayleySeqAct L u`. -/
+def rightCayleyWalkOfList {S : Set Γ} :
+    ∀ (L : List S), (∀ s ∈ L, (s : Γ) ≠ 1) → ∀ u : Γ,
+      (rightCayley S).Walk u (rightCayleySeqAct L u)
+  | [], _, _ => .nil
+  | s :: L', hne, u =>
+    have hs1 : (s : Γ) ≠ 1 := hne s List.mem_cons_self
+    have hadj : (rightCayley S).Adj u ((s : Γ) * u) :=
+      rightCayley_adj.mpr ⟨fun h ↦ hs1 (mul_right_cancel (h.symm.trans (one_mul u).symm)),
+        s.1, s.2, Or.inl rfl⟩
+    .cons hadj (rightCayleyWalkOfList L' (fun x hx ↦ hne x (List.mem_cons_of_mem s hx))
+      ((s : Γ) * u))
+
+/-- Base case `rightCayleyWalkOfList [] _ u = .nil`. -/
+@[simp] lemma rightCayleyWalkOfList_nil {S : Set Γ} (hne : ∀ s ∈ ([] : List S), (s : Γ) ≠ 1)
+    (u : Γ) : rightCayleyWalkOfList ([] : List S) hne u = .nil := rfl
+
+/-- The walk `SimpleGraph.rightCayleyWalkOfList L hne u` has length `L.length`. -/
+@[simp, grind =] theorem length_rightCayleyWalkOfList {S : Set Γ} (L : List S)
+    (hne : ∀ s ∈ L, (s : Γ) ≠ 1) (u : Γ) :
+    (rightCayleyWalkOfList L hne u).length = L.length := by
+  induction L generalizing u with
+  | nil => rfl
+  | cons s L' ih =>
+    change (Walk.cons _ (rightCayleyWalkOfList L' _ ((s : Γ) * u))).length = (s :: L').length
+    rw [Walk.length_cons, List.length_cons, ih]
+
+/-- Over a symmetric subset $S \subseteq \Gamma$ ($S^{-1} = S$), every edge $(u, w)$ in
+`SimpleGraph.rightCayley S` has ratio $w u^{-1} \in S$. -/
+lemma mem_of_adj_rightCayley_symm {S : Set Γ} (hSymm : S⁻¹ = S) {u w : Γ}
+    (hadj : (rightCayley S).Adj u w) : w * u⁻¹ ∈ S :=
+  ((rightCayley_adj_of_symm hSymm).mp hadj).2
+
+/-- Step-label list $\ell(p) \in S^*$ of a walk $p$ in `SimpleGraph.rightCayley S` when
+$S^{-1} = S$, defined by $\ell(\mathrm{nil}) = []$ and
+$\ell((u \to w) :: q) = (w u^{-1}) :: \ell(q)$. -/
+def rightCayleyWalkLabels {S : Set Γ} (hSymm : S⁻¹ = S) :
+    ∀ {u v : Γ}, (rightCayley S).Walk u v → List S
+  | _, _, .nil => []
+  | u, _, .cons (v := w) hadj q =>
+    ⟨w * u⁻¹, mem_of_adj_rightCayley_symm hSymm hadj⟩ :: rightCayleyWalkLabels hSymm q
+
+/-- Step-label list of the trivial walk is `[]`. -/
+@[simp, grind =] lemma rightCayleyWalkLabels_nil {S : Set Γ} (hSymm : S⁻¹ = S) (u : Γ) :
+    rightCayleyWalkLabels hSymm (.nil : (rightCayley S).Walk u u) = [] := rfl
+
+/-- Recursive step for `SimpleGraph.rightCayleyWalkLabels`. -/
+@[simp, grind =] lemma rightCayleyWalkLabels_cons {S : Set Γ} (hSymm : S⁻¹ = S) {u w v : Γ}
+    (hadj : (rightCayley S).Adj u w) (q : (rightCayley S).Walk w v) :
+    rightCayleyWalkLabels hSymm (.cons hadj q) =
+      ⟨w * u⁻¹, mem_of_adj_rightCayley_symm hSymm hadj⟩ :: rightCayleyWalkLabels hSymm q := rfl
+
+/-- Every step label in `SimpleGraph.rightCayleyWalkLabels hSymm p` is non-identity in $\Gamma$. -/
+theorem ne_one_of_mem_rightCayleyWalkLabels {S : Set Γ} (hSymm : S⁻¹ = S) {u v : Γ}
+    (p : (rightCayley S).Walk u v) : ∀ s ∈ rightCayleyWalkLabels hSymm p, (s : Γ) ≠ 1 := by
+  induction p with
+  | nil => intro _ hs; cases hs
+  | @cons u w v hadj q ih =>
+    intro s hs
+    rcases List.mem_cons.mp hs with rfl | hmem
+    · exact mt mul_inv_eq_one.mp hadj.ne.symm
+    · exact ih s hmem
+
+/-- The length of `SimpleGraph.rightCayleyWalkLabels hSymm p` equals `p.length`. -/
+@[simp] theorem length_rightCayleyWalkLabels {S : Set Γ} (hSymm : S⁻¹ = S) {u v : Γ}
+    (p : (rightCayley S).Walk u v) : (rightCayleyWalkLabels hSymm p).length = p.length := by
+  induction p with
+  | nil => rfl
+  | cons _ _ ih => simp [ih]
+
+/-- Endpoint equality cancels `Walk.copy` inside `SimpleGraph.rightCayleyWalkLabels`. -/
+@[simp] lemma rightCayleyWalkLabels_copy {S : Set Γ} (hSymm : S⁻¹ = S) {u v u' v' : Γ}
+    (p : (rightCayley S).Walk u v) (hu : u = u') (hv : v = v') :
+    rightCayleyWalkLabels hSymm (p.copy hu hv) = rightCayleyWalkLabels hSymm p := by
+  subst hu hv; rfl
+
+/-- Walk word $\omega(p) = w(\ell(p)) \in \mathrm{FreeGroup}(S)$ of a walk $p$ in
+`SimpleGraph.rightCayley S` over a symmetric subset $S \subseteq \Gamma$. -/
+def rightCayleyWalkWord {S : Set Γ} (hSymm : S⁻¹ = S) {u v : Γ}
+    (p : (rightCayley S).Walk u v) : FreeGroup S :=
+  FreeGroup.wordOfList (rightCayleyWalkLabels hSymm p)
+
+/-- Definitional unfolding of `SimpleGraph.rightCayleyWalkWord`. -/
+lemma rightCayleyWalkWord_def {S : Set Γ} (hSymm : S⁻¹ = S) {u v : Γ}
+    (p : (rightCayley S).Walk u v) :
+    rightCayleyWalkWord hSymm p = FreeGroup.wordOfList (rightCayleyWalkLabels hSymm p) := rfl
+
+/-- Walk word of the empty walk is $1$. -/
+@[simp, grind =] lemma rightCayleyWalkWord_nil {S : Set Γ} (hSymm : S⁻¹ = S) (u : Γ) :
+    rightCayleyWalkWord hSymm (.nil : (rightCayley S).Walk u u) = 1 := rfl
+
+/-- Evaluating `SimpleGraph.rightCayleyWalkWord hSymm p` in $\Gamma$ yields $v u^{-1}$. -/
+theorem lift_rightCayleyWalkWord {S : Set Γ} (hSymm : S⁻¹ = S) {u v : Γ}
+    (p : (rightCayley S).Walk u v) :
+    FreeGroup.lift (Subtype.val : S → Γ) (rightCayleyWalkWord hSymm p) = v * u⁻¹ := by
+  induction p with
+  | nil => simp [rightCayleyWalkWord_def]
+  | @cons u w v hadj q ih =>
+    rw [rightCayleyWalkWord_def, rightCayleyWalkLabels_cons, FreeGroup.wordOfList_cons, map_mul,
+      FreeGroup.lift_apply_of, ← rightCayleyWalkWord_def, ih, mul_assoc, inv_mul_cancel_left]
+
+/-- Right-multiplication automorphisms preserve `SimpleGraph.rightCayleyWalkLabels`. -/
+@[simp] theorem rightCayleyWalkLabels_map_mulRight {S : Set Γ} (hSymm : S⁻¹ = S) {u v : Γ}
+    (p : (rightCayley S).Walk u v) (γ : Γ) :
+    rightCayleyWalkLabels hSymm (p.map (rightCayleyMulRightIso S γ).toHom) =
+      rightCayleyWalkLabels hSymm p := by
+  induction p with
+  | nil => rfl
+  | @cons u w v hadj q ih =>
+    simp only [Walk.map_cons, rightCayleyWalkLabels_cons, ih, List.cons.injEq, and_true]
+    ext
+    change (w * γ) * (u * γ)⁻¹ = w * u⁻¹
+    rw [mul_inv_rev, mul_assoc, mul_inv_cancel_left]
+
+/-- Lifting $L$ via `SimpleGraph.rightCayleyWalkOfList` and reading step labels recovers $L$. -/
+@[simp, grind =] theorem rightCayleyWalkLabels_walkOfList {S : Set Γ} (hSymm : S⁻¹ = S)
+    (L : List S) (hne : ∀ s ∈ L, (s : Γ) ≠ 1) (u : Γ) :
+    rightCayleyWalkLabels hSymm (rightCayleyWalkOfList L hne u) = L := by
+  induction L generalizing u with
+  | nil => rfl
+  | cons s L' ih =>
+    change rightCayleyWalkLabels hSymm (Walk.cons _ (rightCayleyWalkOfList L' _ ((s : Γ) * u))) =
+      s :: L'
+    rw [rightCayleyWalkLabels_cons, ih]
+    congr 1
+    ext
+    exact mul_inv_cancel_right (s : Γ) u
+
+/-- Two walks $p_1$ (from $u_1$ to $v_1$) and $p_2$ (from $u_2$ to $v_2$) in
+`SimpleGraph.rightCayley S` ($S^{-1} = S$) have equal step-label lists iff $p_2$ is the right
+translate of $p_1$ by $u_1^{-1} u_2$ (with matching right-translated terminal vertex). -/
+theorem rightCayleyWalkLabels_eq_iff {S : Set Γ} (hSymm : S⁻¹ = S) {u₁ v₁ u₂ v₂ : Γ}
+    (p₁ : (rightCayley S).Walk u₁ v₁) (p₂ : (rightCayley S).Walk u₂ v₂) :
+    rightCayleyWalkLabels hSymm p₁ = rightCayleyWalkLabels hSymm p₂ ↔
+      ∃ (hu : (rightCayleyMulRightIso S (u₁⁻¹ * u₂)).toHom u₁ = u₂)
+        (hv : (rightCayleyMulRightIso S (u₁⁻¹ * u₂)).toHom v₁ = v₂),
+        p₂ = (p₁.map (rightCayleyMulRightIso S (u₁⁻¹ * u₂)).toHom).copy hu hv := by
+  constructor
+  · intro hlbl
+    induction p₁ generalizing u₂ v₂ with
+    | @nil u₁ =>
+      cases p₂ with
+      | nil =>
+        exact ⟨mul_inv_cancel_left u₁ u₂, mul_inv_cancel_left u₁ u₂, by simp⟩
+      | cons _ _ => simp at hlbl
+    | @cons u₁ w₁ v₁ hadj₁ q₁ ih =>
+      cases p₂ with
+      | nil => simp at hlbl
+      | @cons u₂ w₂ v₂ hadj₂ q₂ =>
+        simp only [rightCayleyWalkLabels_cons, List.cons.injEq, Subtype.ext_iff] at hlbl
+        obtain ⟨hstep, hrest⟩ := hlbl
+        have hw : w₁ * (u₁⁻¹ * u₂) = w₂ := by
+          calc w₁ * (u₁⁻¹ * u₂) = (w₁ * u₁⁻¹) * u₂ := (mul_assoc _ _ _).symm
+            _ = (w₂ * u₂⁻¹) * u₂ := by rw [hstep]
+            _ = w₂ := inv_mul_cancel_right w₂ u₂
+        have hγ : w₁⁻¹ * w₂ = u₁⁻¹ * u₂ := by rw [← hw, inv_mul_cancel_left]
+        obtain ⟨_, hv', hq₂⟩ := ih q₂ hrest
+        have hu : (rightCayleyMulRightIso S (u₁⁻¹ * u₂)).toHom u₁ = u₂ :=
+          mul_inv_cancel_left u₁ u₂
+        have hv : (rightCayleyMulRightIso S (u₁⁻¹ * u₂)).toHom v₁ = v₂ := by
+          change v₁ * (u₁⁻¹ * u₂) = v₂
+          rwa [← hγ]
+        refine ⟨hu, hv, ?_⟩
+        apply Walk.support_injective
+        rw [Walk.support_cons, Walk.support_copy, Walk.support_map, Walk.support_cons,
+          List.map_cons, rightCayleyMulRightIso_toHom_apply, mul_inv_cancel_left, hq₂,
+          Walk.support_copy, Walk.support_map, hγ]
+  · rintro ⟨hu, hv, rfl⟩
+    rw [rightCayleyWalkLabels_copy, rightCayleyWalkLabels_map_mulRight]
+
+end WalkCorrespondence
+
+section ConnectedAndMetric
+variable {Γ : Type*} [Group Γ]
+
+private lemma exists_walk_length_le_of_isWordOver {S : Set Γ}
+    {w : List Γ} {g : Γ} (hw : Monoid.IsWordOver S w g) (u : Γ) :
+    ∃ p : (rightCayley S).Walk u (g * u), p.length ≤ w.length := by
+  classical
+  let wf := w.reverse.filter (· != 1)
+  have hwf_S : ∀ a ∈ wf, a ∈ S := fun a ha ↦
+    hw.1 a (List.mem_reverse.mp (List.mem_of_mem_filter ha))
+  let L : List S := wf.pmap Subtype.mk hwf_S
+  have hL_ne : ∀ s ∈ L, (s : Γ) ≠ 1 := by
+    intro s hs
+    rcases List.mem_pmap.mp hs with ⟨a, ha, rfl⟩
+    exact bne_iff_ne.mp (List.mem_filter.mp ha).2
+  have hact : ∀ (l : List S) (x : Γ),
+      rightCayleySeqAct l x = (l.reverse.map Subtype.val).prod * x := by
+    intro l x
+    induction l generalizing x with
+    | nil => simp
+    | cons s l' ih =>
+      rw [rightCayleySeqAct_cons, ih, List.reverse_cons, List.map_append, List.prod_append,
+        List.map_singleton, List.prod_singleton, mul_assoc]
+  have hmap : L.reverse.map Subtype.val = w.filter (· != 1) := by
+    have h1 : L.map Subtype.val = wf := by rw [List.map_pmap, List.pmap_eq_map, List.map_id']
+    rw [List.map_reverse, h1]
+    change (List.filter (· != 1) w.reverse).reverse = List.filter (· != 1) w
+    rw [List.filter_reverse, List.reverse_reverse]
+  have hend : rightCayleySeqAct L u = g * u := by
+    rw [hact, hmap, List.prod_filter_bne_one, hw.2]
+  refine ⟨(rightCayleyWalkOfList L hL_ne u).copy rfl hend, ?_⟩
+  rw [Walk.length_copy, length_rightCayleyWalkOfList]
+  calc L.length = wf.length := List.length_pmap
+    _ ≤ w.reverse.length := List.length_filter_le _ _
+    _ = w.length := List.length_reverse
+
+/-- When $S \subseteq \Gamma$ is a symmetric generating set, `SimpleGraph.rightCayley S` is
+connected. -/
+theorem connected_rightCayley {S : Set Γ} (hS : Group.IsSymmetricGeneratingSet S) :
+    (rightCayley S).Connected := by
+  rw [connected_iff]
+  refine ⟨fun u v ↦ ?_, inferInstance⟩
+  obtain ⟨w, hw⟩ := Monoid.mem_closure_iff_exists_isWordOver.mp (by
+    rw [show Submonoid.closure S = (Subgroup.closure S).toSubmonoid by
+      rw [Subgroup.closure_toSubmonoid, hS.inv_eq, Set.union_self], hS.closure_eq_top]
+    trivial : v * u⁻¹ ∈ Submonoid.closure S)
+  obtain ⟨p, _⟩ := exists_walk_length_le_of_isWordOver hw u
+  exact ⟨p.copy rfl (inv_mul_cancel_right v u)⟩
+
+/-- When $\langle S \rangle = \Gamma$ (not necessarily symmetric), `SimpleGraph.rightCayley S` is
+connected. -/
+theorem connected_rightCayley_of_closure_eq_top {S : Set Γ} (hGen : Subgroup.closure S = ⊤) :
+    (rightCayley S).Connected := by
+  rw [← rightCayley_symmUnit S]
+  exact connected_rightCayley ⟨Group.inv_symmUnit S, by simp [hGen]⟩
+
+private lemma wordLength_le_walk_length {S : Set Γ} (hS : Group.IsSymmetricGeneratingSet S) :
+    ∀ {u v : Γ} (p : (rightCayley S).Walk u v), Group.wordLength S (v * u⁻¹) ≤ p.length
+  | _, _, .nil => by simp
+  | u, v, .cons (v := w) hadj q => by
+    have hmul : v * u⁻¹ = (v * w⁻¹) * (w * u⁻¹) := by simp [mul_assoc]
+    have hwS : w * u⁻¹ ∈ S := ((rightCayley_adj_of_symm hS.inv_eq).mp hadj).2
+    calc Group.wordLength S (v * u⁻¹)
+        ≤ Group.wordLength S (v * w⁻¹) + Group.wordLength S (w * u⁻¹) :=
+          hmul ▸ Group.wordLength_mul_le hS.closure_eq_top _ _
+      _ ≤ q.length + 1 := Nat.add_le_add (wordLength_le_walk_length hS q)
+          (Group.wordLength_le_one_of_mem hwS)
+      _ = (Walk.cons hadj q).length := rfl
+
+/-- When $S \subseteq \Gamma$ is a symmetric generating set, shortest-path distance in
+`SimpleGraph.rightCayley S` satisfies $\mathrm{dist}_{\mathrm{Cay}(\Gamma, S)}(u, v) = |v u^{-1}|_S$
+for all $u, v \in \Gamma$. -/
+theorem dist_rightCayley_eq_wordLength {S : Set Γ} (hS : Group.IsSymmetricGeneratingSet S)
+    (u v : Γ) : (rightCayley S).dist u v = Group.wordLength S (v * u⁻¹) := by
+  apply le_antisymm
+  · obtain ⟨w, hw, hlen⟩ := Monoid.exists_isWordOver_length_eq_setWordLength (by
+      rw [show Submonoid.closure S = (Subgroup.closure S).toSubmonoid by
+        rw [Subgroup.closure_toSubmonoid, hS.inv_eq, Set.union_self], hS.closure_eq_top]
+      trivial : v * u⁻¹ ∈ Submonoid.closure S)
+    obtain ⟨p, hp_len⟩ := exists_walk_length_le_of_isWordOver hw u
+    let hp' : (rightCayley S).Walk u v := p.copy rfl (inv_mul_cancel_right v u)
+    calc (rightCayley S).dist u v ≤ hp'.length := dist_le hp'
+      _ = p.length := Walk.length_copy p rfl (inv_mul_cancel_right v u)
+      _ ≤ w.length := hp_len
+      _ = Monoid.setWordLength S (v * u⁻¹) := hlen
+      _ = Group.wordLength S (v * u⁻¹) :=
+          (Group.wordLength_eq_setWordLength_of_symm hS.inv_eq _).symm
+  · obtain ⟨p, hp⟩ := (connected_rightCayley hS).exists_walk_length_eq_dist u v
+    exact hp ▸ wordLength_le_walk_length hS p
+
+/-- When $S \subseteq \Gamma$ is a finite symmetric generating set, every closed ball
+$\{\gamma \in \Gamma : \mathrm{dist}_{\mathrm{Cay}(\Gamma, S)}(\gamma, 1) \le r\}$
+($r \in \mathbb{N}$)
+is finite. -/
+theorem finite_closedBall_rightCayley {S : Set Γ} (hS : Group.IsSymmetricGeneratingSet S)
+    (hFin : S.Finite) (r : ℕ) : {γ : Γ | (rightCayley S).dist γ 1 ≤ r}.Finite := by
+  refine (Group.finite_setOf_wordLength_le hS.closure_eq_top hFin r).subset fun γ hγ ↦ ?_
+  change Group.wordLength S γ ≤ r
+  have hd : (rightCayley S).dist γ 1 = Group.wordLength S γ := by
+    rw [dist_rightCayley_eq_wordLength hS γ 1, one_mul, Group.wordLength_inv]
+  exact hd ▸ hγ
+
+/-- Bi-Lipschitz equivalence of Cayley graph metrics across any two finite symmetric generating sets
+$S_1, S_2 \subseteq \Gamma$. -/
+theorem exists_biLipschitz_dist_rightCayley {S₁ S₂ : Set Γ}
+    (hS₁ : Group.IsSymmetricGeneratingSet S₁) (hFin₁ : S₁.Finite)
+    (hS₂ : Group.IsSymmetricGeneratingSet S₂) (hFin₂ : S₂.Finite) :
+    ∃ K : ℕ, 1 ≤ K ∧ ∀ u v : Γ,
+      (K : ℝ)⁻¹ * ((rightCayley S₁).dist u v : ℝ) ≤ ((rightCayley S₂).dist u v : ℝ) ∧
+        ((rightCayley S₂).dist u v : ℝ) ≤ (K : ℝ) * ((rightCayley S₁).dist u v : ℝ) := by
+  obtain ⟨K₁, hK₁, hle₁⟩ :=
+    Group.exists_wordLength_le_mul_wordLength hS₁.closure_eq_top hFin₁ hS₂.closure_eq_top
+  obtain ⟨K₂, hK₂, hle₂⟩ :=
+    Group.exists_wordLength_le_mul_wordLength hS₂.closure_eq_top hFin₂ hS₁.closure_eq_top
+  let K : ℕ := max K₁ K₂
+  have hK_ge : 1 ≤ K := le_trans hK₁ (le_max_left K₁ K₂)
+  have hK_pos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le zero_lt_one hK_ge)
+  refine ⟨K, hK_ge, fun u v ↦ ?_⟩
+  rw [dist_rightCayley_eq_wordLength hS₁, dist_rightCayley_eq_wordLength hS₂]
+  have h21 : Group.wordLength S₂ (v * u⁻¹) ≤ K * Group.wordLength S₁ (v * u⁻¹) :=
+    (hle₁ _).trans (Nat.mul_le_mul_right _ (le_max_left K₁ K₂))
+  have h12 : Group.wordLength S₁ (v * u⁻¹) ≤ K * Group.wordLength S₂ (v * u⁻¹) :=
+    (hle₂ _).trans (Nat.mul_le_mul_right _ (le_max_right K₁ K₂))
+  have h21R : (Group.wordLength S₂ (v * u⁻¹) : ℝ) ≤ (K : ℝ) * (Group.wordLength S₁ (v * u⁻¹) : ℝ) :=
+    by exact_mod_cast h21
+  have h12R : (Group.wordLength S₁ (v * u⁻¹) : ℝ) ≤ (K : ℝ) * (Group.wordLength S₂ (v * u⁻¹) : ℝ) :=
+    by exact_mod_cast h12
+  refine ⟨?_, h21R⟩
+  calc (K : ℝ)⁻¹ * (Group.wordLength S₁ (v * u⁻¹) : ℝ)
+      ≤ (K : ℝ)⁻¹ * ((K : ℝ) * (Group.wordLength S₂ (v * u⁻¹) : ℝ)) :=
+        mul_le_mul_of_nonneg_left h12R (inv_nonneg.mpr hK_pos.le)
+    _ = (Group.wordLength S₂ (v * u⁻¹) : ℝ) := inv_mul_cancel_left₀ hK_pos.ne' _
+
+end ConnectedAndMetric
+
+end SimpleGraph
+
+namespace Group
+
+section ClosedWalkPresentation
+variable {Γ : Type*} [Group Γ]
+
+/-- Closed-walk relator criterion for finite presentability: if $S \subseteq \Gamma$ is a finite
+symmetric generating set and $W \subseteq \mathrm{FreeGroup}(S)$ is a finite set of words in
+$\ker(\pi)$ such that every closed walk $p$ based at $1_\Gamma$ in `SimpleGraph.rightCayley S` has
+`SimpleGraph.rightCayleyWalkWord hS.inv_eq p ∈ Subgroup.normalClosure W`, then $\Gamma$ is finitely
+presented. -/
+theorem isFinitelyPresented_of_closedWalk_words {S : Set Γ}
+    (hS : IsSymmetricGeneratingSet S) (hFin : S.Finite) {W : Set (FreeGroup S)} (hWFin : W.Finite)
+    (hW1 : ∀ w ∈ W, FreeGroup.lift (Subtype.val : S → Γ) w = 1)
+    (hClosed : ∀ p : (SimpleGraph.rightCayley S).Walk 1 1,
+      SimpleGraph.rightCayleyWalkWord hS.inv_eq p ∈ Subgroup.normalClosure W) :
+    Group.IsFinitelyPresented Γ := by
+  let R : Set (FreeGroup S) := W ∪ {FreeGroup.of s | (s : S) (_ : (s : Γ) = 1)}
+  have hFinS : Finite S := hFin.to_subtype
+  have hRFin : R.Finite := by
+    refine hWFin.union ((Set.toFinite (Set.univ : Set S)).image FreeGroup.of |>.subset ?_)
+    rintro _ ⟨s, _, rfl⟩
+    exact ⟨s, trivial, rfl⟩
+  have hR1 : ∀ r ∈ R, FreeGroup.lift (Subtype.val : S → Γ) r = 1 := by
+    rintro r (hrW | ⟨s, hs1, rfl⟩)
+    · exact hW1 r hrW
+    · simpa using hs1
+  let N := Subgroup.normalClosure R
+  have hNorm : N.Normal := Subgroup.normalClosure_normal
+  have hWN : Subgroup.normalClosure W ≤ N := Subgroup.normalClosure_mono Set.subset_union_left
+  refine isFinitelyPresented_of_ker_lift_le_normalClosure hFin hS.closure_eq_top hRFin hR1 ?_
+  suffices hrep : ∀ x : FreeGroup S, ∃ L : List S, (∀ s ∈ L, (s : Γ) ≠ 1) ∧
+      x⁻¹ * FreeGroup.wordOfList L ∈ N by
+    intro x hx
+    obtain ⟨L, hne, hcoset⟩ := hrep x
+    have hact1 : SimpleGraph.rightCayleySeqAct L 1 = 1 := by
+      rw [← SimpleGraph.lift_wordOfList_eq_rightCayleySeqAct_one]
+      have hlift1 : FreeGroup.lift (Subtype.val : S → Γ) (x⁻¹ * FreeGroup.wordOfList L) = 1 := by
+        have hker : N ≤ (FreeGroup.lift (Subtype.val : S → Γ)).ker :=
+          Subgroup.normalClosure_le_normal fun r hr ↦ MonoidHom.mem_ker.mpr (hR1 r hr)
+        exact hker hcoset
+      rw [map_mul, map_inv, hx, inv_one, one_mul] at hlift1
+      exact hlift1
+    let p : (SimpleGraph.rightCayley S).Walk 1 1 :=
+      (SimpleGraph.rightCayleyWalkOfList L hne 1).copy rfl hact1
+    have hpW : FreeGroup.wordOfList L ∈ N := by
+      have hp_word : SimpleGraph.rightCayleyWalkWord hS.inv_eq p = FreeGroup.wordOfList L := by
+        rw [SimpleGraph.rightCayleyWalkWord_def, SimpleGraph.rightCayleyWalkLabels_copy,
+          SimpleGraph.rightCayleyWalkLabels_walkOfList]
+      exact hWN (hp_word ▸ hClosed p)
+    have hx_inv : x⁻¹ ∈ N := by
+      have hmul := N.mul_mem hcoset (N.inv_mem hpW)
+      simpa [mul_assoc] using hmul
+    simpa using N.inv_mem hx_inv
+  intro x
+  induction x using FreeGroup.induction_on with
+  | one => exact ⟨[], fun _ hs ↦ (List.not_mem_nil hs).elim, by simp⟩
+  | of s =>
+    by_cases hs1 : (s : Γ) = 1
+    · refine ⟨[], fun _ hs ↦ (List.not_mem_nil hs).elim, ?_⟩
+      simp only [FreeGroup.wordOfList_nil, mul_one]
+      exact N.inv_mem (Subgroup.subset_normalClosure (Or.inr ⟨s, hs1, rfl⟩))
+    · exact ⟨[s], fun x hx ↦ (List.mem_singleton.mp hx) ▸ hs1, by simp⟩
+  | inv_of s _ =>
+    by_cases hs1 : (s : Γ) = 1
+    · refine ⟨[], fun _ hs ↦ (List.not_mem_nil hs).elim, ?_⟩
+      simp only [inv_inv, FreeGroup.wordOfList_nil, mul_one]
+      exact Subgroup.subset_normalClosure (Or.inr ⟨s, hs1, rfl⟩)
+    · let sinv : S := ⟨(s : Γ)⁻¹, hS.inv_mem s.2⟩
+      have hsinv_ne : (sinv : Γ) ≠ 1 := inv_ne_one.mpr hs1
+      refine ⟨[sinv], fun x hx ↦ (List.mem_singleton.mp hx) ▸ hsinv_ne, ?_⟩
+      simp only [inv_inv, FreeGroup.wordOfList_singleton]
+      let L₂ : List S := [s, sinv]
+      have hL₂_ne : ∀ t ∈ L₂, (t : Γ) ≠ 1 := by
+        intro t ht
+        rcases List.mem_cons.mp ht with rfl | ht'
+        · exact hs1
+        · exact (List.mem_singleton.mp ht') ▸ hsinv_ne
+      have hact₂ : SimpleGraph.rightCayleySeqAct L₂ 1 = 1 := by
+        simp [L₂, sinv]
+      let p₂ : (SimpleGraph.rightCayley S).Walk 1 1 :=
+        (SimpleGraph.rightCayleyWalkOfList L₂ hL₂_ne 1).copy rfl hact₂
+      have hp₂ : FreeGroup.of sinv * FreeGroup.of s ∈ N := by
+        have hword₂ : SimpleGraph.rightCayleyWalkWord hS.inv_eq p₂ =
+            FreeGroup.of sinv * FreeGroup.of s := by
+          rw [SimpleGraph.rightCayleyWalkWord_def, SimpleGraph.rightCayleyWalkLabels_copy,
+            SimpleGraph.rightCayleyWalkLabels_walkOfList]
+          simp [L₂]
+        exact hWN (hword₂ ▸ hClosed p₂)
+      have hconj := hNorm.conj_mem _ hp₂ (FreeGroup.of s)
+      have heq : FreeGroup.of s * (FreeGroup.of sinv * FreeGroup.of s) * (FreeGroup.of s)⁻¹ =
+          FreeGroup.of s * FreeGroup.of sinv := by group
+      exact heq ▸ hconj
+  | mul x₁ x₂ ih₁ ih₂ =>
+    obtain ⟨L₁, hne₁, hN₁⟩ := ih₁
+    obtain ⟨L₂, hne₂, hN₂⟩ := ih₂
+    refine ⟨L₂ ++ L₁, fun t ht ↦ (List.mem_append.mp ht).elim (hne₂ t) (hne₁ t), ?_⟩
+    rw [FreeGroup.wordOfList_append]
+    have hconj : x₂⁻¹ * (x₁⁻¹ * FreeGroup.wordOfList L₁) * x₂ ∈ N := by
+      simpa using hNorm.conj_mem _ hN₁ x₂⁻¹
+    have hprod := N.mul_mem hconj hN₂
+    have heq : (x₂⁻¹ * (x₁⁻¹ * FreeGroup.wordOfList L₁) * x₂) *
+        (x₂⁻¹ * FreeGroup.wordOfList L₂) =
+        (x₁ * x₂)⁻¹ * (FreeGroup.wordOfList L₁ * FreeGroup.wordOfList L₂) := by group
+    exact heq ▸ hprod
+
+end ClosedWalkPresentation
+
+end Group
+
+end

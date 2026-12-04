@@ -1,0 +1,1161 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Analysis.Variational.BallMajumdar.Moreau
+
+import Mathlib.Analysis.Calculus.ContDiff.Convolution
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.Topology.UniformSpace.Dini
+import TauCeti.Analysis.Convex.Differentiability
+
+/-!
+# Smooth Shifted Radial Mollifications of the Ball–Majumdar Potential
+
+Second step of the smooth regularization of `Matrix.ballMajumdarPotential` on
+`Matrix.QTensorSpace 3`:
+$\psi_n(Q) = (\tilde{\psi}_n * \eta_{\varepsilon_n})(Q) - 2^{-(n+1)}$ with
+$(n+1)\varepsilon_n^2 = 2^{-(n+2)}$, verifying `O(3)`-invariance, smoothness, convexity, global
+lower bounds, monotone interior domination, locally uniform convergence of values and gradients,
+linear gradient growth bounds, exterior quadratic coercivity
+(`Matrix.ballMajumdarApprox_quadratic_coercive`), and strict failure of interior domination at
+`Q = 0` without the vertical shift (`Matrix.unshifted_mollification_gt_potential_zero`).
+
+## Main declarations
+
+* `Matrix.ballMajumdarApprox`, `Matrix.ballMajumdarApproxGrad`: shifted smooth radial
+  mollification $\psi_n$ and its exact Hilbert gradient $\nabla \psi_n$.
+* `Matrix.ballMajumdarApprox_conj`, `Matrix.ballMajumdarApproxGrad_conj`,
+  `Matrix.contDiff_ballMajumdarApprox`, `Matrix.convexOn_ballMajumdarApprox`,
+  `Matrix.hasGradientAt_ballMajumdarApprox`, `Matrix.ballMajumdarApprox_ge`,
+  `Matrix.ballMajumdarApprox_mono`, `Matrix.ballMajumdarApprox_le_potentialReal`,
+  `Matrix.tendstoUniformlyOn_ballMajumdarApprox`,
+  `Matrix.tendsto_ballMajumdarApprox_atTop_of_notMem`,
+  `Matrix.tendstoUniformlyOn_ballMajumdarApproxGrad`,
+  `Matrix.ballMajumdarApproxGrad_linear_bounds`,
+  `Matrix.ballMajumdarApprox_quadratic_coercive`,
+  `Matrix.unshifted_mollification_gt_potential_zero`,
+  `Matrix.ballMajumdarApproxGrad_zero`, `Matrix.ballMajumdarApprox_witness`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory Metric Set Topology
+open scoped ContDiff Convolution ENNReal Gradient InnerProductSpace Matrix NNReal Real
+
+namespace Matrix
+
+/-! ### 1. Shifted Smooth Radial Mollification `ballMajumdarApprox` and Structural Properties -/
+
+section SmoothApproximation
+
+/-- **Shifted smooth radial mollification** `ψ_n`:
+`ballMajumdarApprox n Q = (∫ Y, ballMajumdarMY n (Q - ε_n • Y) * η(Y) ∂qTensorVolume) - 2^(-(n+1))`.
+-/
+def ballMajumdarApprox (n : ℕ) (Q : QTensorSpace 3) : ℝ :=
+  (∫ Y, ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y ∂qTensorVolume) -
+    (2 : ℝ) ^ (-(n + 1 : ℤ))
+
+theorem ballMajumdarApprox_def (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarApprox n Q =
+      (∫ Y, ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) *
+          qTensorMollifier Y ∂qTensorVolume) -
+        (2 : ℝ) ^ (-(n + 1 : ℤ)) := rfl
+
+/-- Gradient `∇ ψ_n(Q) = ∫ ∇ ψ̃_n(Q - ε_n Y) η(Y) dY`. -/
+def ballMajumdarApproxGrad (n : ℕ) (Q : QTensorSpace 3) : QTensorSpace 3 :=
+  ∫ Y, qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y) ∂qTensorVolume
+
+theorem ballMajumdarApproxGrad_def (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarApproxGrad n Q =
+      ∫ Y, qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)
+        ∂qTensorVolume := rfl
+
+private lemma integrable_ballMajumdarApprox_integrand (n : ℕ) (Q : QTensorSpace 3) :
+    Integrable
+      (fun Y : QTensorSpace 3 ↦
+        ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y)
+      qTensorVolume := by
+  have hcont : Continuous (fun Y : QTensorSpace 3 ↦
+      ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y) :=
+    ((contDiff_one_ballMajumdarMY n).continuous.comp
+      (continuous_const.sub (continuous_id.const_smul (ballMajumdarApproxEps n)))).mul
+      contDiff_qTensorMollifier.continuous
+  have hsupp : HasCompactSupport (fun Y : QTensorSpace 3 ↦
+      ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y) :=
+    hasCompactSupport_qTensorMollifier.mul_left
+  exact hcont.integrable_of_hasCompactSupport hsupp
+
+private lemma integrable_ballMajumdarApproxGrad_integrand (n : ℕ) (Q : QTensorSpace 3) :
+    Integrable
+      (fun Y : QTensorSpace 3 ↦
+        qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))
+      qTensorVolume := by
+  have hcont_grad : Continuous (ballMajumdarMYGrad n) :=
+    (lipschitzWith_ballMajumdarMYGrad n).continuous
+  have hcont : Continuous (fun Y : QTensorSpace 3 ↦
+      qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)) :=
+    contDiff_qTensorMollifier.continuous.smul
+      (hcont_grad.comp (continuous_const.sub (continuous_id.const_smul (ballMajumdarApproxEps n))))
+  have hsupp : HasCompactSupport (fun Y : QTensorSpace 3 ↦
+      qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)) :=
+    hasCompactSupport_qTensorMollifier.smul_right
+  exact hcont.integrable_of_hasCompactSupport hsupp
+
+/-- **(M0) $O(3)$-invariance of `ballMajumdarApprox`**. -/
+theorem ballMajumdarApprox_conj (n : ℕ) (Q : QTensorSpace 3)
+    (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    ballMajumdarApprox n (Q.conj U) = ballMajumdarApprox n Q := by
+  rw [ballMajumdarApprox_def, ballMajumdarApprox_def]
+  congr 1
+  have hmp := measurePreserving_conjLIE_qTensorVolume U
+  have hemb : MeasurableEmbedding (QTensorSpace.conjLIE U : QTensorSpace 3 → QTensorSpace 3) :=
+    (QTensorSpace.conjLIE U).toHomeomorph.isClosedEmbedding.measurableEmbedding
+  nth_rw 1 [← hmp.map_eq]
+  rw [hemb.integral_map]
+  refine integral_congr_ae (Eventually.of_forall fun Y ↦ ?_)
+  dsimp only
+  have hsub : Q.conj U - ballMajumdarApproxEps n • QTensorSpace.conjLIE U Y =
+      (Q - ballMajumdarApproxEps n • Y).conj U := by
+    rw [QTensorSpace.conjLIE_apply, ← QTensorSpace.conjLIE_apply U Q,
+      ← QTensorSpace.conjLIE_apply U Y, ← map_smul, ← map_sub, QTensorSpace.conjLIE_apply]
+  rw [hsub, ballMajumdarMY_conj, QTensorSpace.conjLIE_apply, qTensorMollifier_conj]
+
+/-- **(M0) $O(3)$-equivariance of `ballMajumdarApproxGrad`**. -/
+theorem ballMajumdarApproxGrad_conj (n : ℕ) (Q : QTensorSpace 3)
+    (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    ballMajumdarApproxGrad n (Q.conj U) = (ballMajumdarApproxGrad n Q).conj U := by
+  rw [ballMajumdarApproxGrad_def, ballMajumdarApproxGrad_def]
+  let L : QTensorSpace 3 →L[ℝ] QTensorSpace 3 :=
+    (QTensorSpace.conjLIE U).toContinuousLinearEquiv.toContinuousLinearMap
+  have hlin := L.integral_comp_comm (integrable_ballMajumdarApproxGrad_integrand n Q)
+  change _ = L _
+  rw [← hlin]
+  have hmp := measurePreserving_conjLIE_qTensorVolume U
+  have hemb : MeasurableEmbedding (QTensorSpace.conjLIE U : QTensorSpace 3 → QTensorSpace 3) :=
+    (QTensorSpace.conjLIE U).toHomeomorph.isClosedEmbedding.measurableEmbedding
+  nth_rw 1 [← hmp.map_eq]
+  rw [hemb.integral_map]
+  refine integral_congr_ae (Eventually.of_forall fun Y ↦ ?_)
+  dsimp only
+  have hsub : Q.conj U - ballMajumdarApproxEps n • QTensorSpace.conjLIE U Y =
+      (Q - ballMajumdarApproxEps n • Y).conj U := by
+    rw [QTensorSpace.conjLIE_apply, ← QTensorSpace.conjLIE_apply U Q,
+      ← QTensorSpace.conjLIE_apply U Y, ← map_smul, ← map_sub, QTensorSpace.conjLIE_apply]
+  rw [hsub, ballMajumdarMYGrad_conj, QTensorSpace.conjLIE_apply, qTensorMollifier_conj]
+  change qTensorMollifier Y • (ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)).conj U =
+    L (qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))
+  simp [L, QTensorSpace.conjLIE_apply]
+
+/-- Scaled smooth mollifier `η_{ε_n}` for rewriting `ballMajumdarApprox n` as a convolution. -/
+private def ballMajumdarScaledMollifier (n : ℕ) (Z : QTensorSpace 3) : ℝ :=
+  (ballMajumdarApproxEps n) ^ (-5 : ℤ) * qTensorMollifier ((ballMajumdarApproxEps n)⁻¹ • Z)
+
+private lemma contDiff_ballMajumdarScaledMollifier (n : ℕ) :
+    ContDiff ℝ (⊤ : ℕ∞) (ballMajumdarScaledMollifier n) :=
+  contDiff_const.mul (contDiff_qTensorMollifier.comp (contDiff_id.const_smul _))
+
+private lemma hasCompactSupport_ballMajumdarScaledMollifier (n : ℕ) :
+    HasCompactSupport (ballMajumdarScaledMollifier n) := by
+  refine HasCompactSupport.of_support_subset_isCompact
+    (isCompact_closedBall (0 : QTensorSpace 3) (ballMajumdarApproxEps n)) fun Z hZ ↦ ?_
+  rw [Function.mem_support] at hZ
+  rw [Metric.mem_closedBall, dist_zero_right]
+  by_contra! hlt
+  apply hZ
+  dsimp [ballMajumdarScaledMollifier]
+  have hnorm : 1 ≤ ‖(ballMajumdarApproxEps n)⁻¹ • Z‖ := by
+    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (ballMajumdarApproxEps_pos n).le),
+      inv_mul_eq_div, one_le_div (ballMajumdarApproxEps_pos n)]
+    exact hlt.le
+  rw [qTensorMollifier_eq_zero_of_one_le hnorm, mul_zero]
+
+private lemma ballMajumdarApprox_eq_convolution (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarApprox n Q =
+      ((ballMajumdarMY n ⋆[ContinuousLinearMap.mul ℝ ℝ, qTensorVolume]
+          ballMajumdarScaledMollifier n) Q) - (2 : ℝ) ^ (-(n + 1 : ℤ)) := by
+  rw [ballMajumdarApprox_def]
+  congr 1
+  rw [MeasureTheory.convolution_eq_swap]
+  simp only [ContinuousLinearMap.mul_apply']
+  let ε : ℝ := ballMajumdarApproxEps n
+  have hε : 0 < ε := ballMajumdarApproxEps_pos n
+  have hfin : Module.finrank ℝ (QTensorSpace 3) = 5 := by
+    have h1 := QTensorSpace.equivEuclideanFive.toLinearEquiv.finrank_eq
+    simpa [finrank_euclideanSpace_fin] using h1
+  have hsmul := Measure.integral_comp_smul_of_nonneg qTensorVolume
+    (fun Z : QTensorSpace 3 ↦ ballMajumdarMY n (Q - Z) * ballMajumdarScaledMollifier n Z)
+    ε (hR := hε.le)
+  have heq : (fun Y : QTensorSpace 3 ↦
+      ballMajumdarMY n (Q - ε • Y) * ballMajumdarScaledMollifier n (ε • Y)) =
+      fun Y : QTensorSpace 3 ↦
+        (ε ^ (-5 : ℤ)) • (ballMajumdarMY n (Q - ε • Y) * qTensorMollifier Y) := by
+    ext Y
+    change ballMajumdarMY n (Q - ε • Y) *
+        (ε ^ (-5 : ℤ) * qTensorMollifier (ε⁻¹ • (ε • Y))) =
+      ε ^ (-5 : ℤ) • (ballMajumdarMY n (Q - ε • Y) * qTensorMollifier Y)
+    rw [inv_smul_smul₀ hε.ne', smul_eq_mul]
+    ring
+  rw [heq, integral_smul, hfin, smul_eq_mul, smul_eq_mul] at hsmul
+  have hmul := congrArg (fun x : ℝ ↦ ε ^ (5 : ℕ) * x) hsmul.symm
+  rw [mul_inv_cancel_left₀ (pow_ne_zero 5 hε.ne'),
+    show ε ^ 5 * (ε ^ (-5 : ℤ) * ∫ a, ballMajumdarMY n (Q - ε • a) * qTensorMollifier a
+      ∂qTensorVolume) = (ε ^ 5 * ε ^ (-5 : ℤ)) *
+      ∫ a, ballMajumdarMY n (Q - ε • a) * qTensorMollifier a ∂qTensorVolume by ring,
+    show ε ^ 5 * ε ^ (-5 : ℤ) = 1 by
+      rw [show (-5 : ℤ) = -(5 : ℕ) by norm_num, _root_.zpow_neg, zpow_natCast,
+        mul_inv_cancel₀ (pow_ne_zero 5 hε.ne')],
+    one_mul] at hmul
+  exact hmul.symm
+
+/-- **(M1) Infinite differentiability (`ContDiff ℝ ⊤`) of `ballMajumdarApprox n`** on
+`QTensorSpace 3`. -/
+theorem contDiff_ballMajumdarApprox (n : ℕ) :
+    ContDiff ℝ (⊤ : ℕ∞) (ballMajumdarApprox n) := by
+  have hconv : ContDiff ℝ (⊤ : ℕ∞)
+      (ballMajumdarMY n ⋆[ContinuousLinearMap.mul ℝ ℝ, qTensorVolume]
+        ballMajumdarScaledMollifier n) :=
+    (hasCompactSupport_ballMajumdarScaledMollifier n).contDiff_convolution_right
+      (ContinuousLinearMap.mul ℝ ℝ)
+      (contDiff_one_ballMajumdarMY n).continuous.locallyIntegrable
+      (contDiff_ballMajumdarScaledMollifier n)
+  have hfun : ballMajumdarApprox n =
+      fun Q : QTensorSpace 3 ↦
+        ((ballMajumdarMY n ⋆[ContinuousLinearMap.mul ℝ ℝ, qTensorVolume]
+          ballMajumdarScaledMollifier n) Q) - (2 : ℝ) ^ (-(n + 1 : ℤ)) :=
+    funext (ballMajumdarApprox_eq_convolution n)
+  rw [hfun]
+  exact hconv.sub contDiff_const
+
+/-- **(M1) Global convexity of `ballMajumdarApprox n`** on `QTensorSpace 3`. -/
+theorem convexOn_ballMajumdarApprox (n : ℕ) :
+    ConvexOn ℝ Set.univ (ballMajumdarApprox n) := by
+  refine ⟨convex_univ, fun P _ Q _ a b ha hb hab ↦ ?_⟩
+  rw [ballMajumdarApprox_def, ballMajumdarApprox_def, ballMajumdarApprox_def]
+  have hconv_pt : ∀ Y : QTensorSpace 3,
+      ballMajumdarMY n ((a • P + b • Q) - ballMajumdarApproxEps n • Y) * qTensorMollifier Y ≤
+        a * (ballMajumdarMY n (P - ballMajumdarApproxEps n • Y) * qTensorMollifier Y) +
+          b * (ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y) := by
+    intro Y
+    have hcomb : (a • P + b • Q) - ballMajumdarApproxEps n • Y =
+        a • (P - ballMajumdarApproxEps n • Y) + b • (Q - ballMajumdarApproxEps n • Y) := by
+      have h1 : (a + b) • (ballMajumdarApproxEps n • Y) = ballMajumdarApproxEps n • Y := by
+        rw [hab, one_smul]
+      calc (a • P + b • Q) - ballMajumdarApproxEps n • Y
+          = (a • P + b • Q) - (a + b) • (ballMajumdarApproxEps n • Y) := by rw [h1]
+        _ = a • (P - ballMajumdarApproxEps n • Y) + b • (Q - ballMajumdarApproxEps n • Y) := by
+            rw [add_smul, smul_sub, smul_sub]; abel
+    rw [hcomb]
+    have hc := (convexOn_ballMajumdarMY n).2 (Set.mem_univ (P - ballMajumdarApproxEps n • Y))
+      (Set.mem_univ (Q - ballMajumdarApproxEps n • Y)) ha hb hab
+    simp only [smul_eq_mul] at hc
+    have hm_nn : 0 ≤ qTensorMollifier Y := qTensorMollifier_nonneg Y
+    nlinarith
+  have hintP := integrable_ballMajumdarApprox_integrand n P
+  have hintQ := integrable_ballMajumdarApprox_integrand n Q
+  have hintPQ := integrable_ballMajumdarApprox_integrand n (a • P + b • Q)
+  have hint_le : ∫ Y, ballMajumdarMY n ((a • P + b • Q) - ballMajumdarApproxEps n • Y) *
+        qTensorMollifier Y ∂qTensorVolume ≤
+      a * ∫ Y, ballMajumdarMY n (P - ballMajumdarApproxEps n • Y) *
+          qTensorMollifier Y ∂qTensorVolume +
+        b * ∫ Y, ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) *
+          qTensorMollifier Y ∂qTensorVolume := by
+    calc ∫ Y, ballMajumdarMY n ((a • P + b • Q) - ballMajumdarApproxEps n • Y) *
+          qTensorMollifier Y ∂qTensorVolume
+        ≤ ∫ Y, (a * (ballMajumdarMY n (P - ballMajumdarApproxEps n • Y) * qTensorMollifier Y) +
+            b * (ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y))
+            ∂qTensorVolume :=
+          integral_mono hintPQ ((hintP.const_mul a).add (hintQ.const_mul b)) hconv_pt
+      _ = _ := by
+          rw [integral_add (hintP.const_mul a) (hintQ.const_mul b),
+            integral_const_mul, integral_const_mul]
+  dsimp only [smul_eq_mul]
+  have hshift : a * (2 : ℝ) ^ (-(n + 1 : ℤ)) + b * (2 : ℝ) ^ (-(n + 1 : ℤ)) =
+      (2 : ℝ) ^ (-(n + 1 : ℤ)) := by
+    rw [← add_mul, hab, one_mul]
+  linarith [hint_le]
+
+/-- **(M1) Exact Hilbert gradient formula for `ballMajumdarApprox n`**:
+`HasGradientAt (ballMajumdarApprox n) (ballMajumdarApproxGrad n Q) Q`. -/
+theorem hasGradientAt_ballMajumdarApprox (n : ℕ) (Q : QTensorSpace 3) :
+    HasGradientAt (ballMajumdarApprox n) (ballMajumdarApproxGrad n Q) Q := by
+  have hlip : ∀ (P : QTensorSpace 3) (Y : QTensorSpace 3),
+      ‖ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y)‖ ≤
+        2 * ((n : ℝ) + 1) * (‖P‖ + ballMajumdarApproxEps n * ‖Y‖) +
+          ‖ballMajumdarMYGrad n 0‖ := fun P Y ↦ by
+    have h1 := norm_ballMajumdarMYGrad_sub_le n (P - ballMajumdarApproxEps n • Y) 0
+    rw [sub_zero] at h1
+    have h2 : ‖P - ballMajumdarApproxEps n • Y‖ ≤ ‖P‖ + ballMajumdarApproxEps n * ‖Y‖ := by
+      calc ‖P - ballMajumdarApproxEps n • Y‖ ≤ ‖P‖ + ‖ballMajumdarApproxEps n • Y‖ :=
+            norm_sub_le _ _
+        _ = ‖P‖ + ballMajumdarApproxEps n * ‖Y‖ := by
+            rw [norm_smul, Real.norm_of_nonneg (ballMajumdarApproxEps_pos n).le]
+    have htri : ‖ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y)‖ -
+          ‖ballMajumdarMYGrad n 0‖ ≤
+        ‖ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y) - ballMajumdarMYGrad n 0‖ :=
+      norm_sub_norm_le _ _
+    nlinarith
+  have hbound : ∃ C : ℝ, ∀ Y : QTensorSpace 3, ∀ P ∈ Metric.ball Q 1,
+      ‖qTensorMollifier Y • innerSL ℝ (ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y))‖ ≤
+        C := by
+    let C : ℝ := (2 * ((n : ℝ) + 1) * (‖Q‖ + 1 + ballMajumdarApproxEps n * 1) +
+        ‖ballMajumdarMYGrad n 0‖) *
+      (∫ Z, qTensorRadialBump Z ∂qTensorVolume)⁻¹
+    refine ⟨C, fun Y P hP ↦ ?_⟩
+    by_cases hY : 1 ≤ ‖Y‖
+    · rw [qTensorMollifier_eq_zero_of_one_le hY, zero_smul, norm_zero]
+      dsimp [C]
+      have heps_nn : 0 ≤ ballMajumdarApproxEps n := (ballMajumdarApproxEps_pos n).le
+      have h1_nn : 0 ≤ ‖Q‖ + 1 + ballMajumdarApproxEps n * 1 := by positivity
+      exact mul_nonneg
+        (add_nonneg (mul_nonneg (by positivity) h1_nn) (norm_nonneg _))
+        (inv_nonneg.mpr qTensorRadialBump_integral_pos.le)
+    · push Not at hY
+      rw [norm_smul, Real.norm_of_nonneg (qTensorMollifier_nonneg Y), innerSL_apply_norm]
+      have hP_norm : ‖P‖ ≤ ‖Q‖ + 1 := by
+        have := (Metric.mem_ball.mp hP).le
+        rw [dist_eq_norm] at this
+        linarith [norm_sub_norm_le P Q]
+      have hm_le : qTensorMollifier Y ≤ (∫ Z, qTensorRadialBump Z ∂qTensorVolume)⁻¹ := by
+        rw [qTensorMollifier_def]
+        exact mul_le_of_le_one_right (inv_nonneg.mpr qTensorRadialBump_integral_pos.le)
+          (qTensorRadialBump_le_one Y)
+      have hg_le : ‖ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y)‖ ≤
+          2 * ((n : ℝ) + 1) * (‖Q‖ + 1 + ballMajumdarApproxEps n * 1) +
+            ‖ballMajumdarMYGrad n 0‖ := by
+        have h := hlip P Y
+        have hn1 : (0 : ℝ) ≤ 2 * ((n : ℝ) + 1) := by positivity
+        have heps : 0 ≤ ballMajumdarApproxEps n := (ballMajumdarApproxEps_pos n).le
+        have hnormY : ‖Y‖ ≤ 1 := hY.le
+        have hsum : ‖P‖ + ballMajumdarApproxEps n * ‖Y‖ ≤
+            ‖Q‖ + 1 + ballMajumdarApproxEps n * 1 := by
+          gcongr
+        have hmul_le : 2 * ((n : ℝ) + 1) * (‖P‖ + ballMajumdarApproxEps n * ‖Y‖) ≤
+            2 * ((n : ℝ) + 1) * (‖Q‖ + 1 + ballMajumdarApproxEps n * 1) :=
+          mul_le_mul_of_nonneg_left hsum hn1
+        linarith [h, hmul_le]
+      have hinv_nn : 0 ≤ (∫ Z, qTensorRadialBump Z ∂qTensorVolume)⁻¹ :=
+        inv_nonneg.mpr qTensorRadialBump_integral_pos.le
+      calc qTensorMollifier Y * ‖ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y)‖
+          ≤ (∫ Z, qTensorRadialBump Z ∂qTensorVolume)⁻¹ *
+              (2 * ((n : ℝ) + 1) * (‖Q‖ + 1 + ballMajumdarApproxEps n * 1) +
+                ‖ballMajumdarMYGrad n 0‖) :=
+            mul_le_mul hm_le hg_le (norm_nonneg _) hinv_nn
+        _ = C := by dsimp [C]; ring
+  obtain ⟨C, hC⟩ := hbound
+  let bound : QTensorSpace 3 → ℝ :=
+    Set.indicator (Metric.closedBall (0 : QTensorSpace 3) 1) (fun _ ↦ C)
+  have hbound_int : Integrable bound qTensorVolume :=
+    (integrableOn_const
+      (isCompact_closedBall (0 : QTensorSpace 3) 1).measure_lt_top.ne).integrable_indicator
+      isClosed_closedBall.measurableSet
+  have hmeas_f : ∀ᶠ P in 𝓝 Q, AEStronglyMeasurable
+      (fun Y : QTensorSpace 3 ↦
+        ballMajumdarMY n (P - ballMajumdarApproxEps n • Y) * qTensorMollifier Y)
+      qTensorVolume :=
+    Eventually.of_forall fun P ↦ (integrable_ballMajumdarApprox_integrand n P).aestronglyMeasurable
+  have hint_f := integrable_ballMajumdarApprox_integrand n Q
+  have hcont_grad : Continuous (ballMajumdarMYGrad n) :=
+    (lipschitzWith_ballMajumdarMYGrad n).continuous
+  have hmeas_f' : AEStronglyMeasurable
+      (fun Y : QTensorSpace 3 ↦
+        qTensorMollifier Y • innerSL ℝ (ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)))
+      qTensorVolume := by
+    refine Continuous.aestronglyMeasurable ?_
+    refine contDiff_qTensorMollifier.continuous.smul ?_
+    exact (InnerProductSpace.toDualMap ℝ (QTensorSpace 3)).continuous.comp
+      (hcont_grad.comp
+        (continuous_const.sub (continuous_id.const_smul (ballMajumdarApproxEps n))))
+  have hbd : ∀ᵐ Y ∂qTensorVolume, ∀ P ∈ Metric.ball Q 1,
+      ‖qTensorMollifier Y • innerSL ℝ (ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y))‖ ≤
+        bound Y := by
+    refine Eventually.of_forall fun Y P hP ↦ ?_
+    by_cases hY : ‖Y‖ ≤ 1
+    · have hmem : Y ∈ Metric.closedBall (0 : QTensorSpace 3) 1 := by
+        simpa [Metric.mem_closedBall, dist_zero_right] using hY
+      change _ ≤ Set.indicator (Metric.closedBall (0 : QTensorSpace 3) 1) (fun _ ↦ C) Y
+      rw [Set.indicator_of_mem hmem]
+      exact hC Y P hP
+    · push Not at hY
+      rw [qTensorMollifier_eq_zero_of_one_le hY.le, zero_smul, norm_zero]
+      exact Set.indicator_nonneg (fun _ _ ↦ by
+        have := hC 0 Q (Metric.mem_ball_self zero_lt_one)
+        exact (norm_nonneg _).trans this) Y
+  have hderiv : ∀ᵐ Y ∂qTensorVolume, ∀ P ∈ Metric.ball Q 1,
+      HasFDerivAt
+        (fun P' : QTensorSpace 3 ↦
+          ballMajumdarMY n (P' - ballMajumdarApproxEps n • Y) * qTensorMollifier Y)
+        (qTensorMollifier Y • innerSL ℝ (ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y)))
+        P := by
+    refine Eventually.of_forall fun Y P _ ↦ ?_
+    have hshift : HasFDerivAt (fun P' : QTensorSpace 3 ↦ P' - ballMajumdarApproxEps n • Y)
+        (ContinuousLinearMap.id ℝ (QTensorSpace 3)) P :=
+      (hasFDerivAt_id P).sub_const _
+    have hMY := (hasFDerivAt_ballMajumdarMY n (P - ballMajumdarApproxEps n • Y)).comp P hshift
+    have hmul := hMY.mul_const (qTensorMollifier Y)
+    refine hmul.congr_fderiv ?_
+    ext H
+    simp [smul_eq_mul]
+  have hfderiv := _root_.hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (Metric.ball_mem_nhds Q zero_lt_one) hmeas_f hint_f hmeas_f' hbd hbound_int hderiv
+  have heq_fderiv :
+      (∫ Y, qTensorMollifier Y •
+          innerSL ℝ (ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)) ∂qTensorVolume) =
+        innerSL ℝ (ballMajumdarApproxGrad n Q) := by
+    ext H
+    rw [ContinuousLinearMap.integral_apply]
+    · simp only [smul_apply, innerSL_apply_apply, smul_eq_mul]
+      have hcomm := ContinuousLinearMap.integral_comp_comm (innerSL ℝ H)
+        (integrable_ballMajumdarApproxGrad_integrand n Q)
+      simp only [innerSL_apply_apply] at hcomm
+      have hcomm' :
+          ⟪ballMajumdarApproxGrad n Q, H⟫_ℝ =
+            ∫ Y, ⟪H, qTensorMollifier Y •
+              ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)⟫_ℝ ∂qTensorVolume := by
+        rw [ballMajumdarApproxGrad_def, real_inner_comm]
+        exact hcomm.symm
+      rw [hcomm']
+      refine integral_congr_ae (Eventually.of_forall fun Y ↦ ?_)
+      dsimp only
+      rw [real_inner_smul_right, real_inner_comm _ H]
+    · refine (Continuous.integrable_of_hasCompactSupport ?_ ?_)
+      · exact contDiff_qTensorMollifier.continuous.smul
+          ((InnerProductSpace.toDualMap ℝ (QTensorSpace 3)).continuous.comp
+            (hcont_grad.comp
+              (continuous_const.sub (continuous_id.const_smul (ballMajumdarApproxEps n)))))
+      · exact hasCompactSupport_qTensorMollifier.smul_right
+  rw [heq_fderiv] at hfderiv
+  rw [hasGradientAt_iff_hasFDerivAt]
+  exact (hfderiv.sub_const _).congr_fderiv (by ext H; simp)
+
+private lemma integrable_const_mul_qTensorMollifier (c : ℝ) :
+    Integrable (fun Y : QTensorSpace 3 ↦ c * qTensorMollifier Y) qTensorVolume :=
+  (continuous_const.mul contDiff_qTensorMollifier.continuous).integrable_of_hasCompactSupport
+    (hasCompactSupport_qTensorMollifier.mul_left)
+
+private lemma zpow_neg_succ_le_one (k : ℕ) : (2 : ℝ) ^ (-((k : ℤ) + 1)) ≤ 1 :=
+  zpow_le_one_of_nonpos₀ (by norm_num) (by omega)
+
+/-- **(M2) Uniform lower bound**:
+`-4 * π² / e ≤ ballMajumdarApprox n Q` for all `n` and `Q`. -/
+theorem ballMajumdarApprox_ge (n : ℕ) (Q : QTensorSpace 3) :
+    -4 * Real.pi ^ 2 / Real.exp 1 ≤ ballMajumdarApprox n Q := by
+  rw [ballMajumdarApprox_def]
+  have hint_const := integrable_const_mul_qTensorMollifier (-Real.log (4 * Real.pi))
+  have h1 : -Real.log (4 * Real.pi) ≤
+      ∫ Y, ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y
+        ∂qTensorVolume := by
+    calc -Real.log (4 * Real.pi)
+        = (-Real.log (4 * Real.pi)) * ∫ Y, qTensorMollifier Y ∂qTensorVolume := by
+          rw [integral_qTensorMollifier, mul_one]
+      _ = ∫ Y, (-Real.log (4 * Real.pi)) * qTensorMollifier Y ∂qTensorVolume :=
+          (integral_const_mul _ _).symm
+      _ ≤ ∫ Y, ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y
+            ∂qTensorVolume :=
+          integral_mono hint_const (integrable_ballMajumdarApprox_integrand n Q) fun Y ↦
+            mul_le_mul_of_nonneg_right (neg_log_four_pi_le_ballMajumdarMY n _)
+              (qTensorMollifier_nonneg Y)
+  have hpow_le : (2 : ℝ) ^ (-(n + 1 : ℤ)) ≤ 1 := zpow_neg_succ_le_one n
+  linarith [neg_four_pi_sq_div_exp_le_neg_log_four_pi_sub_one]
+
+/-- Jensen/tangent-plane inequality for `ballMajumdarMY n`:
+`ballMajumdarMY n Q ≤ ∫ Y, ballMajumdarMY n (Q - ε_n • Y) * η(Y) ∂qTensorVolume`. -/
+private lemma ballMajumdarMY_le_mollified (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarMY n Q ≤
+      ∫ Y, ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y
+        ∂qTensorVolume := by
+  have hint_const := integrable_const_mul_qTensorMollifier (ballMajumdarMY n Q)
+  have hgrad_int : Integrable (fun Y : QTensorSpace 3 ↦
+      ⟪ballMajumdarMYGrad n Q, -(ballMajumdarApproxEps n • Y)⟫_ℝ * qTensorMollifier Y)
+      qTensorVolume := by
+    refine Continuous.integrable_of_hasCompactSupport ?_
+      hasCompactSupport_qTensorMollifier.mul_left
+    exact (continuous_const.inner
+      (continuous_id.const_smul (ballMajumdarApproxEps n)).neg).mul
+      contDiff_qTensorMollifier.continuous
+  have hsubgrad : ∀ Y : QTensorSpace 3,
+      ballMajumdarMY n Q * qTensorMollifier Y +
+          ⟪ballMajumdarMYGrad n Q, -(ballMajumdarApproxEps n • Y)⟫_ℝ * qTensorMollifier Y ≤
+        ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y := fun Y ↦ by
+    have hgf := (convexOn_ballMajumdarMY n).inner_gradient_sub_le
+      (hasGradientAt_ballMajumdarMY n Q).differentiableAt (Q - ballMajumdarApproxEps n • Y)
+    rw [gradient_ballMajumdarMY_eq, sub_sub_cancel_left] at hgf
+    have hmul := mul_le_mul_of_nonneg_right hgf (qTensorMollifier_nonneg Y)
+    linarith
+  have hodd : ∫ Y, ⟪ballMajumdarMYGrad n Q, -(ballMajumdarApproxEps n • Y)⟫_ℝ * qTensorMollifier Y
+      ∂qTensorVolume = 0 := by
+    have hneg := integral_neg_qTensorVolume
+      (fun Y : QTensorSpace 3 ↦
+        ⟪ballMajumdarMYGrad n Q, -(ballMajumdarApproxEps n • Y)⟫_ℝ * qTensorMollifier Y)
+    have hfun : (fun Y : QTensorSpace 3 ↦
+        ⟪ballMajumdarMYGrad n Q, -(ballMajumdarApproxEps n • (-Y))⟫_ℝ * qTensorMollifier (-Y)) =
+        fun Y : QTensorSpace 3 ↦
+          -(⟪ballMajumdarMYGrad n Q, -(ballMajumdarApproxEps n • Y)⟫_ℝ * qTensorMollifier Y) := by
+      ext Y
+      rw [smul_neg, neg_neg, qTensorMollifier_neg, inner_neg_right]
+      ring
+    rw [hfun, integral_neg] at hneg
+    linarith
+  have hmono := integral_mono (hint_const.add hgrad_int)
+    (integrable_ballMajumdarApprox_integrand n Q) hsubgrad
+  change (∫ Y, (ballMajumdarMY n Q * qTensorMollifier Y +
+      ⟪ballMajumdarMYGrad n Q, -(ballMajumdarApproxEps n • Y)⟫_ℝ * qTensorMollifier Y)
+      ∂qTensorVolume) ≤ _ at hmono
+  rw [integral_add hint_const hgrad_int, hodd, add_zero, integral_const_mul,
+    integral_qTensorMollifier, mul_one] at hmono
+  exact hmono
+
+/-- Quantitative upper bound comparing the unshifted mollification of `ballMajumdarMY n` at
+radius `ε_n` with `ballMajumdarMY (n + 1) Q`:
+`∫ ballMajumdarMY n (Q - ε_n Y) η(Y) dY ≤ ballMajumdarMY (n + 1) Q + 2 ^ (-(n + 2))`. -/
+private lemma mollified_ballMajumdarMY_le_succ_add (n : ℕ) (Q : QTensorSpace 3) :
+    (∫ Y, ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y
+        ∂qTensorVolume) ≤
+      ballMajumdarMY (n + 1) Q + (2 : ℝ) ^ (-(n + 2 : ℤ)) := by
+  let A : QTensorSpace 3 := ballMajumdarProx (n + 1) Q
+  have hA : ballMajumdarPotential A ≠ ⊤ :=
+    (ballMajumdarPotential_ne_top_iff A).mpr (ballMajumdarProx_mem_physicalQTensorSet (n + 1) Q)
+  have hpt : ∀ Y : QTensorSpace 3,
+      ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y ≤
+        (ballMajumdarPotentialReal A +
+          ((n : ℝ) + 1) * ‖A - (Q - ballMajumdarApproxEps n • Y)‖ ^ 2) * qTensorMollifier Y := by
+    intro Y
+    refine mul_le_mul_of_nonneg_right ?_ (qTensorMollifier_nonneg Y)
+    have hle := TauCeti.moreauEnvelope_le_toReal_add_div isProper_ballMajumdarPotential
+      convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+      (ballMajumdarStep_pos n) (Q - ballMajumdarApproxEps n • Y) hA
+    rw [← ballMajumdarMY_def, ← ballMajumdarPotentialReal_def, norm_sub_rev,
+      ballMajumdarStep_def] at hle
+    have h1 : ‖A - (Q - ballMajumdarApproxEps n • Y)‖ ^ 2 /
+          (2 * (1 / (2 * ((n : ℝ) + 1)))) =
+        ((n : ℝ) + 1) * ‖A - (Q - ballMajumdarApproxEps n • Y)‖ ^ 2 := by
+      have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+      field_simp [hn]
+    linarith [hle, h1]
+  have hsq_exp : ∀ Y : QTensorSpace 3,
+      ‖A - (Q - ballMajumdarApproxEps n • Y)‖ ^ 2 =
+        ‖A - Q‖ ^ 2 + 2 * ballMajumdarApproxEps n * ⟪A - Q, Y⟫_ℝ +
+          ballMajumdarApproxEps n ^ 2 * ‖Y‖ ^ 2 := fun Y ↦ by
+    rw [show A - (Q - ballMajumdarApproxEps n • Y) = (A - Q) + ballMajumdarApproxEps n • Y by
+      abel]
+    rw [norm_add_sq_real, real_inner_smul_right, norm_smul,
+      Real.norm_of_nonneg (ballMajumdarApproxEps_pos n).le, mul_pow]
+    ring
+  let g1 : QTensorSpace 3 → ℝ := fun Y ↦
+    (ballMajumdarPotentialReal A + ((n : ℝ) + 1) * ‖A - Q‖ ^ 2) * qTensorMollifier Y
+  let g2 : QTensorSpace 3 → ℝ := fun Y ↦
+    (2 * ((n : ℝ) + 1) * ballMajumdarApproxEps n) * (⟪A - Q, Y⟫_ℝ * qTensorMollifier Y)
+  let g3 : QTensorSpace 3 → ℝ := fun Y ↦
+    (((n : ℝ) + 1) * ballMajumdarApproxEps n ^ 2) * (‖Y‖ ^ 2 * qTensorMollifier Y)
+  have hg1 : Integrable g1 qTensorVolume :=
+    integrable_const_mul_qTensorMollifier _
+  have hg2 : Integrable g2 qTensorVolume := by
+    have hs : HasCompactSupport g2 := by
+      refine HasCompactSupport.of_support_subset_isCompact
+        (isCompact_closedBall (0 : QTensorSpace 3) 1) fun Y hY ↦ ?_
+      rw [Function.mem_support] at hY
+      rw [Metric.mem_closedBall, dist_zero_right]
+      by_contra! hlt
+      exact hY (by simp [g2, qTensorMollifier_eq_zero_of_one_le hlt.le])
+    refine Continuous.integrable_of_hasCompactSupport ?_ hs
+    exact continuous_const.mul
+      ((continuous_const.inner continuous_id).mul contDiff_qTensorMollifier.continuous)
+  have hg3 : Integrable g3 qTensorVolume := by
+    have hs : HasCompactSupport g3 := by
+      refine HasCompactSupport.of_support_subset_isCompact
+        (isCompact_closedBall (0 : QTensorSpace 3) 1) fun Y hY ↦ ?_
+      rw [Function.mem_support] at hY
+      rw [Metric.mem_closedBall, dist_zero_right]
+      by_contra! hlt
+      exact hY (by simp [g3, qTensorMollifier_eq_zero_of_one_le hlt.le])
+    refine Continuous.integrable_of_hasCompactSupport ?_ hs
+    exact continuous_const.mul ((continuous_norm.pow 2).mul contDiff_qTensorMollifier.continuous)
+  have hpt_g : ∀ Y : QTensorSpace 3,
+      ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y ≤
+        (g1 Y + g2 Y) + g3 Y := fun Y ↦ by
+    have h := hpt Y
+    rw [hsq_exp Y] at h
+    refine h.trans_eq ?_
+    dsimp [g1, g2, g3]
+    ring
+  have hmono := integral_mono (integrable_ballMajumdarApprox_integrand n Q)
+    ((hg1.add hg2).add hg3) hpt_g
+  have hg2_zero : ∫ Y, g2 Y ∂qTensorVolume = 0 := by
+    have hodd := integral_neg_qTensorVolume
+      (fun Y : QTensorSpace 3 ↦ ⟪A - Q, Y⟫_ℝ * qTensorMollifier Y)
+    have hfun : (fun Y : QTensorSpace 3 ↦ ⟪A - Q, -Y⟫_ℝ * qTensorMollifier (-Y)) =
+        fun Y : QTensorSpace 3 ↦ -(⟪A - Q, Y⟫_ℝ * qTensorMollifier Y) := by
+      ext Y; rw [inner_neg_right, qTensorMollifier_neg]; ring
+    rw [hfun, integral_neg] at hodd
+    have h0 : ∫ Y, ⟪A - Q, Y⟫_ℝ * qTensorMollifier Y ∂qTensorVolume = 0 := by linarith
+    dsimp [g2]
+    rw [integral_const_mul, h0, mul_zero]
+  have hg3_le : ∫ Y, g3 Y ∂qTensorVolume ≤ (2 : ℝ) ^ (-(n + 2 : ℤ)) := by
+    have hnorm_le : ∫ Y, ‖Y‖ ^ 2 * qTensorMollifier Y ∂qTensorVolume ≤ 1 := by
+      calc ∫ Y, ‖Y‖ ^ 2 * qTensorMollifier Y ∂qTensorVolume
+          ≤ ∫ Y, 1 * qTensorMollifier Y ∂qTensorVolume := by
+            refine integral_mono
+              (((continuous_norm.pow 2).mul
+                contDiff_qTensorMollifier.continuous).integrable_of_hasCompactSupport
+                hasCompactSupport_qTensorMollifier.mul_left)
+              (integrable_const_mul_qTensorMollifier 1) fun Y ↦ ?_
+            by_cases hY : 1 ≤ ‖Y‖
+            · rw [qTensorMollifier_eq_zero_of_one_le hY]; simp
+            · push Not at hY
+              have hsq1 : ‖Y‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg Y]
+              exact mul_le_mul_of_nonneg_right hsq1 (qTensorMollifier_nonneg Y)
+        _ = 1 := by simp [integral_qTensorMollifier]
+    dsimp [g3]
+    rw [integral_const_mul, ballMajumdarApproxEps_sq_mul]
+    exact mul_le_of_le_one_right (by positivity) hnorm_le
+  have hg1_val : ∫ Y, g1 Y ∂qTensorVolume =
+      ballMajumdarPotentialReal A + ((n : ℝ) + 1) * ‖A - Q‖ ^ 2 := by
+    dsimp [g1]
+    rw [integral_const_mul, integral_qTensorMollifier, mul_one]
+  have hsum_eq : ∫ Y, (g1 + g2 + g3) Y ∂qTensorVolume =
+      (∫ Y, g1 Y ∂qTensorVolume) + (∫ Y, g2 Y ∂qTensorVolume) + ∫ Y, g3 Y ∂qTensorVolume := by
+    have hadd12 : ∫ Y, (g1 + g2 + g3) Y ∂qTensorVolume =
+        (∫ Y, (g1 + g2) Y ∂qTensorVolume) + ∫ Y, g3 Y ∂qTensorVolume :=
+      integral_add (hg1.add hg2) hg3
+    have hadd1 : ∫ Y, (g1 + g2) Y ∂qTensorVolume =
+        (∫ Y, g1 Y ∂qTensorVolume) + ∫ Y, g2 Y ∂qTensorVolume :=
+      integral_add hg1 hg2
+    rw [hadd12, hadd1]
+  rw [hsum_eq, hg1_val, hg2_zero, add_zero] at hmono
+  have heq_succ := ballMajumdarMY_eq_prox (n + 1) Q
+  change ballMajumdarMY (n + 1) Q =
+    (((n + 1 : ℕ) : ℝ) + 1) * ‖A - Q‖ ^ 2 + ballMajumdarPotentialReal A at heq_succ
+  push_cast at heq_succ
+  have hle_succ : ballMajumdarPotentialReal A + ((n : ℝ) + 1) * ‖A - Q‖ ^ 2 ≤
+      ballMajumdarMY (n + 1) Q := by
+    have hnn : 0 ≤ ‖A - Q‖ ^ 2 := sq_nonneg _
+    linarith
+  linarith
+
+/-- **(M3) Monotone increasing in `n`**: `ballMajumdarApprox n Q ≤ ballMajumdarApprox (n + 1) Q`.
+-/
+theorem ballMajumdarApprox_mono (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarApprox n Q ≤ ballMajumdarApprox (n + 1) Q := by
+  have h1 := mollified_ballMajumdarMY_le_succ_add n Q
+  have h2 := ballMajumdarMY_le_mollified (n + 1) Q
+  have heq_pow : (2 : ℝ) ^ (-(n + 1 : ℤ)) =
+      (2 : ℝ) ^ (-(n + 2 : ℤ)) + (2 : ℝ) ^ (-((n + 1 : ℕ) + 1 : ℤ)) := by
+    rw [show -((n + 1 : ℕ) + 1 : ℤ) = -(n + 2 : ℤ) by push_cast; ring,
+      show (-(n + 1 : ℤ)) = -(n + 2 : ℤ) + 1 by ring, zpow_add₀ two_ne_zero, zpow_one]
+    ring
+  rw [ballMajumdarApprox_def, ballMajumdarApprox_def]
+  linarith
+
+/-- **(M3) Domination below `ballMajumdarPotentialReal` on `physicalQTensorSet`**:
+`ballMajumdarApprox n Q ≤ ballMajumdarPotentialReal Q`. -/
+theorem ballMajumdarApprox_le_potentialReal (n : ℕ) {Q : QTensorSpace 3}
+    (hQ : Q ∈ physicalQTensorSet) :
+    ballMajumdarApprox n Q ≤ ballMajumdarPotentialReal Q := by
+  have hstep : ballMajumdarApprox n Q ≤
+      ballMajumdarMY (n + 1) Q + (2 : ℝ) ^ (-(n + 2 : ℤ)) - (2 : ℝ) ^ (-(n + 1 : ℤ)) := by
+    rw [ballMajumdarApprox_def]
+    linarith [mollified_ballMajumdarMY_le_succ_add n Q]
+  have hpow : (2 : ℝ) ^ (-(n + 2 : ℤ)) - (2 : ℝ) ^ (-(n + 1 : ℤ)) ≤ 0 := by
+    rw [show (-(n + 1 : ℤ)) = -(n + 2 : ℤ) + 1 by ring, zpow_add₀ two_ne_zero, zpow_one]
+    have hp : 0 ≤ (2 : ℝ) ^ (-(n + 2 : ℤ)) := by positivity
+    linarith
+  have hle_MY := ballMajumdarMY_le_potentialReal (n + 1) hQ
+  linarith
+
+/-- **(M4) Uniform convergence on compact subsets `K ⊆ physicalQTensorSet`**:
+`TendstoUniformlyOn ballMajumdarApprox ballMajumdarPotentialReal atTop K`. -/
+theorem tendstoUniformlyOn_ballMajumdarApprox {K : Set (QTensorSpace 3)} (hK : IsCompact K)
+    (hsub : K ⊆ physicalQTensorSet) :
+    TendstoUniformlyOn ballMajumdarApprox ballMajumdarPotentialReal atTop K := by
+  have hpt : ∀ Q ∈ K, Tendsto (fun n : ℕ ↦ ballMajumdarApprox n Q) atTop
+      (𝓝 (ballMajumdarPotentialReal Q)) := fun Q hQ ↦ by
+    have hlow : Tendsto (fun n : ℕ ↦ ballMajumdarMY n Q - (2 : ℝ) ^ (-(n + 1 : ℤ))) atTop
+        (𝓝 (ballMajumdarPotentialReal Q - 0)) := by
+      refine (tendsto_ballMajumdarMY_potentialReal (hsub hQ)).sub ?_
+      have hpow : Tendsto (fun n : ℕ ↦ ((1 / 2 : ℝ) ^ (n + 1))) atTop (𝓝 0) :=
+        (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).comp
+          (tendsto_add_atTop_nat 1)
+      refine hpow.congr fun n ↦ ?_
+      rw [one_div, inv_pow, ← zpow_natCast (2 : ℝ) (n + 1), ← _root_.zpow_neg (2 : ℝ) (n + 1 : ℕ)]
+      congr 1
+    rw [sub_zero] at hlow
+    have hhigh : Tendsto (fun n : ℕ ↦ ballMajumdarMY (n + 1) Q - (2 : ℝ) ^ (-(n + 2 : ℤ))) atTop
+        (𝓝 (ballMajumdarPotentialReal Q - 0)) := by
+      refine ((tendsto_ballMajumdarMY_potentialReal (hsub hQ)).comp
+        (tendsto_add_atTop_nat 1)).sub ?_
+      have hpow : Tendsto (fun n : ℕ ↦ ((1 / 2 : ℝ) ^ (n + 2))) atTop (𝓝 0) :=
+        (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).comp
+          (tendsto_add_atTop_nat 2)
+      refine hpow.congr fun n ↦ ?_
+      rw [one_div, inv_pow, ← zpow_natCast (2 : ℝ) (n + 2), ← _root_.zpow_neg (2 : ℝ) (n + 2 : ℕ)]
+      congr 1
+    rw [sub_zero] at hhigh
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlow hhigh (fun n ↦ ?_) (fun n ↦ ?_)
+    · rw [ballMajumdarApprox_def]
+      linarith [ballMajumdarMY_le_mollified n Q]
+    · rw [ballMajumdarApprox_def]
+      have hm := mollified_ballMajumdarMY_le_succ_add n Q
+      have heq_pow : (2 : ℝ) ^ (-(n + 2 : ℤ)) - (2 : ℝ) ^ (-(n + 1 : ℤ)) =
+          -(2 : ℝ) ^ (-(n + 2 : ℤ)) := by
+        rw [show (-(n + 1 : ℤ)) = -(n + 2 : ℤ) + 1 by ring, zpow_add₀ two_ne_zero, zpow_one]
+        ring
+      linarith
+  refine Monotone.tendstoUniformlyOn_of_forall_tendsto hK
+    (fun n ↦ (contDiff_ballMajumdarApprox n).continuous.continuousOn)
+    (fun Q _ m n hmn ↦ ?_)
+    (contDiffOn_ballMajumdarPotentialReal.continuousOn.mono hsub)
+    hpt
+  induction hmn with
+  | refl => exact le_rfl
+  | step _ ih => exact ih.trans (ballMajumdarApprox_mono _ Q)
+
+/-- **(M4) Divergence outside `physicalQTensorSet`**:
+if `Q ∉ physicalQTensorSet`, `ballMajumdarApprox n Q → +∞` as `n → ∞`. -/
+theorem tendsto_ballMajumdarApprox_atTop_of_notMem {Q : QTensorSpace 3}
+    (hQ : Q ∉ physicalQTensorSet) :
+    Tendsto (fun n : ℕ ↦ ballMajumdarApprox n Q) atTop atTop := by
+  have h1 : Tendsto (fun n : ℕ ↦ ballMajumdarMY n Q - (2 : ℝ) ^ (-(n + 1 : ℤ))) atTop atTop := by
+    have hpow : Tendsto (fun n : ℕ ↦ (2 : ℝ) ^ (-(n + 1 : ℤ))) atTop (𝓝 0) := by
+      have h := (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ))
+        (by norm_num) (by norm_num)).comp (tendsto_add_atTop_nat 1)
+      refine h.congr fun n ↦ ?_
+      change ((1 / 2 : ℝ) ^ (n + 1)) = _
+      rw [one_div, inv_pow, ← zpow_natCast (2 : ℝ) (n + 1), ← _root_.zpow_neg (2 : ℝ) (n + 1 : ℕ)]
+      congr 1
+    exact (tendsto_ballMajumdarMY_atTop_of_notMem hQ).atTop_add hpow.neg
+  refine tendsto_atTop_mono (fun n ↦ ?_) h1
+  rw [ballMajumdarApprox_def]
+  linarith [ballMajumdarMY_le_mollified n Q]
+
+/-- **(M5) Uniform convergence of gradients on compact subsets `K ⊆ physicalQTensorSet`**:
+`TendstoUniformlyOn ballMajumdarApproxGrad ballMajumdarGrad atTop K`. -/
+theorem tendstoUniformlyOn_ballMajumdarApproxGrad {K : Set (QTensorSpace 3)} (hK : IsCompact K)
+    (hsub : K ⊆ physicalQTensorSet) :
+    TendstoUniformlyOn ballMajumdarApproxGrad ballMajumdarGrad atTop K := by
+  by_cases hKne : K.Nonempty
+  · rw [Metric.tendstoUniformlyOn_iff]
+    intro ε hε
+    obtain ⟨δ₁, hδ₁_pos, hthick₁⟩ :=
+      hK.exists_cthickening_subset_open isOpen_physicalQTensorSet hsub
+    obtain ⟨δ₂, hδ₂_pos, hK₂_cpt⟩ := hK.exists_isCompact_cthickening
+    let δ : ℝ := min δ₁ δ₂
+    have hδ_pos : 0 < δ := lt_min hδ₁_pos hδ₂_pos
+    let K' : Set (QTensorSpace 3) := Metric.cthickening δ K
+    have hK'_sub_2 : K' ⊆ Metric.cthickening δ₂ K :=
+      Metric.cthickening_mono (min_le_right _ _) K
+    have hK'_cpt : IsCompact K' := hK₂_cpt.of_isClosed_subset Metric.isClosed_cthickening hK'_sub_2
+    have hK'_sub : K' ⊆ physicalQTensorSet :=
+      (Metric.cthickening_mono (min_le_left _ _) K).trans hthick₁
+    have hMY_unif := tendstoUniformlyOn_ballMajumdarMYGrad hK'_cpt hK'_sub
+    rw [Metric.tendstoUniformlyOn_iff] at hMY_unif
+    have hgrad_uc : UniformContinuousOn ballMajumdarGrad K' :=
+      hK'_cpt.uniformContinuousOn_of_continuous
+        (contDiffOn_ballMajumdarGrad.continuousOn.mono hK'_sub)
+    rw [Metric.uniformContinuousOn_iff] at hgrad_uc
+    obtain ⟨η, hη_pos, hη_uc⟩ := hgrad_uc (ε / 3) (by positivity)
+    obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp (hMY_unif (ε / 3) (by positivity))
+    obtain ⟨N₂, hN₂⟩ := eventually_atTop.mp
+      (tendsto_ballMajumdarApproxEps_zero.eventually (Iio_mem_nhds (lt_min hδ_pos hη_pos)))
+    rw [eventually_atTop]
+    refine ⟨max N₁ N₂, fun n hn Q hQ ↦ ?_⟩
+    have hn₁ : N₁ ≤ n := (le_max_left _ _).trans hn
+    have hn₂ : N₂ ≤ n := (le_max_right _ _).trans hn
+    have hε_lt := hN₂ n hn₂
+    have hε_le_δ : ballMajumdarApproxEps n ≤ δ := (lt_min_iff.mp hε_lt).1.le
+    have hε_lt_η : ballMajumdarApproxEps n < η := (lt_min_iff.mp hε_lt).2
+    have hQ_K' : Q ∈ K' := Metric.self_subset_cthickening K hQ
+    have hshift_K' : ∀ Y : QTensorSpace 3, ‖Y‖ ≤ 1 → Q - ballMajumdarApproxEps n • Y ∈ K' := by
+      intro Y hY
+      refine Metric.mem_cthickening_of_dist_le _ _ _ _ hQ ?_
+      rw [dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul,
+        Real.norm_of_nonneg (ballMajumdarApproxEps_pos n).le]
+      exact (mul_le_of_le_one_right (ballMajumdarApproxEps_pos n).le hY).trans hε_le_δ
+    have hint_diff : Integrable (fun Y : QTensorSpace 3 ↦
+        qTensorMollifier Y • (ballMajumdarGrad Q -
+          ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))) qTensorVolume := by
+      refine (Continuous.integrable_of_hasCompactSupport ?_
+        hasCompactSupport_qTensorMollifier.smul_right)
+      exact contDiff_qTensorMollifier.continuous.smul (continuous_const.sub
+        ((lipschitzWith_ballMajumdarMYGrad n).continuous.comp
+          (continuous_const.sub (continuous_id.const_smul (ballMajumdarApproxEps n)))))
+    have hdiff_eq : ballMajumdarGrad Q - ballMajumdarApproxGrad n Q =
+        ∫ Y, qTensorMollifier Y •
+          (ballMajumdarGrad Q - ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))
+          ∂qTensorVolume := by
+      have hc1 : Integrable (fun Y : QTensorSpace 3 ↦ qTensorMollifier Y • ballMajumdarGrad Q)
+          qTensorVolume :=
+        (contDiff_qTensorMollifier.continuous.smul continuous_const).integrable_of_hasCompactSupport
+          hasCompactSupport_qTensorMollifier.smul_right
+      have h1 : ∫ Y, qTensorMollifier Y • ballMajumdarGrad Q ∂qTensorVolume =
+          ballMajumdarGrad Q := by
+        rw [integral_smul_const, integral_qTensorMollifier, one_smul]
+      simp_rw [smul_sub]
+      rw [integral_sub hc1 (integrable_ballMajumdarApproxGrad_integrand n Q), h1,
+        ← ballMajumdarApproxGrad_def]
+    have hpt_bd : ∀ Y : QTensorSpace 3,
+        ‖qTensorMollifier Y •
+            (ballMajumdarGrad Q - ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))‖ ≤
+          (2 * ε / 3) * qTensorMollifier Y := fun Y ↦ by
+      by_cases hY : 1 ≤ ‖Y‖
+      · rw [qTensorMollifier_eq_zero_of_one_le hY, zero_smul, norm_zero, mul_zero]
+      · push Not at hY
+        have hP_K' := hshift_K' Y hY.le
+        have hP_dist : dist Q (Q - ballMajumdarApproxEps n • Y) < η := by
+          rw [dist_eq_norm, sub_sub_cancel, norm_smul,
+            Real.norm_of_nonneg (ballMajumdarApproxEps_pos n).le]
+          calc ballMajumdarApproxEps n * ‖Y‖ ≤ ballMajumdarApproxEps n * 1 :=
+                mul_le_mul_of_nonneg_left hY.le (ballMajumdarApproxEps_pos n).le
+            _ = ballMajumdarApproxEps n := mul_one _
+            _ < η := hε_lt_η
+        have h1 : dist (ballMajumdarGrad Q) (ballMajumdarGrad (Q - ballMajumdarApproxEps n • Y)) <
+            ε / 3 :=
+          hη_uc Q hQ_K' (Q - ballMajumdarApproxEps n • Y) hP_K' hP_dist
+        have h2 : dist (ballMajumdarGrad (Q - ballMajumdarApproxEps n • Y))
+            (ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)) < ε / 3 :=
+          hN₁ n hn₁ (Q - ballMajumdarApproxEps n • Y) hP_K'
+        have htri : ‖ballMajumdarGrad Q - ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)‖ ≤
+            2 * ε / 3 := by
+          rw [← dist_eq_norm]
+          exact ((dist_triangle (ballMajumdarGrad Q)
+            (ballMajumdarGrad (Q - ballMajumdarApproxEps n • Y))
+            (ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))).trans_lt
+            (by linarith)).le
+        rw [norm_smul, Real.norm_of_nonneg (qTensorMollifier_nonneg Y), mul_comm]
+        exact mul_le_mul_of_nonneg_right htri (qTensorMollifier_nonneg Y)
+    have hint_rhs := integrable_const_mul_qTensorMollifier (2 * ε / 3)
+    have hnorm_le : ‖ballMajumdarGrad Q - ballMajumdarApproxGrad n Q‖ ≤ 2 * ε / 3 := by
+      rw [hdiff_eq]
+      calc ‖∫ Y, qTensorMollifier Y •
+              (ballMajumdarGrad Q - ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))
+              ∂qTensorVolume‖
+          ≤ ∫ Y, ‖qTensorMollifier Y •
+              (ballMajumdarGrad Q - ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))‖
+              ∂qTensorVolume := norm_integral_le_integral_norm _
+        _ ≤ ∫ Y, (2 * ε / 3) * qTensorMollifier Y ∂qTensorVolume :=
+            integral_mono hint_diff.norm hint_rhs hpt_bd
+        _ = 2 * ε / 3 := by rw [integral_const_mul, integral_qTensorMollifier, mul_one]
+    rw [dist_eq_norm]
+    exact hnorm_le.trans_lt (by linarith)
+  · rw [not_nonempty_iff_eq_empty.mp hKne]
+    exact tendstoUniformlyOn_empty
+
+/-- **(M6) Explicit linear growth / Lipschitz gradient bounds** for `ballMajumdarApproxGrad`:
+`‖ballMajumdarApproxGrad n P - ballMajumdarApproxGrad n Q‖ ≤ 2 * (n + 1) * ‖P - Q‖` and
+`‖ballMajumdarApproxGrad n Q‖ ≤ 2 * (n + 1) * (‖Q‖ + 1)`. -/
+theorem ballMajumdarApproxGrad_linear_bounds (n : ℕ) :
+    (∀ P Q : QTensorSpace 3,
+      ‖ballMajumdarApproxGrad n P - ballMajumdarApproxGrad n Q‖ ≤ 2 * ((n : ℝ) + 1) * ‖P - Q‖) ∧
+    (∀ Q : QTensorSpace 3,
+      ‖ballMajumdarApproxGrad n Q‖ ≤ 2 * ((n : ℝ) + 1) * (‖Q‖ + 1)) := by
+  have hdiff_le : ∀ P Q : QTensorSpace 3,
+      ‖ballMajumdarApproxGrad n P - ballMajumdarApproxGrad n Q‖ ≤ 2 * ((n : ℝ) + 1) * ‖P - Q‖ := by
+    intro P Q
+    rw [ballMajumdarApproxGrad_def, ballMajumdarApproxGrad_def,
+      ← integral_sub (integrable_ballMajumdarApproxGrad_integrand n P)
+        (integrable_ballMajumdarApproxGrad_integrand n Q)]
+    have hpt : ∀ Y : QTensorSpace 3,
+        ‖qTensorMollifier Y • ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y) -
+            qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)‖ ≤
+          (2 * ((n : ℝ) + 1) * ‖P - Q‖) * qTensorMollifier Y := fun Y ↦ by
+      rw [← smul_sub, norm_smul, Real.norm_of_nonneg (qTensorMollifier_nonneg Y), mul_comm]
+      refine mul_le_mul_of_nonneg_right ?_ (qTensorMollifier_nonneg Y)
+      have h := norm_ballMajumdarMYGrad_sub_le n (P - ballMajumdarApproxEps n • Y)
+        (Q - ballMajumdarApproxEps n • Y)
+      simpa [sub_sub_sub_cancel_right] using h
+    have hintL : Integrable (fun Y : QTensorSpace 3 ↦
+        qTensorMollifier Y • ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y) -
+          qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))
+        qTensorVolume :=
+      (integrable_ballMajumdarApproxGrad_integrand n P).sub
+        (integrable_ballMajumdarApproxGrad_integrand n Q)
+    have hintR := integrable_const_mul_qTensorMollifier (2 * ((n : ℝ) + 1) * ‖P - Q‖)
+    calc ‖∫ Y, (qTensorMollifier Y • ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y) -
+            qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y))
+            ∂qTensorVolume‖
+        ≤ ∫ Y, ‖qTensorMollifier Y • ballMajumdarMYGrad n (P - ballMajumdarApproxEps n • Y) -
+            qTensorMollifier Y • ballMajumdarMYGrad n (Q - ballMajumdarApproxEps n • Y)‖
+            ∂qTensorVolume := norm_integral_le_integral_norm _
+      _ ≤ ∫ Y, (2 * ((n : ℝ) + 1) * ‖P - Q‖) * qTensorMollifier Y ∂qTensorVolume :=
+          integral_mono hintL.norm hintR hpt
+      _ = 2 * ((n : ℝ) + 1) * ‖P - Q‖ := by
+          rw [integral_const_mul, integral_qTensorMollifier, mul_one]
+  refine ⟨hdiff_le, fun Q ↦ ?_⟩
+  have h0 : ‖ballMajumdarApproxGrad n 0‖ ≤ 2 * ((n : ℝ) + 1) := by
+    rw [ballMajumdarApproxGrad_def]
+    have hpt : ∀ Y : QTensorSpace 3,
+        ‖qTensorMollifier Y • ballMajumdarMYGrad n (0 - ballMajumdarApproxEps n • Y)‖ ≤
+          2 * ((n : ℝ) + 1) * qTensorMollifier Y := fun Y ↦ by
+      by_cases hY : 1 ≤ ‖Y‖
+      · rw [qTensorMollifier_eq_zero_of_one_le hY, zero_smul, norm_zero, mul_zero]
+      · push Not at hY
+        rw [norm_smul, Real.norm_of_nonneg (qTensorMollifier_nonneg Y), mul_comm]
+        refine mul_le_mul_of_nonneg_right ?_ (qTensorMollifier_nonneg Y)
+        have h := norm_ballMajumdarMYGrad_sub_le n (0 - ballMajumdarApproxEps n • Y) 0
+        rw [ballMajumdarMYGrad_zero, sub_zero, sub_zero, zero_sub, norm_neg, norm_smul,
+          Real.norm_of_nonneg (ballMajumdarApproxEps_pos n).le] at h
+        have heps1 := ballMajumdarApproxEps_le_one n
+        rw [zero_sub]
+        calc ‖ballMajumdarMYGrad n (-(ballMajumdarApproxEps n • Y))‖
+            ≤ 2 * ((n : ℝ) + 1) * (ballMajumdarApproxEps n * ‖Y‖) := by simpa using h
+          _ ≤ 2 * ((n : ℝ) + 1) * (1 * 1) := by gcongr
+          _ = 2 * ((n : ℝ) + 1) := by ring
+    have hintR := integrable_const_mul_qTensorMollifier (2 * ((n : ℝ) + 1))
+    calc ‖∫ Y, qTensorMollifier Y • ballMajumdarMYGrad n (0 - ballMajumdarApproxEps n • Y)
+            ∂qTensorVolume‖
+        ≤ ∫ Y, ‖qTensorMollifier Y • ballMajumdarMYGrad n (0 - ballMajumdarApproxEps n • Y)‖
+            ∂qTensorVolume := norm_integral_le_integral_norm _
+      _ ≤ ∫ Y, 2 * ((n : ℝ) + 1) * qTensorMollifier Y ∂qTensorVolume :=
+          integral_mono (integrable_ballMajumdarApproxGrad_integrand n 0).norm hintR hpt
+      _ = 2 * ((n : ℝ) + 1) := by rw [integral_const_mul, integral_qTensorMollifier, mul_one]
+  calc ‖ballMajumdarApproxGrad n Q‖
+      ≤ ‖ballMajumdarApproxGrad n Q - ballMajumdarApproxGrad n 0‖ +
+          ‖ballMajumdarApproxGrad n 0‖ := norm_le_norm_add_norm_sub' _ _ |>.trans (by
+            rw [add_comm])
+    _ ≤ 2 * ((n : ℝ) + 1) * ‖Q - 0‖ + 2 * ((n : ℝ) + 1) := add_le_add (hdiff_le Q 0) h0
+    _ = 2 * ((n : ℝ) + 1) * (‖Q‖ + 1) := by rw [sub_zero]; ring
+
+/-- **Uniform Exterior Quadratic Coercivity** of `ballMajumdarApprox n`: there exist constants
+`c₂ > 0`, `R₀ > 0`, and `c₃ : ℝ` (independent of `n`) such that for every `n : ℕ` and every
+`Q : QTensorSpace 3` with `R₀ ≤ ‖Q‖`, `c₂ * ‖Q‖ ^ 2 - c₃ ≤ ballMajumdarApprox n Q`. -/
+theorem ballMajumdarApprox_quadratic_coercive :
+    ∃ (c₂ R₀ : ℝ) (c₃ : ℝ), 0 < c₂ ∧ 0 < R₀ ∧
+      ∀ (n : ℕ) (Q : QTensorSpace 3), R₀ ≤ ‖Q‖ →
+        c₂ * ‖Q‖ ^ 2 - c₃ ≤ ballMajumdarApprox n Q := by
+  let c₂ : ℝ := 1 / 16
+  let R₀ : ℝ := 4
+  let c₃ : ℝ := Real.log (4 * Real.pi) + 1
+  refine ⟨c₂, R₀, c₃, by norm_num, by norm_num, fun n Q hQ ↦ ?_⟩
+  have heps1 := ballMajumdarApproxEps_le_one n
+  have hsqrt23 : 2 * Real.sqrt (2 / 3) ≤ 2 := by
+    have h1 : Real.sqrt (2 / 3) ≤ 1 := Real.sqrt_le_one.mpr (by norm_num)
+    linarith
+  have hpt : ∀ Y : QTensorSpace 3,
+      (c₂ * ‖Q‖ ^ 2 - Real.log (4 * Real.pi)) * qTensorMollifier Y ≤
+        ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) * qTensorMollifier Y := fun Y ↦ by
+    by_cases hY : 1 ≤ ‖Y‖
+    · rw [qTensorMollifier_eq_zero_of_one_le hY, mul_zero, mul_zero]
+    · push Not at hY
+      refine mul_le_mul_of_nonneg_right ?_ (qTensorMollifier_nonneg Y)
+      have hshift_norm : ‖Q‖ / 2 ≤ ‖Q - ballMajumdarApproxEps n • Y‖ := by
+        have hsub : ‖Q‖ - 1 ≤ ‖Q - ballMajumdarApproxEps n • Y‖ := by
+          have h1 := norm_sub_norm_le Q (ballMajumdarApproxEps n • Y)
+          have h2 : ‖ballMajumdarApproxEps n • Y‖ ≤ 1 := by
+            rw [norm_smul, Real.norm_of_nonneg (ballMajumdarApproxEps_pos n).le]
+            exact (mul_le_of_le_one_left (norm_nonneg Y) heps1).trans hY.le
+          linarith
+        dsimp [R₀] at hQ
+        linarith
+      have h23 : 2 * Real.sqrt (2 / 3) ≤ ‖Q - ballMajumdarApproxEps n • Y‖ := by
+        dsimp [R₀] at hQ; linarith
+      have hMY := ballMajumdarMY_quadratic_lower_bound n h23
+      have hsq : (‖Q‖ / 2) ^ 2 ≤ ‖Q - ballMajumdarApproxEps n • Y‖ ^ 2 :=
+        pow_le_pow_left₀ (by positivity) hshift_norm 2
+      have hn1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+      have hquad : c₂ * ‖Q‖ ^ 2 ≤ (((n : ℝ) + 1) / 4) * ‖Q - ballMajumdarApproxEps n • Y‖ ^ 2 := by
+        dsimp [c₂]
+        have hsq_nn : 0 ≤ ‖Q - ballMajumdarApproxEps n • Y‖ ^ 2 := sq_nonneg _
+        calc (1 / 16 : ℝ) * ‖Q‖ ^ 2 = (1 / 4 : ℝ) * (‖Q‖ / 2) ^ 2 := by ring
+          _ ≤ (1 / 4 : ℝ) * ‖Q - ballMajumdarApproxEps n • Y‖ ^ 2 := by gcongr
+          _ ≤ (((n : ℝ) + 1) / 4) * ‖Q - ballMajumdarApproxEps n • Y‖ ^ 2 := by gcongr
+      calc c₂ * ‖Q‖ ^ 2 - Real.log (4 * Real.pi)
+          ≤ (((n : ℝ) + 1) / 4) * ‖Q - ballMajumdarApproxEps n • Y‖ ^ 2 -
+              Real.log (4 * Real.pi) := sub_le_sub_right hquad _
+        _ ≤ ballMajumdarMY n (Q - ballMajumdarApproxEps n • Y) := hMY
+  have hint_const := integrable_const_mul_qTensorMollifier (c₂ * ‖Q‖ ^ 2 - Real.log (4 * Real.pi))
+  have hmono := integral_mono hint_const (integrable_ballMajumdarApprox_integrand n Q) hpt
+  rw [integral_const_mul, integral_qTensorMollifier, mul_one] at hmono
+  have hpow_le : (2 : ℝ) ^ (-(n + 1 : ℤ)) ≤ 1 := zpow_neg_succ_le_one n
+  rw [ballMajumdarApprox_def]
+  dsimp [c₃]
+  linarith
+
+/-- For every `n : ℕ`, the unshifted radial mollification of `ballMajumdarMY n` at `Q = 0`
+strictly exceeds `ballMajumdarPotentialReal 0 = -log (4 * π)`, showing that the vertical shift
+`-2 ^ (-(n + 1))` in `ballMajumdarApprox` is strictly necessary for monotone interior domination
+`ballMajumdarApprox n ≤ ballMajumdarPotentialReal`. -/
+theorem unshifted_mollification_gt_potential_zero (n : ℕ) :
+    ballMajumdarPotentialReal 0 <
+      ∫ Y, ballMajumdarMY n (0 - ballMajumdarApproxEps n • Y) * qTensorMollifier Y
+        ∂qTensorVolume := by
+  rw [ballMajumdarPotentialReal_zero]
+  have hint_const := integrable_const_mul_qTensorMollifier (-Real.log (4 * Real.pi))
+  have hle : ∀ Y : QTensorSpace 3,
+      (-Real.log (4 * Real.pi)) * qTensorMollifier Y ≤
+        ballMajumdarMY n (0 - ballMajumdarApproxEps n • Y) * qTensorMollifier Y := fun Y ↦
+    mul_le_mul_of_nonneg_right (neg_log_four_pi_le_ballMajumdarMY n _) (qTensorMollifier_nonneg Y)
+  let Y₀ : QTensorSpace 3 := (1 / 2 : ℝ) • QTensorSpace.diagBoundaryWitness
+  have hY₀_norm : ‖Y₀‖ = (1 / 2 : ℝ) * Real.sqrt (2 / 3) := by
+    rw [norm_smul, Real.norm_of_nonneg (by norm_num),
+      QTensorSpace.diagBoundaryWitness_mem_frontier.2]
+  have hY₀_lt1 : ‖Y₀‖ < 1 := by
+    rw [hY₀_norm]
+    have : Real.sqrt (2 / 3) ≤ 1 := Real.sqrt_le_one.mpr (by norm_num)
+    linarith
+  have hY₀_ne : Y₀ ≠ 0 := by
+    intro h0
+    rw [h0, norm_zero] at hY₀_norm
+    have : 0 < (1 / 2 : ℝ) * Real.sqrt (2 / 3) := by positivity
+    linarith
+  have hMY_strict : -Real.log (4 * Real.pi) <
+      ballMajumdarMY n (0 - ballMajumdarApproxEps n • Y₀) := by
+    have hshift_ne : 0 - ballMajumdarApproxEps n • Y₀ ≠ 0 := by
+      rw [zero_sub, neg_ne_zero]
+      exact smul_ne_zero (ballMajumdarApproxEps_pos n).ne' hY₀_ne
+    rw [ballMajumdarMY_eq_prox]
+    rcases eq_or_ne (ballMajumdarProx n (0 - ballMajumdarApproxEps n • Y₀)) 0 with hp_eq | hp_ne
+    · rw [hp_eq, ballMajumdarPotentialReal_zero]
+      have hpos : 0 < ((n : ℝ) + 1) * ‖0 - (0 - ballMajumdarApproxEps n • Y₀)‖ ^ 2 := by
+        rw [zero_sub, zero_sub, neg_neg]
+        exact mul_pos (by positivity) (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr (by
+          simpa [zero_sub] using hshift_ne)))
+      linarith
+    · have hpot_gt :=
+        ballMajumdarPotentialReal_zero_lt (ballMajumdarProx_mem_physicalQTensorSet n _) hp_ne
+      rw [ballMajumdarPotentialReal_zero] at hpot_gt
+      have hnn : 0 ≤ ((n : ℝ) + 1) *
+          ‖ballMajumdarProx n (0 - ballMajumdarApproxEps n • Y₀) -
+            (0 - ballMajumdarApproxEps n • Y₀)‖ ^ 2 := by positivity
+      linarith
+  have hstrict_Y₀ : (-Real.log (4 * Real.pi)) * qTensorMollifier Y₀ <
+      ballMajumdarMY n (0 - ballMajumdarApproxEps n • Y₀) * qTensorMollifier Y₀ :=
+    mul_lt_mul_of_pos_right hMY_strict (qTensorMollifier_pos_of_norm_lt_one hY₀_lt1)
+  let g : QTensorSpace 3 → ℝ := fun Y ↦
+    ballMajumdarMY n (0 - ballMajumdarApproxEps n • Y) * qTensorMollifier Y -
+      (-Real.log (4 * Real.pi)) * qTensorMollifier Y
+  have hg_cont : Continuous g :=
+    (((contDiff_one_ballMajumdarMY n).continuous.comp
+      (continuous_const.sub (continuous_id.const_smul (ballMajumdarApproxEps n)))).mul
+      contDiff_qTensorMollifier.continuous).sub
+      (continuous_const.mul contDiff_qTensorMollifier.continuous)
+  have hg_int : Integrable g qTensorVolume :=
+    (integrable_ballMajumdarApprox_integrand n 0).sub hint_const
+  have hg_nn : ∀ Y : QTensorSpace 3, 0 ≤ g Y := fun Y ↦ sub_nonneg.mpr (hle Y)
+  let V : Set (QTensorSpace 3) := {Y | g Y₀ / 2 < g Y} ∩ Metric.ball 0 1
+  have hV_open : IsOpen V := (isOpen_lt continuous_const hg_cont).inter isOpen_ball
+  have hV_ne : V.Nonempty := ⟨Y₀, by dsimp [g]; linarith [sub_pos.mpr hstrict_Y₀],
+    by simpa [Metric.mem_ball, dist_zero_right] using hY₀_lt1⟩
+  have hV_fin : qTensorVolume V ≠ ⊤ :=
+    ((measure_mono (Set.inter_subset_right : V ⊆ Metric.ball 0 1)).trans_lt
+      ((measure_mono Metric.ball_subset_closedBall).trans_lt
+        (isCompact_closedBall (0 : QTensorSpace 3) 1).measure_lt_top)).ne
+  have hV_pos : 0 < qTensorVolume.real V := by
+    have hne : qTensorVolume V ≠ 0 := (hV_open.measure_pos qTensorVolume hV_ne).ne'
+    exact ENNReal.toReal_pos hne hV_fin
+  have hg_pos_int : 0 < ∫ Y, g Y ∂qTensorVolume := by
+    have h1 : (g Y₀ / 2) * qTensorVolume.real V ≤ ∫ Y in V, g Y ∂qTensorVolume := by
+      calc (g Y₀ / 2) * qTensorVolume.real V
+          = ∫ _Y in V, (g Y₀ / 2) ∂qTensorVolume := by
+            rw [setIntegral_const, smul_eq_mul, mul_comm]
+        _ ≤ ∫ Y in V, g Y ∂qTensorVolume :=
+            setIntegral_mono_on (integrableOn_const hV_fin) hg_int.integrableOn
+              hV_open.measurableSet fun Y hY ↦ hY.1.le
+    have h2 : ∫ Y in V, g Y ∂qTensorVolume ≤ ∫ Y, g Y ∂qTensorVolume :=
+      setIntegral_le_integral hg_int (Eventually.of_forall hg_nn)
+    exact lt_of_lt_of_le (mul_pos (half_pos (sub_pos.mpr hstrict_Y₀)) hV_pos) (h1.trans h2)
+  rw [integral_sub (integrable_ballMajumdarApprox_integrand n 0) hint_const,
+    integral_const_mul, integral_qTensorMollifier, mul_one] at hg_pos_int
+  linarith
+
+end SmoothApproximation
+
+/-! ### 2. Non-Vacuity and Separating Witnesses -/
+
+section Witnesses
+
+@[simp]
+theorem ballMajumdarApproxGrad_zero (n : ℕ) : ballMajumdarApproxGrad n 0 = 0 := by
+  have hconj (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+      (ballMajumdarApproxGrad n 0).conj U = ballMajumdarApproxGrad n 0 := by
+    have h0 : (0 : QTensorSpace 3).conj U = 0 := by ext i j; simp
+    rw [← ballMajumdarApproxGrad_conj, h0]
+  have hdiag (k : Fin 3) :
+      let D : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal fun i ↦ if i = k then -1 else 1
+      D ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+    intro D; rw [Matrix.mem_orthogonalGroup_iff]; ext i j
+    by_cases hij : i = j
+    · subst hij; by_cases hik : i = k <;> simp [D, hik]
+    · simp [D, hij]
+  have hoff : ∀ i j : Fin 3, i ≠ j → (ballMajumdarApproxGrad n 0).val i j = 0 := by
+    intro i j hij
+    let U : Matrix.orthogonalGroup (Fin 3) ℝ := ⟨_, hdiag i⟩
+    have h := congrArg (fun Q : QTensorSpace 3 ↦ Q.val i j) (hconj U)
+    simp only [QTensorSpace.conj_val, U, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.diagonal_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
+      mul_ite, mul_zero, hij.symm, neg_one_mul, mul_one] at h
+    linarith
+  have hswap (a b : Fin 3) :
+      let P : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦
+        if i = Equiv.swap a b j then 1 else 0
+      P ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+    intro P; rw [Matrix.mem_orthogonalGroup_iff]; ext i j
+    simp only [P, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, mul_ite, mul_one,
+      mul_zero, Matrix.one_apply]
+    rw [Finset.sum_eq_single (Equiv.swap a b j)]
+    · simp
+    · intro x _ hx
+      rw [ite_eq_right fun h ↦ hx ((Equiv.swap a b).injective (by simpa using h.symm))]
+    · intro hi; exact absurd (Finset.mem_univ _) hi
+  have hdiag_eq : ∀ a b : Fin 3,
+      (ballMajumdarApproxGrad n 0).val a a = (ballMajumdarApproxGrad n 0).val b b := by
+    intro a b
+    let U : Matrix.orthogonalGroup (Fin 3) ℝ := ⟨_, hswap a b⟩
+    have h := congrArg (fun Q : QTensorSpace 3 ↦ Q.val a a) (hconj U)
+    simp only [QTensorSpace.conj_val, U, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
+      ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero] at h
+    rw [Finset.sum_eq_single (Equiv.swap a b a)] at h
+    · rw [Finset.sum_eq_single (Equiv.swap a b a)] at h
+      · simpa using h.symm
+      · intro x _ hx
+        rw [ite_eq_right fun h' ↦ hx (by simpa [eq_comm] using congrArg (Equiv.swap a b) h')]
+      · intro hi; exact absurd (Finset.mem_univ _) hi
+    · intro x _ hx
+      rw [ite_eq_right fun h' ↦ hx (by simpa [eq_comm] using congrArg (Equiv.swap a b) h')]
+    · intro hi; exact absurd (Finset.mem_univ _) hi
+  have htr : (ballMajumdarApproxGrad n 0).val 0 0 + (ballMajumdarApproxGrad n 0).val 1 1 +
+      (ballMajumdarApproxGrad n 0).val 2 2 = 0 := by
+    simpa [Matrix.trace, Matrix.diag, Fin.sum_univ_three] using
+      (ballMajumdarApproxGrad n 0).trace_eq_zero
+  have h01 := hdiag_eq 0 1
+  have h02 := hdiag_eq 0 2
+  ext i j
+  by_cases hij : i = j
+  · subst hij; fin_cases i <;> simp <;> linarith
+  · simp [hoff i j hij]
+
+/-- Active approximation witness for `ballMajumdarApprox`: for every `n : ℕ`, `ballMajumdarApprox n`
+is bounded below by `-4π²/e`, strictly smaller than `ballMajumdarPotentialReal 0` at `0`,
+monotone in `n`, and has zero gradient at `0`. -/
+theorem ballMajumdarApprox_witness (n : ℕ) :
+    let Q₁ : QTensorSpace 3 := (1 / 2 : ℝ) • QTensorSpace.diagBoundaryWitness;
+    -4 * Real.pi ^ 2 / Real.exp 1 ≤ ballMajumdarApprox n Q₁ ∧
+      ballMajumdarApprox n 0 < ballMajumdarPotentialReal 0 ∧
+      ballMajumdarApprox n 0 ≤ ballMajumdarApprox (n + 1) 0 ∧
+      ballMajumdarApproxGrad n 0 = 0 := by
+  let Q₁ : QTensorSpace 3 := (1 / 2 : ℝ) • QTensorSpace.diagBoundaryWitness
+  have hlt : ballMajumdarApprox n 0 < ballMajumdarPotentialReal 0 := by
+    have hm := mollified_ballMajumdarMY_le_succ_add n 0
+    rw [ballMajumdarMY_zero] at hm
+    rw [ballMajumdarPotentialReal_zero, ballMajumdarApprox_def]
+    have hpow : (2 : ℝ) ^ (-(n + 2 : ℤ)) < (2 : ℝ) ^ (-(n + 1 : ℤ)) := by
+      rw [show (-(n + 1 : ℤ)) = -(n + 2 : ℤ) + 1 by ring, zpow_add₀ two_ne_zero, zpow_one]
+      have hp : 0 < (2 : ℝ) ^ (-(n + 2 : ℤ)) := by positivity
+      linarith
+    linarith
+  exact ⟨ballMajumdarApprox_ge n Q₁, hlt, ballMajumdarApprox_mono n 0,
+    ballMajumdarApproxGrad_zero n⟩
+
+end Witnesses
+
+end Matrix
+
+end
+
+end

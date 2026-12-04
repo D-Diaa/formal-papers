@@ -1,0 +1,675 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Analysis.Variational.BallMajumdar.Potential
+public import PaperLib.Analysis.Variational.BrezisChainRule
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.Topology.UniformSpace.Dini
+
+/-!
+# Moreau–Yosida Regularization of the Ball–Majumdar Potential
+
+First step of the smooth regularization of `Matrix.ballMajumdarPotential` on
+`Matrix.QTensorSpace 3`:
+$\tilde{\psi}_n(Q) = \inf_{A} \{ (n+1) \|A - Q\|^2 + \psi(A) \}$, together with its
+$O(3)$-invariance, convexity, $C^1$ regularity, $2(n+1)$-Lipschitz gradient
+`Matrix.ballMajumdarMYGrad`, monotone convergence to `Matrix.ballMajumdarPotentialReal`, uniform
+divergence outside `Matrix.physicalQTensorSet`, and quadratic coercivity.
+
+## Main declarations
+
+* `Matrix.ballMajumdarStep`, `Matrix.ballMajumdarProx`, `Matrix.ballMajumdarMY`,
+  `Matrix.ballMajumdarMYGrad`, `Matrix.coe_ballMajumdarMY_eq_iInf`: Moreau–Yosida regularization
+  and proximal map of `ballMajumdarPotential`.
+* `Matrix.ballMajumdarProx_conj`, `Matrix.ballMajumdarMY_conj`, `Matrix.ballMajumdarMYGrad_conj`:
+  $O(3)$-equivariance and $O(3)$-invariance.
+* `Matrix.convexOn_ballMajumdarMY`, `Matrix.contDiff_one_ballMajumdarMY`,
+  `Matrix.hasGradientAt_ballMajumdarMY`, `Matrix.norm_ballMajumdarMYGrad_sub_le`:
+  convexity, $C^1$ regularity, exact Hilbert gradient, and $2(n+1)$-Lipschitz gradient.
+* `Matrix.ballMajumdarMY_mono`, `Matrix.ballMajumdarMY_le_potentialReal`,
+  `Matrix.neg_log_four_pi_le_ballMajumdarMY`, `Matrix.ballMajumdarMY_quadratic_lower_bound`,
+  `Matrix.tendstoUniformlyOn_ballMajumdarMY`, `Matrix.tendsto_ballMajumdarMY_atTop_of_notMem`,
+  `Matrix.tendstoUniformlyOn_ballMajumdarMYGrad`: monotonicity, coercivity, and uniform convergence.
+* `Matrix.qTensorVolume`, `Matrix.qTensorRadialBump`, `Matrix.qTensorMollifier`,
+  `Matrix.ballMajumdarApproxEps`: Haar volume on `QTensorSpace 3`, smooth radial unit-mass
+  mollifier, and dyadic smoothing scale $\varepsilon_n$.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory Metric Set Topology
+open scoped ContDiff ENNReal Gradient InnerProductSpace Matrix NNReal Real
+
+namespace Matrix
+
+/-! ### 1. Moreau–Yosida Regularization `ballMajumdarMY` -/
+
+section MoreauYosida
+
+/-- Step size `τ_n = 1 / (2 * (n + 1))` for the `n`-th Moreau–Yosida regularization. -/
+def ballMajumdarStep (n : ℕ) : ℝ≥0 :=
+  ⟨1 / (2 * ((n : ℝ) + 1)), by positivity⟩
+
+theorem ballMajumdarStep_def (n : ℕ) :
+    (ballMajumdarStep n : ℝ) = 1 / (2 * ((n : ℝ) + 1)) := rfl
+
+theorem ballMajumdarStep_pos (n : ℕ) : 0 < ballMajumdarStep n := by
+  rw [← NNReal.coe_pos, ballMajumdarStep_def]; positivity
+
+theorem ballMajumdarStep_inv (n : ℕ) :
+    ((ballMajumdarStep n : ℝ))⁻¹ = 2 * ((n : ℝ) + 1) := by
+  rw [ballMajumdarStep_def, one_div, inv_inv]
+
+/-- Proximal map `prox_{τ_n ψ}(Q)` of `ballMajumdarPotential` at step `ballMajumdarStep n`. -/
+def ballMajumdarProx (n : ℕ) (Q : QTensorSpace 3) : QTensorSpace 3 :=
+  TauCeti.proximalMap ballMajumdarPotential (ballMajumdarStep n) Q
+
+theorem ballMajumdarProx_def (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarProx n Q = TauCeti.proximalMap ballMajumdarPotential (ballMajumdarStep n) Q := rfl
+
+/-- Moreau–Yosida regularization `ψ̃_n(Q) = inf_A {(n + 1) ‖A - Q‖² + ψ(A)}`. -/
+def ballMajumdarMY (n : ℕ) (Q : QTensorSpace 3) : ℝ :=
+  TauCeti.moreauEnvelope ballMajumdarPotential (ballMajumdarStep n) Q
+
+theorem ballMajumdarMY_def (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarMY n Q = TauCeti.moreauEnvelope ballMajumdarPotential (ballMajumdarStep n) Q := rfl
+
+/-- Gradient `∇ ψ̃_n(Q) = 2(n + 1)(Q - prox_{τ_n ψ}(Q))` of `ballMajumdarMY n`. -/
+def ballMajumdarMYGrad (n : ℕ) (Q : QTensorSpace 3) : QTensorSpace 3 :=
+  (2 * ((n : ℝ) + 1)) • (Q - ballMajumdarProx n Q)
+
+theorem ballMajumdarMYGrad_def (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarMYGrad n Q = (2 * ((n : ℝ) + 1)) • (Q - ballMajumdarProx n Q) := rfl
+
+/-- Every proximal point `ballMajumdarProx n Q` lies in `physicalQTensorSet`. -/
+theorem ballMajumdarProx_mem_physicalQTensorSet (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarProx n Q ∈ physicalQTensorSet := by
+  rw [← ballMajumdarPotential_ne_top_iff]
+  exact TauCeti.apply_proximalMap_ne_top isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n) Q
+
+/-- Exact attainment formula for `ballMajumdarMY n Q`. -/
+theorem ballMajumdarMY_eq_prox (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarMY n Q =
+      ((n : ℝ) + 1) * ‖ballMajumdarProx n Q - Q‖ ^ 2 +
+        ballMajumdarPotentialReal (ballMajumdarProx n Q) := by
+  rw [ballMajumdarMY_def, TauCeti.moreauEnvelope_eq_toReal_add_div isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n) Q, ← ballMajumdarProx_def, ← ballMajumdarPotentialReal_def,
+    norm_sub_rev, ballMajumdarStep_def]
+  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+  field_simp [hn]
+  ring
+
+/-- Variational infimum formula matching `\label{def:variational-ball-majumdar-approx}`:
+`((ballMajumdarMY n Q : ℝ) : EReal) = ⨅ A, (((n + 1) * ‖A - Q‖^2 : ℝ) + ψ(A))`. -/
+theorem coe_ballMajumdarMY_eq_iInf (n : ℕ) (Q : QTensorSpace 3) :
+    ((ballMajumdarMY n Q : ℝ) : EReal) =
+      ⨅ A : QTensorSpace 3,
+        ((((n : ℝ) + 1) * ‖A - Q‖ ^ 2 : ℝ) : EReal) + ballMajumdarPotential A := by
+  rw [ballMajumdarMY_def, TauCeti.coe_moreauEnvelope_eq_moreauYosida
+    isProper_ballMajumdarPotential convex_epigraph_ballMajumdarPotential
+    lowerSemicontinuous_ballMajumdarPotential (ballMajumdarStep_pos n) Q,
+    TauCeti.moreauYosida_eq_iInf]
+  refine iInf_congr fun A ↦ ?_
+  rw [TauCeti.coe_edist_sq_div_eq_coe_dist_sq_div (ballMajumdarStep_pos n), dist_eq_norm,
+    norm_sub_rev, ballMajumdarStep_def, add_comm]
+  congr 2
+  have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+  field_simp [hn]
+
+/-- Subdifferential optimality equation
+`ballMajumdarMYGrad n Q = ballMajumdarGrad (ballMajumdarProx n Q)`. -/
+theorem ballMajumdarMYGrad_eq_ballMajumdarGrad_prox (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarMYGrad n Q = ballMajumdarGrad (ballMajumdarProx n Q) := by
+  have hsub := TauCeti.smul_sub_proximalMap_mem_subdifferential isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n) Q
+  rw [← ballMajumdarProx_def, ballMajumdarStep_inv, ← ballMajumdarMYGrad_def,
+    subdifferential_ballMajumdarPotential_eq_singleton
+      (ballMajumdarProx_mem_physicalQTensorSet n Q),
+    Set.mem_singleton_iff] at hsub
+  exact hsub
+
+@[simp]
+theorem ballMajumdarProx_zero (n : ℕ) : ballMajumdarProx n 0 = 0 := by
+  rw [ballMajumdarProx_def, TauCeti.proximalMap_eq_self_iff_forall_le
+    isProper_ballMajumdarPotential convex_epigraph_ballMajumdarPotential
+    lowerSemicontinuous_ballMajumdarPotential (ballMajumdarStep_pos n) 0]
+  intro Q
+  rw [ballMajumdarPotential_zero]
+  exact neg_log_four_pi_le_ballMajumdarPotential Q
+
+@[simp]
+theorem ballMajumdarMY_zero (n : ℕ) : ballMajumdarMY n 0 = -Real.log (4 * Real.pi) := by
+  rw [ballMajumdarMY_eq_prox, ballMajumdarProx_zero, sub_self, norm_zero, zero_pow two_ne_zero,
+    mul_zero, zero_add, ballMajumdarPotentialReal_zero]
+
+@[simp]
+theorem ballMajumdarMYGrad_zero (n : ℕ) : ballMajumdarMYGrad n 0 = 0 := by
+  rw [ballMajumdarMYGrad_def, ballMajumdarProx_zero, sub_self, smul_zero]
+
+/-- $O(3)$-equivariance of `ballMajumdarProx`. -/
+theorem ballMajumdarProx_conj (n : ℕ) (Q : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    ballMajumdarProx n (Q.conj U) = (ballMajumdarProx n Q).conj U := by
+  rw [eq_comm]
+  change (ballMajumdarProx n Q).conj U =
+    TauCeti.proximalMap ballMajumdarPotential (ballMajumdarStep n) (Q.conj U)
+  rw [TauCeti.eq_proximalMap_iff_mem_moreauYosidaResolvent isProper_ballMajumdarPotential
+      convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+      (ballMajumdarStep_pos n),
+    TauCeti.mem_moreauYosidaResolvent_iff_mem_subdifferential isProper_ballMajumdarPotential
+      convex_epigraph_ballMajumdarPotential (ballMajumdarStep_pos n),
+    subdifferential_ballMajumdarPotential_eq_singleton
+      (conj_mem_physicalQTensorSet U (ballMajumdarProx_mem_physicalQTensorSet n Q)),
+    Set.mem_singleton_iff, ballMajumdarStep_inv]
+  have hsub : Q.conj U - (ballMajumdarProx n Q).conj U = (Q - ballMajumdarProx n Q).conj U := by
+    rw [← QTensorSpace.conjLIE_apply, ← QTensorSpace.conjLIE_apply, ← QTensorSpace.conjLIE_apply,
+      map_sub]
+  have hsmul : (2 * ((n : ℝ) + 1)) • (Q - ballMajumdarProx n Q).conj U =
+      ((2 * ((n : ℝ) + 1)) • (Q - ballMajumdarProx n Q)).conj U := by
+    rw [← QTensorSpace.conjLIE_apply, ← QTensorSpace.conjLIE_apply, map_smul]
+  change (2 * ((n : ℝ) + 1)) • (Q.conj U - (ballMajumdarProx n Q).conj U) =
+    ballMajumdarGrad ((ballMajumdarProx n Q).conj U)
+  rw [hsub, hsmul, ← ballMajumdarMYGrad_def, ballMajumdarMYGrad_eq_ballMajumdarGrad_prox,
+    ballMajumdarGrad_conj]
+
+/-- $O(3)$-invariance of `ballMajumdarMY`. -/
+theorem ballMajumdarMY_conj (n : ℕ) (Q : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    ballMajumdarMY n (Q.conj U) = ballMajumdarMY n Q := by
+  rw [ballMajumdarMY_eq_prox, ballMajumdarMY_eq_prox, ballMajumdarProx_conj,
+    ballMajumdarPotentialReal_conj]
+  have hsub : (ballMajumdarProx n Q).conj U - Q.conj U = (ballMajumdarProx n Q - Q).conj U := by
+    rw [← QTensorSpace.conjLIE_apply, ← QTensorSpace.conjLIE_apply, ← QTensorSpace.conjLIE_apply,
+      map_sub]
+  rw [hsub, QTensorSpace.norm_conj]
+
+/-- $O(3)$-equivariance of `ballMajumdarMYGrad`. -/
+theorem ballMajumdarMYGrad_conj (n : ℕ) (Q : QTensorSpace 3)
+    (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    ballMajumdarMYGrad n (Q.conj U) = (ballMajumdarMYGrad n Q).conj U := by
+  rw [ballMajumdarMYGrad_eq_ballMajumdarGrad_prox, ballMajumdarMYGrad_eq_ballMajumdarGrad_prox,
+    ballMajumdarProx_conj, ballMajumdarGrad_conj]
+
+/-- Convexity, `C¹` regularity, exact gradient, and Lipschitz gradient of `ballMajumdarMY n`. -/
+theorem convexOn_ballMajumdarMY (n : ℕ) : ConvexOn ℝ Set.univ (ballMajumdarMY n) :=
+  TauCeti.convexOn_moreauEnvelope isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n)
+
+theorem contDiff_one_ballMajumdarMY (n : ℕ) : ContDiff ℝ 1 (ballMajumdarMY n) :=
+  TauCeti.contDiff_one_moreauEnvelope isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n)
+
+theorem hasGradientAt_ballMajumdarMY (n : ℕ) (Q : QTensorSpace 3) :
+    HasGradientAt (ballMajumdarMY n) (ballMajumdarMYGrad n Q) Q := by
+  have h := TauCeti.hasGradientAt_moreauEnvelope isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n) Q
+  rwa [ballMajumdarStep_inv, ← ballMajumdarProx_def, ← ballMajumdarMYGrad_def] at h
+
+theorem hasFDerivAt_ballMajumdarMY (n : ℕ) (Q : QTensorSpace 3) :
+    HasFDerivAt (ballMajumdarMY n) (innerSL ℝ (ballMajumdarMYGrad n Q)) Q := by
+  have h := (hasGradientAt_ballMajumdarMY n Q).hasFDerivAt
+  exact h.congr_fderiv (by ext H; simp)
+
+theorem gradient_ballMajumdarMY_eq (n : ℕ) (Q : QTensorSpace 3) :
+    gradient (ballMajumdarMY n) Q = ballMajumdarMYGrad n Q :=
+  (hasGradientAt_ballMajumdarMY n Q).gradient
+
+theorem lipschitzWith_ballMajumdarMYGrad (n : ℕ) :
+    LipschitzWith (ballMajumdarStep n)⁻¹ (ballMajumdarMYGrad n) := by
+  have h := TauCeti.lipschitzWith_smul_sub_proximalMap isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n)
+  intro P Q
+  have hPQ := h P Q
+  simpa [ballMajumdarStep_inv, ← ballMajumdarProx_def, ← ballMajumdarMYGrad_def] using hPQ
+
+/-- Norm bound `‖ballMajumdarMYGrad n P - ballMajumdarMYGrad n Q‖ ≤ 2 * (n + 1) * ‖P - Q‖`. -/
+theorem norm_ballMajumdarMYGrad_sub_le (n : ℕ) (P Q : QTensorSpace 3) :
+    ‖ballMajumdarMYGrad n P - ballMajumdarMYGrad n Q‖ ≤ 2 * ((n : ℝ) + 1) * ‖P - Q‖ := by
+  have h := (lipschitzWith_ballMajumdarMYGrad n).dist_le_mul P Q
+  simpa [dist_eq_norm, NNReal.coe_inv, ballMajumdarStep_inv] using h
+
+/-- Monotonicity in `n`: `ballMajumdarMY n Q ≤ ballMajumdarMY (n + 1) Q`, with quantitative gap
+`ballMajumdarMY (n + 1) Q - ballMajumdarMY n Q ≥ ‖ballMajumdarProx (n + 1) Q - Q‖ ^ 2`. -/
+theorem ballMajumdarMY_mono_with_sq (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarMY n Q + ‖ballMajumdarProx (n + 1) Q - Q‖ ^ 2 ≤ ballMajumdarMY (n + 1) Q := by
+  let A : QTensorSpace 3 := ballMajumdarProx (n + 1) Q
+  have hA : ballMajumdarPotential A ≠ ⊤ :=
+    (ballMajumdarPotential_ne_top_iff A).mpr (ballMajumdarProx_mem_physicalQTensorSet (n + 1) Q)
+  have hle := TauCeti.moreauEnvelope_le_toReal_add_div isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n) Q hA
+  rw [← ballMajumdarMY_def, ← ballMajumdarPotentialReal_def, norm_sub_rev,
+    ballMajumdarStep_def] at hle
+  have h1 : ‖A - Q‖ ^ 2 / (2 * (1 / (2 * ((n : ℝ) + 1)))) = ((n : ℝ) + 1) * ‖A - Q‖ ^ 2 := by
+    have hn : (n : ℝ) + 1 ≠ 0 := by positivity
+    field_simp [hn]
+  rw [h1] at hle
+  have heq := ballMajumdarMY_eq_prox (n + 1) Q
+  change ballMajumdarMY (n + 1) Q =
+    (((n + 1 : ℕ) : ℝ) + 1) * ‖A - Q‖ ^ 2 + ballMajumdarPotentialReal A at heq
+  push_cast at heq
+  linarith
+
+theorem ballMajumdarMY_mono (n : ℕ) (Q : QTensorSpace 3) :
+    ballMajumdarMY n Q ≤ ballMajumdarMY (n + 1) Q :=
+  (le_add_of_nonneg_right (sq_nonneg _)).trans (ballMajumdarMY_mono_with_sq n Q)
+
+/-- Upper bound on `physicalQTensorSet`: `ballMajumdarMY n Q ≤ ballMajumdarPotentialReal Q`. -/
+theorem ballMajumdarMY_le_potentialReal (n : ℕ) {Q : QTensorSpace 3}
+    (hQ : Q ∈ physicalQTensorSet) :
+    ballMajumdarMY n Q ≤ ballMajumdarPotentialReal Q :=
+  TauCeti.moreauEnvelope_le_toReal isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarStep_pos n) ((ballMajumdarPotential_ne_top_iff Q).mpr hQ)
+
+/-- Lower bound `-log (4 * π) + (n + 1) * infDist Q physicalQTensorSet ^ 2 ≤ ballMajumdarMY n Q`. -/
+theorem ballMajumdarMY_ge_infDist_sq (n : ℕ) (Q : QTensorSpace 3) :
+    -Real.log (4 * Real.pi) + ((n : ℝ) + 1) * Metric.infDist Q physicalQTensorSet ^ 2 ≤
+      ballMajumdarMY n Q := by
+  rw [ballMajumdarMY_eq_prox]
+  have hp_mem := ballMajumdarProx_mem_physicalQTensorSet n Q
+  have hdist : Metric.infDist Q physicalQTensorSet ≤ ‖ballMajumdarProx n Q - Q‖ := by
+    simpa [dist_eq_norm, norm_sub_rev] using Metric.infDist_le_dist_of_mem hp_mem
+  have hsq : Metric.infDist Q physicalQTensorSet ^ 2 ≤ ‖ballMajumdarProx n Q - Q‖ ^ 2 :=
+    pow_le_pow_left₀ Metric.infDist_nonneg hdist 2
+  have hpot : -Real.log (4 * Real.pi) ≤ ballMajumdarPotentialReal (ballMajumdarProx n Q) := by
+    have h := neg_log_four_pi_le_ballMajumdarPotential (ballMajumdarProx n Q)
+    rwa [← coe_ballMajumdarPotentialReal hp_mem, EReal.coe_le_coe_iff] at h
+  nlinarith
+
+/-- Global lower bound `-log (4 * π) ≤ ballMajumdarMY n Q`. -/
+theorem neg_log_four_pi_le_ballMajumdarMY (n : ℕ) (Q : QTensorSpace 3) :
+    -Real.log (4 * Real.pi) ≤ ballMajumdarMY n Q :=
+  (le_add_of_nonneg_right (by positivity)).trans (ballMajumdarMY_ge_infDist_sq n Q)
+
+/-- Quadratic coercivity of `ballMajumdarMY` outside the physical ball: for `2 * √(2 / 3) ≤ ‖Q‖`,
+`((n : ℝ) + 1) / 4 * ‖Q‖ ^ 2 - Real.log (4 * Real.pi) ≤ ballMajumdarMY n Q`. -/
+theorem ballMajumdarMY_quadratic_lower_bound (n : ℕ) {Q : QTensorSpace 3}
+    (hQ : 2 * Real.sqrt (2 / 3) ≤ ‖Q‖) :
+    (((n : ℝ) + 1) / 4) * ‖Q‖ ^ 2 - Real.log (4 * Real.pi) ≤ ballMajumdarMY n Q := by
+  rw [ballMajumdarMY_eq_prox]
+  let A := ballMajumdarProx n Q
+  have hA_mem : A ∈ physicalQTensorSet := ballMajumdarProx_mem_physicalQTensorSet n Q
+  have hA_norm : ‖A‖ ≤ Real.sqrt (2 / 3) :=
+    (norm_lt_sqrt_two_thirds_of_mem_physicalQTensorSet hA_mem).le
+  have hdiff : ‖Q‖ / 2 ≤ ‖A - Q‖ := by
+    have htri : ‖Q‖ - ‖A‖ ≤ ‖A - Q‖ := by
+      rw [norm_sub_rev]; exact norm_sub_norm_le Q A
+    linarith
+  have hsq : (‖Q‖ / 2) ^ 2 ≤ ‖A - Q‖ ^ 2 :=
+    pow_le_pow_left₀ (by positivity) hdiff 2
+  have hpot : -Real.log (4 * Real.pi) ≤ ballMajumdarPotentialReal A := by
+    have h := neg_log_four_pi_le_ballMajumdarPotential A
+    rwa [← coe_ballMajumdarPotentialReal hA_mem, EReal.coe_le_coe_iff] at h
+  nlinarith
+
+/-- Pointwise convergence of `ballMajumdarMY n Q` to `ballMajumdarPotentialReal Q` on
+`physicalQTensorSet`. -/
+theorem tendsto_ballMajumdarMY_potentialReal {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet) :
+    Tendsto (fun n : ℕ ↦ ballMajumdarMY n Q) atTop (𝓝 (ballMajumdarPotentialReal Q)) := by
+  have hstep : Tendsto ballMajumdarStep atTop (𝓝[>] 0) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, Eventually.of_forall ballMajumdarStep_pos⟩
+    rw [← NNReal.tendsto_coe]
+    have h1 : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+      tendsto_one_div_add_atTop_nhds_zero_nat
+    simpa [ballMajumdarStep_def, div_mul_eq_div_div, mul_comm (2 : ℝ)] using h1.div_const 2
+  exact (TauCeti.tendsto_moreauEnvelope_nhdsGT isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    ((ballMajumdarPotential_ne_top_iff Q).mpr hQ)).comp hstep
+
+/-- Pointwise divergence `ballMajumdarMY n Q → +∞` outside `physicalQTensorSet`. -/
+theorem tendsto_ballMajumdarMY_atTop_of_notMem {Q : QTensorSpace 3}
+    (hQ : Q ∉ physicalQTensorSet) :
+    Tendsto (fun n : ℕ ↦ ballMajumdarMY n Q) atTop atTop := by
+  have hstep : Tendsto ballMajumdarStep atTop (𝓝[>] 0) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, Eventually.of_forall ballMajumdarStep_pos⟩
+    rw [← NNReal.tendsto_coe]
+    have h1 : Tendsto (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+      tendsto_one_div_add_atTop_nhds_zero_nat
+    simpa [ballMajumdarStep_def, div_mul_eq_div_div, mul_comm (2 : ℝ)] using h1.div_const 2
+  exact (TauCeti.tendsto_moreauEnvelope_atTop_of_eq_top isProper_ballMajumdarPotential
+    convex_epigraph_ballMajumdarPotential lowerSemicontinuous_ballMajumdarPotential
+    (ballMajumdarPotential_eq_top_of_notMem hQ)).comp hstep
+
+/-- Uniform convergence of `ballMajumdarMY n` to `ballMajumdarPotentialReal` on every compact
+subset `K ⊆ physicalQTensorSet` (by Dini's theorem). -/
+theorem tendstoUniformlyOn_ballMajumdarMY {K : Set (QTensorSpace 3)} (hK : IsCompact K)
+    (hsub : K ⊆ physicalQTensorSet) :
+    TendstoUniformlyOn ballMajumdarMY ballMajumdarPotentialReal atTop K := by
+  refine Monotone.tendstoUniformlyOn_of_forall_tendsto hK
+    (fun n ↦ (contDiff_one_ballMajumdarMY n).continuous.continuousOn)
+    (fun Q _ m n hmn ↦ ?_)
+    (contDiffOn_ballMajumdarPotentialReal.continuousOn.mono hsub)
+    (fun Q hQ ↦ tendsto_ballMajumdarMY_potentialReal (hsub hQ))
+  induction hmn with
+  | refl => exact le_rfl
+  | step _ ih => exact ih.trans (ballMajumdarMY_mono _ Q)
+
+/-- Uniform convergence of `ballMajumdarMYGrad n` to `ballMajumdarGrad` on every compact subset
+`K ⊆ physicalQTensorSet`. -/
+theorem tendstoUniformlyOn_ballMajumdarMYGrad {K : Set (QTensorSpace 3)} (hK : IsCompact K)
+    (hsub : K ⊆ physicalQTensorSet) :
+    TendstoUniformlyOn ballMajumdarMYGrad ballMajumdarGrad atTop K := by
+  by_cases hKne : K.Nonempty
+  · rw [Metric.tendstoUniformlyOn_iff]
+    intro ε hε
+    obtain ⟨M_pot, hM_pot⟩ := hK.exists_bound_of_continuousOn
+      (contDiffOn_ballMajumdarPotentialReal.continuousOn.mono hsub)
+    let B_pot : ℝ := M_pot + 1
+    let K' : Set (QTensorSpace 3) :=
+      {P : QTensorSpace 3 | P ∈ physicalQTensorSet ∧ ballMajumdarPotentialReal P ≤ B_pot}
+    have hK'_cpt : IsCompact K' := isCompact_sublevel_ballMajumdarPotential B_pot
+    have hK'_sub : K' ⊆ physicalQTensorSet := fun _ hP ↦ hP.1
+    have hgrad_uc : UniformContinuousOn ballMajumdarGrad K' :=
+      hK'_cpt.uniformContinuousOn_of_continuous
+        (contDiffOn_ballMajumdarGrad.continuousOn.mono hK'_sub)
+    rw [Metric.uniformContinuousOn_iff] at hgrad_uc
+    obtain ⟨δ, hδ_pos, hδ_uc⟩ := hgrad_uc ε hε
+    have hprox_mem : ∀ n (Q : QTensorSpace 3), Q ∈ K →
+        ballMajumdarProx n Q ∈ K' ∧
+          ‖ballMajumdarProx n Q - Q‖ ^ 2 ≤
+            (M_pot + Real.log (4 * Real.pi)) / ((n : ℝ) + 1) := by
+      intro n Q hQ
+      have hQ_mem : Q ∈ physicalQTensorSet := hsub hQ
+      have hMY_eq := ballMajumdarMY_eq_prox n Q
+      have hMY_le := ballMajumdarMY_le_potentialReal n hQ_mem
+      have hpot_Q : ballMajumdarPotentialReal Q ≤ M_pot :=
+        (le_abs_self _).trans (by simpa [Real.norm_eq_abs] using hM_pot Q hQ)
+      have hp_mem := ballMajumdarProx_mem_physicalQTensorSet n Q
+      have hp_lb : -Real.log (4 * Real.pi) ≤ ballMajumdarPotentialReal (ballMajumdarProx n Q) := by
+        have h := neg_log_four_pi_le_ballMajumdarPotential (ballMajumdarProx n Q)
+        rwa [← coe_ballMajumdarPotentialReal hp_mem, EReal.coe_le_coe_iff] at h
+      have hpot_p : ballMajumdarPotentialReal (ballMajumdarProx n Q) ≤ B_pot := by
+        have hnn : 0 ≤ ((n : ℝ) + 1) * ‖ballMajumdarProx n Q - Q‖ ^ 2 := by positivity
+        dsimp [B_pot]; linarith
+      have hsq : ((n : ℝ) + 1) * ‖ballMajumdarProx n Q - Q‖ ^ 2 ≤
+          M_pot + Real.log (4 * Real.pi) := by
+        linarith
+      refine ⟨⟨hp_mem, hpot_p⟩, ?_⟩
+      rwa [le_div_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1), mul_comm]
+    have hQ_mem_K' : ∀ Q ∈ K, Q ∈ K' := fun Q hQ ↦
+      ⟨hsub hQ, (le_abs_self _).trans (by
+        simpa [Real.norm_eq_abs, B_pot] using (hM_pot Q hQ).trans (by linarith))⟩
+    obtain ⟨N, hN⟩ := exists_nat_gt ((M_pot + Real.log (4 * Real.pi)) / δ ^ 2)
+    rw [eventually_atTop]
+    refine ⟨N, fun n hn Q hQ ↦ ?_⟩
+    obtain ⟨hp_mem, hsq⟩ := hprox_mem n Q hQ
+    have hdist_sq : dist (ballMajumdarProx n Q) Q ^ 2 < δ ^ 2 := by
+      rw [dist_eq_norm]
+      have hn_pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+      have hN_lt : (M_pot + Real.log (4 * Real.pi)) / δ ^ 2 < (n : ℝ) + 1 :=
+        lt_of_lt_of_le hN (by exact_mod_cast Nat.le_succ_of_le hn)
+      have hlt : (M_pot + Real.log (4 * Real.pi)) / ((n : ℝ) + 1) < δ ^ 2 := by
+        rw [div_lt_iff₀ hn_pos]
+        rw [div_lt_iff₀ (sq_pos_of_pos hδ_pos)] at hN_lt
+        linarith
+      exact hsq.trans_lt hlt
+    have hdist_lt : dist (ballMajumdarProx n Q) Q < δ := by
+      have h1 : dist (ballMajumdarProx n Q) Q ^ 2 < δ ^ 2 := hdist_sq
+      nlinarith [dist_nonneg (x := ballMajumdarProx n Q) (y := Q), hδ_pos]
+    rw [ballMajumdarMYGrad_eq_ballMajumdarGrad_prox, dist_comm]
+    exact hδ_uc (ballMajumdarProx n Q) hp_mem Q (hQ_mem_K' Q hQ) hdist_lt
+  · rw [not_nonempty_iff_eq_empty.mp hKne]
+    exact tendstoUniformlyOn_empty
+
+end MoreauYosida
+
+/-! ### 2. Haar Measure, Radial Smooth Mollifier, and Dyadic Scale on `QTensorSpace 3` -/
+
+section MollifierInfrastructure
+
+/-- Canonical Lebesgue/Haar measure on `QTensorSpace 3`, transported from `EuclideanSpace ℝ (Fin 5)`
+via `QTensorSpace.equivEuclideanFive.symm`. -/
+def qTensorVolume : Measure (QTensorSpace 3) :=
+  (volume : Measure (EuclideanSpace ℝ (Fin 5))).map QTensorSpace.equivEuclideanFive.symm
+
+theorem qTensorVolume_def :
+    qTensorVolume =
+      (volume : Measure (EuclideanSpace ℝ (Fin 5))).map QTensorSpace.equivEuclideanFive.symm :=
+  rfl
+
+instance instIsAddHaarMeasure_qTensorVolume : qTensorVolume.IsAddHaarMeasure :=
+  MeasureTheory.Measure.MapLinearEquiv.isAddHaarMeasure
+    (μ := (volume : Measure (EuclideanSpace ℝ (Fin 5))))
+    QTensorSpace.equivEuclideanFive.symm.toContinuousLinearEquiv.toLinearEquiv
+
+/-- Every orthogonal conjugation `QTensorSpace.conjLIE U` preserves `qTensorVolume`. -/
+theorem measurePreserving_conjLIE_qTensorVolume (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    MeasurePreserving (QTensorSpace.conjLIE U) qTensorVolume qTensorVolume := by
+  let e := QTensorSpace.equivEuclideanFive
+  let L : EuclideanSpace ℝ (Fin 5) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 5) :=
+    (e.symm.trans (QTensorSpace.conjLIE U)).trans e
+  have hmp_L : MeasurePreserving L volume volume := L.measurePreserving
+  have hcomp : (QTensorSpace.conjLIE U : QTensorSpace 3 → QTensorSpace 3) =
+      e.symm ∘ L ∘ e := by
+    ext Q; simp [L]
+  have hmp_e : MeasurePreserving e.symm volume qTensorVolume :=
+    ⟨e.symm.continuous.measurable, rfl⟩
+  have hmp_esymm : MeasurePreserving e qTensorVolume volume := by
+    refine ⟨e.continuous.measurable, ?_⟩
+    rw [qTensorVolume_def, Measure.map_map e.continuous.measurable e.symm.continuous.measurable]
+    have hid : ((e : QTensorSpace 3 → EuclideanSpace ℝ (Fin 5)) ∘ e.symm) = id := by
+      ext x; simp
+    rw [hid, Measure.map_id]
+  have hfull := (hmp_e.comp hmp_L).comp hmp_esymm
+  simpa [Function.comp_def, hcomp] using hfull
+
+/-- Sign-reflection invariance of `qTensorVolume`:
+`∫ Y, f (-Y) ∂qTensorVolume = ∫ Y, f Y ∂qTensorVolume`. -/
+theorem integral_neg_qTensorVolume {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : QTensorSpace 3 → F) :
+    ∫ Y, f (-Y) ∂qTensorVolume = ∫ Y, f Y ∂qTensorVolume := by
+  have hemb : MeasurableEmbedding (fun Y : QTensorSpace 3 ↦ -Y) :=
+    (Homeomorph.neg (QTensorSpace 3)).isClosedEmbedding.measurableEmbedding
+  have hmp : MeasurePreserving (fun Y : QTensorSpace 3 ↦ -Y) qTensorVolume qTensorVolume := by
+    let e := QTensorSpace.equivEuclideanFive
+    let L : EuclideanSpace ℝ (Fin 5) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 5) := LinearIsometryEquiv.neg ℝ
+    have hmp_L : MeasurePreserving L volume volume := L.measurePreserving
+    have hmp_e : MeasurePreserving e.symm volume qTensorVolume :=
+      ⟨e.symm.continuous.measurable, rfl⟩
+    have hmp_esymm : MeasurePreserving e qTensorVolume volume := by
+      refine ⟨e.continuous.measurable, ?_⟩
+      rw [qTensorVolume_def, Measure.map_map e.continuous.measurable e.symm.continuous.measurable]
+      have hid : ((e : QTensorSpace 3 → EuclideanSpace ℝ (Fin 5)) ∘ e.symm) = id := by
+        ext x; simp
+      rw [hid, Measure.map_id]
+    have hcomp : (fun Y : QTensorSpace 3 ↦ -Y) = e.symm ∘ L ∘ e := by
+      ext Y; simp [L, e]
+    simpa [Function.comp_def, hcomp] using (hmp_e.comp hmp_L).comp hmp_esymm
+  nth_rw 2 [← hmp.map_eq]
+  exact (hemb.integral_map f).symm
+
+/-- Unnormalized explicit smooth radial bump function on `QTensorSpace 3`:
+`Y ↦ smoothTransition (2 * (1 - ‖Y‖))`, supported in `ball 0 1` and equal to `1` on
+`closedBall 0 (1 / 2)`. -/
+def qTensorRadialBump (Y : QTensorSpace 3) : ℝ :=
+  Real.smoothTransition (2 * (1 - ‖Y‖))
+
+theorem qTensorRadialBump_def (Y : QTensorSpace 3) :
+    qTensorRadialBump Y = Real.smoothTransition (2 * (1 - ‖Y‖)) := rfl
+
+theorem qTensorRadialBump_nonneg (Y : QTensorSpace 3) : 0 ≤ qTensorRadialBump Y :=
+  Real.smoothTransition.nonneg _
+
+theorem qTensorRadialBump_le_one (Y : QTensorSpace 3) : qTensorRadialBump Y ≤ 1 :=
+  Real.smoothTransition.le_one _
+
+theorem qTensorRadialBump_conj (Y : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    qTensorRadialBump (Y.conj U) = qTensorRadialBump Y := by
+  simp [qTensorRadialBump_def, QTensorSpace.norm_conj]
+
+theorem qTensorRadialBump_neg (Y : QTensorSpace 3) :
+    qTensorRadialBump (-Y) = qTensorRadialBump Y := by
+  simp [qTensorRadialBump_def]
+
+theorem qTensorRadialBump_eq_zero_of_one_le {Y : QTensorSpace 3} (hY : 1 ≤ ‖Y‖) :
+    qTensorRadialBump Y = 0 :=
+  Real.smoothTransition.zero_of_nonpos (by linarith)
+
+theorem qTensorRadialBump_eq_one_of_le_half {Y : QTensorSpace 3} (hY : ‖Y‖ ≤ 1 / 2) :
+    qTensorRadialBump Y = 1 :=
+  Real.smoothTransition.one_of_one_le (by linarith)
+
+theorem contDiff_qTensorRadialBump : ContDiff ℝ (⊤ : ℕ∞) qTensorRadialBump := by
+  rw [contDiff_iff_contDiffAt]
+  intro Y
+  rcases eq_or_ne Y 0 with rfl | hY
+  · have hA : ContinuousAt (fun Z : QTensorSpace 3 ↦ 2 * (1 - ‖Z‖)) 0 := by fun_prop
+    have hB : ∀ᶠ Z in 𝓝 (0 : QTensorSpace 3), 1 ≤ 2 * (1 - ‖Z‖) :=
+      hA.eventually (le_mem_nhds (by norm_num))
+    refine (contDiffAt_const (c := 1)).congr_of_eventuallyEq (hB.mono fun Z hZ ↦ ?_)
+    exact Real.smoothTransition.one_of_one_le hZ
+  · refine (Real.smoothTransition.contDiffAt (n := ⊤)).comp Y ?_
+    exact contDiffAt_const.mul (contDiffAt_const.sub (contDiffAt_id.norm ℝ hY))
+
+theorem hasCompactSupport_qTensorRadialBump : HasCompactSupport qTensorRadialBump := by
+  refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : QTensorSpace 3) 1)
+    fun Y hY ↦ ?_
+  rw [Function.mem_support] at hY
+  rw [Metric.mem_closedBall, dist_zero_right]
+  by_contra! hlt
+  exact hY (qTensorRadialBump_eq_zero_of_one_le hlt.le)
+
+theorem qTensorRadialBump_integral_pos : 0 < ∫ Y, qTensorRadialBump Y ∂qTensorVolume := by
+  have hint : Integrable qTensorRadialBump qTensorVolume :=
+    contDiff_qTensorRadialBump.continuous.integrable_of_hasCompactSupport
+      hasCompactSupport_qTensorRadialBump
+  have hfin : qTensorVolume (Metric.ball (0 : QTensorSpace 3) (1 / 2)) ≠ ⊤ :=
+    ((measure_mono Metric.ball_subset_closedBall).trans_lt
+      (isCompact_closedBall (0 : QTensorSpace 3) (1 / 2)).measure_lt_top).ne
+  have hm_pos : 0 < qTensorVolume.real (Metric.ball (0 : QTensorSpace 3) (1 / 2)) := by
+    have hne : qTensorVolume (Metric.ball (0 : QTensorSpace 3) (1 / 2)) ≠ 0 :=
+      (isOpen_ball.measure_pos qTensorVolume ⟨0, Metric.mem_ball_self (by norm_num)⟩).ne'
+    exact ENNReal.toReal_pos hne hfin
+  calc 0 < qTensorVolume.real (Metric.ball (0 : QTensorSpace 3) (1 / 2)) := hm_pos
+    _ = ∫ _Y in Metric.ball (0 : QTensorSpace 3) (1 / 2), (1 : ℝ) ∂qTensorVolume := by
+        rw [setIntegral_const, smul_eq_mul, mul_one]
+    _ = ∫ Y in Metric.ball (0 : QTensorSpace 3) (1 / 2), qTensorRadialBump Y ∂qTensorVolume := by
+        refine setIntegral_congr_fun measurableSet_ball fun Y hY ↦ ?_
+        rw [Metric.mem_ball, dist_zero_right] at hY
+        exact (qTensorRadialBump_eq_one_of_le_half hY.le).symm
+    _ ≤ ∫ Y, qTensorRadialBump Y ∂qTensorVolume :=
+        setIntegral_le_integral hint (Eventually.of_forall qTensorRadialBump_nonneg)
+
+/-- Normalized smooth radial unit-mass mollifier on `QTensorSpace 3`. -/
+def qTensorMollifier (Y : QTensorSpace 3) : ℝ :=
+  (∫ Z, qTensorRadialBump Z ∂qTensorVolume)⁻¹ * qTensorRadialBump Y
+
+theorem qTensorMollifier_def (Y : QTensorSpace 3) :
+    qTensorMollifier Y = (∫ Z, qTensorRadialBump Z ∂qTensorVolume)⁻¹ * qTensorRadialBump Y := rfl
+
+theorem qTensorMollifier_nonneg (Y : QTensorSpace 3) : 0 ≤ qTensorMollifier Y :=
+  mul_nonneg (inv_nonneg.mpr qTensorRadialBump_integral_pos.le) (qTensorRadialBump_nonneg Y)
+
+theorem qTensorMollifier_conj (Y : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    qTensorMollifier (Y.conj U) = qTensorMollifier Y := by
+  rw [qTensorMollifier_def, qTensorMollifier_def, qTensorRadialBump_conj]
+
+theorem qTensorMollifier_neg (Y : QTensorSpace 3) :
+    qTensorMollifier (-Y) = qTensorMollifier Y := by
+  rw [qTensorMollifier_def, qTensorMollifier_def, qTensorRadialBump_neg]
+
+theorem contDiff_qTensorMollifier : ContDiff ℝ (⊤ : ℕ∞) qTensorMollifier :=
+  contDiff_const.mul contDiff_qTensorRadialBump
+
+theorem hasCompactSupport_qTensorMollifier : HasCompactSupport qTensorMollifier := by
+  change HasCompactSupport ((∫ Z, qTensorRadialBump Z ∂qTensorVolume)⁻¹ • qTensorRadialBump)
+  exact hasCompactSupport_qTensorRadialBump.smul_left
+
+theorem integral_qTensorMollifier : ∫ Y, qTensorMollifier Y ∂qTensorVolume = 1 := by
+  simp_rw [qTensorMollifier_def, integral_const_mul]
+  exact inv_mul_cancel₀ qTensorRadialBump_integral_pos.ne'
+
+theorem qTensorMollifier_eq_zero_of_one_le {Y : QTensorSpace 3} (hY : 1 ≤ ‖Y‖) :
+    qTensorMollifier Y = 0 := by
+  rw [qTensorMollifier_def, qTensorRadialBump_eq_zero_of_one_le hY, mul_zero]
+
+theorem qTensorMollifier_pos_of_norm_lt_one {Y : QTensorSpace 3} (hY : ‖Y‖ < 1) :
+    0 < qTensorMollifier Y := by
+  rw [qTensorMollifier_def]
+  refine mul_pos (inv_pos.mpr qTensorRadialBump_integral_pos) ?_
+  rw [qTensorRadialBump_def]
+  exact Real.smoothTransition.pos_of_pos (by linarith)
+
+/-- Dyadic mollification radius `ε_n = (2 ^ (n + 2) * (n + 1)) ^ (-1 / 2)` satisfying
+`(n + 1) * ε_n ^ 2 = 2 ^ (-(n + 2))`. -/
+def ballMajumdarApproxEps (n : ℕ) : ℝ :=
+  (2 ^ (n + 2) * ((n : ℝ) + 1)) ^ (-(1 / 2 : ℝ))
+
+theorem ballMajumdarApproxEps_def (n : ℕ) :
+    ballMajumdarApproxEps n = (2 ^ (n + 2) * ((n : ℝ) + 1)) ^ (-(1 / 2 : ℝ)) := rfl
+
+theorem ballMajumdarApproxEps_pos (n : ℕ) : 0 < ballMajumdarApproxEps n := by
+  rw [ballMajumdarApproxEps_def]; positivity
+
+theorem ballMajumdarApproxEps_sq_mul (n : ℕ) :
+    ((n : ℝ) + 1) * ballMajumdarApproxEps n ^ 2 = (2 : ℝ) ^ (-(n + 2 : ℤ)) := by
+  rw [ballMajumdarApproxEps_def, ← Real.rpow_natCast _ 2,
+    ← Real.rpow_mul (by positivity : 0 ≤ (2 : ℝ) ^ (n + 2) * ((n : ℝ) + 1))]
+  norm_num
+  rw [Real.rpow_neg_one, mul_inv, mul_comm (((2 : ℝ) ^ (n + 2))⁻¹), ← mul_assoc,
+    mul_inv_cancel₀ (by positivity : (n : ℝ) + 1 ≠ 0), one_mul]
+  rw [← zpow_natCast (2 : ℝ) (n + 2), ← _root_.zpow_neg (2 : ℝ) ((n + 2 : ℕ) : ℤ)]
+  congr 1
+  omega
+
+theorem ballMajumdarApproxEps_le_one (n : ℕ) : ballMajumdarApproxEps n ≤ 1 := by
+  have hsq := ballMajumdarApproxEps_sq_mul n
+  have h1 : (2 : ℝ) ^ (-(n + 2 : ℤ)) ≤ 1 :=
+    zpow_le_one_of_nonpos₀ (by norm_num) (by omega)
+  have hsq1 : ballMajumdarApproxEps n ^ 2 ≤ 1 := by
+    nlinarith [show (1 : ℝ) ≤ (n : ℝ) + 1 by linarith [Nat.cast_nonneg (α := ℝ) n]]
+  nlinarith [ballMajumdarApproxEps_pos n]
+
+theorem ballMajumdarApproxEps_anti : Antitone ballMajumdarApproxEps := by
+  intro m n hmn
+  rw [ballMajumdarApproxEps_def, ballMajumdarApproxEps_def]
+  refine Real.rpow_le_rpow_of_nonpos (by positivity) ?_ (by norm_num)
+  have h1 : (2 : ℝ) ^ (m + 2) ≤ (2 : ℝ) ^ (n + 2) :=
+    pow_le_pow_right₀ (by norm_num) (by omega)
+  have h2 : (m : ℝ) + 1 ≤ (n : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right hmn 1
+  gcongr
+
+theorem tendsto_ballMajumdarApproxEps_zero :
+    Tendsto ballMajumdarApproxEps atTop (𝓝 0) := by
+  have h1 : Tendsto (fun n : ℕ ↦ Real.sqrt (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
+    have h := (Real.continuous_sqrt.tendsto 0).comp
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    simpa [Function.comp_def, one_div] using h
+  refine squeeze_zero (fun n ↦ (ballMajumdarApproxEps_pos n).le) (fun n ↦ ?_) h1
+  have hsq : ballMajumdarApproxEps n ^ 2 ≤ 1 / ((n : ℝ) + 1) := by
+    have h := ballMajumdarApproxEps_sq_mul n
+    have hpow : (2 : ℝ) ^ (-(n + 2 : ℤ)) ≤ 1 :=
+      zpow_le_one_of_nonpos₀ (by norm_num) (by omega)
+    rw [le_div_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+    nlinarith
+  calc ballMajumdarApproxEps n
+      = Real.sqrt (ballMajumdarApproxEps n ^ 2) :=
+        (Real.sqrt_sq (ballMajumdarApproxEps_pos n).le).symm
+    _ ≤ Real.sqrt (1 / ((n : ℝ) + 1)) := Real.sqrt_le_sqrt hsq
+
+end MollifierInfrastructure
+
+end Matrix
+
+end
+
+end

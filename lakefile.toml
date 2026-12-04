@@ -1,0 +1,76 @@
+name = "FormalPapers"
+defaultTargets = ["PaperLib"]
+lintDriver = "runLinter"
+lintDriverArgs = ["PaperLib"]
+platformIndependent = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+warn.sorry = true
+warningAsError = true
+weak.linter.flexible = true
+weak.linter.mathlibStandardSet = true
+weak.linter.sorryStatement = true
+weak.linter.structurePropField = true
+weak.linter.style.header = false
+weak.linter.style.longFile = 1500
+weak.linter.style.longFileDefValue = 1500
+
+# Layer 1: Mathlib pinned identically to TauCeti's lake-manifest.json.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# Layer 2: TauCeti pinned at its v4.36.0 release tag.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "v4.36.0"
+
+# Upstream Computer Science & Complexity libraries (Apache-2.0, Lean v4.36.0).
+[[require]]
+name = "cslib"
+git = "https://github.com/leanprover/cslib"
+rev = "v4.36.0"
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier.git"
+rev = "release-v4.36.0"
+
+# Layer 3: Shared reusable mathematical library (PaperLib).
+# PaperLib.lean stays an intentionally empty `module` root so parallel agents
+# never contend on it; `globs = ["PaperLib.*"]` discovers all modules under
+# PaperLib/ automatically.
+[[lean_lib]]
+name = "PaperLib"
+globs = ["PaperLib.*"]
+
+# Scope-aware linter driver (Mathlib linters + custom PaperLib linters).
+[[lean_exe]]
+name = "runLinter"
+srcDir = "scripts"
+root = "runLinter"
+supportInterpreter = true
+
+# Compiled `.olean` module-system audit (`module` required on every file).
+[[lean_exe]]
+name = "module-system"
+srcDir = "scripts"
+root = "ModuleSystem"
+
+# Axiom-allowlist & duplicate-declaration audit (`propext`, `Classical.choice`, `Quot.sound` only).
+[[lean_exe]]
+name = "axioms"
+srcDir = "scripts"
+root = "Axioms"
+
+# Unified prebuilt cache fetcher (`lake exe cache get`).
+[[lean_exe]]
+name = "cache"
+srcDir = "scripts"
+root = "Cache"

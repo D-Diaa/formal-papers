@@ -1,0 +1,773 @@
+module
+
+public import PaperLib.Geometry.PseudoRiemannian.MovingFrame
+
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Prod
+
+/-!
+# Parametric Hypersurfaces in Pseudo-Euclidean Spaces
+
+General-dimension coordinate calculus and extrinsic differential geometry for $n$-parameter
+hypersurfaces $\Psi \colon \mathbb{R}^n \to \mathbb{R}^m$ in a pseudo-Euclidean space
+$E_\varepsilon^m = (\mathbb{R}^m, \langle \cdot, \cdot \rangle_\varepsilon)$, built on
+`PseudoEuclidean.signedInner` and `PseudoEuclidean.signedBilinForm` from
+`PaperLib.Geometry.PseudoRiemannian.MovingFrame` (specializing to $n = 3, m = 4$ for Minkowski
+hypersurfaces): coordinate partials, first and second fundamental forms, unit normals, Weingarten
+identity, shape operator, Gaussian/mean/principal curvatures, flatness, minimality, Weingarten
+Jacobians and affine-relation shortcuts, bordered-diagonal $3 \times 3$ rank-1 matrix algebra,
+preconnected zero-set disjunction, and positive/negative Lorentzian `[Nontrivial]` witnesses.
+
+## Main declarations
+
+- `PseudoEuclidean.coordPartial`, `PseudoEuclidean.coordPartialScalar`,
+  `PseudoEuclidean.secondPartial`, `PseudoEuclidean.tangentFrame`
+- `PseudoEuclidean.firstFundForm`, `PseudoEuclidean.isSymm_firstFundForm`,
+  `PseudoEuclidean.IsNonDegenerateAt`, `PseudoEuclidean.IsUnitNormalAt`
+- `PseudoEuclidean.secondFundForm`, `PseudoEuclidean.secondFundForm_eq_neg_of_hasDerivAt`,
+  `PseudoEuclidean.secondFundForm_eq_neg_signedInner_coordPartial`
+- `PseudoEuclidean.shapeOp`, `PseudoEuclidean.shapeOp_eq_of_mul`, `PseudoEuclidean.gaussCurv`,
+  `PseudoEuclidean.gaussCurv_eq_det_shapeOp`, `PseudoEuclidean.meanCurv`,
+  `PseudoEuclidean.IsPrincipalCurvature`, `PseudoEuclidean.IsFlatHypersurfaceOn`,
+  `PseudoEuclidean.IsMinimalHypersurfaceOn`
+- `PseudoEuclidean.weingartenJacobian`, `PseudoEuclidean.IsWeingartenPairOn`,
+  `PseudoEuclidean.weingartenJacobian_of_affine_in_zero_other`,
+  `PseudoEuclidean.weingartenJacobian_of_affine_in_zero_left`,
+  `PseudoEuclidean.weingartenJacobian_of_affine_in_zero_left_nhds`
+- `PseudoEuclidean.borderedDiag_det`, `PseudoEuclidean.inv_mul_borderedDiag_rankOne`,
+  `PseudoEuclidean.borderedDiag_rankOne_det`, `PseudoEuclidean.borderedDiag_rankOne_trace`,
+  `PseudoEuclidean.borderedDiag_rankOne_charpoly`
+- `PseudoEuclidean.or_forall_eq_zero_of_isPreconnected`
+-/
+
+@[expose] public section
+
+open scoped Matrix
+
+namespace PseudoEuclidean
+
+section CoordinatePartials
+variable {n m : ℕ}
+private lemma tendsto_update_nhds (x : Fin n → ℝ) (i : Fin n) :
+    Filter.Tendsto (fun t : ℝ ↦ Function.update x i t) (nhds (x i)) (nhds x) := by
+  have hcont : Continuous (fun t : ℝ ↦ Function.update x i t) := continuous_pi fun j ↦ by
+    by_cases hji : j = i
+    · subst hji; simpa using continuous_id'
+    · simpa [hji] using continuous_const
+  simpa [Function.update_eq_self] using hcont.tendsto (x i)
+/-- Coordinate partial derivative `∂_i Ψ(x)` of `Ψ : (Fin n → ℝ) → Fin m → ℝ`. -/
+noncomputable def coordPartial (i : Fin n) (Ψ : (Fin n → ℝ) → Fin m → ℝ)
+    (x : Fin n → ℝ) : Fin m → ℝ := deriv (fun t ↦ Ψ (Function.update x i t)) (x i)
+theorem coordPartial_def (i : Fin n) (Ψ : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ) :
+    coordPartial i Ψ x = deriv (fun t ↦ Ψ (Function.update x i t)) (x i) := rfl
+/-- Coordinate partial derivative `∂_i f(x)` of a scalar map `f : (Fin n → ℝ) → ℝ`. -/
+noncomputable def coordPartialScalar (i : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
+  deriv (fun t ↦ f (Function.update x i t)) (x i)
+theorem coordPartialScalar_def (i : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
+    coordPartialScalar i f x = deriv (fun t ↦ f (Function.update x i t)) (x i) := rfl
+/-- Second coordinate partial derivative `∂_i ∂_j Ψ(x)` of `Ψ : (Fin n → ℝ) → Fin m → ℝ`. -/
+noncomputable def secondPartial (i j : Fin n) (Ψ : (Fin n → ℝ) → Fin m → ℝ)
+    (x : Fin n → ℝ) : Fin m → ℝ := coordPartial i (coordPartial j Ψ) x
+theorem secondPartial_def (i j : Fin n) (Ψ : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ) :
+    secondPartial i j Ψ x = coordPartial i (coordPartial j Ψ) x := rfl
+/-- Coordinate tangent frame `i ↦ ∂_i Ψ(x)` of `Ψ : (Fin n → ℝ) → Fin m → ℝ`. -/
+noncomputable def tangentFrame (Ψ : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ) :
+    Fin n → Fin m → ℝ := fun i ↦ coordPartial i Ψ x
+theorem tangentFrame_def (Ψ : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ) :
+    tangentFrame Ψ x = fun i ↦ coordPartial i Ψ x := rfl
+@[simp, grind =] theorem tangentFrame_apply (Ψ : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ)
+    (i : Fin n) : tangentFrame Ψ x i = coordPartial i Ψ x := rfl
+@[simp] theorem coordPartial_const (i : Fin n) (c : Fin m → ℝ) (x : Fin n → ℝ) :
+    coordPartial i (fun _ ↦ c) x = 0 := deriv_const (x i) c
+@[simp, grind =] theorem coordPartial_zero (i : Fin n) (x : Fin n → ℝ) :
+    coordPartial i (0 : (Fin n → ℝ) → Fin m → ℝ) x = 0 := coordPartial_const i 0 x
+@[simp] theorem coordPartialScalar_const (i : Fin n) (c : ℝ) (x : Fin n → ℝ) :
+    coordPartialScalar i (fun _ ↦ c) x = 0 := deriv_const (x i) c
+@[simp, grind =] theorem coordPartialScalar_zero (i : Fin n) (x : Fin n → ℝ) :
+    coordPartialScalar i (0 : (Fin n → ℝ) → ℝ) x = 0 := coordPartialScalar_const i 0 x
+@[simp] theorem secondPartial_const (i j : Fin n) (c : Fin m → ℝ) (x : Fin n → ℝ) :
+    secondPartial i j (fun _ ↦ c) x = 0 := by
+  rw [secondPartial_def]
+  have h0 : coordPartial j (fun _ : Fin n → ℝ ↦ c) = fun _ ↦ 0 := by ext y a; simp
+  rw [h0, coordPartial_const]
+@[simp] theorem coordPartialScalar_coord (i j : Fin n) (x : Fin n → ℝ) :
+    coordPartialScalar i (fun y ↦ y j) x = if j = i then 1 else 0 := by
+  rw [coordPartialScalar_def]; by_cases hji : j = i <;> [subst hji; skip] <;> simp [*]
+/-- Negation equivariance of `coordPartial`. -/
+theorem coordPartial_neg (i : Fin n) (Ψ : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ) :
+    coordPartial i (fun y ↦ -Ψ y) x = -coordPartial i Ψ x := deriv.fun_neg
+/-- Constant scalar homogeneity of `coordPartial`. -/
+theorem coordPartial_smul (i : Fin n) (c : ℝ) (Ψ : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ) :
+    coordPartial i (fun y ↦ c • Ψ y) x = c • coordPartial i Ψ x :=
+  deriv_const_smul_field c (fun t ↦ Ψ (Function.update x i t))
+/-- Negation equivariance of `coordPartialScalar`. -/
+theorem coordPartialScalar_neg (i : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
+    coordPartialScalar i (fun y ↦ -f y) x = -coordPartialScalar i f x := deriv.fun_neg
+/-- Constant scalar homogeneity of `coordPartialScalar`. -/
+theorem coordPartialScalar_smul (i : Fin n) (c : ℝ) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
+    coordPartialScalar i (fun y ↦ c * f y) x = c * coordPartialScalar i f x := by
+  rw [coordPartialScalar_def, deriv_const_mul_field, coordPartialScalar_def]
+
+section ImplicitPartials
+variable {i j : Fin n} {Ψ Ψ₁ Ψ₂ : (Fin n → ℝ) → Fin m → ℝ} {f f₁ f₂ : (Fin n → ℝ) → ℝ}
+  {x : Fin n → ℝ}
+/-- Congruence of `coordPartial` along a coordinate slice neighborhood. -/
+theorem coordPartial_congr_of_eventuallyEq
+    (h : (fun t ↦ Ψ₁ (Function.update x i t)) =ᶠ[nhds (x i)] fun t ↦ Ψ₂ (Function.update x i t)) :
+    coordPartial i Ψ₁ x = coordPartial i Ψ₂ x := h.deriv_eq
+/-- Congruence of `coordPartial` under agreement on a neighborhood of `x`. -/
+theorem coordPartial_congr_of_nhds (h : Ψ₁ =ᶠ[nhds x] Ψ₂) :
+    coordPartial i Ψ₁ x = coordPartial i Ψ₂ x :=
+  coordPartial_congr_of_eventuallyEq (h.comp_tendsto (tendsto_update_nhds x i))
+/-- Congruence of `coordPartialScalar` along a coordinate slice neighborhood. -/
+theorem coordPartialScalar_congr_of_eventuallyEq
+    (h : (fun t ↦ f₁ (Function.update x i t)) =ᶠ[nhds (x i)] fun t ↦ f₂ (Function.update x i t)) :
+    coordPartialScalar i f₁ x = coordPartialScalar i f₂ x := h.deriv_eq
+/-- Congruence of `coordPartialScalar` under agreement on a neighborhood of `x`. -/
+theorem coordPartialScalar_congr_of_nhds (h : f₁ =ᶠ[nhds x] f₂) :
+    coordPartialScalar i f₁ x = coordPartialScalar i f₂ x :=
+  coordPartialScalar_congr_of_eventuallyEq (h.comp_tendsto (tendsto_update_nhds x i))
+/-- A `HasDerivAt` witness along the `i`-th slice evaluates `coordPartial`. -/
+theorem _root_.HasDerivAt.coordPartial_eq {v : Fin m → ℝ}
+    (h : HasDerivAt (fun t ↦ Ψ (Function.update x i t)) v (x i)) : coordPartial i Ψ x = v := h.deriv
+/-- A `HasDerivAt` witness along the `i`-th slice evaluates `coordPartialScalar`. -/
+theorem _root_.HasDerivAt.coordPartialScalar_eq {v : ℝ}
+    (h : HasDerivAt (fun t ↦ f (Function.update x i t)) v (x i)) :
+    coordPartialScalar i f x = v := h.deriv
+/-- A `HasDerivAt` witness along the `i`-th slice of `coordPartial j Ψ` evaluates
+`secondPartial`. -/
+theorem _root_.HasDerivAt.secondPartial_eq {v : Fin m → ℝ}
+    (h : HasDerivAt (fun t ↦ coordPartial j Ψ (Function.update x i t)) v (x i)) :
+    secondPartial i j Ψ x = v := h.deriv
+/-- Additivity of `coordPartial` for slice-differentiable maps. -/
+theorem coordPartial_add (h₁ : DifferentiableAt ℝ (fun t ↦ Ψ₁ (Function.update x i t)) (x i))
+    (h₂ : DifferentiableAt ℝ (fun t ↦ Ψ₂ (Function.update x i t)) (x i)) :
+    coordPartial i (fun y ↦ Ψ₁ y + Ψ₂ y) x = coordPartial i Ψ₁ x + coordPartial i Ψ₂ x :=
+  (h₁.hasDerivAt.add h₂.hasDerivAt).coordPartial_eq
+/-- Subtractivity of `coordPartial` for slice-differentiable maps. -/
+theorem coordPartial_sub (h₁ : DifferentiableAt ℝ (fun t ↦ Ψ₁ (Function.update x i t)) (x i))
+    (h₂ : DifferentiableAt ℝ (fun t ↦ Ψ₂ (Function.update x i t)) (x i)) :
+    coordPartial i (fun y ↦ Ψ₁ y - Ψ₂ y) x = coordPartial i Ψ₁ x - coordPartial i Ψ₂ x :=
+  (h₁.hasDerivAt.sub h₂.hasDerivAt).coordPartial_eq
+/-- Additivity of `coordPartialScalar` for slice-differentiable functions. -/
+theorem coordPartialScalar_add
+    (h₁ : DifferentiableAt ℝ (fun t ↦ f₁ (Function.update x i t)) (x i))
+    (h₂ : DifferentiableAt ℝ (fun t ↦ f₂ (Function.update x i t)) (x i)) :
+    coordPartialScalar i (fun y ↦ f₁ y + f₂ y) x =
+      coordPartialScalar i f₁ x + coordPartialScalar i f₂ x :=
+  (h₁.hasDerivAt.add h₂.hasDerivAt).coordPartialScalar_eq
+/-- Subtractivity of `coordPartialScalar` for slice-differentiable functions. -/
+theorem coordPartialScalar_sub
+    (h₁ : DifferentiableAt ℝ (fun t ↦ f₁ (Function.update x i t)) (x i))
+    (h₂ : DifferentiableAt ℝ (fun t ↦ f₂ (Function.update x i t)) (x i)) :
+    coordPartialScalar i (fun y ↦ f₁ y - f₂ y) x =
+      coordPartialScalar i f₁ x - coordPartialScalar i f₂ x :=
+  (h₁.hasDerivAt.sub h₂.hasDerivAt).coordPartialScalar_eq
+/-- Product rule for `coordPartialScalar` on slice-differentiable functions. -/
+theorem coordPartialScalar_mul
+    (h₁ : DifferentiableAt ℝ (fun t ↦ f₁ (Function.update x i t)) (x i))
+    (h₂ : DifferentiableAt ℝ (fun t ↦ f₂ (Function.update x i t)) (x i)) :
+    coordPartialScalar i (fun y ↦ f₁ y * f₂ y) x =
+      coordPartialScalar i f₁ x * f₂ x + f₁ x * coordPartialScalar i f₂ x := by
+  simpa [coordPartialScalar_def, Function.update_eq_self] using
+    (h₁.hasDerivAt.fun_mul h₂.hasDerivAt).deriv
+end ImplicitPartials
+end CoordinatePartials
+
+section FirstFundFormAndNormals
+variable {n m : ℕ}
+private lemma signedInner_smul_self_of_sq_eq_one (ε v : Fin m → ℝ) {s : ℝ} (hs : s ^ 2 = 1) :
+    signedInner ε (s • v) (s • v) = signedInner ε v v := by
+  rw [signedInner_smul_left, signedInner_smul_right, ← mul_assoc, ← sq, hs, one_mul]
+
+section ExplicitFirstForm
+variable (ε : Fin m → ℝ) (Ψ N : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ)
+/-- First fundamental form matrix `g_{ij}(x) = ⟨∂_i Ψ(x), ∂_j Ψ(x)⟩_ε` of `Ψ`. -/
+noncomputable def firstFundForm : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j ↦ signedInner ε (coordPartial i Ψ x) (coordPartial j Ψ x)
+theorem firstFundForm_def :
+    firstFundForm ε Ψ x =
+      Matrix.of fun i j ↦ signedInner ε (coordPartial i Ψ x) (coordPartial j Ψ x) := rfl
+@[simp, grind =] theorem firstFundForm_apply (i j : Fin n) :
+    firstFundForm ε Ψ x i j = signedInner ε (coordPartial i Ψ x) (coordPartial j Ψ x) := rfl
+/-- Entrywise symmetry `g_{ij}(x) = g_{ji}(x)` of `firstFundForm`. -/
+theorem firstFundForm_comm (i j : Fin n) :
+    firstFundForm ε Ψ x i j = firstFundForm ε Ψ x j i :=
+  signedInner_comm ε (coordPartial i Ψ x) (coordPartial j Ψ x)
+/-- Matrix symmetry `(firstFundForm ε Ψ x).IsSymm`. -/
+theorem isSymm_firstFundForm : (firstFundForm ε Ψ x).IsSymm := by
+  ext i j; exact firstFundForm_comm ε Ψ x j i
+/-- Non-degeneracy of the induced metric `firstFundForm ε Ψ x` at `x`: `det g(x) ≠ 0`. -/
+def IsNonDegenerateAt : Prop := (firstFundForm ε Ψ x).det ≠ 0
+theorem isNonDegenerateAt_def : IsNonDegenerateAt ε Ψ x = ((firstFundForm ε Ψ x).det ≠ 0) := rfl
+/-- `N` is a unit normal field to `Ψ` at `x` in `(ℝ^m, ⟨·, ·⟩_ε)` if `⟨N x, N x⟩_ε ^ 2 = 1`
+and `N x` is `ε`-orthogonal to every coordinate tangent vector `∂_i Ψ(x)`. -/
+def IsUnitNormalAt : Prop :=
+  signedInner ε (N x) (N x) ^ 2 = 1 ∧ ∀ i : Fin n, signedInner ε (coordPartial i Ψ x) (N x) = 0
+theorem isUnitNormalAt_def :
+    IsUnitNormalAt ε Ψ N x =
+      (signedInner ε (N x) (N x) ^ 2 = 1 ∧
+        ∀ i : Fin n, signedInner ε (coordPartial i Ψ x) (N x) = 0) := rfl
+end ExplicitFirstForm
+
+section ImplicitFirstForm
+variable {ε : Fin m → ℝ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ} {x : Fin n → ℝ}
+@[simp, grind =] theorem isNonDegenerateAt_iff :
+    IsNonDegenerateAt ε Ψ x ↔ (firstFundForm ε Ψ x).det ≠ 0 := Iff.rfl
+@[simp, grind =] theorem isUnitNormalAt_iff :
+    IsUnitNormalAt ε Ψ N x ↔
+      signedInner ε (N x) (N x) ^ 2 = 1 ∧
+        ∀ i : Fin n, signedInner ε (coordPartial i Ψ x) (N x) = 0 := Iff.rfl
+/-- Squared causal norm `⟨N x, N x⟩_ε ^ 2 = 1` of a unit normal. -/
+theorem IsUnitNormalAt.signedInner_sq_eq_one (hN : IsUnitNormalAt ε Ψ N x) :
+    signedInner ε (N x) (N x) ^ 2 = 1 := hN.1
+/-- Non-vanishing causal norm `⟨N x, N x⟩_ε ≠ 0` of a unit normal. -/
+theorem IsUnitNormalAt.signedInner_self_ne_zero (hN : IsUnitNormalAt ε Ψ N x) :
+    signedInner ε (N x) (N x) ≠ 0 := fun h0 ↦ by have h1 := hN.1; rw [h0] at h1; norm_num at h1
+/-- Orthogonality of every coordinate tangent vector `∂_i Ψ(x)` to a unit normal `N x`. -/
+theorem IsUnitNormalAt.orthogonal (hN : IsUnitNormalAt ε Ψ N x) (i : Fin n) :
+    signedInner ε (coordPartial i Ψ x) (N x) = 0 := hN.2 i
+/-- Scaling a normal field by any sign `s` with `s ^ 2 = 1` preserves `IsUnitNormalAt`. -/
+theorem isUnitNormalAt_smul {s : ℝ} (hs : s ^ 2 = 1) :
+    IsUnitNormalAt ε Ψ (s • N) x ↔ IsUnitNormalAt ε Ψ N x := by
+  have hs0 : s ≠ 0 := fun h0 ↦ by rw [h0] at hs; norm_num at hs
+  have hnorm : signedInner ε ((s • N) x) ((s • N) x) = signedInner ε (N x) (N x) :=
+    signedInner_smul_self_of_sq_eq_one ε (N x) hs
+  constructor <;> rintro ⟨hn, ho⟩
+  · refine ⟨by rwa [hnorm] at hn, fun i ↦ ?_⟩
+    have hi := ho i; simp only [Pi.smul_apply, signedInner_smul_right] at hi
+    exact (mul_eq_zero.mp hi).resolve_left hs0
+  · refine ⟨by rwa [hnorm], fun i ↦ ?_⟩
+    simp only [Pi.smul_apply, signedInner_smul_right, ho i, mul_zero]
+/-- Negation invariance of `IsUnitNormalAt`. -/
+theorem isUnitNormalAt_neg : IsUnitNormalAt ε Ψ (-N) x ↔ IsUnitNormalAt ε Ψ N x := by
+  have h : (-N : (Fin n → ℝ) → Fin m → ℝ) = (-1 : ℝ) • N := by ext y a; simp
+  rw [h]; exact isUnitNormalAt_smul (by norm_num)
+end ImplicitFirstForm
+end FirstFundFormAndNormals
+
+section SecondFundFormAndWeingarten
+variable {n m : ℕ}
+
+section ExplicitSecondForm
+variable (ε : Fin m → ℝ) (Ψ N : (Fin n → ℝ) → Fin m → ℝ) (x : Fin n → ℝ)
+/-- Second fundamental form matrix `h_{ij}(x) = ⟨∂_i ∂_j Ψ(x), N(x)⟩_ε`. -/
+noncomputable def secondFundForm : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j ↦ signedInner ε (secondPartial i j Ψ x) (N x)
+theorem secondFundForm_def :
+    secondFundForm ε Ψ N x =
+      Matrix.of fun i j ↦ signedInner ε (secondPartial i j Ψ x) (N x) := rfl
+@[simp, grind =] theorem secondFundForm_apply (i j : Fin n) :
+    secondFundForm ε Ψ N x i j = signedInner ε (secondPartial i j Ψ x) (N x) := rfl
+/-- Negating the normal field negates `secondFundForm`. -/
+theorem secondFundForm_neg : secondFundForm ε Ψ (-N) x = -secondFundForm ε Ψ N x := by
+  ext i j; simp only [secondFundForm_apply, Pi.neg_apply, Matrix.neg_apply, signedInner_neg_right]
+/-- Scaling the normal field by any scalar `s : ℝ` scales `secondFundForm` by `s`. -/
+theorem secondFundForm_smul_sign (s : ℝ) :
+    secondFundForm ε Ψ (s • N) x = s • secondFundForm ε Ψ N x := by
+  ext i j; simp only [secondFundForm_apply, Pi.smul_apply, Matrix.smul_apply, smul_eq_mul,
+    signedInner_smul_right]
+end ExplicitSecondForm
+
+section WeingartenIdentity
+variable {ε : Fin m → ℝ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ} {x : Fin n → ℝ} {i j : Fin n}
+/-- Weingarten identity (`HasDerivAt` version): if `⟨∂_j Ψ, N⟩_ε = 0` near `x i` along the
+`i`-th slice and `∂_j Ψ`, `N` have slice derivatives `w`, `v` at `x i`, then
+`h_{ij}(x) = -⟨∂_j Ψ(x), v⟩_ε`. -/
+theorem secondFundForm_eq_neg_of_hasDerivAt {w v : Fin m → ℝ}
+    (horth : (fun t ↦ signedInner ε (coordPartial j Ψ (Function.update x i t))
+      (N (Function.update x i t))) =ᶠ[nhds (x i)] 0)
+    (hΨ : HasDerivAt (fun t ↦ coordPartial j Ψ (Function.update x i t)) w (x i))
+    (hN : HasDerivAt (fun t ↦ N (Function.update x i t)) v (x i)) :
+    secondFundForm ε Ψ N x i j = -signedInner ε (coordPartial j Ψ x) v := by
+  have hzero : HasDerivAt (fun t ↦ signedInner ε (coordPartial j Ψ (Function.update x i t))
+      (N (Function.update x i t))) 0 (x i) :=
+    (hasDerivAt_const (x i) (0 : ℝ)).congr_of_eventuallyEq horth
+  have hsum := (hasDerivAt_signedInner ε hΨ hN).unique hzero
+  simp only [Function.update_eq_self] at hsum
+  rw [secondFundForm_apply, hΨ.secondPartial_eq]; linarith
+/-- Fundamental Weingarten identity: if `⟨∂_j Ψ, N⟩_ε = 0` eventually along the `i`-th slice near
+`x i` and both `∂_j Ψ` and `N` are slice-differentiable at `x i`, then
+`h_{ij}(x) = -⟨∂_j Ψ(x), ∂_i N(x)⟩_ε`. -/
+theorem secondFundForm_eq_neg_signedInner_coordPartial
+    (horth : (fun t ↦ signedInner ε (coordPartial j Ψ (Function.update x i t))
+      (N (Function.update x i t))) =ᶠ[nhds (x i)] 0)
+    (hΨ : DifferentiableAt ℝ (fun t ↦ coordPartial j Ψ (Function.update x i t)) (x i))
+    (hN : DifferentiableAt ℝ (fun t ↦ N (Function.update x i t)) (x i)) :
+    secondFundForm ε Ψ N x i j = -signedInner ε (coordPartial j Ψ x) (coordPartial i N x) :=
+  secondFundForm_eq_neg_of_hasDerivAt horth hΨ.hasDerivAt hN.hasDerivAt
+/-- Neighborhood wrapper for the Weingarten identity when `N` is a unit normal near `x`. -/
+theorem secondFundForm_eq_neg_of_isUnitNormalAt_nhds
+    (hunit : ∀ᶠ y in nhds x, IsUnitNormalAt ε Ψ N y)
+    (hΨ : DifferentiableAt ℝ (fun t ↦ coordPartial j Ψ (Function.update x i t)) (x i))
+    (hN : DifferentiableAt ℝ (fun t ↦ N (Function.update x i t)) (x i)) :
+    secondFundForm ε Ψ N x i j = -signedInner ε (coordPartial j Ψ x) (coordPartial i N x) := by
+  refine secondFundForm_eq_neg_signedInner_coordPartial ?_ hΨ hN
+  filter_upwards [(tendsto_update_nhds x i).eventually hunit] with t ht; exact ht.orthogonal j
+end WeingartenIdentity
+end SecondFundFormAndWeingarten
+
+section ShapeOperatorAndCurvatures
+variable {n m : ℕ}
+
+section ExplicitCurv
+variable (ε : Fin m → ℝ) (Ψ N : (Fin n → ℝ) → Fin m → ℝ)
+
+section PointwiseCurv
+variable (x : Fin n → ℝ)
+/-- Matrix of the shape operator `S(x) = g(x)⁻¹ * h(x)`. -/
+noncomputable def shapeOp : Matrix (Fin n) (Fin n) ℝ :=
+  (firstFundForm ε Ψ x)⁻¹ * secondFundForm ε Ψ N x
+theorem shapeOp_def : shapeOp ε Ψ N x = (firstFundForm ε Ψ x)⁻¹ * secondFundForm ε Ψ N x := rfl
+/-- Negating the normal field negates `shapeOp`. -/
+theorem shapeOp_neg : shapeOp ε Ψ (-N) x = -shapeOp ε Ψ N x := by
+  rw [shapeOp_def, secondFundForm_neg, Matrix.mul_neg, ← shapeOp_def]
+/-- Gaussian (Gauss--Kronecker) curvature `K(x) = ⟨N(x), N(x)⟩_ε * det h(x) / det g(x)`. -/
+noncomputable def gaussCurv : ℝ :=
+  signedInner ε (N x) (N x) * (secondFundForm ε Ψ N x).det / (firstFundForm ε Ψ x).det
+theorem gaussCurv_def :
+    gaussCurv ε Ψ N x =
+      signedInner ε (N x) (N x) * (secondFundForm ε Ψ N x).det / (firstFundForm ε Ψ x).det := rfl
+/-- Negating the normal field multiplies `gaussCurv` by `(-1) ^ n`. -/
+theorem gaussCurv_neg : gaussCurv ε Ψ (-N) x = (-1 : ℝ) ^ n * gaussCurv ε Ψ N x := by
+  rw [gaussCurv_def, gaussCurv_def, secondFundForm_neg, Matrix.det_neg, Fintype.card_fin,
+    Pi.neg_apply, signedInner_neg_left, signedInner_neg_right, neg_neg]; ring
+/-- Mean curvature `H(x) = ⟨N(x), N(x)⟩_ε * tr(S(x)) / n`. -/
+noncomputable def meanCurv : ℝ :=
+  signedInner ε (N x) (N x) * (shapeOp ε Ψ N x).trace / (n : ℝ)
+theorem meanCurv_def :
+    meanCurv ε Ψ N x = signedInner ε (N x) (N x) * (shapeOp ε Ψ N x).trace / (n : ℝ) := rfl
+/-- Clearing the denominator `n` from `meanCurv` when `n ≠ 0`. -/
+theorem meanCurv_mul_natCast (hn : n ≠ 0) :
+    meanCurv ε Ψ N x * (n : ℝ) = signedInner ε (N x) (N x) * (shapeOp ε Ψ N x).trace := by
+  rw [meanCurv_def, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hn)]
+/-- Negating the normal field negates `meanCurv`. -/
+theorem meanCurv_neg : meanCurv ε Ψ (-N) x = -meanCurv ε Ψ N x := by
+  rw [meanCurv_def, meanCurv_def, shapeOp_neg, Matrix.trace_neg, Pi.neg_apply,
+    signedInner_neg_left, signedInner_neg_right, neg_neg]; ring
+/-- `c : ℝ` is a principal curvature of `(Ψ, N)` at `x` if `det (S(x) - c I) = 0`. -/
+def IsPrincipalCurvature (c : ℝ) : Prop :=
+  (shapeOp ε Ψ N x - c • (1 : Matrix (Fin n) (Fin n) ℝ)).det = 0
+theorem isPrincipalCurvature_def (c : ℝ) :
+    IsPrincipalCurvature ε Ψ N x c =
+      ((shapeOp ε Ψ N x - c • (1 : Matrix (Fin n) (Fin n) ℝ)).det = 0) := rfl
+end PointwiseCurv
+
+/-- `(Ψ, N)` is a flat hypersurface on `U` if at every `x ∈ U` it is non-degenerate, `N` is a
+unit normal, and `gaussCurv ε Ψ N x = 0`. -/
+def IsFlatHypersurfaceOn (U : Set (Fin n → ℝ)) : Prop :=
+  ∀ x ∈ U, IsNonDegenerateAt ε Ψ x ∧ IsUnitNormalAt ε Ψ N x ∧ gaussCurv ε Ψ N x = 0
+theorem isFlatHypersurfaceOn_def (U : Set (Fin n → ℝ)) :
+    IsFlatHypersurfaceOn ε Ψ N U =
+      (∀ x ∈ U, IsNonDegenerateAt ε Ψ x ∧ IsUnitNormalAt ε Ψ N x ∧ gaussCurv ε Ψ N x = 0) := rfl
+/-- `(Ψ, N)` is a minimal hypersurface on `U` if at every `x ∈ U` it is non-degenerate, `N` is a
+unit normal, and `meanCurv ε Ψ N x = 0`. -/
+def IsMinimalHypersurfaceOn (U : Set (Fin n → ℝ)) : Prop :=
+  ∀ x ∈ U, IsNonDegenerateAt ε Ψ x ∧ IsUnitNormalAt ε Ψ N x ∧ meanCurv ε Ψ N x = 0
+theorem isMinimalHypersurfaceOn_def (U : Set (Fin n → ℝ)) :
+    IsMinimalHypersurfaceOn ε Ψ N U =
+      (∀ x ∈ U, IsNonDegenerateAt ε Ψ x ∧ IsUnitNormalAt ε Ψ N x ∧ meanCurv ε Ψ N x = 0) := rfl
+end ExplicitCurv
+
+section CurvatureAPI
+variable {ε : Fin m → ℝ} {Ψ N : (Fin n → ℝ) → Fin m → ℝ} {x : Fin n → ℝ}
+  {U V : Set (Fin n → ℝ)} {S : Matrix (Fin n) (Fin n) ℝ} {c : ℝ}
+/-- When `g(x)` is non-degenerate, `g(x) * S(x) = h(x)`. -/
+theorem firstFundForm_mul_shapeOp (hdet : (firstFundForm ε Ψ x).det ≠ 0) :
+    firstFundForm ε Ψ x * shapeOp ε Ψ N x = secondFundForm ε Ψ N x := by
+  rw [shapeOp_def, ← Matrix.mul_assoc,
+    Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdet), Matrix.one_mul]
+/-- Uniqueness of `shapeOp`: if `det g(x) ≠ 0` and `g(x) * S = h(x)`, then `shapeOp = S`. -/
+theorem shapeOp_eq_of_mul (hdet : (firstFundForm ε Ψ x).det ≠ 0)
+    (hmul : firstFundForm ε Ψ x * S = secondFundForm ε Ψ N x) : shapeOp ε Ψ N x = S := by
+  rw [shapeOp_def, ← hmul, ← Matrix.mul_assoc,
+    Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdet), Matrix.one_mul]
+/-- Under `det g(x) ≠ 0`, `gaussCurv ε Ψ N x = ⟨N(x), N(x)⟩_ε * det (shapeOp ε Ψ N x)`. -/
+theorem gaussCurv_eq_det_shapeOp (hdet : (firstFundForm ε Ψ x).det ≠ 0) :
+    gaussCurv ε Ψ N x = signedInner ε (N x) (N x) * (shapeOp ε Ψ N x).det := by
+  have hmul : (firstFundForm ε Ψ x).det * (shapeOp ε Ψ N x).det =
+      (secondFundForm ε Ψ N x).det := by rw [← Matrix.det_mul, firstFundForm_mul_shapeOp hdet]
+  rw [gaussCurv_def, div_eq_iff hdet, ← hmul]; ring
+/-- At a non-degenerate point with a unit normal, `gaussCurv = 0 ↔ det (secondFundForm) = 0`. -/
+theorem gaussCurv_eq_zero_iff (hnd : IsNonDegenerateAt ε Ψ x) (hN : IsUnitNormalAt ε Ψ N x) :
+    gaussCurv ε Ψ N x = 0 ↔ (secondFundForm ε Ψ N x).det = 0 := by
+  rw [gaussCurv_def, div_eq_zero_iff, mul_eq_zero]
+  simp only [isNonDegenerateAt_iff.mp hnd, hN.signedInner_self_ne_zero, false_or, or_false]
+/-- When `n ≠ 0` and `N` is a unit normal at `x`, `meanCurv = 0 ↔ tr(shapeOp) = 0`. -/
+theorem meanCurv_eq_zero_iff (hn : n ≠ 0) (hN : IsUnitNormalAt ε Ψ N x) :
+    meanCurv ε Ψ N x = 0 ↔ (shapeOp ε Ψ N x).trace = 0 := by
+  rw [meanCurv_def, div_eq_zero_iff, mul_eq_zero]
+  simp only [Nat.cast_ne_zero.mpr hn, hN.signedInner_self_ne_zero, false_or, or_false]
+@[simp, grind =] theorem isPrincipalCurvature_iff :
+    IsPrincipalCurvature ε Ψ N x c ↔
+      (shapeOp ε Ψ N x - c • (1 : Matrix (Fin n) (Fin n) ℝ)).det = 0 := Iff.rfl
+@[simp, grind =] theorem isFlatHypersurfaceOn_iff :
+    IsFlatHypersurfaceOn ε Ψ N U ↔
+      ∀ x ∈ U, IsNonDegenerateAt ε Ψ x ∧ IsUnitNormalAt ε Ψ N x ∧ gaussCurv ε Ψ N x = 0 := Iff.rfl
+/-- Antitonicity of `IsFlatHypersurfaceOn` under subset inclusion. -/
+theorem IsFlatHypersurfaceOn.mono (h : IsFlatHypersurfaceOn ε Ψ N U) (hVU : V ⊆ U) :
+    IsFlatHypersurfaceOn ε Ψ N V := fun x hx ↦ h x (hVU hx)
+@[simp, grind =] theorem isMinimalHypersurfaceOn_iff :
+    IsMinimalHypersurfaceOn ε Ψ N U ↔
+      ∀ x ∈ U, IsNonDegenerateAt ε Ψ x ∧ IsUnitNormalAt ε Ψ N x ∧ meanCurv ε Ψ N x = 0 := Iff.rfl
+/-- Antitonicity of `IsMinimalHypersurfaceOn` under subset inclusion. -/
+theorem IsMinimalHypersurfaceOn.mono (h : IsMinimalHypersurfaceOn ε Ψ N U) (hVU : V ⊆ U) :
+    IsMinimalHypersurfaceOn ε Ψ N V := fun x hx ↦ h x (hVU hx)
+end CurvatureAPI
+end ShapeOperatorAndCurvatures
+
+section WeingartenJacobians
+variable {n : ℕ}
+
+section ExplicitWeingarten
+variable (i j : Fin n) (H K : (Fin n → ℝ) → ℝ)
+/-- The `2 × 2` coordinate Jacobian `∂_i H · ∂_j K - ∂_j H · ∂_i K`. -/
+noncomputable def weingartenJacobian (x : Fin n → ℝ) : ℝ :=
+  coordPartialScalar i H x * coordPartialScalar j K x -
+    coordPartialScalar j H x * coordPartialScalar i K x
+theorem weingartenJacobian_def (x : Fin n → ℝ) :
+    weingartenJacobian i j H K x =
+      coordPartialScalar i H x * coordPartialScalar j K x -
+        coordPartialScalar j H x * coordPartialScalar i K x := rfl
+/-- `(H, K)` is a Weingarten pair for `(i, j)` on `U` if `weingartenJacobian i j H K = 0` on
+`U`. -/
+def IsWeingartenPairOn (U : Set (Fin n → ℝ)) : Prop :=
+  ∀ x ∈ U, weingartenJacobian i j H K x = 0
+theorem isWeingartenPairOn_def (U : Set (Fin n → ℝ)) :
+    IsWeingartenPairOn i j H K U = (∀ x ∈ U, weingartenJacobian i j H K x = 0) := rfl
+/-- Antisymmetry of `weingartenJacobian` in `(i, j)`. -/
+theorem weingartenJacobian_swap (x : Fin n → ℝ) :
+    weingartenJacobian j i H K x = -weingartenJacobian i j H K x := by
+  rw [weingartenJacobian_def, weingartenJacobian_def]; ring
+@[simp, grind =] theorem weingartenJacobian_self (x : Fin n → ℝ) :
+    weingartenJacobian i i H K x = 0 := by rw [weingartenJacobian_def]; ring
+@[simp, grind =] theorem weingartenJacobian_diag (x : Fin n → ℝ) :
+    weingartenJacobian i j H H x = 0 := by rw [weingartenJacobian_def]; ring
+end ExplicitWeingarten
+
+private lemma deriv_affine_eq {c d t₀ : ℝ} {g : ℝ → ℝ} :
+    deriv (fun t ↦ c * g t + d) t₀ = c * deriv g t₀ := by
+  rw [deriv_add_const, deriv_const_mul_field]
+
+section WeingartenAPI
+variable {i j : Fin n} {H K H₁ H₂ K₁ K₂ : (Fin n → ℝ) → ℝ} {U V : Set (Fin n → ℝ)}
+  {x : Fin n → ℝ} {a b : ℝ → ℝ}
+@[simp, grind =] theorem isWeingartenPairOn_iff :
+    IsWeingartenPairOn i j H K U ↔ ∀ x ∈ U, weingartenJacobian i j H K x = 0 := Iff.rfl
+/-- Antitonicity of `IsWeingartenPairOn` under subset inclusion. -/
+theorem IsWeingartenPairOn.mono (h : IsWeingartenPairOn i j H K U) (hVU : V ⊆ U) :
+    IsWeingartenPairOn i j H K V := fun x hx ↦ h x (hVU hx)
+/-- Swapping `(i, j)` preserves `IsWeingartenPairOn`. -/
+theorem IsWeingartenPairOn.swap (h : IsWeingartenPairOn i j H K U) :
+    IsWeingartenPairOn j i H K U := fun x hx ↦ by rw [weingartenJacobian_swap, h x hx, neg_zero]
+/-- Congruence of `weingartenJacobian` under agreement on a neighborhood of `x`. -/
+theorem weingartenJacobian_congr_of_eventuallyEq (hH : H₁ =ᶠ[nhds x] H₂) (hK : K₁ =ᶠ[nhds x] K₂) :
+    weingartenJacobian i j H₁ K₁ x = weingartenJacobian i j H₂ K₂ x := by
+  simp only [weingartenJacobian_def,
+    coordPartialScalar_congr_of_nhds hH, coordPartialScalar_congr_of_nhds hK]
+/-- Slice-level affine-relation vanishing: if `H` agrees with `c * K + d₁` along slice `i` and
+`c * K + d₂` along slice `j`, then `weingartenJacobian i j H K x = 0`. -/
+theorem weingartenJacobian_of_affine_slices {c d₁ d₂ : ℝ}
+    (hHi : (fun t ↦ H (Function.update x i t)) =ᶠ[nhds (x i)]
+      fun t ↦ c * K (Function.update x i t) + d₁)
+    (hHj : (fun t ↦ H (Function.update x j t)) =ᶠ[nhds (x j)]
+      fun t ↦ c * K (Function.update x j t) + d₂) :
+    weingartenJacobian i j H K x = 0 := by
+  have hi : coordPartialScalar i H x = c * coordPartialScalar i K x := by
+    rw [coordPartialScalar_def, hHi.deriv_eq, deriv_affine_eq, ← coordPartialScalar_def]
+  have hj : coordPartialScalar j H x = c * coordPartialScalar j K x := by
+    rw [coordPartialScalar_def, hHj.deriv_eq, deriv_affine_eq, ← coordPartialScalar_def]
+  rw [weingartenJacobian_def, hi, hj]; ring
+/-- Affine-relation Jacobian vanishing for `i ≠ 0`, `j ≠ 0`: if
+`H =ᶠ[nhds x] fun y ↦ a (y 0) * K y + b (y 0)`, then `weingartenJacobian i j H K x = 0`. -/
+theorem weingartenJacobian_of_affine_in_zero_other [NeZero n] (hi : i ≠ 0) (hj : j ≠ 0)
+    (hH : H =ᶠ[nhds x] fun y ↦ a (y 0) * K y + b (y 0)) :
+    weingartenJacobian i j H K x = 0 := by
+  refine weingartenJacobian_of_affine_slices (c := a (x 0)) (d₁ := b (x 0)) (d₂ := b (x 0)) ?_ ?_
+  · filter_upwards [hH.comp_tendsto (tendsto_update_nhds x i)] with t ht
+    simpa [Function.update_of_ne hi.symm] using ht
+  · filter_upwards [hH.comp_tendsto (tendsto_update_nhds x j)] with t ht
+    simpa [Function.update_of_ne hj.symm] using ht
+/-- Affine-relation Jacobian formula involving coordinate `0` (slice form): if along slice `0`,
+`H (update x 0 t) = a t * K (update x 0 t) + b t` near `x 0`, and along slice `j`,
+`H (update x j t) = a (x 0) * K (update x j t) + b (x 0)` near `x j`, with `a`, `b`, and the
+`0`-slice of `K` differentiable at `x 0`, then
+`weingartenJacobian 0 j H K x = (deriv a (x 0) * K x + deriv b (x 0)) * ∂_j K(x)`. -/
+theorem weingartenJacobian_of_affine_in_zero_left [NeZero n]
+    (hH0 : (fun t ↦ H (Function.update x 0 t)) =ᶠ[nhds (x 0)]
+      fun t ↦ a t * K (Function.update x 0 t) + b t)
+    (hHj : (fun t ↦ H (Function.update x j t)) =ᶠ[nhds (x j)]
+      fun t ↦ a (x 0) * K (Function.update x j t) + b (x 0))
+    (ha : DifferentiableAt ℝ a (x 0)) (hb : DifferentiableAt ℝ b (x 0))
+    (hK0 : DifferentiableAt ℝ (fun t ↦ K (Function.update x 0 t)) (x 0)) :
+    weingartenJacobian 0 j H K x =
+      (deriv a (x 0) * K x + deriv b (x 0)) * coordPartialScalar j K x := by
+  have hd0 : coordPartialScalar 0 H x =
+      deriv a (x 0) * K x + a (x 0) * coordPartialScalar 0 K x + deriv b (x 0) := by
+    have hprod := (ha.hasDerivAt.fun_mul hK0.hasDerivAt).add hb.hasDerivAt
+    simpa [coordPartialScalar_def, Function.update_eq_self] using
+      (hprod.congr_of_eventuallyEq hH0).deriv
+  have hdj : coordPartialScalar j H x = a (x 0) * coordPartialScalar j K x := by
+    rw [coordPartialScalar_def, hHj.deriv_eq, deriv_affine_eq, ← coordPartialScalar_def]
+  rw [weingartenJacobian_def, hd0, hdj]; ring
+/-- Neighborhood version of `weingartenJacobian_of_affine_in_zero_left` for `j ≠ 0`. -/
+theorem weingartenJacobian_of_affine_in_zero_left_nhds [NeZero n] (hj : j ≠ 0)
+    (hH : H =ᶠ[nhds x] fun y ↦ a (y 0) * K y + b (y 0))
+    (ha : DifferentiableAt ℝ a (x 0)) (hb : DifferentiableAt ℝ b (x 0))
+    (hK0 : DifferentiableAt ℝ (fun t ↦ K (Function.update x 0 t)) (x 0)) :
+    weingartenJacobian 0 j H K x =
+      (deriv a (x 0) * K x + deriv b (x 0)) * coordPartialScalar j K x := by
+  refine weingartenJacobian_of_affine_in_zero_left ?_ ?_ ha hb hK0
+  · filter_upwards [hH.comp_tendsto (tendsto_update_nhds x 0)] with t ht; simpa using ht
+  · filter_upwards [hH.comp_tendsto (tendsto_update_nhds x j)] with t ht
+    simpa [Function.update_of_ne hj.symm] using ht
+end WeingartenAPI
+end WeingartenJacobians
+
+section BorderedDiagAlgebra
+/-- Determinant formula for a symmetric `3 × 3` bordered-diagonal matrix with `g 1 2 = 0`. -/
+theorem borderedDiag_det {g : Matrix (Fin 3) (Fin 3) ℝ} (hg : g.IsSymm) (h12 : g 1 2 = 0) :
+    g.det = g 0 0 * g 1 1 * g 2 2 - g 0 1 ^ 2 * g 2 2 - g 0 2 ^ 2 * g 1 1 := by
+  have h10 : g 1 0 = g 0 1 := by simpa using congr_fun (congr_fun hg 0) 1
+  have h20 : g 2 0 = g 0 2 := by simpa using congr_fun (congr_fun hg 0) 2
+  have h21 : g 2 1 = 0 := by simpa [h12] using congr_fun (congr_fun hg 1) 2
+  rw [Matrix.det_fin_three, h10, h20, h12, h21]; ring
+/-- Determinant of `c₀ • g + Matrix.single 0 0 d₀` for a `3 × 3` matrix `g` with `g 1 2 = 0`. -/
+theorem borderedDiag_rankOne_det {g : Matrix (Fin 3) (Fin 3) ℝ} (h12 : g 1 2 = 0) (c₀ d₀ : ℝ) :
+    (c₀ • g + Matrix.single 0 0 d₀).det = c₀ ^ 2 * (c₀ * g.det + d₀ * g 1 1 * g 2 2) := by
+  have hne : (0 : Fin 3) ≠ 1 ∧ (0 : Fin 3) ≠ 2 := by decide
+  rw [Matrix.det_fin_three, Matrix.det_fin_three]
+  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.single_apply,
+    Fin.isValue, and_true, hne.1, hne.2, and_false, ↓reduceIte, add_zero, h12]; ring
+/-- Explicit lower-triangular form of `g⁻¹ * (c₀ • g + Matrix.single 0 0 d₀)` for a symmetric
+non-singular `3 × 3` bordered-diagonal matrix `g`. -/
+theorem inv_mul_borderedDiag_rankOne {g : Matrix (Fin 3) (Fin 3) ℝ} (hdet : g.det ≠ 0)
+    (h12 : g 1 2 = 0) (h21 : g 2 1 = 0) (h10 : g 1 0 = g 0 1) (h20 : g 2 0 = g 0 2) (c₀ d₀ : ℝ) :
+    g⁻¹ * (c₀ • g + Matrix.single 0 0 d₀) =
+      Matrix.of ![![c₀ + d₀ * g 1 1 * g 2 2 / g.det, 0, 0],
+        ![-d₀ * g 0 1 * g 2 2 / g.det, c₀, 0], ![-d₀ * g 0 2 * g 1 1 / g.det, 0, c₀]] := by
+  have hgd : g.det = g 0 0 * g 1 1 * g 2 2 - g 0 1 ^ 2 * g 2 2 - g 0 2 ^ 2 * g 1 1 := by
+    rw [Matrix.det_fin_three, h10, h20, h12, h21]; ring
+  set S : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of ![![c₀ + d₀ * g 1 1 * g 2 2 / g.det, 0, 0],
+    ![-d₀ * g 0 1 * g 2 2 / g.det, c₀, 0], ![-d₀ * g 0 2 * g 1 1 / g.det, 0, c₀]]
+  have hmul : g * S = c₀ • g + Matrix.single 0 0 d₀ := by
+    ext i j; rw [Matrix.mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;>
+      simp [S, h12, h21, h10, h20] <;> field_simp [hdet] <;> rw [hgd] <;> ring
+  rw [← hmul, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul g (isUnit_iff_ne_zero.mpr hdet),
+    Matrix.one_mul]
+private lemma inv_zero_zero_of_entry_zero {g : Matrix (Fin 3) (Fin 3) ℝ} (h12 : g 1 2 = 0) :
+    g⁻¹ 0 0 = g 1 1 * g 2 2 / g.det := by
+  have hadj : g.adjugate 0 0 = g 1 1 * g 2 2 := by rw [Matrix.adjugate_fin_three]; simp [h12]
+  rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv', hadj, div_eq_inv_mul]
+private lemma inv_mul_rankOne_split {g : Matrix (Fin 3) (Fin 3) ℝ} (hdet : g.det ≠ 0) (c₀ d₀ : ℝ) :
+    g⁻¹ * (c₀ • g + Matrix.single 0 0 d₀) =
+      c₀ • (1 : Matrix (Fin 3) (Fin 3) ℝ) + g⁻¹ * Matrix.single 0 0 d₀ := by
+  rw [Matrix.mul_add, Matrix.mul_smul, Matrix.nonsing_inv_mul g (isUnit_iff_ne_zero.mpr hdet)]
+/-- Trace formula for `g⁻¹ * (c₀ • g + Matrix.single 0 0 d₀)` when `g.det ≠ 0`, `g 1 2 = 0`. -/
+theorem borderedDiag_rankOne_trace {g : Matrix (Fin 3) (Fin 3) ℝ}
+    (hdet : g.det ≠ 0) (h12 : g 1 2 = 0) (c₀ d₀ : ℝ) :
+    (g⁻¹ * (c₀ • g + Matrix.single 0 0 d₀)).trace = 3 * c₀ + d₀ * g 1 1 * g 2 2 / g.det := by
+  rw [inv_mul_rankOne_split hdet, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_one,
+    Fintype.card_fin]
+  have htr : (g⁻¹ * Matrix.single 0 0 d₀).trace = g⁻¹ 0 0 * d₀ := by
+    simp [Matrix.trace, Matrix.diag, Fin.sum_univ_three, Matrix.mul_apply]
+  rw [htr, inv_zero_zero_of_entry_zero h12]; simp only [Nat.cast_ofNat, smul_eq_mul]; ring
+/-- Characteristic polynomial factorization for `g⁻¹ * (c₀ • g + Matrix.single 0 0 d₀)` when
+`g.det ≠ 0` and `g 1 2 = 0`. -/
+theorem borderedDiag_rankOne_charpoly {g : Matrix (Fin 3) (Fin 3) ℝ}
+    (hdet : g.det ≠ 0) (h12 : g 1 2 = 0) (c₀ d₀ c : ℝ) :
+    (g⁻¹ * (c₀ • g + Matrix.single 0 0 d₀) - c • (1 : Matrix (Fin 3) (Fin 3) ℝ)).det =
+      (c₀ - c) ^ 2 * (c₀ + d₀ * g 1 1 * g 2 2 / g.det - c) := by
+  have hne : (0 : Fin 3) ≠ 1 ∧ (0 : Fin 3) ≠ 2 ∧ (1 : Fin 3) ≠ 0 ∧ (1 : Fin 3) ≠ 2 ∧
+      (2 : Fin 3) ≠ 0 ∧ (2 : Fin 3) ≠ 1 := by decide
+  rw [inv_mul_rankOne_split hdet, Matrix.det_fin_three]
+  simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+    smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_three, Matrix.single_apply, Fin.isValue,
+    and_true, hne.1, hne.2.1, hne.2.2.1, hne.2.2.2.1, hne.2.2.2.2.1, hne.2.2.2.2.2,
+    and_false, ↓reduceIte, mul_one, mul_zero, add_zero, zero_add]
+  rw [inv_zero_zero_of_entry_zero h12]; ring
+
+section HypersurfaceRankOne
+variable {m : ℕ} {ε : Fin m → ℝ} {Ψ N : (Fin 3 → ℝ) → Fin m → ℝ} {x : Fin 3 → ℝ} {c₀ d₀ c : ℝ}
+/-- Gaussian curvature for a `3`-parameter hypersurface with `g 1 2 = 0` and rank-1 `h`. -/
+theorem gaussCurv_of_borderedDiag_rankOne (h12 : firstFundForm ε Ψ x 1 2 = 0)
+    (hh : secondFundForm ε Ψ N x = c₀ • firstFundForm ε Ψ x + Matrix.single 0 0 d₀) :
+    gaussCurv ε Ψ N x = signedInner ε (N x) (N x) * (c₀ ^ 2 * (c₀ * (firstFundForm ε Ψ x).det +
+      d₀ * firstFundForm ε Ψ x 1 1 * firstFundForm ε Ψ x 2 2)) / (firstFundForm ε Ψ x).det := by
+  rw [gaussCurv_def, hh, borderedDiag_rankOne_det h12]
+/-- Mean curvature for a non-degenerate `3`-parameter hypersurface with `g 1 2 = 0` and rank-1
+`h`. -/
+theorem meanCurv_of_borderedDiag_rankOne (hdet : (firstFundForm ε Ψ x).det ≠ 0)
+    (h12 : firstFundForm ε Ψ x 1 2 = 0)
+    (hh : secondFundForm ε Ψ N x = c₀ • firstFundForm ε Ψ x + Matrix.single 0 0 d₀) :
+    meanCurv ε Ψ N x = signedInner ε (N x) (N x) * (3 * c₀ +
+      d₀ * firstFundForm ε Ψ x 1 1 * firstFundForm ε Ψ x 2 2 / (firstFundForm ε Ψ x).det) / 3 := by
+  rw [meanCurv_def, shapeOp_def, hh, borderedDiag_rankOne_trace hdet h12]
+  simp only [Nat.cast_ofNat]
+/-- Principal curvatures for a non-degenerate `3`-parameter hypersurface with `g 1 2 = 0` and
+rank-1 `h`. -/
+theorem isPrincipalCurvature_of_borderedDiag_rankOne (hdet : (firstFundForm ε Ψ x).det ≠ 0)
+    (h12 : firstFundForm ε Ψ x 1 2 = 0)
+    (hh : secondFundForm ε Ψ N x = c₀ • firstFundForm ε Ψ x + Matrix.single 0 0 d₀) :
+    IsPrincipalCurvature ε Ψ N x c ↔ c = c₀ ∨
+      c = c₀ + d₀ * firstFundForm ε Ψ x 1 1 * firstFundForm ε Ψ x 2 2 /
+        (firstFundForm ε Ψ x).det := by
+  rw [isPrincipalCurvature_iff, shapeOp_def, hh, borderedDiag_rankOne_charpoly hdet h12,
+    mul_eq_zero, sq_eq_zero_iff, sub_eq_zero, sub_eq_zero]
+  exact or_congr eq_comm eq_comm
+end HypersurfaceRankOne
+end BorderedDiagAlgebra
+
+section PreconnectedDisjunction
+/-- On a preconnected set `I`, if two continuous functions `f, g : α → β` into a `T₁` space with
+`0` cover `I` with their zero sets and have no common zero on `I`, then either `f = 0` on `I` or
+`g = 0` on `I`. -/
+theorem or_forall_eq_zero_of_isPreconnected {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] [T1Space β] [Zero β] {I : Set α} {f g : α → β}
+    (hI : IsPreconnected I) (hf : ContinuousOn f I) (hg : ContinuousOn g I)
+    (hor : ∀ t ∈ I, f t = 0 ∨ g t = 0) (hdisj : ∀ t ∈ I, f t = 0 → g t ≠ 0) :
+    (∀ t ∈ I, f t = 0) ∨ (∀ t ∈ I, g t = 0) := by
+  have : PreconnectedSpace I := isPreconnected_iff_preconnectedSpace.mp hI
+  let A : Set I := {x : I | f x = 0}
+  have hA : IsClosed A :=
+    isClosed_singleton.preimage (continuousOn_iff_continuous_domRestrict.mp hf)
+  have hB : IsClosed {x : I | g x = 0} :=
+    isClosed_singleton.preimage (continuousOn_iff_continuous_domRestrict.mp hg)
+  have hAc : Aᶜ = {x : I | g x = 0} := by
+    ext ⟨t, ht⟩; exact ⟨fun hnt ↦ (hor t ht).resolve_left hnt, fun hgt hft ↦ hdisj t ht hft hgt⟩
+  rcases isClopen_iff.mp ⟨hA, isClosed_compl_iff.mp (by rw [hAc]; exact hB)⟩ with h0 | h1
+  · right; intro t ht; refine (hor t ht).resolve_left fun hft ↦ ?_
+    have hmem : (⟨t, ht⟩ : I) ∈ A := hft; rw [h0] at hmem; exact hmem
+  · left; intro t ht; exact show (⟨t, ht⟩ : I) ∈ A by rw [h1]; trivial
+end PreconnectedDisjunction
+
+section NontrivialWitnesses
+private def hyperplaneMap (x : Fin 3 → ℝ) : Fin 4 → ℝ := ![0, x 0, x 1, x 2]
+private def paraboloidMap (x : Fin 3 → ℝ) : Fin 4 → ℝ :=
+  ![x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2, x 0, x 1, x 2]
+private def timelikeNormal (_ : Fin 3 → ℝ) : Fin 4 → ℝ := ![1, 0, 0, 0]
+private lemma timelikeNormal_norm (x : Fin 3 → ℝ) :
+    signedInner ![(-1 : ℝ), 1, 1, 1] (timelikeNormal x) (timelikeNormal x) = -1 := by
+  rw [signedInner_apply, Fin.sum_univ_four]; simp [timelikeNormal]
+private lemma coordPartial_hyperplaneMap (x : Fin 3 → ℝ) (i : Fin 3) :
+    coordPartial i hyperplaneMap x =
+      match i with | 0 => ![0, 1, 0, 0] | 1 => ![0, 0, 1, 0] | 2 => ![0, 0, 0, 1] := by
+  fin_cases i <;> refine HasDerivAt.coordPartial_eq (hasDerivAt_pi.mpr fun a ↦ ?_) <;>
+    fin_cases a <;> simp [hyperplaneMap, hasDerivAt_const, hasDerivAt_id']
+private lemma coordPartial_paraboloidMap (x : Fin 3 → ℝ) (i : Fin 3) :
+    coordPartial i paraboloidMap x =
+      match i with
+      | 0 => ![2 * x 0, 1, 0, 0] | 1 => ![2 * x 1, 0, 1, 0] | 2 => ![2 * x 2, 0, 0, 1] := by
+  fin_cases i <;> refine HasDerivAt.coordPartial_eq (hasDerivAt_pi.mpr fun a ↦ ?_) <;>
+    fin_cases a <;> simp [paraboloidMap, hasDerivAt_const, hasDerivAt_id']
+  · simpa using ((hasDerivAt_pow 2 (x 0)).add_const (x 1 ^ 2)).add_const (x 2 ^ 2)
+  · simpa using ((hasDerivAt_pow 2 (x 1)).const_add (x 0 ^ 2)).add_const (x 2 ^ 2)
+  · simpa using (hasDerivAt_pow 2 (x 2)).const_add (x 0 ^ 2 + x 1 ^ 2)
+private lemma secondPartial_paraboloidMap (x : Fin 3 → ℝ) (i j : Fin 3) :
+    secondPartial i j paraboloidMap x = if i = j then ![2, 0, 0, 0] else 0 := by
+  rw [secondPartial_def]
+  fin_cases i <;> fin_cases j <;>
+    refine HasDerivAt.coordPartial_eq (hasDerivAt_pi.mpr fun a ↦ ?_) <;>
+    simp only [coordPartial_paraboloidMap] <;> fin_cases a <;> simp [hasDerivAt_const]
+  · simpa using (hasDerivAt_id' (x 0)).const_mul (2 : ℝ)
+  · simpa using (hasDerivAt_id' (x 1)).const_mul (2 : ℝ)
+  · simpa using (hasDerivAt_id' (x 2)).const_mul (2 : ℝ)
+
+/-- Positive `[Nontrivial]` witness: spacelike hyperplane `x ↦ ![0, x 0, x 1, x 2]` in `E_1^4`
+with unit timelike normal `![1, 0, 0, 0]` is non-degenerate, flat, minimal, has principal curvature
+`0` (not `1`), and `(H, K)` is a Weingarten pair. -/
+theorem exists_flat_minimal_hypersurface_lorentz :
+    ∃ (Ψ N : (Fin 3 → ℝ) → Fin 4 → ℝ), let ε : Fin 4 → ℝ := ![-1, 1, 1, 1]
+      IsFlatHypersurfaceOn ε Ψ N Set.univ ∧ IsMinimalHypersurfaceOn ε Ψ N Set.univ ∧
+        IsPrincipalCurvature ε Ψ N 0 0 ∧ ¬ IsPrincipalCurvature ε Ψ N 0 1 ∧
+        IsWeingartenPairOn 0 1 (meanCurv ε Ψ N) (gaussCurv ε Ψ N) Set.univ := by
+  refine ⟨hyperplaneMap, timelikeNormal, ?_⟩; dsimp only
+  set ε : Fin 4 → ℝ := ![-1, 1, 1, 1]
+  have h1 : ∀ x, firstFundForm ε hyperplaneMap x = 1 := fun x ↦ by
+    ext i j; rw [firstFundForm_apply, coordPartial_hyperplaneMap, coordPartial_hyperplaneMap,
+      signedInner_apply, Fin.sum_univ_four]; fin_cases i <;> fin_cases j <;> norm_num [ε]
+  have h2 : ∀ x, secondFundForm ε hyperplaneMap timelikeNormal x = 0 := fun x ↦ by
+    ext i j; rw [secondFundForm_apply, secondPartial_def]
+    have hc : (fun t ↦ coordPartial j hyperplaneMap (Function.update x i t)) =
+        fun _ ↦ coordPartial j hyperplaneMap x := by
+      ext t a; rw [coordPartial_hyperplaneMap, coordPartial_hyperplaneMap]
+    rw [HasDerivAt.coordPartial_eq (hc ▸ hasDerivAt_const (x i) _), signedInner_zero_left]; rfl
+  have hS : ∀ x, shapeOp ε hyperplaneMap timelikeNormal x = 0 := fun x ↦ by
+    rw [shapeOp_def, h2 x, Matrix.mul_zero]
+  have hnd : ∀ x, IsNonDegenerateAt ε hyperplaneMap x := fun x ↦ by
+    rw [isNonDegenerateAt_iff, h1 x, Matrix.det_one]; norm_num
+  have hunit : ∀ x, IsUnitNormalAt ε hyperplaneMap timelikeNormal x := fun x ↦
+    ⟨by rw [timelikeNormal_norm x]; norm_num, fun i ↦ by
+      rw [coordPartial_hyperplaneMap, signedInner_apply, Fin.sum_univ_four]
+      fin_cases i <;> simp [ε, timelikeNormal]⟩
+  have hK : ∀ x, gaussCurv ε hyperplaneMap timelikeNormal x = 0 := fun x ↦ by
+    rw [gaussCurv_def, h2 x, Matrix.det_zero]; simp
+  have hH : ∀ x, meanCurv ε hyperplaneMap timelikeNormal x = 0 := fun x ↦ by
+    rw [meanCurv_def, hS x, Matrix.trace_zero]; simp
+  refine ⟨fun x _ ↦ ⟨hnd x, hunit x, hK x⟩, fun x _ ↦ ⟨hnd x, hunit x, hH x⟩,
+    by rw [isPrincipalCurvature_iff, hS 0]; simp, by
+      rw [isPrincipalCurvature_iff, hS 0, zero_sub, one_smul, Matrix.det_neg, Matrix.det_one]
+      norm_num, fun x _ ↦ by
+      rw [show meanCurv ε hyperplaneMap timelikeNormal = fun _ ↦ 0 from funext hH,
+        show gaussCurv ε hyperplaneMap timelikeNormal = fun _ ↦ 0 from funext hK,
+        weingartenJacobian_def, coordPartialScalar_const, coordPartialScalar_const]; ring⟩
+
+/-- Negative `[Nontrivial]` witness: quadratic paraboloid in `E_1^4` with unit normal
+`![1, 0, 0, 0]` at `0` is non-degenerate at `0`, satisfies `gaussCurv = 8` and `meanCurv = 2`, has
+principal curvature `-2` (not `0`), and is neither flat nor minimal on `{0}`. -/
+theorem exists_nonflat_nonminimal_hypersurface_lorentz :
+    ∃ (Ψ N : (Fin 3 → ℝ) → Fin 4 → ℝ), let ε : Fin 4 → ℝ := ![-1, 1, 1, 1]
+      IsNonDegenerateAt ε Ψ 0 ∧ IsUnitNormalAt ε Ψ N 0 ∧
+        gaussCurv ε Ψ N 0 = 8 ∧ meanCurv ε Ψ N 0 = 2 ∧
+        IsPrincipalCurvature ε Ψ N 0 (-2) ∧ ¬ IsPrincipalCurvature ε Ψ N 0 0 ∧
+        ¬ IsFlatHypersurfaceOn ε Ψ N {0} ∧ ¬ IsMinimalHypersurfaceOn ε Ψ N {0} := by
+  refine ⟨paraboloidMap, timelikeNormal, ?_⟩; dsimp only
+  set ε : Fin 4 → ℝ := ![-1, 1, 1, 1]
+  have h1 : firstFundForm ε paraboloidMap 0 = 1 := by
+    ext i j; rw [firstFundForm_apply, coordPartial_paraboloidMap, coordPartial_paraboloidMap,
+      signedInner_apply, Fin.sum_univ_four]; fin_cases i <;> fin_cases j <;> simp [ε]
+  have h2 : secondFundForm ε paraboloidMap timelikeNormal 0 = (-2 : ℝ) • 1 := by
+    ext i j; rw [secondFundForm_apply, secondPartial_paraboloidMap, signedInner_apply,
+      Fin.sum_univ_four]; fin_cases i <;> fin_cases j <;> simp [ε, timelikeNormal]
+  have hnd : IsNonDegenerateAt ε paraboloidMap 0 := by
+    rw [isNonDegenerateAt_iff, h1, Matrix.det_one]; norm_num
+  have hS : shapeOp ε paraboloidMap timelikeNormal 0 = (-2 : ℝ) • 1 :=
+    shapeOp_eq_of_mul hnd (by rw [h1, h2, Matrix.one_mul])
+  have hK : gaussCurv ε paraboloidMap timelikeNormal 0 = 8 := by
+    rw [gaussCurv_def, timelikeNormal_norm 0, h1, h2, Matrix.det_one, Matrix.det_smul,
+      Matrix.det_one, Fintype.card_fin]; norm_num
+  have hH : meanCurv ε paraboloidMap timelikeNormal 0 = 2 := by
+    rw [meanCurv_def, timelikeNormal_norm 0, hS, Matrix.trace_smul, Matrix.trace_one,
+      Fintype.card_fin]; norm_num
+  refine ⟨hnd, ⟨by rw [timelikeNormal_norm 0]; norm_num, fun i ↦ by
+      rw [coordPartial_paraboloidMap, signedInner_apply, Fin.sum_univ_four]
+      fin_cases i <;> simp [ε, timelikeNormal]⟩,
+    hK, hH, by rw [isPrincipalCurvature_iff, hS, sub_self, Matrix.det_zero], by
+      rw [isPrincipalCurvature_iff, hS, zero_smul, sub_zero, Matrix.det_smul, Matrix.det_one,
+        Fintype.card_fin]; norm_num,
+    fun hf ↦ by linarith [(hf 0 (Set.mem_singleton 0)).2.2],
+    fun hm ↦ by linarith [(hm 0 (Set.mem_singleton 0)).2.2]⟩
+
+/-- Negative `[Nontrivial]` witnesses for `IsNonDegenerateAt` and `IsUnitNormalAt`: `0` is
+degenerate and not a unit normal. -/
+theorem exists_degenerate_and_not_unitNormal_lorentz :
+    ∃ (Ψ N : (Fin 3 → ℝ) → Fin 4 → ℝ), let ε : Fin 4 → ℝ := ![-1, 1, 1, 1]
+      ¬ IsNonDegenerateAt ε Ψ 0 ∧ ¬ IsUnitNormalAt ε Ψ N 0 := by
+  refine ⟨0, 0, ?_⟩; dsimp only; refine ⟨?_, fun ⟨h0, _⟩ ↦ by simp at h0⟩
+  have hg : firstFundForm ![(-1 : ℝ), 1, 1, 1] (0 : (Fin 3 → ℝ) → Fin 4 → ℝ) 0 = 0 := by
+    ext i j; simp
+  rw [isNonDegenerateAt_iff, hg, Matrix.det_zero]; exact not_not.mpr rfl
+
+/-- Negative `[Nontrivial]` witness for `IsWeingartenPairOn`: projections `x 0` and `x 1` have
+`weingartenJacobian 0 1 = 1 ≠ 0`. -/
+theorem exists_not_isWeingartenPairOn :
+    ∃ (H K : (Fin 3 → ℝ) → ℝ), ¬ IsWeingartenPairOn 0 1 H K Set.univ := by
+  refine ⟨fun x ↦ x 0, fun x ↦ x 1, fun h ↦ ?_⟩
+  have h0 := h 0 (Set.mem_univ 0)
+  simp only [weingartenJacobian_def, coordPartialScalar_coord] at h0; norm_num at h0
+end NontrivialWitnesses
+
+end PseudoEuclidean

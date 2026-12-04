@@ -1,0 +1,954 @@
+module
+
+public import PaperLib.Analysis.CStarAlgebra.CARAlgebra
+
+import Mathlib.Analysis.Normed.Operator.Extend
+import Mathlib.Topology.Algebra.Module.FiniteDimension
+
+/-!
+# Tracial Conditional Expectations on Quasi-Local CAR Algebras
+
+For every subset $M \subseteq \Gamma$ of sites, there exists a unique conditional expectation
+$\mathbb{E}_M : \mathcal{A} \to \mathcal{A}_M$ on `CStarAlgebra.CARAlgebra Γ n` characterized by
+tracial duality $\omega^{\mathrm{tr}}(A B) = \omega^{\mathrm{tr}}(\mathbb{E}_M(A) B)$ for all
+$A \in \mathcal{A}$ and $B \in \mathcal{A}_M$. The family $\{\mathbb{E}_M\}_{M \subseteq \Gamma}$
+is unital, positive, $\ast$-preserving, norm-contractive, $\mathcal{A}_M$-bimodule linear,
+gauge-equivariant (preserving the even subalgebra $\mathcal{A}^+$), and satisfies the intersection
+tower property $\mathbb{E}_{M_1} \circ \mathbb{E}_{M_2} = \mathbb{E}_{M_1 \cap M_2}$.
+
+## Main declarations
+
+* `CStarAlgebra.carCondExp`, `CStarAlgebra.carCondExpSubalgebra`: the conditional expectation
+  $\mathbb{E}_M$ on `CARAlgebra Γ n` onto $\mathcal{A}_M$, as a bounded linear operator on
+  `CARAlgebra Γ n` and as a codomain-restricted linear map into `carLocalSubalgebra Γ n M`.
+* `CStarAlgebra.carTracialState_star_mul_self_eq_zero_iff`: global faithfulness of the tracial
+  state $\omega^{\mathrm{tr}}$ on `CARAlgebra Γ n`.
+* `CStarAlgebra.existsUnique_carCondExp`, `CStarAlgebra.eq_carCondExp_of_tracial`: existence and
+  uniqueness of the tracial conditional expectation onto $\mathcal{A}_M$.
+* `CStarAlgebra.carCondExp_one`, `CStarAlgebra.carCondExp_nonneg`, `CStarAlgebra.carCondExp_star`,
+  `CStarAlgebra.carCondExp_bimodule`, `CStarAlgebra.carCondExp_comp_carCondExp`,
+  `CStarAlgebra.carGaugeAut_carCondExp`, `CStarAlgebra.carCondExp_mem_carEvenSubalgebra`,
+  `CStarAlgebra.norm_carCondExp_apply_le`, `CStarAlgebra.carCondExp_empty`: structural, order,
+  algebraic, and norm properties of $\mathbb{E}_M$.
+-/
+
+public section
+
+noncomputable section
+
+namespace CStarAlgebra
+
+open scoped ComplexConjugate InnerProduct ComplexOrder
+
+local notation "⟪" x ", " y "⟫" => inner ℂ x y
+
+universe u
+
+/-- Spectral partial order on bounded operators on `LocalFockSpace n Λ`. -/
+@[reducible] local instance instPartialOrderLocalOp {Γ : Type u} {n : ℕ}
+    {Λ : Finset Γ} : PartialOrder (LocalFockSpace n Λ →L[ℂ] LocalFockSpace n Λ) :=
+  CStarAlgebra.spectralOrder (LocalFockSpace n Λ →L[ℂ] LocalFockSpace n Λ)
+
+/-- Spectral `StarOrderedRing` structure on bounded operators on `LocalFockSpace n Λ`. -/
+local instance instStarOrderedRingLocalOp {Γ : Type u} {n : ℕ}
+    {Λ : Finset Γ} : StarOrderedRing (LocalFockSpace n Λ →L[ℂ] LocalFockSpace n Λ) :=
+  CStarAlgebra.spectralOrderedRing (LocalFockSpace n Λ →L[ℂ] LocalFockSpace n Λ)
+
+private def piBasisVec {α : Type u} [DecidableEq α] (a : α) : PiLp 2 (fun _ : α ↦ ℂ) :=
+  WithLp.toLp 2 (Pi.single a (1 : ℂ))
+
+private lemma inner_piBasisVec_left {α : Type u} [Fintype α] [DecidableEq α] (a : α)
+    (ψ : PiLp 2 (fun _ : α ↦ ℂ)) :
+    ⟪piBasisVec a, ψ⟫ = WithLp.ofLp ψ a := by
+  simp [piBasisVec, PiLp.inner_apply]
+
+private lemma expand_piBasisVec {α : Type u} [Fintype α] [DecidableEq α]
+    (ψ : PiLp 2 (fun _ : α ↦ ℂ)) :
+    ψ = ∑ a : α, ⟪piBasisVec a, ψ⟫ • piBasisVec a := by
+  ext b
+  simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  symm
+  rw [Finset.sum_eq_single b]
+  · rw [show WithLp.ofLp (piBasisVec b) b = 1 from Pi.single_eq_same b 1, mul_one,
+      inner_piBasisVec_left]
+  · intro a _ hab
+    rw [show WithLp.ofLp (piBasisVec a) b = 0 from Pi.single_eq_of_ne (Ne.symm hab) 1, mul_zero]
+  · intro hb; exact (hb (Finset.mem_univ b)).elim
+
+private lemma sum_inner_piBasisVec_comp_comm {α β : Type u} [Fintype α] [DecidableEq α]
+    [Fintype β] [DecidableEq β]
+    (K₁ : PiLp 2 (fun _ : α ↦ ℂ) →L[ℂ] PiLp 2 (fun _ : β ↦ ℂ))
+    (K₂ : PiLp 2 (fun _ : β ↦ ℂ) →L[ℂ] PiLp 2 (fun _ : α ↦ ℂ)) :
+    (∑ b : β, ⟪piBasisVec b, K₁ (K₂ (piBasisVec b))⟫) =
+      ∑ a : α, ⟪piBasisVec a, K₂ (K₁ (piBasisVec a))⟫ := by
+  have hlhs : ∀ b : β, ⟪piBasisVec b, K₁ (K₂ (piBasisVec b))⟫ =
+      ∑ a : α, ⟪piBasisVec a, K₂ (piBasisVec b)⟫ * ⟪piBasisVec b, K₁ (piBasisVec a)⟫ := fun b ↦ by
+    conv_lhs => rw [expand_piBasisVec (K₂ (piBasisVec b)), map_sum, inner_sum]
+    exact Finset.sum_congr rfl fun a _ ↦ by rw [map_smul, inner_smul_right]
+  have hrhs : ∀ a : α, ⟪piBasisVec a, K₂ (K₁ (piBasisVec a))⟫ =
+      ∑ b : β, ⟪piBasisVec b, K₁ (piBasisVec a)⟫ * ⟪piBasisVec a, K₂ (piBasisVec b)⟫ := fun a ↦ by
+    conv_lhs => rw [expand_piBasisVec (K₁ (piBasisVec a)), map_sum, inner_sum]
+    exact Finset.sum_congr rfl fun b _ ↦ by rw [map_smul, inner_smul_right]
+  simp_rw [hlhs, hrhs]; rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ mul_comm _ _
+
+private lemma card_powerset_localModes {Γ : Type u} (n : ℕ) (Λ : Finset Γ) :
+    Fintype.card ((Λ ×ˢ (Finset.univ : Finset (Fin n))).powerset) = 2 ^ (Λ.card * n) := by
+  classical
+  rw [Fintype.card_coe, Finset.card_powerset, Finset.card_product, Finset.card_univ,
+    Fintype.card_fin]
+
+private def localPartialTrace {Γ : Type u} (n : ℕ) [DecidableEq Γ] {Λ₁ Λ₂ : Finset Γ}
+    (hΛ : Λ₁ ⊆ Λ₂) :
+    (LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂) →L[ℂ]
+      (LocalFockSpace n Λ₁ →L[ℂ] LocalFockSpace n Λ₁) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun T ↦
+        (Fintype.card (((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset) : ℂ)⁻¹ •
+          ∑ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+            ((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp T).comp
+              (localSubregionIsometry n hΛ w).toContinuousLinearMap
+      map_add' := fun T₁ T₂ ↦ by
+        simp only [ContinuousLinearMap.comp_add, ContinuousLinearMap.add_comp,
+          Finset.sum_add_distrib, smul_add]
+      map_smul' := fun c T ↦ by
+        simp only [ContinuousLinearMap.comp_smul, ContinuousLinearMap.smul_comp,
+          ← Finset.smul_sum, RingHom.id_apply]
+        exact smul_comm _ c _ }
+
+private lemma norm_subregionConj_le {Γ : Type u} (n : ℕ) [DecidableEq Γ] {Λ₁ Λ₂ : Finset Γ}
+    (hΛ : Λ₁ ⊆ Λ₂) (w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset)
+    (T : LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂) :
+    ‖((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp T).comp
+      (localSubregionIsometry n hΛ w).toContinuousLinearMap‖ ≤ ‖T‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg T) fun ψ ↦ ?_
+  set φ := (((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp T).comp
+    (localSubregionIsometry n hΛ w).toContinuousLinearMap) ψ
+  by_cases hφ : ‖φ‖ = 0
+  · rw [hφ]; exact mul_nonneg (norm_nonneg T) (norm_nonneg ψ)
+  · have hpos : 0 < ‖φ‖ := lt_of_le_of_ne (norm_nonneg φ) (Ne.symm hφ)
+    have hsq : ‖φ‖ * ‖φ‖ ≤ ‖φ‖ * (‖T‖ * ‖ψ‖) := by
+      have hin : ⟪φ, φ⟫ = ⟪localSubregionIsometry n hΛ w φ, T (localSubregionIsometry n hΛ w ψ)⟫ :=
+        ContinuousLinearMap.adjoint_inner_right _ _ _
+      have hn : ‖⟪φ, φ⟫‖ = ‖φ‖ * ‖φ‖ := by
+        rw [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal,
+          abs_of_nonneg (norm_nonneg φ), sq]
+      calc ‖φ‖ * ‖φ‖ = ‖⟪localSubregionIsometry n hΛ w φ,
+              T (localSubregionIsometry n hΛ w ψ)⟫‖ := by rw [← hn, hin]
+        _ ≤ ‖localSubregionIsometry n hΛ w φ‖ * ‖T (localSubregionIsometry n hΛ w ψ)‖ :=
+          norm_inner_le_norm _ _
+        _ ≤ ‖φ‖ * (‖T‖ * ‖localSubregionIsometry n hΛ w ψ‖) := by
+          rw [(localSubregionIsometry n hΛ w).norm_map]
+          exact mul_le_mul_of_nonneg_left (T.le_opNorm _) (norm_nonneg φ)
+        _ = ‖φ‖ * (‖T‖ * ‖ψ‖) := by rw [(localSubregionIsometry n hΛ w).norm_map]
+    exact le_of_mul_le_mul_left hsq hpos
+
+private lemma norm_localPartialTrace_le {Γ : Type u} (n : ℕ) [DecidableEq Γ] {Λ₁ Λ₂ : Finset Γ}
+    (hΛ : Λ₁ ⊆ Λ₂) (T : LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂) :
+    ‖localPartialTrace n hΛ T‖ ≤ ‖T‖ := by
+  simp only [localPartialTrace, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
+    AddHom.coe_mk, norm_smul, norm_inv, Complex.norm_natCast]
+  have hpos : (0 : ℝ) < Fintype.card (((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset) := by
+    rw [card_powerset_localModes]; positivity
+  have hsum : ‖∑ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+      ((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp T).comp
+        (localSubregionIsometry n hΛ w).toContinuousLinearMap‖ ≤
+      (Fintype.card (((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset) : ℝ) * ‖T‖ := by
+    refine (norm_sum_le _ _).trans ?_
+    calc (∑ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+          ‖((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp T).comp
+            (localSubregionIsometry n hΛ w).toContinuousLinearMap‖)
+        ≤ ∑ _ : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset, ‖T‖ :=
+          Finset.sum_le_sum fun w _ ↦ norm_subregionConj_le n hΛ w T
+      _ = _ := by simp [nsmul_eq_mul]
+  exact (mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hpos.le)).trans_eq
+    (inv_mul_cancel_left₀ hpos.ne' ‖T‖)
+
+private lemma localPartialTrace_star_mul_self_nonneg {Γ : Type u} (n : ℕ) [DecidableEq Γ]
+    {Λ₁ Λ₂ : Finset Γ} (hΛ : Λ₁ ⊆ Λ₂) (T : LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂) :
+    0 ≤ localPartialTrace n hΛ (star T * T) := by
+  let c : ℝ := (Fintype.card (((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset) : ℝ)⁻¹
+  have hc_pos : 0 ≤ c := by positivity
+  have hcast : ((Fintype.card (((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset) : ℂ)⁻¹) •
+      (∑ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+        ((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp (star T * T)).comp
+          (localSubregionIsometry n hΛ w).toContinuousLinearMap) =
+      c • ∑ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+        ((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp (star T * T)).comp
+          (localSubregionIsometry n hΛ w).toContinuousLinearMap := by
+    rw [← Complex.coe_smul]; simp [c]
+  rw [localPartialTrace]
+  dsimp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk, AddHom.coe_mk]
+  rw [hcast]
+  refine smul_nonneg hc_pos (Finset.sum_nonneg fun w _ ↦ ?_)
+  have h1 : ((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp (star T * T)).comp
+      (localSubregionIsometry n hΛ w).toContinuousLinearMap =
+      ∑ v : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+        ((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp
+          ((star T).comp (((localSubregionIsometry n hΛ v).toContinuousLinearMap.comp
+            (localSubregionIsometry n hΛ v).toContinuousLinearMap.adjoint).comp T))).comp
+          (localSubregionIsometry n hΛ w).toContinuousLinearMap := by
+    have hproj := sum_localSubregionIsometry_proj n hΛ (Γ := Γ)
+    have hmid : star T * T = (star T).comp
+        ((1 : LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂).comp T) := rfl
+    rw [hmid, ← hproj]
+    ext ψ; simp [sum_apply]
+  rw [h1]
+  refine Finset.sum_nonneg fun v _ ↦ ?_
+  let L : LocalFockSpace n Λ₁ →L[ℂ] LocalFockSpace n Λ₁ :=
+    ((localSubregionIsometry n hΛ v).toContinuousLinearMap.adjoint.comp T).comp
+      (localSubregionIsometry n hΛ w).toContinuousLinearMap
+  have hL : (((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp
+      ((star T).comp (((localSubregionIsometry n hΛ v).toContinuousLinearMap.comp
+        (localSubregionIsometry n hΛ v).toContinuousLinearMap.adjoint).comp T))).comp
+      (localSubregionIsometry n hΛ w).toContinuousLinearMap) = star L * L := by
+    apply ContinuousLinearMap.ext; intro ψ
+    simp only [L, mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
+      ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_adjoint,
+      ContinuousLinearMap.comp_apply]
+  rw [hL]
+  exact star_mul_self_nonneg L
+
+private lemma carTracialState_localPartialTrace_duality {Γ : Type u} (n : ℕ) [DecidableEq Γ]
+    {Λ₁ Λ₂ : Finset Γ} (hΛ : Λ₁ ⊆ Λ₂)
+    (T : LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂) {B : CARAlgebra Γ n}
+    (hB : B ∈ carLocalSubalgebra Γ n (Λ₁ : Set Γ)) :
+    carTracialState Γ n (localBlockEmbedCAR n Λ₁ (localPartialTrace n hΛ T) * B) =
+      carTracialState Γ n (localBlockEmbedCAR n Λ₂ T * B) := by
+  rw [carLocalSubalgebra_coe_finset] at hB
+  obtain ⟨S, rfl⟩ : ∃ S, localBlockEmbedCAR n Λ₁ S = B := hB
+  let S₂ : LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂ :=
+    ∑ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+      ((localSubregionIsometry n hΛ w).toContinuousLinearMap.comp S).comp
+        (localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint
+  have hemb : localBlockEmbedCAR n Λ₁ S = localBlockEmbedCAR n Λ₂ S₂ := by
+    apply carToBddOp_injective Γ n
+    rw [carToBddOp_localBlockEmbedCAR, carToBddOp_localBlockEmbedCAR,
+      localBlockEmbed_comp_inclusion n hΛ S]
+  rw [← map_mul, carTracialState_localBlockEmbedCAR, hemb, ← map_mul,
+    carTracialState_localBlockEmbedCAR]
+  have hTS₂ : T * S₂ = ∑ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+      ((T.comp ((localSubregionIsometry n hΛ w).toContinuousLinearMap.comp S)).comp
+        (localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint) := by
+    ext ψ; simp [S₂, sum_apply]
+  have hPS : localPartialTrace n hΛ T * S =
+      (Fintype.card (((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset) : ℂ)⁻¹ •
+        ∑ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+          ((((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp T).comp
+            (localSubregionIsometry n hΛ w).toContinuousLinearMap) * S) := by
+    simp [localPartialTrace, Finset.sum_mul]
+  rw [hTS₂, hPS, map_sum, map_smul, map_sum, smul_eq_mul]
+  have hterm : ∀ w : ((Λ₂ \ Λ₁) ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+      (∑ r : (Λ₂ ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+        ⟪WithLp.toLp 2 (Pi.single r (1 : ℂ)),
+          (((T.comp ((localSubregionIsometry n hΛ w).toContinuousLinearMap.comp S)).comp
+            (localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint))
+            (WithLp.toLp 2 (Pi.single r (1 : ℂ)))⟫) =
+      ∑ s : (Λ₁ ×ˢ (Finset.univ : Finset (Fin n))).powerset,
+        ⟪WithLp.toLp 2 (Pi.single s (1 : ℂ)),
+          ((((localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint.comp T).comp
+            (localSubregionIsometry n hΛ w).toContinuousLinearMap) * S)
+            (WithLp.toLp 2 (Pi.single s (1 : ℂ)))⟫ := by
+    intro w
+    let K₁ := T.comp ((localSubregionIsometry n hΛ w).toContinuousLinearMap.comp S)
+    let K₂ := (localSubregionIsometry n hΛ w).toContinuousLinearMap.adjoint
+    exact sum_inner_piBasisVec_comp_comm K₁ K₂
+  simp only [localNormTrace_apply, ← Finset.mul_sum, ← mul_assoc]
+  congr 1
+  · rw [card_powerset_localModes, card_powerset_localModes, card_powerset_localModes]
+    push_cast
+    have hcard_add : (Λ₂ \ Λ₁).card + Λ₁.card = Λ₂.card := Finset.card_sdiff_add_card_eq_card hΛ
+    have hpow : ((2 : ℂ) ^ ((Λ₂ \ Λ₁).card * n)) * ((2 : ℂ) ^ (Λ₁.card * n)) =
+        (2 : ℂ) ^ (Λ₂.card * n) := by rw [← pow_add, ← add_mul, hcard_add]
+    rw [← mul_inv, hpow]
+  · symm; exact Finset.sum_congr rfl fun w _ ↦ hterm w
+
+private lemma localCondExp_tracial_eq_of_subset {Γ : Type u} (n : ℕ) [DecidableEq Γ] (M : Set Γ)
+    [DecidablePred (· ∈ M)] {Λ₁ Λ₂ : Finset Γ} (hΛ : Λ₁ ⊆ Λ₂)
+    (T₁ : LocalFockSpace n Λ₁ →L[ℂ] LocalFockSpace n Λ₁)
+    (T₂ : LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂)
+    (hT : localBlockEmbedCAR n Λ₁ T₁ = localBlockEmbedCAR n Λ₂ T₂)
+    {B : CARAlgebra Γ n}
+    (hB : B ∈ carLocalSubalgebra Γ n ((Λ₂.filter (· ∈ M) : Finset Γ) : Set Γ)) :
+    carTracialState Γ n
+        (localBlockEmbedCAR n (Λ₁.filter (· ∈ M))
+          (localPartialTrace n (Finset.filter_subset _ Λ₁) T₁) * B) =
+      carTracialState Γ n
+        (localBlockEmbedCAR n (Λ₂.filter (· ∈ M))
+          (localPartialTrace n (Finset.filter_subset _ Λ₂) T₂) * B) := by
+  let Δ₁ := Λ₁.filter (· ∈ M)
+  let Δ₂ := Λ₂.filter (· ∈ M)
+  have hΔ : Δ₁ ⊆ Δ₂ := Finset.filter_subset_filter _ hΛ
+  let E₁ := localBlockEmbedCAR n Δ₁ (localPartialTrace n (Finset.filter_subset _ Λ₁) T₁)
+  let A := localBlockEmbedCAR n Λ₁ T₁
+  have hE₁_mem₁ : E₁ ∈ carLocalSubalgebra Γ n (Δ₁ : Set Γ) := by
+    rw [carLocalSubalgebra_coe_finset]; exact ⟨_, rfl⟩
+  have hA_mem₁ : A ∈ carLocalSubalgebra Γ n (Λ₁ : Set Γ) := by
+    rw [carLocalSubalgebra_coe_finset]; exact ⟨T₁, rfl⟩
+  have hdisj_Λ₁_diff : Disjoint Λ₁ (Δ₂ \ Δ₁) := by
+    rw [Finset.disjoint_left]
+    intro x hx₁ hx_diff
+    obtain ⟨hx₂, hx_not₁⟩ := Finset.mem_sdiff.mp hx_diff
+    exact hx_not₁ (Finset.mem_filter.mpr ⟨hx₁, (Finset.mem_filter.mp hx₂).2⟩)
+  have htr₂ : carTracialState Γ n
+      (localBlockEmbedCAR n Δ₂ (localPartialTrace n (Finset.filter_subset _ Λ₂) T₂) * B) =
+      carTracialState Γ n (A * B) := by
+    rw [show A = localBlockEmbedCAR n Λ₂ T₂ from hT]
+    exact carTracialState_localPartialTrace_duality n (Finset.filter_subset _ Λ₂) T₂ hB
+  rw [htr₂]
+  have hunion : Δ₁ ∪ (Δ₂ \ Δ₁) = Δ₂ := Finset.union_sdiff_of_subset hΔ
+  have hspan := carLocalSubalgebra_union_subset_span_mul Finset.disjoint_sdiff (by rwa [hunion])
+  refine Submodule.span_induction ?_ (by simp)
+    (fun X Y _ _ hX hY ↦ by rw [mul_add, mul_add, map_add, map_add, hX, hY])
+    (fun c X _ hX ↦ by rw [mul_smul_comm, mul_smul_comm, map_smul, map_smul, hX]) hspan
+  rintro _ ⟨B₁, hB₁, B₂, hB₂, rfl⟩
+  have hB₁_Λ₁ : B₁ ∈ carLocalSubalgebra Γ n (Λ₁ : Set Γ) :=
+    carLocalSubalgebra_mono Γ n (Finset.coe_subset.mpr (Finset.filter_subset _ Λ₁)) hB₁
+  have hE₁_Λ₁ : E₁ ∈ carLocalSubalgebra Γ n (Λ₁ : Set Γ) :=
+    carLocalSubalgebra_mono Γ n (Finset.coe_subset.mpr (Finset.filter_subset _ Λ₁)) hE₁_mem₁
+  rw [← mul_assoc, ← mul_assoc,
+    carTracialState_mul_of_disjoint hdisj_Λ₁_diff (mul_mem hE₁_Λ₁ hB₁_Λ₁) hB₂,
+    carTracialState_mul_of_disjoint hdisj_Λ₁_diff (mul_mem hA_mem₁ hB₁_Λ₁) hB₂,
+    carTracialState_localPartialTrace_duality n (Finset.filter_subset _ Λ₁) T₁ hB₁]
+
+private lemma localCondExp_eq_of_subset {Γ : Type u} (n : ℕ) [DecidableEq Γ] (M : Set Γ)
+    [DecidablePred (· ∈ M)] {Λ₁ Λ₂ : Finset Γ} (hΛ : Λ₁ ⊆ Λ₂)
+    (T₁ : LocalFockSpace n Λ₁ →L[ℂ] LocalFockSpace n Λ₁)
+    (T₂ : LocalFockSpace n Λ₂ →L[ℂ] LocalFockSpace n Λ₂)
+    (hT : localBlockEmbedCAR n Λ₁ T₁ = localBlockEmbedCAR n Λ₂ T₂) :
+    localBlockEmbedCAR n (Λ₁.filter (· ∈ M)) (localPartialTrace n (Finset.filter_subset _ Λ₁) T₁) =
+      localBlockEmbedCAR n (Λ₂.filter (· ∈ M))
+        (localPartialTrace n (Finset.filter_subset _ Λ₂) T₂) := by
+  let Δ₁ := Λ₁.filter (· ∈ M)
+  let Δ₂ := Λ₂.filter (· ∈ M)
+  have hΔ : Δ₁ ⊆ Δ₂ := Finset.filter_subset_filter _ hΛ
+  let E₁ := localBlockEmbedCAR n Δ₁ (localPartialTrace n (Finset.filter_subset _ Λ₁) T₁)
+  let E₂ := localBlockEmbedCAR n Δ₂ (localPartialTrace n (Finset.filter_subset _ Λ₂) T₂)
+  have hE₁_mem₂ : E₁ ∈ carLocalSubalgebra Γ n (Δ₂ : Set Γ) :=
+    carLocalSubalgebra_mono Γ n (Finset.coe_subset.mpr hΔ)
+      (by rw [carLocalSubalgebra_coe_finset]; exact ⟨_, rfl⟩)
+  have hE₂_mem₂ : E₂ ∈ carLocalSubalgebra Γ n (Δ₂ : Set Γ) := by
+    rw [carLocalSubalgebra_coe_finset]; exact ⟨_, rfl⟩
+  have hdiff_mem : E₁ - E₂ ∈ (localBlockEmbedCAR n Δ₂).range := by
+    rw [← carLocalSubalgebra_coe_finset]; exact sub_mem hE₁_mem₂ hE₂_mem₂
+  obtain ⟨D, hD⟩ : ∃ D, localBlockEmbedCAR n Δ₂ D = E₁ - E₂ := hdiff_mem
+  have hstar_mem : star (E₁ - E₂) ∈ carLocalSubalgebra Γ n (Δ₂ : Set Γ) :=
+    (carLocalSubalgebra Γ n (Δ₂ : Set Γ)).star_mem' (sub_mem hE₁_mem₂ hE₂_mem₂)
+  have hzero : localNormTrace n Δ₂ (star D * D) = 0 := by
+    rw [← carTracialState_localBlockEmbedCAR, map_mul (localBlockEmbedCAR n Δ₂),
+      map_star (localBlockEmbedCAR n Δ₂), hD, carTracialState_mul_comm,
+      sub_mul, map_sub, localCondExp_tracial_eq_of_subset n M hΛ T₁ T₂ hT hstar_mem, sub_self]
+  have hD0 := (localNormTrace_star_mul_self_eq_zero_iff n Δ₂ D).mp hzero
+  have hsub0 : E₁ - E₂ = 0 := by rw [← hD, hD0, map_zero]
+  exact sub_eq_zero.mp hsub0
+
+private abbrev cLocalFockSpace (Γ : Type u) (n : ℕ) (Λ : Finset Γ) : Type u :=
+  LocalFockSpace n Λ
+
+private def cLocalBlockEmbedCAR (Γ : Type u) (n : ℕ) (Λ : Finset Γ) :
+    (cLocalFockSpace Γ n Λ →L[ℂ] cLocalFockSpace Γ n Λ) →⋆ₐ[ℂ] CARAlgebra Γ n :=
+  @localBlockEmbedCAR Γ n (Classical.typeDecidableEq Γ) Λ
+
+private def localCondExpFun (Γ : Type u) (n : ℕ) (M : Set Γ) (A : carLocalAlgebra Γ n) :
+    CARAlgebra Γ n :=
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+  let Λ := (mem_carLocalAlgebra_iff_exists_finset.mp A.2).choose
+  have hmem : A.1 ∈ (cLocalBlockEmbedCAR Γ n Λ).range := by
+    rw [cLocalBlockEmbedCAR, ← @carLocalSubalgebra_coe_finset Γ n (Classical.typeDecidableEq Γ)]
+    exact (mem_carLocalAlgebra_iff_exists_finset.mp A.2).choose_spec
+  cLocalBlockEmbedCAR Γ n (Λ.filter (· ∈ M))
+    (@localPartialTrace Γ n (Classical.typeDecidableEq Γ) (Λ.filter (· ∈ M)) Λ
+      (Finset.filter_subset _ Λ) hmem.choose)
+
+private lemma localCondExpFun_eq (Γ : Type u) (n : ℕ) (M : Set Γ) (Λ : Finset Γ)
+    (T : cLocalFockSpace Γ n Λ →L[ℂ] cLocalFockSpace Γ n Λ)
+    (hA : cLocalBlockEmbedCAR Γ n Λ T ∈ carLocalAlgebra Γ n) :
+    localCondExpFun Γ n M ⟨cLocalBlockEmbedCAR Γ n Λ T, hA⟩ =
+      let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+      let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+      cLocalBlockEmbedCAR Γ n (Λ.filter (· ∈ M))
+        (@localPartialTrace Γ n (Classical.typeDecidableEq Γ) (Λ.filter (· ∈ M)) Λ
+          (Finset.filter_subset _ Λ) T) := by
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+  set Λ₀ := (mem_carLocalAlgebra_iff_exists_finset.mp hA).choose
+  have hmem₀ : cLocalBlockEmbedCAR Γ n Λ T ∈ (cLocalBlockEmbedCAR Γ n Λ₀).range := by
+    rw [cLocalBlockEmbedCAR, ← carLocalSubalgebra_coe_finset]
+    exact (mem_carLocalAlgebra_iff_exists_finset.mp hA).choose_spec
+  change cLocalBlockEmbedCAR Γ n (Λ₀.filter (· ∈ M))
+      (@localPartialTrace Γ n (Classical.typeDecidableEq Γ) (Λ₀.filter (· ∈ M)) Λ₀
+        (Finset.filter_subset _ Λ₀) hmem₀.choose) =
+    cLocalBlockEmbedCAR Γ n (Λ.filter (· ∈ M))
+      (@localPartialTrace Γ n (Classical.typeDecidableEq Γ) (Λ.filter (· ∈ M)) Λ
+        (Finset.filter_subset _ Λ) T)
+  have hU : cLocalBlockEmbedCAR Γ n Λ T ∈ (cLocalBlockEmbedCAR Γ n (Λ₀ ∪ Λ)).range := by
+    rw [cLocalBlockEmbedCAR, ← carLocalSubalgebra_coe_finset]
+    refine carLocalSubalgebra_mono Γ n (Finset.coe_subset.mpr Finset.subset_union_right) ?_
+    rw [carLocalSubalgebra_coe_finset]; exact ⟨T, rfl⟩
+  obtain ⟨TU, hTU⟩ := hU
+  exact (@localCondExp_eq_of_subset Γ n (Classical.typeDecidableEq Γ) M
+      (Classical.decPred (· ∈ M)) Λ₀ (Λ₀ ∪ Λ) Finset.subset_union_left
+      hmem₀.choose TU (hmem₀.choose_spec.trans hTU.symm)).trans
+    (@localCondExp_eq_of_subset Γ n (Classical.typeDecidableEq Γ) M
+      (Classical.decPred (· ∈ M)) Λ (Λ₀ ∪ Λ) Finset.subset_union_right T TU hTU.symm).symm
+
+private lemma localCondExpFun_add (Γ : Type u) (n : ℕ) (M : Set Γ) (A B : carLocalAlgebra Γ n) :
+    localCondExpFun Γ n M (A + B) = localCondExpFun Γ n M A + localCondExpFun Γ n M B := by
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+  obtain ⟨Λ₁, h₁⟩ := mem_carLocalAlgebra_iff_exists_finset.mp A.2
+  obtain ⟨Λ₂, h₂⟩ := mem_carLocalAlgebra_iff_exists_finset.mp B.2
+  have hA' : A.1 ∈ (cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂)).range := by
+    rw [cLocalBlockEmbedCAR, ← carLocalSubalgebra_coe_finset]
+    exact carLocalSubalgebra_mono Γ n (Finset.coe_subset.mpr Finset.subset_union_left) h₁
+  have hB' : B.1 ∈ (cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂)).range := by
+    rw [cLocalBlockEmbedCAR, ← carLocalSubalgebra_coe_finset]
+    exact carLocalSubalgebra_mono Γ n (Finset.coe_subset.mpr Finset.subset_union_right) h₂
+  obtain ⟨T₁, hT₁⟩ : ∃ T₁, cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂) T₁ = A.1 := hA'
+  obtain ⟨T₂, hT₂⟩ : ∃ T₂, cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂) T₂ = B.1 := hB'
+  have h1mem : cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂) T₁ ∈ carLocalAlgebra Γ n := hT₁ ▸ A.2
+  have h2mem : cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂) T₂ ∈ carLocalAlgebra Γ n := hT₂ ▸ B.2
+  have hAB : (A + B).1 = cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂) (T₁ + T₂) := by
+    change A.1 + B.1 = _; rw [map_add, hT₁, hT₂]
+  have h12mem : cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂) (T₁ + T₂) ∈ carLocalAlgebra Γ n :=
+    hAB ▸ (A + B).2
+  have hABeq : A + B = ⟨cLocalBlockEmbedCAR Γ n (Λ₁ ∪ Λ₂) (T₁ + T₂), h12mem⟩ := Subtype.ext hAB
+  rw [hABeq, show A = ⟨_, h1mem⟩ from Subtype.ext hT₁.symm,
+    show B = ⟨_, h2mem⟩ from Subtype.ext hT₂.symm, localCondExpFun_eq, localCondExpFun_eq,
+    localCondExpFun_eq]
+  simp only [map_add]
+
+private lemma localCondExpFun_smul (Γ : Type u) (n : ℕ) (M : Set Γ) (c : ℂ)
+    (A : carLocalAlgebra Γ n) :
+    localCondExpFun Γ n M (c • A) = c • localCondExpFun Γ n M A := by
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+  obtain ⟨Λ, hΛ⟩ := mem_carLocalAlgebra_iff_exists_finset.mp A.2
+  rw [carLocalSubalgebra_coe_finset] at hΛ
+  obtain ⟨T, hT⟩ : ∃ T, cLocalBlockEmbedCAR Γ n Λ T = A.1 := hΛ
+  have hmem : cLocalBlockEmbedCAR Γ n Λ T ∈ carLocalAlgebra Γ n := hT ▸ A.2
+  have hcA : (c • A).1 = cLocalBlockEmbedCAR Γ n Λ (c • T) := by
+    change c • A.1 = _; rw [map_smul, hT]
+  have hcmem : cLocalBlockEmbedCAR Γ n Λ (c • T) ∈ carLocalAlgebra Γ n := hcA ▸ (c • A).2
+  have hcAeq : c • A = ⟨cLocalBlockEmbedCAR Γ n Λ (c • T), hcmem⟩ := Subtype.ext hcA
+  have hAeq : A = ⟨cLocalBlockEmbedCAR Γ n Λ T, hmem⟩ := Subtype.ext hT.symm
+  rw [hcAeq, hAeq, localCondExpFun_eq, localCondExpFun_eq]
+  simp only [map_smul]
+
+private lemma norm_localCondExpFun_le (Γ : Type u) (n : ℕ) (M : Set Γ) (A : carLocalAlgebra Γ n) :
+    ‖localCondExpFun Γ n M A‖ ≤ 1 * ‖A‖ := by
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+  rw [one_mul]; obtain ⟨Λ, hΛ⟩ := mem_carLocalAlgebra_iff_exists_finset.mp A.2
+  rw [carLocalSubalgebra_coe_finset] at hΛ
+  obtain ⟨T, hT⟩ : ∃ T, cLocalBlockEmbedCAR Γ n Λ T = A.1 := hΛ
+  have hmem : cLocalBlockEmbedCAR Γ n Λ T ∈ carLocalAlgebra Γ n := hT ▸ A.2
+  have hAeq : A = ⟨cLocalBlockEmbedCAR Γ n Λ T, hmem⟩ := Subtype.ext hT.symm
+  change ‖localCondExpFun Γ n M A‖ ≤ ‖A.1‖
+  rw [hAeq, localCondExpFun_eq]
+  change ‖cLocalBlockEmbedCAR Γ n (Λ.filter (· ∈ M)) _‖ ≤ ‖cLocalBlockEmbedCAR Γ n Λ T‖
+  rw [cLocalBlockEmbedCAR, norm_localBlockEmbedCAR, cLocalBlockEmbedCAR, norm_localBlockEmbedCAR]
+  exact norm_localPartialTrace_le n _ T
+
+private def localCondExpCLM (Γ : Type u) (n : ℕ) (M : Set Γ) :
+    carLocalAlgebra Γ n →L[ℂ] CARAlgebra Γ n :=
+  LinearMap.mkContinuous
+    { toFun := localCondExpFun Γ n M
+      map_add' := localCondExpFun_add Γ n M
+      map_smul' := localCondExpFun_smul Γ n M }
+    1 (norm_localCondExpFun_le Γ n M)
+
+private def carLocalSubtypeL (Γ : Type u) (n : ℕ) : carLocalAlgebra Γ n →L[ℂ] CARAlgebra Γ n :=
+  (carLocalAlgebra Γ n).toSubmodule.subtypeL
+
+private lemma denseRange_carLocalSubtypeL (Γ : Type u) (n : ℕ) :
+    DenseRange (carLocalSubtypeL Γ n) := by
+  have hr : Set.range (carLocalSubtypeL Γ n) = (carLocalAlgebra Γ n : Set (CARAlgebra Γ n)) := by
+    ext A; exact ⟨fun ⟨B, hB⟩ ↦ hB ▸ B.2, fun hA ↦ ⟨⟨A, hA⟩, rfl⟩⟩
+  rw [DenseRange, hr]; exact dense_carLocalAlgebra Γ n
+
+private lemma isUniformInducing_carLocalSubtypeL (Γ : Type u) (n : ℕ) :
+    IsUniformInducing (carLocalSubtypeL Γ n) :=
+  (AddMonoidHomClass.isometry_of_norm (carLocalSubtypeL Γ n) fun _ ↦ rfl).isUniformInducing
+
+/-- The conditional expectation $\mathbb{E}_M : \mathcal{A} \to \mathcal{A}$ with respect to
+`carTracialState Γ n` onto the regional subalgebra $\mathcal{A}_M$. -/
+def carCondExp (Γ : Type u) (n : ℕ) (M : Set Γ) : CARAlgebra Γ n →L[ℂ] CARAlgebra Γ n :=
+  (localCondExpCLM Γ n M).extend (carLocalSubtypeL Γ n)
+
+private lemma carCondExp_cLocalBlockEmbedCAR (Γ : Type u) (n : ℕ) (M : Set Γ) (Λ : Finset Γ)
+    (T : cLocalFockSpace Γ n Λ →L[ℂ] cLocalFockSpace Γ n Λ) :
+    carCondExp Γ n M (cLocalBlockEmbedCAR Γ n Λ T) =
+      let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+      let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+      cLocalBlockEmbedCAR Γ n (Λ.filter (· ∈ M))
+        (@localPartialTrace Γ n (Classical.typeDecidableEq Γ) (Λ.filter (· ∈ M)) Λ
+          (Finset.filter_subset _ Λ) T) := by
+  have hmem : cLocalBlockEmbedCAR Γ n Λ T ∈ carLocalAlgebra Γ n :=
+    carLocalSubalgebra_finset_le_local n Λ
+      (by
+        let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+        rw [carLocalSubalgebra_coe_finset]; exact ⟨T, rfl⟩)
+  change (localCondExpCLM Γ n M).extend (carLocalSubtypeL Γ n)
+    (carLocalSubtypeL Γ n ⟨cLocalBlockEmbedCAR Γ n Λ T, hmem⟩) = _
+  rw [ContinuousLinearMap.extend_eq _ (denseRange_carLocalSubtypeL Γ n)
+    (isUniformInducing_carLocalSubtypeL Γ n)]
+  exact localCondExpFun_eq Γ n M Λ T hmem
+
+/-- For every $M \subseteq \Gamma$ and $A \in \mathcal{A}$, `carCondExp Γ n M A` belongs to
+`carLocalSubalgebra Γ n M`. -/
+theorem carCondExp_mem_carLocalSubalgebra (Γ : Type u) (n : ℕ) (M : Set Γ) (A : CARAlgebra Γ n) :
+    carCondExp Γ n M A ∈ carLocalSubalgebra Γ n M := by
+  have hcl : IsClosed {B : CARAlgebra Γ n | carCondExp Γ n M B ∈ carLocalSubalgebra Γ n M} :=
+    (isClosed_carLocalSubalgebra Γ n M).preimage (carCondExp Γ n M).continuous
+  refine closure_minimal (fun B hB ↦ ?_) hcl (dense_carLocalAlgebra Γ n A)
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+  obtain ⟨Λ, hΛ⟩ := mem_carLocalAlgebra_iff_exists_finset.mp hB
+  rw [carLocalSubalgebra_coe_finset] at hΛ
+  obtain ⟨T, rfl⟩ : ∃ T, cLocalBlockEmbedCAR Γ n Λ T = B := hΛ
+  change carCondExp Γ n M (cLocalBlockEmbedCAR Γ n Λ T) ∈ carLocalSubalgebra Γ n M
+  rw [carCondExp_cLocalBlockEmbedCAR]
+  dsimp only
+  have hsub : ((Λ.filter (· ∈ M) : Finset Γ) : Set Γ) ⊆ M := fun x hx ↦
+    (Finset.mem_filter.mp hx).2
+  refine carLocalSubalgebra_mono Γ n hsub ?_
+  rw [carLocalSubalgebra_coe_finset]; exact ⟨_, rfl⟩
+
+/-- Codomain-restricted linear map $\mathbb{E}_M : \mathcal{A} \to \mathcal{A}_M$. -/
+def carCondExpSubalgebra (Γ : Type u) (n : ℕ) (M : Set Γ) :
+    CARAlgebra Γ n →ₗ[ℂ] carLocalSubalgebra Γ n M :=
+  (carCondExp Γ n M).toLinearMap.codRestrict (carLocalSubalgebra Γ n M).toSubmodule
+    (carCondExp_mem_carLocalSubalgebra Γ n M)
+
+/-- Pointwise contractivity $\|\mathbb{E}_M(A)\| \le \|A\|$. -/
+theorem norm_carCondExp_apply_le (Γ : Type u) (n : ℕ) (M : Set Γ) (A : CARAlgebra Γ n) :
+    ‖carCondExp Γ n M A‖ ≤ ‖A‖ := by
+  have hcl : IsClosed {B : CARAlgebra Γ n | ‖carCondExp Γ n M B‖ ≤ ‖B‖} :=
+    isClosed_le (by fun_prop) continuous_norm
+  refine closure_minimal (fun B hB ↦ ?_) hcl (dense_carLocalAlgebra Γ n A)
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+  obtain ⟨Λ, hΛ⟩ := mem_carLocalAlgebra_iff_exists_finset.mp hB
+  rw [carLocalSubalgebra_coe_finset] at hΛ
+  obtain ⟨T, rfl⟩ : ∃ T, cLocalBlockEmbedCAR Γ n Λ T = B := hΛ
+  change ‖carCondExp Γ n M (cLocalBlockEmbedCAR Γ n Λ T)‖ ≤ ‖localBlockEmbedCAR n Λ T‖
+  rw [carCondExp_cLocalBlockEmbedCAR]; dsimp only
+  rw [cLocalBlockEmbedCAR, norm_localBlockEmbedCAR, norm_localBlockEmbedCAR]
+  exact norm_localPartialTrace_le n _ T
+
+/-- Operator norm bound $\|\mathbb{E}_M\| \le 1$. -/
+theorem norm_carCondExp_le (Γ : Type u) (n : ℕ) (M : Set Γ) :
+    ‖carCondExp Γ n M‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun A ↦ by
+    simpa only [one_mul] using norm_carCondExp_apply_le Γ n M A
+
+/-- Tracial duality $\omega^{\mathrm{tr}}(\mathbb{E}_M(A) B) = \omega^{\mathrm{tr}}(A B)$ for all
+$A \in \mathcal{A}$ and $B \in \mathcal{A}_M$. -/
+theorem carTracialState_carCondExp_mul {Γ : Type u} {n : ℕ} {M : Set Γ} (A : CARAlgebra Γ n)
+    {B : CARAlgebra Γ n} (hB : B ∈ carLocalSubalgebra Γ n M) :
+    carTracialState Γ n (carCondExp Γ n M A * B) = carTracialState Γ n (A * B) := by
+  have hfin : ∀ (Λ₁ : Finset Γ), (Λ₁ : Set Γ) ⊆ M →
+      ∀ B' ∈ carLocalSubalgebra Γ n (Λ₁ : Set Γ),
+        carTracialState Γ n (carCondExp Γ n M A * B') = carTracialState Γ n (A * B') := by
+    intro Λ₁ hΛ₁M B' hB'
+    have hclA : IsClosed {X : CARAlgebra Γ n |
+        carTracialState Γ n (carCondExp Γ n M X * B') = carTracialState Γ n (X * B')} :=
+      isClosed_eq (by fun_prop) (by fun_prop)
+    refine closure_minimal (fun X hX ↦ ?_) hclA (dense_carLocalAlgebra Γ n A)
+    let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+    let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+    obtain ⟨Λ₀, hΛ₀⟩ := mem_carLocalAlgebra_iff_exists_finset.mp hX
+    let Λ₂ := Λ₀ ∪ Λ₁
+    have hX₂ : X ∈ (cLocalBlockEmbedCAR Γ n Λ₂).range := by
+      rw [cLocalBlockEmbedCAR, ← carLocalSubalgebra_coe_finset]
+      exact carLocalSubalgebra_mono Γ n (Finset.coe_subset.mpr Finset.subset_union_left) hΛ₀
+    obtain ⟨T, rfl⟩ : ∃ T, cLocalBlockEmbedCAR Γ n Λ₂ T = X := hX₂
+    change carTracialState Γ n (carCondExp Γ n M (cLocalBlockEmbedCAR Γ n Λ₂ T) * B') =
+      carTracialState Γ n (cLocalBlockEmbedCAR Γ n Λ₂ T * B')
+    rw [carCondExp_cLocalBlockEmbedCAR]
+    dsimp only
+    have hsub₁ : Λ₁ ⊆ Λ₂.filter (· ∈ M) := fun x hx ↦
+      Finset.mem_filter.mpr ⟨Finset.mem_union_right _ hx, hΛ₁M hx⟩
+    have hB'_sub : B' ∈ carLocalSubalgebra Γ n ((Λ₂.filter (· ∈ M) : Finset Γ) : Set Γ) :=
+      carLocalSubalgebra_mono Γ n (Finset.coe_subset.mpr hsub₁) hB'
+    exact carTracialState_localPartialTrace_duality n (Finset.filter_subset _ Λ₂) T hB'_sub
+  have hmem_cl : B ∈ closure (⋃ (Λ₁ : Finset Γ) (_ : (Λ₁ : Set Γ) ⊆ M),
+      (carLocalSubalgebra Γ n (Λ₁ : Set Γ) : Set (CARAlgebra Γ n))) := by
+    rwa [closure_biUnion_finset_carLocalSubalgebra]
+  have hclB : IsClosed {B' : CARAlgebra Γ n |
+      carTracialState Γ n (carCondExp Γ n M A * B') = carTracialState Γ n (A * B')} :=
+    isClosed_eq (by fun_prop) (by fun_prop)
+  refine closure_minimal ?_ hclB hmem_cl
+  rintro B' hB'
+  obtain ⟨Λ₁, hsub, hB'⟩ := Set.mem_iUnion₂.mp hB'
+  exact hfin Λ₁ hsub B' hB'
+
+/-- Left-multiplied tracial duality $\omega^{\mathrm{tr}}(A \mathbb{E}_M(B)) =
+\omega^{\mathrm{tr}}(A B)$ for $A \in \mathcal{A}_M$ and $B \in \mathcal{A}$. -/
+theorem carTracialState_mul_carCondExp {Γ : Type u} {n : ℕ} {M : Set Γ} {A : CARAlgebra Γ n}
+    (hA : A ∈ carLocalSubalgebra Γ n M) (B : CARAlgebra Γ n) :
+    carTracialState Γ n (A * carCondExp Γ n M B) = carTracialState Γ n (A * B) := by
+  rw [carTracialState_mul_comm, carTracialState_carCondExp_mul B hA, carTracialState_mul_comm]
+
+/-- Invariance of the tracial state under $\mathbb{E}_M$:
+$\omega^{\mathrm{tr}}(\mathbb{E}_M(A)) = \omega^{\mathrm{tr}}(A)$. -/
+@[simp]
+theorem carTracialState_carCondExp (Γ : Type u) (n : ℕ) (M : Set Γ) (A : CARAlgebra Γ n) :
+    carTracialState Γ n (carCondExp Γ n M A) = carTracialState Γ n A := by
+  simpa using carTracialState_carCondExp_mul A (one_mem (carLocalSubalgebra Γ n M))
+
+private lemma carTracialState_mul_eq_zero_of_star_mul_self_eq_zero {Γ : Type u} {n : ℕ}
+    {X : CARAlgebra Γ n} (hX : carTracialState Γ n (star X * X) = 0) (B : CARAlgebra Γ n) :
+    carTracialState Γ n (X * B) = 0 := by
+  set z := carTracialState Γ n (X * B)
+  set s := Complex.normSq z
+  set m := (carTracialState Γ n (star B * B)).re
+  have hzz : conj z * z = (s : ℂ) := by rw [mul_comm, Complex.mul_conj]
+  have hzz' : z * conj z = (s : ℂ) := Complex.mul_conj z
+  have hm_nonneg : 0 ≤ m :=
+    (Complex.nonneg_iff.mp (carTracialState_nonneg (star_mul_self_nonneg B))).1
+  have hXstar : carTracialState Γ n (X * star X) = 0 := by
+    rw [carTracialState_mul_comm, hX]
+  have hquad : ∀ t : ℝ, 0 ≤ -2 * t * s + t ^ 2 * s * m := by
+    intro t
+    let c : ℂ := -(t : ℂ) * conj z
+    let Z : CARAlgebra Γ n := star X + c • B
+    have hZ_nonneg := (Complex.nonneg_iff.mp (carTracialState_nonneg (star_mul_self_nonneg Z))).1
+    have hc_conj : conj c = -(t : ℂ) * z := by simp [c]
+    have hexpand : star Z * Z = X * star X + c • (X * B) + conj c • star (X * B) +
+        (conj c * c) • (star B * B) := by
+      dsimp only [Z]
+      rw [star_add, star_star, star_smul, Complex.star_def, mul_add, add_mul, add_mul,
+        mul_smul_comm, smul_mul_assoc, ← star_mul, smul_mul_smul_comm, ← add_assoc,
+        add_assoc (X * star X) (conj c • star (X * B)) (c • (X * B)),
+        add_comm (conj c • star (X * B)) (c • (X * B)), ← add_assoc]
+    have hval : (carTracialState Γ n (star Z * Z)).re = -2 * t * s + t ^ 2 * s * m := by
+      rw [hexpand, map_add, map_add, map_add, hXstar, zero_add, map_smul, map_smul, map_smul,
+        carTracialState_star, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+      have h1 : c * z = -((t * s : ℝ) : ℂ) := by
+        calc c * z = -(t : ℂ) * (conj z * z) := by simp [c, mul_assoc]
+          _ = -((t * s : ℝ) : ℂ) := by rw [hzz, Complex.ofReal_mul, neg_mul]
+      have h2 : conj c * conj z = -((t * s : ℝ) : ℂ) := by
+        calc conj c * conj z = -(t : ℂ) * (z * conj z) := by rw [hc_conj, mul_assoc]
+          _ = -((t * s : ℝ) : ℂ) := by rw [hzz', Complex.ofReal_mul, neg_mul]
+      have h3 : conj c * c = ((t ^ 2 * s : ℝ) : ℂ) := by
+        calc conj c * c = ((t : ℂ) ^ 2) * (z * conj z) := by rw [hc_conj]; dsimp [c]; ring
+          _ = ((t ^ 2 * s : ℝ) : ℂ) := by rw [hzz']; push_cast; rfl
+      rw [h1, h2, h3]
+      simp only [Complex.add_re, Complex.neg_re, Complex.ofReal_re, Complex.mul_re,
+        Complex.ofReal_im, zero_mul, sub_zero, m]
+      ring
+    rwa [hval] at hZ_nonneg
+  by_contra hz
+  have hs_pos : 0 < s := Complex.normSq_pos.mpr hz
+  let t : ℝ := (m + 1)⁻¹
+  have ht_pos : 0 < t := inv_pos.mpr (by linarith)
+  have htm : t * m < 1 := by
+    dsimp [t]
+    rw [inv_mul_lt_iff₀ (by linarith)]
+    linarith
+  have hneg : -2 * t * s + t ^ 2 * s * m < 0 := by
+    have hfac : -2 * t * s + t ^ 2 * s * m = (t * s) * (t * m - 2) := by ring
+    rw [hfac]
+    exact mul_neg_of_pos_of_neg (mul_pos ht_pos hs_pos) (by linarith)
+  exact not_le_of_gt hneg (hquad t)
+
+private lemma carCondExp_finset_eq_self {Γ : Type u} {n : ℕ} {Λ : Finset Γ} {B : CARAlgebra Γ n}
+    (hB : B ∈ carLocalSubalgebra Γ n (Λ : Set Γ)) :
+    carCondExp Γ n (Λ : Set Γ) B = B := by
+  classical
+  have hdiff_mem : carCondExp Γ n (Λ : Set Γ) B - B ∈ (localBlockEmbedCAR n Λ).range := by
+    rw [← carLocalSubalgebra_coe_finset]
+    exact sub_mem (carCondExp_mem_carLocalSubalgebra Γ n (Λ : Set Γ) B) hB
+  obtain ⟨D, hD⟩ : ∃ D, localBlockEmbedCAR n Λ D = carCondExp Γ n (Λ : Set Γ) B - B := hdiff_mem
+  have hzero : localNormTrace n Λ (star D * D) = 0 := by
+    have hsm := (carLocalSubalgebra Γ n (Λ : Set Γ)).star_mem'
+      (sub_mem (carCondExp_mem_carLocalSubalgebra Γ n _ B) hB)
+    rw [← carTracialState_localBlockEmbedCAR, map_mul (localBlockEmbedCAR n Λ),
+      map_star (localBlockEmbedCAR n Λ), hD, carTracialState_mul_comm,
+      sub_mul, map_sub, carTracialState_carCondExp_mul B hsm, sub_self]
+  have hD0 := (localNormTrace_star_mul_self_eq_zero_iff n Λ D).mp hzero
+  have hsub0 : carCondExp Γ n (Λ : Set Γ) B - B = 0 := by rw [← hD, hD0, map_zero]
+  exact sub_eq_zero.mp hsub0
+
+private lemma carCondExp_finset_eq_zero_of_star_mul_self {Γ : Type u} {n : ℕ}
+    {A : CARAlgebra Γ n} (horth : ∀ B : CARAlgebra Γ n, carTracialState Γ n (A * B) = 0)
+    (Λ : Finset Γ) : carCondExp Γ n (Λ : Set Γ) A = 0 := by
+  classical
+  let E := carCondExp Γ n (Λ : Set Γ) A
+  have hE_mem : E ∈ carLocalSubalgebra Γ n (Λ : Set Γ) :=
+    carCondExp_mem_carLocalSubalgebra Γ n (Λ : Set Γ) A
+  have hE_range : E ∈ (localBlockEmbedCAR n Λ).range := by
+    rwa [← carLocalSubalgebra_coe_finset]
+  obtain ⟨T, hT⟩ : ∃ T, localBlockEmbedCAR n Λ T = E := hE_range
+  have hzero : localNormTrace n Λ (star T * T) = 0 := by
+    rw [← carTracialState_localBlockEmbedCAR, map_mul (localBlockEmbedCAR n Λ),
+      map_star (localBlockEmbedCAR n Λ), hT, carTracialState_mul_comm,
+      carTracialState_carCondExp_mul A ((carLocalSubalgebra Γ n (Λ : Set Γ)).star_mem' hE_mem),
+      horth]
+  have hT0 := (localNormTrace_star_mul_self_eq_zero_iff n Λ T).mp hzero
+  change E = 0
+  rw [← hT, hT0, map_zero]
+
+private lemma norm_le_norm_sub_of_carCondExp_zero {Γ : Type u} {n : ℕ} {Λ : Finset Γ}
+    {A B : CARAlgebra Γ n} (hΛ : B ∈ carLocalSubalgebra Γ n (Λ : Set Γ))
+    (hA0 : carCondExp Γ n (Λ : Set Γ) A = 0) : ‖B‖ ≤ ‖A - B‖ := by
+  have hB_eq : B = carCondExp Γ n (Λ : Set Γ) (B - A) := by
+    rw [map_sub, carCondExp_finset_eq_self hΛ, hA0, sub_zero]
+  calc ‖B‖ = ‖carCondExp Γ n (Λ : Set Γ) (B - A)‖ := congrArg norm hB_eq
+    _ ≤ ‖B - A‖ := norm_carCondExp_apply_le Γ n (Λ : Set Γ) (B - A)
+    _ = ‖A - B‖ := norm_sub_rev B A
+
+private lemma eq_zero_of_forall_finset_carCondExp_zero {Γ : Type u} {n : ℕ}
+    {A : CARAlgebra Γ n} (hcond : ∀ Λ : Finset Γ, carCondExp Γ n (Λ : Set Γ) A = 0) : A = 0 := by
+  rw [← norm_eq_zero]
+  refine le_antisymm (le_of_forall_pos_lt_add fun ε hε ↦ ?_) (norm_nonneg A)
+  rw [zero_add]
+  obtain ⟨B, hB, hdist⟩ := Metric.mem_closure_iff.mp (dense_carLocalAlgebra Γ n A) (ε / 2)
+    (half_pos hε)
+  rw [dist_eq_norm] at hdist
+  obtain ⟨Λ, hΛ⟩ := mem_carLocalAlgebra_iff_exists_finset.mp hB
+  have hB_norm := norm_le_norm_sub_of_carCondExp_zero hΛ (hcond Λ)
+  have htri : ‖A‖ ≤ ‖A - B‖ + ‖B‖ :=
+    (congrArg norm (sub_add_cancel A B).symm).trans_le (norm_add_le _ _)
+  linarith
+
+/-- Global faithfulness of the tracial state on `CARAlgebra Γ n`:
+$\omega^{\mathrm{tr}}(A^* A) = 0 \iff A = 0$. -/
+theorem carTracialState_star_mul_self_eq_zero_iff (Γ : Type u) (n : ℕ) (A : CARAlgebra Γ n) :
+    carTracialState Γ n (star A * A) = 0 ↔ A = 0 :=
+  ⟨fun hA ↦ eq_zero_of_forall_finset_carCondExp_zero
+    (carCondExp_finset_eq_zero_of_star_mul_self
+      (carTracialState_mul_eq_zero_of_star_mul_self_eq_zero hA)),
+   fun h ↦ by rw [h, star_zero, zero_mul, map_zero]⟩
+
+/-- Characterization of $\mathbb{E}_M(A)$ as the unique element of $\mathcal{A}_M$ satisfying
+$\omega^{\mathrm{tr}}(A B) = \omega^{\mathrm{tr}}(E B)$ for all $B \in \mathcal{A}_M$. -/
+theorem eq_carCondExp_of_tracial {Γ : Type u} {n : ℕ} {M : Set Γ} {A E : CARAlgebra Γ n}
+    (hE : E ∈ carLocalSubalgebra Γ n M)
+    (htr : ∀ B ∈ carLocalSubalgebra Γ n M,
+      carTracialState Γ n (A * B) = carTracialState Γ n (E * B)) :
+    E = carCondExp Γ n M A := by
+  have hmem : E - carCondExp Γ n M A ∈ carLocalSubalgebra Γ n M :=
+    sub_mem hE (carCondExp_mem_carLocalSubalgebra Γ n M A)
+  have hzero : carTracialState Γ n (star (E - carCondExp Γ n M A) * (E - carCondExp Γ n M A)) =
+      0 := by
+    have hsm := (carLocalSubalgebra Γ n M).star_mem' hmem
+    rw [carTracialState_mul_comm, sub_mul, map_sub, ← htr _ hsm,
+      carTracialState_carCondExp_mul A hsm, sub_self]
+  exact sub_eq_zero.mp ((carTracialState_star_mul_self_eq_zero_iff Γ n _).mp hzero)
+
+/-- Existence and uniqueness of the linear conditional expectation $\mathbb{E}_M : \mathcal{A} \to
+\mathcal{A}_M$ characterized by tracial duality. -/
+theorem existsUnique_carCondExp (Γ : Type u) (n : ℕ) (M : Set Γ) :
+    ∃! E : CARAlgebra Γ n →ₗ[ℂ] carLocalSubalgebra Γ n M,
+      ∀ (A : CARAlgebra Γ n), ∀ B ∈ carLocalSubalgebra Γ n M,
+        carTracialState Γ n (A * B) = carTracialState Γ n ((E A).1 * B) := by
+  refine ⟨carCondExpSubalgebra Γ n M, fun A B hB ↦
+    (carTracialState_carCondExp_mul A hB).symm, fun E hE ↦ ?_⟩
+  ext A : 1
+  apply Subtype.ext
+  exact eq_carCondExp_of_tracial (E A).2 (hE A)
+
+/-- Idempotence on $\mathcal{A}_M$: if $A \in \mathcal{A}_M$, then $\mathbb{E}_M(A) = A$. -/
+theorem carCondExp_eq_self_of_mem {Γ : Type u} {n : ℕ} {M : Set Γ} {A : CARAlgebra Γ n}
+    (hA : A ∈ carLocalSubalgebra Γ n M) :
+    carCondExp Γ n M A = A :=
+  (eq_carCondExp_of_tracial hA fun _ _ ↦ rfl).symm
+
+/-- Unitality $\mathbb{E}_M(\mathbf{1}) = \mathbf{1}$. -/
+@[simp]
+theorem carCondExp_one (Γ : Type u) (n : ℕ) (M : Set Γ) :
+    carCondExp Γ n M 1 = 1 :=
+  carCondExp_eq_self_of_mem (one_mem _)
+
+private lemma sub_carCondExp_eq_sub {Γ : Type u} {n : ℕ} {M : Set Γ} (A : CARAlgebra Γ n)
+    {B : CARAlgebra Γ n} (hB : B ∈ carLocalSubalgebra Γ n M) :
+    A - carCondExp Γ n M A = (A - B) - carCondExp Γ n M (A - B) := by
+  rw [map_sub, carCondExp_eq_self_of_mem hB, sub_sub_sub_cancel_right]
+
+/-- Quasi-best approximation bound $\|A - \mathbb{E}_M(A)\| \le 2 \|A - B\|$ for all
+$B \in \mathcal{A}_M$. -/
+theorem norm_sub_carCondExp_le {Γ : Type u} {n : ℕ} {M : Set Γ} (A : CARAlgebra Γ n)
+    {B : CARAlgebra Γ n} (hB : B ∈ carLocalSubalgebra Γ n M) :
+    ‖A - carCondExp Γ n M A‖ ≤ 2 * ‖A - B‖ := by
+  rw [sub_carCondExp_eq_sub A hB]
+  set D := A - B
+  have h1 : ‖D - carCondExp Γ n M D‖ ≤ ‖D‖ + ‖carCondExp Γ n M D‖ := norm_sub_le _ _
+  have h2 : ‖carCondExp Γ n M D‖ ≤ ‖D‖ := norm_carCondExp_apply_le Γ n M D
+  linarith
+
+private lemma carTracialState_star_mul_eq_conj {Γ : Type u} {n : ℕ} (X B : CARAlgebra Γ n) :
+    carTracialState Γ n (star X * B) = conj (carTracialState Γ n (X * star B)) := by
+  have h : star (X * star B) = B * star X := by rw [star_mul, star_star]
+  rw [← carTracialState_star, h, carTracialState_mul_comm]
+
+private lemma carCondExp_star_tracial {Γ : Type u} {n : ℕ} {M : Set Γ} (A : CARAlgebra Γ n)
+    {B : CARAlgebra Γ n} (hB : B ∈ carLocalSubalgebra Γ n M) :
+    carTracialState Γ n (star A * B) = carTracialState Γ n (star (carCondExp Γ n M A) * B) := by
+  rw [carTracialState_star_mul_eq_conj A B,
+    carTracialState_star_mul_eq_conj (carCondExp Γ n M A) B]
+  exact congrArg conj
+    (carTracialState_carCondExp_mul A ((carLocalSubalgebra Γ n M).star_mem' hB)).symm
+
+/-- Involution preservation $\mathbb{E}_M(A^*) = \mathbb{E}_M(A)^*$. -/
+theorem carCondExp_star (Γ : Type u) (n : ℕ) (M : Set Γ) (A : CARAlgebra Γ n) :
+    carCondExp Γ n M (star A) = star (carCondExp Γ n M A) :=
+  (eq_carCondExp_of_tracial
+    ((carLocalSubalgebra Γ n M).star_mem' (carCondExp_mem_carLocalSubalgebra Γ n M A))
+    fun _ hB ↦ carCondExp_star_tracial A hB).symm
+
+private lemma localBlockEmbedCAR_nonneg {Γ : Type u} (n : ℕ) [DecidableEq Γ] {Λ : Finset Γ}
+    {S : LocalFockSpace n Λ →L[ℂ] LocalFockSpace n Λ} (hS : 0 ≤ S) :
+    0 ≤ localBlockEmbedCAR n Λ S := by
+  rw [StarOrderedRing.nonneg_iff] at hS
+  refine AddSubmonoid.closure_induction ?_ (map_zero _).ge
+    (fun X Y _ _ hX hY ↦ by rw [map_add]; exact add_nonneg hX hY) hS
+  rintro _ ⟨X, rfl⟩
+  rw [map_mul (localBlockEmbedCAR n Λ), map_star (localBlockEmbedCAR n Λ)]
+  exact star_mul_self_nonneg _
+
+private lemma carCondExp_cLocalBlock_star_mul_self_nonneg {Γ : Type u} {n : ℕ} (M : Set Γ)
+    (Λ : Finset Γ) (T : cLocalFockSpace Γ n Λ →L[ℂ] cLocalFockSpace Γ n Λ) :
+    0 ≤ carCondExp Γ n M (star (cLocalBlockEmbedCAR Γ n Λ T) * cLocalBlockEmbedCAR Γ n Λ T) := by
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M) := Classical.decPred (· ∈ M)
+  rw [← map_star (cLocalBlockEmbedCAR Γ n Λ), ← map_mul (cLocalBlockEmbedCAR Γ n Λ),
+    carCondExp_cLocalBlockEmbedCAR]
+  exact localBlockEmbedCAR_nonneg n
+    (localPartialTrace_star_mul_self_nonneg n (Finset.filter_subset _ Λ) T)
+
+private lemma carCondExp_star_mul_self_nonneg {Γ : Type u} {n : ℕ} (M : Set Γ)
+    (X : CARAlgebra Γ n) : 0 ≤ carCondExp Γ n M (star X * X) := by
+  let f : CARAlgebra Γ n → CARAlgebra Γ n := fun Z ↦ carCondExp Γ n M (star Z * Z)
+  have hf : Continuous f :=
+    (carCondExp Γ n M).continuous.comp (continuous_star.mul continuous_id)
+  refine closure_minimal (s := (carLocalAlgebra Γ n : Set (CARAlgebra Γ n)))
+    (t := f ⁻¹' {W : CARAlgebra Γ n | 0 ≤ W}) (fun Y hY ↦ ?_)
+    (CStarAlgebra.isClosed_nonneg.preimage hf) (dense_carLocalAlgebra Γ n X)
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  obtain ⟨Λ, hΛ⟩ := mem_carLocalAlgebra_iff_exists_finset.mp hY
+  rw [carLocalSubalgebra_coe_finset] at hΛ
+  obtain ⟨T, rfl⟩ : ∃ T, cLocalBlockEmbedCAR Γ n Λ T = Y := hΛ
+  exact carCondExp_cLocalBlock_star_mul_self_nonneg M Λ T
+
+/-- Positivity of the conditional expectation: $0 \le A \implies 0 \le \mathbb{E}_M(A)$. -/
+theorem carCondExp_nonneg {Γ : Type u} {n : ℕ} {M : Set Γ} {A : CARAlgebra Γ n} (hA : 0 ≤ A) :
+    0 ≤ carCondExp Γ n M A := by
+  rw [StarOrderedRing.nonneg_iff] at hA
+  exact AddSubmonoid.closure_induction
+    (by rintro _ ⟨X, rfl⟩; exact carCondExp_star_mul_self_nonneg M X) (map_zero _).ge
+    (fun X Y _ _ hX hY ↦ by rw [map_add]; exact add_nonneg hX hY) hA
+
+/-- $\mathcal{A}_M$-bimodule property $\mathbb{E}_M(A B C) = A \mathbb{E}_M(B) C$ for
+$A, C \in \mathcal{A}_M$ and $B \in \mathcal{A}$. -/
+theorem carCondExp_bimodule {Γ : Type u} {n : ℕ} {M : Set Γ} {A C : CARAlgebra Γ n}
+    (hA : A ∈ carLocalSubalgebra Γ n M) (B : CARAlgebra Γ n) (hC : C ∈ carLocalSubalgebra Γ n M) :
+    carCondExp Γ n M (A * B * C) = A * carCondExp Γ n M B * C := by
+  symm
+  refine eq_carCondExp_of_tracial
+    (mul_mem (mul_mem hA (carCondExp_mem_carLocalSubalgebra Γ n M B)) hC) fun D hD ↦ ?_
+  have hCDA : C * D * A ∈ carLocalSubalgebra Γ n M := mul_mem (mul_mem hC hD) hA
+  calc carTracialState Γ n (A * B * C * D)
+      = carTracialState Γ n (A * (B * (C * D))) := by simp only [mul_assoc]
+    _ = carTracialState Γ n (B * (C * D * A)) := by
+          rw [carTracialState_mul_comm Γ n A (B * (C * D))]; simp only [mul_assoc]
+    _ = carTracialState Γ n (carCondExp Γ n M B * (C * D * A)) :=
+          (carTracialState_carCondExp_mul B hCDA).symm
+    _ = carTracialState Γ n (A * (carCondExp Γ n M B * (C * D))) := by
+          rw [carTracialState_mul_comm Γ n A _]; simp only [mul_assoc]
+    _ = carTracialState Γ n (A * carCondExp Γ n M B * C * D) := by simp only [mul_assoc]
+
+private lemma carCondExp_mem_inter {Γ : Type u} {n : ℕ} (M₁ M₂ : Set Γ) {B : CARAlgebra Γ n}
+    (hB : B ∈ carLocalSubalgebra Γ n M₂) :
+    carCondExp Γ n M₁ B ∈ carLocalSubalgebra Γ n (M₁ ∩ M₂) := by
+  have hmem_cl : B ∈ closure (⋃ (Λ : Finset Γ) (_ : (Λ : Set Γ) ⊆ M₂),
+      (carLocalSubalgebra Γ n (Λ : Set Γ) : Set (CARAlgebra Γ n))) := by
+    rwa [closure_biUnion_finset_carLocalSubalgebra]
+  have hcl : IsClosed {X : CARAlgebra Γ n |
+      carCondExp Γ n M₁ X ∈ carLocalSubalgebra Γ n (M₁ ∩ M₂)} :=
+    (isClosed_carLocalSubalgebra Γ n (M₁ ∩ M₂)).preimage (carCondExp Γ n M₁).continuous
+  refine closure_minimal ?_ hcl hmem_cl
+  rintro X hX
+  obtain ⟨Λ, hΛM₂, hXΛ⟩ := Set.mem_iUnion₂.mp hX
+  let _ : DecidableEq Γ := Classical.typeDecidableEq Γ
+  let _ : DecidablePred (· ∈ M₁) := Classical.decPred (· ∈ M₁)
+  rw [carLocalSubalgebra_coe_finset] at hXΛ
+  obtain ⟨T, rfl⟩ : ∃ T, cLocalBlockEmbedCAR Γ n Λ T = X := hXΛ
+  change carCondExp Γ n M₁ (cLocalBlockEmbedCAR Γ n Λ T) ∈ carLocalSubalgebra Γ n (M₁ ∩ M₂)
+  rw [carCondExp_cLocalBlockEmbedCAR]
+  dsimp only
+  have hsub : ((Λ.filter (· ∈ M₁) : Finset Γ) : Set Γ) ⊆ M₁ ∩ M₂ := fun x hx ↦
+    ⟨(Finset.mem_filter.mp hx).2, hΛM₂ (Finset.mem_filter.mp hx).1⟩
+  refine carLocalSubalgebra_mono Γ n hsub ?_
+  rw [carLocalSubalgebra_coe_finset]; exact ⟨_, rfl⟩
+
+/-- Intersection tower property $\mathbb{E}_{M_1}(\mathbb{E}_{M_2}(A)) =
+\mathbb{E}_{M_1 \cap M_2}(A)$. -/
+@[simp]
+theorem carCondExp_carCondExp (Γ : Type u) (n : ℕ) (M₁ M₂ : Set Γ) (A : CARAlgebra Γ n) :
+    carCondExp Γ n M₁ (carCondExp Γ n M₂ A) = carCondExp Γ n (M₁ ∩ M₂) A := by
+  refine eq_carCondExp_of_tracial
+    (carCondExp_mem_inter M₁ M₂ (carCondExp_mem_carLocalSubalgebra Γ n M₂ A)) fun C hC ↦ ?_
+  have hC₁ : C ∈ carLocalSubalgebra Γ n M₁ :=
+    carLocalSubalgebra_mono Γ n Set.inter_subset_left hC
+  have hC₂ : C ∈ carLocalSubalgebra Γ n M₂ :=
+    carLocalSubalgebra_mono Γ n Set.inter_subset_right hC
+  rw [carTracialState_carCondExp_mul _ hC₁, carTracialState_carCondExp_mul _ hC₂]
+
+/-- Operator-level intersection tower identity $\mathbb{E}_{M_1} \circ \mathbb{E}_{M_2} =
+\mathbb{E}_{M_1 \cap M_2}$. -/
+theorem carCondExp_comp_carCondExp (Γ : Type u) (n : ℕ) (M₁ M₂ : Set Γ) :
+    (carCondExp Γ n M₁).comp (carCondExp Γ n M₂) = carCondExp Γ n (M₁ ∩ M₂) :=
+  ContinuousLinearMap.ext fun A ↦ carCondExp_carCondExp Γ n M₁ M₂ A
+
+/-- Gauge equivariance $g_\varphi(\mathbb{E}_M(A)) = \mathbb{E}_M(g_\varphi(A))$. -/
+theorem carGaugeAut_carCondExp (Γ : Type u) (n : ℕ) (φ : ℝ) (M : Set Γ) (A : CARAlgebra Γ n) :
+    carGaugeAut Γ n φ (carCondExp Γ n M A) = carCondExp Γ n M (carGaugeAut Γ n φ A) := by
+  refine eq_carCondExp_of_tracial
+    (carGaugeAut_mem_carLocalSubalgebra Γ n φ M (carCondExp_mem_carLocalSubalgebra Γ n M A))
+    fun B hB ↦ ?_
+  have hB_inv : carGaugeAut Γ n (-φ) B ∈ carLocalSubalgebra Γ n M :=
+    carGaugeAut_mem_carLocalSubalgebra Γ n (-φ) M hB
+  have hcancel : carGaugeAut Γ n φ (carGaugeAut Γ n (-φ) B) = B := by
+    rw [← carGaugeAut_add, add_neg_cancel, carGaugeAut_zero]
+  calc carTracialState Γ n (carGaugeAut Γ n φ A * B)
+      = carTracialState Γ n (carGaugeAut Γ n φ (A * carGaugeAut Γ n (-φ) B)) := by
+          rw [map_mul (carGaugeAut Γ n φ), hcancel]
+    _ = carTracialState Γ n (A * carGaugeAut Γ n (-φ) B) :=
+          carTracialState_comp_carGaugeAut Γ n φ _
+    _ = carTracialState Γ n (carCondExp Γ n M A * carGaugeAut Γ n (-φ) B) :=
+          (carTracialState_carCondExp_mul A hB_inv).symm
+    _ = carTracialState Γ n (carGaugeAut Γ n φ (carCondExp Γ n M A * carGaugeAut Γ n (-φ) B)) :=
+          (carTracialState_comp_carGaugeAut Γ n φ _).symm
+    _ = carTracialState Γ n (carGaugeAut Γ n φ (carCondExp Γ n M A) * B) := by
+          rw [map_mul (carGaugeAut Γ n φ), hcancel]
+
+/-- Even-subalgebra preservation $\mathbb{E}_M(\mathcal{A}^+) \subseteq \mathcal{A}^+$. -/
+theorem carCondExp_mem_carEvenSubalgebra {Γ : Type u} {n : ℕ} (M : Set Γ) {A : CARAlgebra Γ n}
+    (hA : A ∈ carEvenSubalgebra Γ n) :
+    carCondExp Γ n M A ∈ carEvenSubalgebra Γ n := by
+  rw [mem_carEvenSubalgebra_iff, carGaugeAut_carCondExp, mem_carEvenSubalgebra_iff.mp hA]
+
+/-- On the empty region $M = \emptyset$, $\mathbb{E}_\emptyset(A) = \omega^{\mathrm{tr}}(A)
+\mathbf{1}$. -/
+@[simp]
+theorem carCondExp_empty (Γ : Type u) (n : ℕ) (A : CARAlgebra Γ n) :
+    carCondExp Γ n ∅ A = carTracialState Γ n A • 1 := by
+  symm
+  refine eq_carCondExp_of_tracial
+    (Subalgebra.smul_mem (carLocalSubalgebra Γ n ∅).toSubalgebra (one_mem _) _) fun B hB ↦ ?_
+  rw [carLocalSubalgebra_empty] at hB
+  obtain ⟨c, rfl⟩ := Algebra.mem_bot.mp hB
+  rw [Algebra.algebraMap_eq_smul_one, mul_smul_comm, mul_one, map_smul, smul_mul_assoc, one_mul,
+    smul_smul, map_smul, carTracialState_one, smul_eq_mul, smul_eq_mul, mul_one, mul_comm]
+
+/-- On the full lattice $M = \Gamma$, $\mathbb{E}_\Gamma(A) = A$. -/
+@[simp]
+theorem carCondExp_univ (Γ : Type u) (n : ℕ) (A : CARAlgebra Γ n) :
+    carCondExp Γ n Set.univ A = A :=
+  carCondExp_eq_self_of_mem (by rw [carLocalSubalgebra_univ]; trivial)
+
+end CStarAlgebra

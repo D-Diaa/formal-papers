@@ -1,0 +1,522 @@
+module
+
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Group.Idempotent
+public import Mathlib.Data.Set.Function
+
+import Mathlib.Data.Fin.VecNotation
+
+/-!
+# Commuting Relative Inverses and Additive Inverse Semigroups
+
+This module develops **commuting relative inverses** (group inverses) in arbitrary semigroups and
+endofunction monoids, together with **additive inverse semigroups**
+(`AddSemigroup.AddInverseSemigroup`) and their additive Clifford characterization.
+
+## Main declarations
+
+- `Semigroup.IsRelInv`, `Semigroup.HasRelInv`, `Semigroup.IsRelInv.unique`,
+  `Semigroup.IsRelInv.symm`, `Semigroup.IsRelInv.isIdempotentElem_mul`,
+  `Semigroup.IsRelInv.commute_of_commute`, `Semigroup.IsRelInv.mul_of_comm_idem`: commuting
+  relative inverses in an arbitrary semigroup.
+- `Function.IsRelInv`, `Function.HasRelInv`, `Function.relInv`, `Function.relIdem`,
+  `Function.HasRelInv.bijective_restrict_range`, `Function.HasRelInv.relIdem_eq_id_iff_bijective`,
+  `Function.HasRelInv.of_bijOn_range`, `Function.hasRelInv_iff_bijOn_range`,
+  `Function.exists_hasRelInv_and_not_bijective`, `Function.exists_not_hasRelInv`: commuting
+  relative inverses for endofunctions under composition, range-bijection characterization, and
+  separation witnesses.
+- `AddSemigroup.AddInverseSemigroup`, `AddSemigroup.AddInverseSemigroup.addIdempotents`,
+  `AddSemigroup.AddInverseSemigroup.eq_neg_of_addInverse`,
+  `AddSemigroup.AddInverseSemigroup.IsAddClifford`,
+  `AddSemigroup.AddInverseSemigroup.isAddClifford_iff_add_neg_eq_neg_add`: additive inverse
+  semigroups, uniqueness of additive inverses, and additive Clifford characterization.
+-/
+
+@[expose] public section
+
+/-! ### 1. Commuting Relative Inverses in Semigroups -/
+
+namespace Semigroup
+section CommutingRelInv
+variable {S : Type*} [Semigroup S]
+
+/-- An element $x \in S$ is a *commuting relative inverse* (group inverse) of $a \in S$ if
+$a x a = a$, $x a x = x$, and $a x = x a$. -/
+def IsRelInv (a x : S) : Prop := a * x * a = a ∧ x * a * x = x ∧ a * x = x * a
+
+lemma isRelInv_def (a x : S) :
+    IsRelInv a x = (a * x * a = a ∧ x * a * x = x ∧ a * x = x * a) := rfl
+
+@[simp, grind =] lemma isRelInv_iff (a x : S) :
+    IsRelInv a x ↔ a * x * a = a ∧ x * a * x = x ∧ a * x = x * a := Iff.rfl
+
+/-- An element $a \in S$ admits a commuting relative inverse if there exists $x \in S$ satisfying
+`Semigroup.IsRelInv a x`. -/
+def HasRelInv (a : S) : Prop := ∃ x : S, IsRelInv a x
+
+lemma hasRelInv_def (a : S) : HasRelInv a = ∃ x : S, IsRelInv a x := rfl
+
+@[simp, grind =] lemma hasRelInv_iff (a : S) : HasRelInv a ↔ ∃ x : S, IsRelInv a x := Iff.rfl
+
+namespace IsRelInv
+
+/-- Uniqueness of commuting relative inverses in any semigroup. -/
+theorem unique {a x y : S} (hx : IsRelInv a x) (hy : IsRelInv a y) : x = y := by
+  have hax : a * x = a * y := calc
+    a * x = (a * y * a) * x := by rw [hy.1]
+    _ = y * (a * (a * x)) := by rw [hy.2.2, mul_assoc, mul_assoc]
+    _ = y * (a * (x * a)) := by rw [hx.2.2]
+    _ = y * (a * x * a) := by rw [← mul_assoc a x a]
+    _ = a * y := by rw [hx.1, hy.2.2]
+  calc x = x * a * x := hx.2.1.symm
+    _ = x * (a * y) := by rw [mul_assoc, hax]
+    _ = (a * x) * y := by rw [← mul_assoc, hx.2.2]
+    _ = y * a * y := by rw [hax, hy.2.2]
+    _ = y := hy.2.1
+
+/-- Symmetry of `Semigroup.IsRelInv`. -/
+theorem symm {a x : S} (h : IsRelInv a x) : IsRelInv x a := ⟨h.2.1, h.1, h.2.2.symm⟩
+
+/-- If $x$ is a commuting relative inverse of $a$, then $a x$ is idempotent. -/
+theorem isIdempotentElem_mul {a x : S} (h : IsRelInv a x) : IsIdempotentElem (a * x) := by
+  change (a * x) * (a * x) = a * x; rw [← mul_assoc, h.1]
+
+/-- Any element commuting with $a$ also commutes with its commuting relative inverse $x$. -/
+theorem commute_of_commute {a x c : S} (h : IsRelInv a x) (hc : a * c = c * a) :
+    x * c = c * x := by
+  have h1 : x * c = x * c * a * x := calc
+    x * c = (x * a * x) * c := by rw [h.2.1]
+    _ = x * (x * a) * c := by rw [mul_assoc x a x, h.2.2]
+    _ = (x * x) * (a * c) := by simp only [mul_assoc]
+    _ = (x * x) * (c * a) := by rw [hc]
+    _ = (x * x * c) * (a * x * a) := by rw [h.1]; simp only [mul_assoc]
+    _ = (x * x) * (c * a) * (x * a) := by simp only [mul_assoc]
+    _ = (x * x) * (a * c) * (x * a) := by rw [hc]
+    _ = (x * (x * a)) * (c * (x * a)) := by simp only [mul_assoc]
+    _ = (x * (a * x)) * (c * (a * x)) := by rw [← h.2.2]
+    _ = ((x * a * x) * c) * (a * x) := by simp only [mul_assoc]
+    _ = x * c * a * x := by rw [h.2.1, ← mul_assoc]
+  have h2 : c * x = x * c * a * x := calc
+    c * x = c * (x * a * x) := by rw [h.2.1]
+    _ = c * (a * x * x) := by rw [← h.2.2]
+    _ = (c * a) * (x * x) := by simp only [mul_assoc]
+    _ = (a * c) * (x * x) := by rw [hc]
+    _ = (a * x * a) * c * (x * x) := by rw [h.1]
+    _ = x * (a * (a * c)) * (x * x) := by rw [h.2.2]; simp only [mul_assoc]
+    _ = x * (a * (c * a)) * (x * x) := by rw [hc]
+    _ = x * ((c * a) * a) * (x * x) := by rw [← mul_assoc a c a, hc]
+    _ = (x * c * a) * (a * x * x) := by simp only [mul_assoc]
+    _ = (x * c * a) * (x * a * x) := by rw [h.2.2]
+    _ = x * c * a * x := by rw [h.2.1]
+  exact h1.trans h2.symm
+
+/-- If $a'$ and $b'$ are commuting relative inverses of $a$ and $b$, and the idempotents $a a'$
+and $b b'$ commute with $b$ and $a$ respectively, then $b' a'$ is the commuting relative inverse of
+$a b$, with idempotent $(a b)(b' a') = (a a')(b b')$. -/
+theorem mul_of_comm_idem {a a' b b' : S} (ha : IsRelInv a a') (hb : IsRelInv b b')
+    (hab : (a * a') * b = b * (a * a')) (hba : (b * b') * a = a * (b * b')) :
+    IsRelInv (a * b) (b' * a') ∧ (a * b) * (b' * a') = (a * a') * (b * b') := by
+  have hab' : (a * a') * b' = b' * (a * a') := (hb.commute_of_commute hab.symm).symm
+  have hcomm_e : (b * b') * (a * a') = (a * a') * (b * b') := calc
+    (b * b') * (a * a') = b * (b' * (a * a')) := mul_assoc _ _ _
+    _ = b * ((a * a') * b') := by rw [hab']
+    _ = (b * (a * a')) * b' := (mul_assoc _ _ _).symm
+    _ = ((a * a') * b) * b' := by rw [hab]
+    _ = (a * a') * (b * b') := mul_assoc _ _ _
+  have hprod : (a * b) * (b' * a') = (a * a') * (b * b') := calc
+    (a * b) * (b' * a') = a * (b * b') * a' := by simp only [mul_assoc]
+    _ = (b * b') * (a * a') := by rw [← hba, mul_assoc]
+    _ = (a * a') * (b * b') := hcomm_e
+  have hprod' : (b' * a') * (a * b) = (a * a') * (b * b') := calc
+    (b' * a') * (a * b) = b' * ((a' * a) * b) := by simp only [mul_assoc]
+    _ = b' * ((a * a') * b) := by rw [← ha.2.2]
+    _ = (b' * b) * (a * a') := by rw [hab, mul_assoc]
+    _ = (b * b') * (a * a') := by rw [hb.2.2]
+    _ = (a * a') * (b * b') := hcomm_e
+  refine ⟨⟨?_, ?_, hprod.trans hprod'.symm⟩, hprod⟩
+  · calc (a * b) * (b' * a') * (a * b) = ((a * a') * (b * b')) * (a * b) := by rw [hprod]
+      _ = (a * a') * (((b * b') * a) * b) := by simp only [mul_assoc]
+      _ = (a * a' * a) * (b * b' * b) := by rw [hba]; simp only [mul_assoc]
+      _ = a * b := by rw [ha.1, hb.1]
+  · calc (b' * a') * (a * b) * (b' * a') = ((a * a') * (b * b')) * (b' * a') := by rw [hprod']
+      _ = (a * a') * ((b * b' * b') * a') := by simp only [mul_assoc]
+      _ = (a * a') * (b' * a') := by rw [hb.2.2, hb.2.1]
+      _ = ((a * a') * b') * a' := (mul_assoc _ _ _).symm
+      _ = b' * (a' * a * a') := by rw [hab', ha.2.2, mul_assoc, mul_assoc]
+      _ = b' * a' := by rw [ha.2.1]
+
+end IsRelInv
+end CommutingRelInv
+end Semigroup
+
+/-! ### 2. Commuting Relative Inverses of Endofunctions -/
+
+namespace Function
+section EndofunctionRelInv
+variable {X : Type*}
+
+/-- An endofunction $g : X \to X$ is a *commuting relative inverse* of $f : X \to X$ if
+$f \circ g \circ f = f$, $g \circ f \circ g = g$, and $f \circ g = g \circ f$. -/
+def IsRelInv (f g : X → X) : Prop := f ∘ g ∘ f = f ∧ g ∘ f ∘ g = g ∧ f ∘ g = g ∘ f
+
+lemma isRelInv_def (f g : X → X) :
+    IsRelInv f g = (f ∘ g ∘ f = f ∧ g ∘ f ∘ g = g ∧ f ∘ g = g ∘ f) := rfl
+
+@[simp, grind =] lemma isRelInv_iff (f g : X → X) :
+    IsRelInv f g ↔ f ∘ g ∘ f = f ∧ g ∘ f ∘ g = g ∧ f ∘ g = g ∘ f := Iff.rfl
+
+/-- An endofunction $f : X \to X$ admits a commuting relative inverse if there exists $g : X \to X$
+satisfying `Function.IsRelInv f g`. -/
+def HasRelInv (f : X → X) : Prop := ∃ g : X → X, IsRelInv f g
+
+lemma hasRelInv_def (f : X → X) : HasRelInv f = ∃ g : X → X, IsRelInv f g := rfl
+
+@[simp, grind =] lemma hasRelInv_iff (f : X → X) :
+    HasRelInv f ↔ ∃ g : X → X, IsRelInv f g := Iff.rfl
+
+/-- Equivalence between `Function.IsRelInv` and `Semigroup.IsRelInv` in `Function.End X`. -/
+theorem isRelInv_iff_semigroup (f g : X → X) :
+    IsRelInv f g ↔ Semigroup.IsRelInv (S := Function.End X) f g := Iff.rfl
+
+/-- The canonical commuting relative inverse `Function.relInv f` of $f : X \to X$, defined as the
+unique relative inverse when `Function.HasRelInv f` holds and `id` otherwise. -/
+noncomputable def relInv (f : X → X) : X → X := by
+  classical
+  exact if h : HasRelInv f then Classical.choose h else id
+
+lemma relInv_def (f : X → X) :
+    relInv f = @dite _ (HasRelInv f) (Classical.propDecidable _)
+      (fun h ↦ Classical.choose h) (fun _ ↦ id) := rfl
+
+/-- The idempotent projection $e_f = f \circ f^-$ associated with an endofunction $f : X \to X$. -/
+noncomputable def relIdem (f : X → X) : X → X := f ∘ relInv f
+
+lemma relIdem_def (f : X → X) : relIdem f = f ∘ relInv f := rfl
+
+@[simp, grind =] lemma relIdem_apply (f : X → X) (x : X) : relIdem f x = f (relInv f x) := rfl
+
+namespace IsRelInv
+
+/-- Uniqueness of commuting relative inverses for endofunctions. -/
+theorem unique {f g h : X → X} (hg : IsRelInv f g) (hh : IsRelInv f h) : g = h :=
+  Semigroup.IsRelInv.unique (S := Function.End X) hg hh
+
+/-- Symmetry of `Function.IsRelInv`. -/
+theorem symm {f g : X → X} (h : IsRelInv f g) : IsRelInv g f := ⟨h.2.1, h.1, h.2.2.symm⟩
+
+/-- Every idempotent endofunction is its own commuting relative inverse. -/
+theorem of_idem {f : X → X} (hf : f ∘ f = f) : IsRelInv f f :=
+  ⟨by rw [hf, hf], by rw [hf, hf], rfl⟩
+
+/-- If `Function.IsRelInv f g`, then `g = Function.relInv f`. -/
+theorem eq_relInv {f g : X → X} (h : IsRelInv f g) : g = relInv f := by
+  have hhas : HasRelInv f := ⟨g, h⟩
+  rw [relInv_def, dite_eq_left_of_eq_true (eq_true hhas)]
+  exact h.unique (Classical.choose_spec hhas)
+
+/-- If `Function.IsRelInv f g`, then `f ∘ g = Function.relIdem f`. -/
+theorem comp_eq_relIdem {f g : X → X} (h : IsRelInv f g) : f ∘ g = relIdem f := by
+  rw [relIdem_def, ← h.eq_relInv]
+
+end IsRelInv
+
+namespace HasRelInv
+
+/-- If `Function.HasRelInv f`, then `Function.relInv f` is a commuting relative inverse of `f`. -/
+theorem isRelInv_relInv {f : X → X} (h : HasRelInv f) : IsRelInv f (relInv f) := by
+  rw [relInv_def, dite_eq_left_of_eq_true (eq_true h)]
+  exact Classical.choose_spec h
+
+/-- $f \circ f^- \circ f = f$ whenever `Function.HasRelInv f`. -/
+theorem comp_relInv_comp_self {f : X → X} (h : HasRelInv f) : f ∘ relInv f ∘ f = f :=
+  h.isRelInv_relInv.1
+
+/-- $f^- \circ f \circ f^- = f^-$ whenever `Function.HasRelInv f`. -/
+theorem relInv_comp_self_comp_relInv {f : X → X} (h : HasRelInv f) :
+    relInv f ∘ f ∘ relInv f = relInv f := h.isRelInv_relInv.2.1
+
+/-- $e_f = f^- \circ f$ whenever `Function.HasRelInv f`. -/
+theorem relIdem_eq_relInv_comp {f : X → X} (h : HasRelInv f) : relIdem f = relInv f ∘ f :=
+  h.isRelInv_relInv.2.2
+
+/-- $f \circ e_f = f$ whenever `Function.HasRelInv f`. -/
+theorem comp_relIdem {f : X → X} (h : HasRelInv f) : f ∘ relIdem f = f := by
+  rw [h.relIdem_eq_relInv_comp]; exact h.comp_relInv_comp_self
+
+/-- $e_f \circ f = f$ whenever `Function.HasRelInv f`. -/
+theorem relIdem_comp {f : X → X} (h : HasRelInv f) : relIdem f ∘ f = f :=
+  h.comp_relInv_comp_self
+
+/-- $f^- \circ e_f = f^-$ whenever `Function.HasRelInv f`. -/
+theorem relInv_comp_relIdem {f : X → X} (h : HasRelInv f) : relInv f ∘ relIdem f = relInv f :=
+  h.relInv_comp_self_comp_relInv
+
+/-- $e_f \circ f^- = f^-$ whenever `Function.HasRelInv f`. -/
+theorem relIdem_comp_relInv {f : X → X} (h : HasRelInv f) : relIdem f ∘ relInv f = relInv f := by
+  rw [h.relIdem_eq_relInv_comp]; exact h.relInv_comp_self_comp_relInv
+
+/-- $e_f \circ e_f = e_f$ whenever `Function.HasRelInv f`. -/
+theorem relIdem_idem {f : X → X} (h : HasRelInv f) : relIdem f ∘ relIdem f = relIdem f :=
+  Semigroup.IsRelInv.isIdempotentElem_mul (S := Function.End X) h.isRelInv_relInv
+
+/-- $(f^-)^- = f$ whenever `Function.HasRelInv f`. -/
+theorem relInv_relInv {f : X → X} (h : HasRelInv f) : relInv (relInv f) = f :=
+  h.isRelInv_relInv.symm.eq_relInv.symm
+
+/-- $e_{f^-} = e_f$ whenever `Function.HasRelInv f`. -/
+theorem relIdem_relInv {f : X → X} (h : HasRelInv f) : relIdem (relInv f) = relIdem f := by
+  rw [relIdem_def, h.relInv_relInv, ← h.relIdem_eq_relInv_comp]
+
+/-- $(e_f)^- = e_f$ whenever `Function.HasRelInv f`. -/
+theorem relInv_relIdem {f : X → X} (h : HasRelInv f) : relInv (relIdem f) = relIdem f :=
+  (IsRelInv.of_idem h.relIdem_idem).eq_relInv.symm
+
+/-- $e_{e_f} = e_f$ whenever `Function.HasRelInv f`. -/
+theorem relIdem_relIdem {f : X → X} (h : HasRelInv f) : relIdem (relIdem f) = relIdem f := by
+  rw [relIdem_def, h.relInv_relIdem, h.relIdem_idem]
+
+/-- Any endofunction commuting with $f$ commutes with $f^-$. -/
+theorem comm_relInv_of_comm {f c : X → X} (h : HasRelInv f) (hc : f ∘ c = c ∘ f) :
+    relInv f ∘ c = c ∘ relInv f :=
+  Semigroup.IsRelInv.commute_of_commute (S := Function.End X) h.isRelInv_relInv hc
+
+/-- Any endofunction commuting with $f$ commutes with $e_f$. -/
+theorem comm_relIdem_of_comm {f c : X → X} (h : HasRelInv f) (hc : f ∘ c = c ∘ f) :
+    relIdem f ∘ c = c ∘ relIdem f := by
+  calc relIdem f ∘ c = f ∘ (relInv f ∘ c) := rfl
+    _ = f ∘ (c ∘ relInv f) := by rw [h.comm_relInv_of_comm hc]
+    _ = (c ∘ f) ∘ relInv f := by change (f ∘ c) ∘ relInv f = _; rw [hc]
+    _ = c ∘ relIdem f := rfl
+
+/-- Product rule for commuting relative inverses when $e_f$ commutes with $g$ and $e_g$ commutes
+with $f$. -/
+theorem comp_of_comm_relIdem {f g : X → X} (hf : HasRelInv f) (hg : HasRelInv g)
+    (hfg : relIdem f ∘ g = g ∘ relIdem f) (hgf : relIdem g ∘ f = f ∘ relIdem g) :
+    IsRelInv (f ∘ g) (relInv g ∘ relInv f) ∧
+      relInv (f ∘ g) = relInv g ∘ relInv f ∧
+      relIdem (f ∘ g) = relIdem f ∘ relIdem g := by
+  have hf' : Semigroup.IsRelInv (S := Function.End X) f (relInv f) := hf.isRelInv_relInv
+  have hg' : Semigroup.IsRelInv (S := Function.End X) g (relInv g) := hg.isRelInv_relInv
+  obtain ⟨hrel', hidem'⟩ := Semigroup.IsRelInv.mul_of_comm_idem hf' hg' hfg hgf
+  have hrel : IsRelInv (f ∘ g) (relInv g ∘ relInv f) := hrel'
+  exact ⟨hrel, hrel.eq_relInv.symm, by rw [relIdem_def, ← hrel.eq_relInv]; exact hidem'⟩
+
+/-- If $f$ has a commuting relative inverse, then $f$ maps $\mathrm{range}(f)$ bijectively onto
+itself. -/
+theorem bijective_restrict_range {f : X → X} (h : HasRelInv f) :
+    Set.BijOn f (Set.range f) (Set.range f) := by
+  refine ⟨fun y _ ↦ ⟨y, rfl⟩, fun y₁ hy₁ y₂ hy₂ heq ↦ ?_, fun y hy ↦ ?_⟩
+  · rcases hy₁ with ⟨x₁, rfl⟩; rcases hy₂ with ⟨x₂, rfl⟩
+    have h1 := congr_fun h.relIdem_comp x₁
+    have h2 := congr_fun h.relIdem_comp x₂
+    simp only [Function.comp_apply, h.relIdem_eq_relInv_comp] at h1 h2
+    calc f x₁ = relInv f (f (f x₁)) := h1.symm
+      _ = relInv f (f (f x₂)) := by rw [heq]
+      _ = f x₂ := h2
+  · rcases hy with ⟨x, rfl⟩
+    exact ⟨f (relInv f x), ⟨relInv f x, rfl⟩, congr_fun h.comp_relIdem x⟩
+
+/-- Every bijective endofunction has a commuting relative inverse equal to `Function.invFun f`,
+with associated idempotent `id`. -/
+theorem of_bijective {f : X → X} (hf : Function.Bijective f) :
+    HasRelInv f ∧ relIdem f = id ∧ ∀ [Nonempty X], relInv f = Function.invFun f := by
+  rcases isEmpty_or_nonempty X with hE | hNE
+  · refine ⟨⟨id, funext fun x ↦ isEmptyElim x, funext fun x ↦ isEmptyElim x, rfl⟩,
+      funext fun x ↦ isEmptyElim x, fun {_} ↦ isEmptyElim (Classical.arbitrary X)⟩
+  · have hleft : Function.invFun f ∘ f = id := Function.invFun_comp hf.1
+    have hright : f ∘ Function.invFun f = id := funext (Function.rightInverse_invFun hf.2)
+    have hinv : IsRelInv f (Function.invFun f) :=
+      ⟨by rw [hleft]; rfl, by rw [hright]; rfl, hright.trans hleft.symm⟩
+    refine ⟨⟨Function.invFun f, hinv⟩, ?_, fun {_} ↦ hinv.eq_relInv.symm⟩
+    rw [← hinv.comp_eq_relIdem, hright]
+
+/-- For an endofunction with a commuting relative inverse, `relIdem f = id` iff `f` is bijective. -/
+theorem relIdem_eq_id_iff_bijective {f : X → X} (h : HasRelInv f) :
+    relIdem f = id ↔ Function.Bijective f := by
+  refine ⟨fun hid ↦ ?_, fun hbij ↦ (of_bijective hbij).2.1⟩
+  have h2 : relInv f ∘ f = id := h.relIdem_eq_relInv_comp.symm.trans hid
+  exact ⟨Function.LeftInverse.injective (congr_fun h2),
+    Function.RightInverse.surjective (congr_fun hid)⟩
+
+/-- An endofunction $f : X \to X$ admits a commuting relative inverse whenever $f$ maps
+$\mathrm{range}(f)$ bijectively onto itself (`Set.BijOn f (Set.range f) (Set.range f)`). -/
+theorem of_bijOn_range {f : X → X} (hbij : Set.BijOn f (Set.range f) (Set.range f)) :
+    HasRelInv f := by
+  classical
+  have hsurj : ∀ y : Set.range f, ∃ z : Set.range f, f z.1 = y.1 := fun y ↦ by
+    obtain ⟨z, hz, hzy⟩ := hbij.2.2 y.2; exact ⟨⟨z, hz⟩, hzy⟩
+  let invR : Set.range f → Set.range f := fun y ↦ Classical.choose (hsurj y)
+  have hinvR_right : ∀ y : Set.range f, f (invR y).1 = y.1 :=
+    fun y ↦ Classical.choose_spec (hsurj y)
+  have hinvR_left : ∀ z : Set.range f, (invR ⟨f z.1, ⟨z.1, rfl⟩⟩).1 = z.1 := fun z ↦
+    hbij.2.1 (invR ⟨f z.1, ⟨z.1, rfl⟩⟩).2 z.2 (hinvR_right ⟨f z.1, ⟨z.1, rfl⟩⟩)
+  let g : X → X := fun x ↦ (invR (invR ⟨f x, ⟨x, rfl⟩⟩)).1
+  have hfg : ∀ x : X, f (g x) = (invR ⟨f x, ⟨x, rfl⟩⟩).1 := fun x ↦
+    hinvR_right (invR ⟨f x, ⟨x, rfl⟩⟩)
+  have hgf : ∀ x : X, g (f x) = (invR ⟨f x, ⟨x, rfl⟩⟩).1 := fun x ↦ by
+    change (invR (invR ⟨f (f x), ⟨f x, rfl⟩⟩)).1 = (invR ⟨f x, ⟨x, rfl⟩⟩).1
+    have heq : invR ⟨f (f x), ⟨f x, rfl⟩⟩ = ⟨f x, ⟨x, rfl⟩⟩ :=
+      Subtype.ext (hinvR_left ⟨f x, ⟨x, rfl⟩⟩)
+    rw [heq]
+  refine ⟨g, funext fun x ↦ ?_, funext fun x ↦ ?_, funext fun x ↦ ?_⟩
+  · simp only [Function.comp_apply, hgf x]; exact hinvR_right ⟨f x, ⟨x, rfl⟩⟩
+  · simp only [Function.comp_apply, hfg x]
+    have heq : invR ⟨f (invR ⟨f x, ⟨x, rfl⟩⟩).1, ⟨(invR ⟨f x, ⟨x, rfl⟩⟩).1, rfl⟩⟩ =
+        invR ⟨f x, ⟨x, rfl⟩⟩ := by
+      congr 1; exact Subtype.ext (hinvR_right ⟨f x, ⟨x, rfl⟩⟩)
+    change (invR (invR ⟨f (invR ⟨f x, ⟨x, rfl⟩⟩).1, _⟩)).1 = (invR (invR ⟨f x, ⟨x, rfl⟩⟩)).1
+    rw [heq]
+  · simp only [Function.comp_apply, hfg x, hgf x]
+
+end HasRelInv
+
+/-- Characterization of commuting relative invertibility for endofunctions: `Function.HasRelInv f`
+holds if and only if `f` maps `Set.range f` bijectively onto itself. -/
+theorem hasRelInv_iff_bijOn_range (f : X → X) :
+    HasRelInv f ↔ Set.BijOn f (Set.range f) (Set.range f) :=
+  ⟨HasRelInv.bijective_restrict_range, HasRelInv.of_bijOn_range⟩
+
+/-- Nontrivial non-bijective witness: there exists a map `Bool → Bool` admitting a commuting
+relative inverse that is not bijective. -/
+theorem exists_hasRelInv_and_not_bijective :
+    ∃ f : Bool → Bool, HasRelInv f ∧ ¬ Function.Bijective f :=
+  ⟨fun _ ↦ false, ⟨fun _ ↦ false, IsRelInv.of_idem rfl⟩,
+    fun hbij ↦ Bool.false_ne_true (hbij.1 (rfl : (fun _ : Bool ↦ false) false = false))⟩
+
+/-- Negative witness: there exists a map `Fin 3 → Fin 3` (`![0, 0, 1]`) that does not admit a
+commuting relative inverse. -/
+theorem exists_not_hasRelInv : ∃ f : Fin 3 → Fin 3, ¬ HasRelInv f := by
+  refine ⟨![0, 0, 1], fun h ↦ ?_⟩
+  have hbij := h.bijective_restrict_range
+  have h0 : (0 : Fin 3) ∈ Set.range (![0, 0, 1] : Fin 3 → Fin 3) := ⟨0, rfl⟩
+  have h1 : (1 : Fin 3) ∈ Set.range (![0, 0, 1] : Fin 3 → Fin 3) := ⟨2, rfl⟩
+  have heq : (![0, 0, 1] : Fin 3 → Fin 3) 0 = (![0, 0, 1] : Fin 3 → Fin 3) 1 := rfl
+  exact absurd (hbij.2.1 h0 h1 heq) (by decide)
+
+end EndofunctionRelInv
+end Function
+
+/-! ### 3. Additive Inverse Semigroups and Additive Clifford Semigroups -/
+
+namespace AddSemigroup
+section AddInverseSemigroups
+
+/-- An **additive inverse semigroup** is an additive semigroup $(S, +)$ with an involutive
+anti-automorphism `-` satisfying $s + (-s) + s = s$ and commuting additive idempotents. -/
+class AddInverseSemigroup (S : Type*) extends AddSemigroup S, Neg S where
+  /-- Negation is involutive: $-(-s) = s$. -/
+  neg_neg : ∀ s : S, -(-s) = s
+  /-- Negation reverses addition: $-(s + t) = -t + -s$. -/
+  neg_add_rev : ∀ s t : S, -(s + t) = -t + -s
+  /-- Every element satisfies $s + (-s) + s = s$. -/
+  add_neg_add_self : ∀ s : S, s + -s + s = s
+  /-- Any two additive idempotents commute. -/
+  add_comm_of_idempotent : ∀ {e f : S}, e + e = e → f + f = f → e + f = f + e
+
+namespace AddInverseSemigroup
+attribute [simp, grind =] neg_neg neg_add_rev add_neg_add_self
+
+/-- The set $E_+(S) = \{e \in S \mid e + e = e\}$ of additive idempotents of $S$. -/
+def addIdempotents (S : Type*) [AddSemigroup S] : Set S := {e : S | e + e = e}
+
+lemma addIdempotents_def (S : Type*) [AddSemigroup S] :
+    addIdempotents S = {e : S | e + e = e} := rfl
+
+@[simp, grind =] lemma mem_addIdempotents_iff {S : Type*} [AddSemigroup S] {e : S} :
+    e ∈ addIdempotents S ↔ e + e = e := Iff.rfl
+
+/-- An additive inverse semigroup $S$ is **additively Clifford** if every additive idempotent is
+central in $(S, +)$. -/
+def IsAddClifford (S : Type*) [AddInverseSemigroup S] : Prop :=
+  ∀ e : S, e + e = e → ∀ x : S, e + x = x + e
+
+lemma isAddClifford_def (S : Type*) [AddInverseSemigroup S] :
+    IsAddClifford S = ∀ e : S, e + e = e → ∀ x : S, e + x = x + e := rfl
+
+@[simp, grind =] theorem isAddClifford_iff (S : Type*) [AddInverseSemigroup S] :
+    IsAddClifford S ↔ ∀ e : S, e + e = e → ∀ x : S, e + x = x + e := Iff.rfl
+
+section Laws
+variable {S : Type*} [AddInverseSemigroup S]
+
+/-- In an additive inverse semigroup, $-s + s + (-s) = -s$. -/
+@[simp, grind =] theorem neg_add_self_add_neg (s : S) : -s + s + -s = -s := by
+  simpa only [AddInverseSemigroup.neg_neg] using AddInverseSemigroup.add_neg_add_self (-s)
+
+/-- In an additive inverse semigroup, $s + (-s)$ is an additive idempotent. -/
+theorem add_neg_mem_addIdempotents (s : S) : s + -s ∈ addIdempotents S := by
+  rw [mem_addIdempotents_iff, ← add_assoc, AddInverseSemigroup.add_neg_add_self]
+
+/-- In an additive inverse semigroup, $-s + s$ is an additive idempotent. -/
+theorem neg_add_mem_addIdempotents (s : S) : -s + s ∈ addIdempotents S := by
+  rw [mem_addIdempotents_iff, ← add_assoc, neg_add_self_add_neg]
+
+/-- Uniqueness of additive inverses: if $a + u + a = a$ and $u + a + u = u$, then $u = -a$. -/
+theorem eq_neg_of_addInverse {a u : S} (h1 : a + u + a = a) (h2 : u + a + u = u) : u = -a := by
+  have hua : (u + a) + (u + a) = u + a := by rw [← add_assoc, h2]
+  have hau : (a + u) + (a + u) = a + u := by rw [← add_assoc, h1]
+  have hc1 := AddInverseSemigroup.add_comm_of_idempotent hua (neg_add_mem_addIdempotents a)
+  have hc2 := AddInverseSemigroup.add_comm_of_idempotent (add_neg_mem_addIdempotents a) hau
+  calc u = ((u + a) + (-a + a)) + u := by
+        rw [← AddInverseSemigroup.add_neg_add_self a] at h2
+        simpa only [add_assoc] using h2.symm
+    _ = -a + (a + u + a) + u := by rw [hc1]; simp only [add_assoc]
+    _ = -a + a + u := by rw [h1]
+    _ = -a + ((a + -a) + (a + u)) := by
+        calc -a + a + u = -a + (a + -a + a) + u := by rw [AddInverseSemigroup.add_neg_add_self]
+          _ = -a + ((a + -a) + (a + u)) := by simp only [add_assoc]
+    _ = -a := by
+        rw [hc2, ← add_assoc (-a) (a + u) (a + -a), ← add_assoc (-a + (a + u)) a (-a),
+          add_assoc (-a) (a + u) a, h1, neg_add_self_add_neg]
+
+/-- Every additive idempotent in an additive inverse semigroup satisfies $-e = e$. -/
+theorem neg_eq_self_of_mem_addIdempotents {e : S} (he : e ∈ addIdempotents S) : -e = e :=
+  (eq_neg_of_addInverse (a := e) (u := e)
+    (by rw [mem_addIdempotents_iff.mp he, mem_addIdempotents_iff.mp he])
+    (by rw [mem_addIdempotents_iff.mp he, mem_addIdempotents_iff.mp he])).symm
+
+/-- The sum of two additive idempotents in an additive inverse semigroup is idempotent. -/
+theorem add_mem_addIdempotents {e f : S} (he : e ∈ addIdempotents S)
+    (hf : f ∈ addIdempotents S) : e + f ∈ addIdempotents S := by
+  rw [mem_addIdempotents_iff]
+  calc (e + f) + (e + f) = (e + e) + (f + f) := by
+        rw [add_assoc e f (e + f), ← add_assoc f e f,
+          AddInverseSemigroup.add_comm_of_idempotent hf he]; simp only [add_assoc]
+    _ = e + f := by rw [mem_addIdempotents_iff.mp he, mem_addIdempotents_iff.mp hf]
+
+end Laws
+
+/-- An additive inverse semigroup $S$ is additively Clifford iff $x + (-x) = -x + x$ for all
+$x \in S$. -/
+theorem isAddClifford_iff_add_neg_eq_neg_add (S : Type*) [AddInverseSemigroup S] :
+    IsAddClifford S ↔ ∀ x : S, x + -x = -x + x := by
+  refine ⟨fun hC x ↦ ?_, fun hN e he x ↦ ?_⟩
+  · have h1 : x + -x = (-x + x) + (x + -x) := by
+      rw [← add_assoc (-x + x), hC (-x + x) (neg_add_mem_addIdempotents x) x, ← add_assoc,
+        AddInverseSemigroup.add_neg_add_self]
+    have h2 : -x + x = (x + -x) + (-x + x) := by
+      rw [← add_assoc (x + -x), hC (x + -x) (add_neg_mem_addIdempotents x) (-x), ← add_assoc,
+        neg_add_self_add_neg]
+    rw [h1, AddInverseSemigroup.add_comm_of_idempotent (neg_add_mem_addIdempotents x)
+      (add_neg_mem_addIdempotents x), ← h2]
+  · have hes : -e = e := neg_eq_self_of_mem_addIdempotents he
+    have hxe : x + e + -x = e + (x + -x) := by
+      calc x + e + -x = (x + e) + -(x + e) := by
+            rw [AddInverseSemigroup.neg_add_rev, hes, ← add_assoc (x + e) e (-x), add_assoc x e e,
+              he]
+        _ = e + (-x + x) + e := by
+            rw [hN (x + e), AddInverseSemigroup.neg_add_rev, hes]; simp only [add_assoc]
+        _ = e + (x + -x) := by
+            rw [add_assoc e (-x + x) e,
+              AddInverseSemigroup.add_comm_of_idempotent (neg_add_mem_addIdempotents x) he,
+              ← add_assoc, he, hN x]
+    calc e + x = (e + (x + -x)) + x := by rw [add_assoc, AddInverseSemigroup.add_neg_add_self]
+      _ = x + (e + (-x + x)) := by rw [← hxe]; simp only [add_assoc]
+      _ = (x + -x + x) + e := by
+          rw [AddInverseSemigroup.add_comm_of_idempotent he (neg_add_mem_addIdempotents x),
+            ← add_assoc, ← add_assoc]
+      _ = x + e := by rw [AddInverseSemigroup.add_neg_add_self]
+
+end AddInverseSemigroup
+end AddInverseSemigroups
+end AddSemigroup

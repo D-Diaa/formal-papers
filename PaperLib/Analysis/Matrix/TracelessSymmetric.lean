@@ -1,0 +1,1456 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import TauCeti.Analysis.Matrix.Frobenius
+
+import TauCeti.Analysis.Matrix.Eigenvalues.Basic
+
+/-!
+# Traceless Symmetric Matrices, Physical $Q$-Tensors, and Anisotropic Elastic Symbols
+
+Real Hilbert space `Matrix.QTensorSpace n` of `n × n` traceless symmetric matrices with the global
+Frobenius inner product, spectral geometry and Weyl Frobenius stability of three-dimensional
+physical Landau–de Gennes $Q$-tensors, the exact Frobenius boundary distance formula, the
+anisotropic elastic Fourier symbol, and an angle-cone inner-product lower bound built on Mathlib's
+`InnerProductGeometry.angle_le_angle_add_angle`.
+
+## Main declarations
+
+* `Matrix.QTensorSpace`, `Matrix.QTensorSpace.val_injective`, `Matrix.QTensorSpace.inner_def`,
+  `Matrix.QTensorSpace.inner_eq_trace_mul`, `Matrix.QTensorSpace.norm_sq_eq_sum_sq`,
+  `Matrix.QTensorSpace.equivEuclideanFive`, `Matrix.QTensorSpace.orthonormalBasisThree`,
+  `Matrix.finrank_qTensorSpace_three`.
+* `Matrix.toQTensorProj`, `Matrix.toQTensorProj_val_self`, `Matrix.inner_toQTensorProj`,
+  `Matrix.norm_sq_toQTensorProj_of_isSymm`, `Matrix.rankOneQTensor`,
+  `Matrix.inner_rankOneQTensor`, `Matrix.norm_rankOneQTensor`,
+  `Matrix.QTensorSpace.conj`, `Matrix.QTensorSpace.conjLIE`, `Matrix.QTensorSpace.inner_conj`.
+* `Matrix.QTensorSpace.eigenvalue`, `Matrix.QTensorSpace.eigenvalue_mono`,
+  `Matrix.QTensorSpace.sum_eigenvalue`, `Matrix.QTensorSpace.sum_sq_eigenvalue`,
+  `Matrix.QTensorSpace.exists_orthogonal_diag`, `Matrix.QTensorSpace.eigenvalue_conj`,
+  `Matrix.QTensorSpace.eigenvalue_zero_le_quadForm`,
+  `Matrix.QTensorSpace.quadForm_le_eigenvalue_two`, `Matrix.QTensorSpace.exists_unit_eigenvector`,
+  `Matrix.QTensorSpace.abs_eigenvalue_sub_le_norm`, `Matrix.QTensorSpace.continuous_eigenvalue`,
+  `Matrix.QTensorSpace.concaveOn_eigenvalue_zero`, `Matrix.QTensorSpace.convexOn_eigenvalue_two`.
+* `Matrix.physicalQTensorSet`, `Matrix.physicalBoundaryDistMargin`,
+  `Matrix.physicalBoundaryDistMargin_eq_min_all`,
+  `Matrix.physicalBoundaryDistMargin_eq_eigenvalue_zero_add`,
+  `Matrix.mem_physicalQTensorSet_iff_neg_one_third_lt`, `Matrix.isOpen_physicalQTensorSet`,
+  `Matrix.convex_physicalQTensorSet`, `Matrix.zero_mem_physicalQTensorSet`,
+  `Matrix.conj_mem_physicalQTensorSet`, `Matrix.norm_lt_sqrt_two_thirds_of_mem_physicalQTensorSet`,
+  `Matrix.isBounded_physicalQTensorSet`, `Matrix.isCompact_closure_physicalQTensorSet`,
+  `Matrix.closure_physicalQTensorSet_eq`, `Matrix.frontier_physicalQTensorSet_eq`,
+  `Matrix.infDist_frontier_physicalQTensorSet`.
+* `Matrix.anisotropicElasticForm`, `Matrix.anisotropicElasticOp`,
+  `Matrix.anisotropicElasticOp_symm`, `Matrix.inner_anisotropicElasticOp_self`,
+  `Matrix.anisotropicElasticForm_ge`, `Matrix.anisotropicElasticForm_le`,
+  `Matrix.norm_sq_anisotropicElasticProj`, `Matrix.norm_anisotropicElasticOp_le`.
+* `InnerProductGeometry.angle_le_arccos_add_pi_div_two`,
+  `InnerProductGeometry.neg_sqrt_one_sub_sq_mul_norm_le_inner`.
+* `Matrix.QTensorSpace.diagBoundaryWitness`, `Matrix.QTensorSpace.diagBoundaryWitness_mem_frontier`,
+  `Matrix.QTensorSpace.diagExteriorWitness`,
+  `Matrix.QTensorSpace.diagExteriorWitness_notMem_closure`,
+  `Matrix.anisotropicElasticOp_witness`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open scoped InnerProductSpace Matrix
+
+namespace Matrix
+
+/-! ### 1. The Hilbert Space `QTensorSpace n` of Traceless Symmetric Matrices -/
+
+/-- The real Hilbert space of `n × n` traceless symmetric real matrices, equipped globally with
+the Frobenius inner product `⟪A, B⟫_ℝ = ∑ i, ∑ j, A.val i j * B.val i j = (A.val * B.val).trace`. -/
+@[ext]
+structure QTensorSpace (n : ℕ) where
+  /-- Underlying `n × n` real matrix. -/
+  val : Matrix (Fin n) (Fin n) ℝ
+  /-- Symmetry condition `valᵀ = val`. -/
+  isSymm : val.IsSymm
+  /-- Tracelessness condition `val.trace = 0`. -/
+  trace_eq_zero : val.trace = 0
+
+namespace QTensorSpace
+
+section AlgebraicStructure
+
+variable {n : ℕ}
+
+/-- The forgetful map `QTensorSpace.val` is injective. -/
+theorem val_injective : Function.Injective (val (n := n)) := fun _ _ h ↦ QTensorSpace.ext h
+
+/-- Every element of `QTensorSpace n` has a Hermitian underlying matrix. -/
+theorem isHermitian (Q : QTensorSpace n) : Q.val.IsHermitian :=
+  Matrix.isHermitian_iff_isSymm.mpr Q.isSymm
+
+/-- Zero traceless symmetric matrix. -/
+instance : Zero (QTensorSpace n) := ⟨⟨0, Matrix.isSymm_zero, Matrix.trace_zero _ _⟩⟩
+
+/-- Addition of traceless symmetric matrices. -/
+instance : Add (QTensorSpace n) :=
+  ⟨fun A B ↦ ⟨A.val + B.val, A.isSymm.add B.isSymm, by
+    rw [Matrix.trace_add, A.trace_eq_zero, B.trace_eq_zero, add_zero]⟩⟩
+
+/-- Negation of traceless symmetric matrices. -/
+instance : Neg (QTensorSpace n) :=
+  ⟨fun A ↦ ⟨-A.val, A.isSymm.neg, by rw [Matrix.trace_neg, A.trace_eq_zero, neg_zero]⟩⟩
+
+/-- Subtraction of traceless symmetric matrices. -/
+instance : Sub (QTensorSpace n) :=
+  ⟨fun A B ↦ ⟨A.val - B.val, A.isSymm.sub B.isSymm, by
+    rw [Matrix.trace_sub, A.trace_eq_zero, B.trace_eq_zero, sub_zero]⟩⟩
+
+/-- Real scalar multiplication on traceless symmetric matrices. -/
+instance : SMul ℝ (QTensorSpace n) :=
+  ⟨fun c A ↦ ⟨c • A.val, A.isSymm.smul c, by
+    rw [Matrix.trace_smul, A.trace_eq_zero, smul_zero]⟩⟩
+
+@[simp, grind =] theorem val_zero : (0 : QTensorSpace n).val = 0 := rfl
+@[simp, grind =] theorem val_add (A B : QTensorSpace n) : (A + B).val = A.val + B.val := rfl
+@[simp, grind =] theorem val_neg (A : QTensorSpace n) : (-A).val = -A.val := rfl
+@[simp, grind =] theorem val_sub (A B : QTensorSpace n) : (A - B).val = A.val - B.val := rfl
+@[simp, grind =] theorem val_smul (c : ℝ) (A : QTensorSpace n) : (c • A).val = c • A.val := rfl
+
+/-- Additive commutative group structure on `QTensorSpace n`. -/
+instance instAddCommGroup (n : ℕ) : AddCommGroup (QTensorSpace n) where
+  add_assoc a b c := val_injective (add_assoc a.val b.val c.val)
+  zero_add a := val_injective (zero_add a.val)
+  add_zero a := val_injective (add_zero a.val)
+  nsmul := nsmulRec
+  zsmul := zsmulRec
+  neg_add_cancel a := val_injective (neg_add_cancel a.val)
+  add_comm a b := val_injective (add_comm a.val b.val)
+  sub_eq_add_neg a b := val_injective (sub_eq_add_neg a.val b.val)
+
+/-- Real vector space structure on `QTensorSpace n`. -/
+instance instModule (n : ℕ) : Module ℝ (QTensorSpace n) where
+  one_smul a := val_injective (one_smul ℝ a.val)
+  mul_smul c d a := val_injective (mul_smul c d a.val)
+  smul_zero c := val_injective (smul_zero c)
+  smul_add c a b := val_injective (smul_add c a.val b.val)
+  add_smul c d a := val_injective (add_smul c d a.val)
+  zero_smul a := val_injective (zero_smul ℝ a.val)
+
+/-- Linear inclusion `QTensorSpace n →ₗ[ℝ] Matrix (Fin n) (Fin n) ℝ`. -/
+def valLinearMap (n : ℕ) : QTensorSpace n →ₗ[ℝ] Matrix (Fin n) (Fin n) ℝ where
+  toFun := val
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+theorem valLinearMap_def (n : ℕ) (Q : QTensorSpace n) : valLinearMap n Q = Q.val := rfl
+@[simp, grind =] theorem valLinearMap_apply (Q : QTensorSpace n) : valLinearMap n Q = Q.val := rfl
+
+@[simp]
+theorem val_sum {ι : Type*} (s : Finset ι) (f : ι → QTensorSpace n) :
+    (∑ k ∈ s, f k).val = ∑ k ∈ s, (f k).val := map_sum (valLinearMap n) f s
+
+/-- Frobenius norm on `QTensorSpace n`. -/
+instance instNorm (n : ℕ) : Norm (QTensorSpace n) :=
+  ⟨fun A ↦ @Norm.norm (Matrix (Fin n) (Fin n) ℝ) Matrix.frobeniusNormedAddCommGroup.toNorm A.val⟩
+
+/-- `NormedSpace.Core` witness equipping `QTensorSpace n` with the Frobenius norm. -/
+theorem normedSpaceCore (n : ℕ) : NormedSpace.Core ℝ (QTensorSpace n) := by
+  let _ : NormedAddCommGroup (Matrix (Fin n) (Fin n) ℝ) := Matrix.frobeniusNormedAddCommGroup
+  let _ : NormedSpace ℝ (Matrix (Fin n) (Fin n) ℝ) := Matrix.frobeniusNormedSpace
+  exact
+    { norm_nonneg A := norm_nonneg A.val
+      norm_eq_zero_iff A := by
+        change ‖A.val‖ = 0 ↔ A = 0
+        rw [norm_eq_zero]
+        exact ⟨fun h ↦ QTensorSpace.ext h, fun h ↦ by rw [h]; rfl⟩
+      norm_smul c A := norm_smul c A.val
+      norm_triangle A B := norm_add_le A.val B.val }
+
+/-- Global Frobenius normed additive group structure on `QTensorSpace n`. -/
+instance instNormedAddCommGroup (n : ℕ) : NormedAddCommGroup (QTensorSpace n) :=
+  NormedAddCommGroup.ofCore (normedSpaceCore n)
+
+/-- Global Frobenius normed space structure on `QTensorSpace n`. -/
+instance instNormedSpace (n : ℕ) : NormedSpace ℝ (QTensorSpace n) :=
+  NormedSpace.ofCore (normedSpaceCore n)
+
+/-- Global Frobenius real inner product space structure on `QTensorSpace n`. -/
+instance instInnerProductSpace (n : ℕ) : InnerProductSpace ℝ (QTensorSpace n) :=
+  let _ : NormedAddCommGroup (Matrix (Fin n) (Fin n) ℝ) := Matrix.frobeniusNormedAddCommGroup
+  let _ : NormedSpace ℝ (Matrix (Fin n) (Fin n) ℝ) := Matrix.frobeniusNormedSpace
+  let _ : InnerProductSpace ℝ (Matrix (Fin n) (Fin n) ℝ) := Matrix.frobeniusInnerProductSpace
+  { __ := instNormedSpace n
+    inner A B := ⟪A.val, B.val⟫_ℝ
+    norm_sq_eq_re_inner A := InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℝ) A.val
+    conj_inner_symm A B := InnerProductSpace.conj_inner_symm (𝕜 := ℝ) A.val B.val
+    add_left A B C := InnerProductSpace.add_left (𝕜 := ℝ) A.val B.val C.val
+    smul_left A B r := Matrix.frobenius_inner_smul_left r A.val B.val }
+
+/-- Finite-dimensionality of `QTensorSpace n` over `ℝ`. -/
+instance instFiniteDimensional (n : ℕ) : FiniteDimensional ℝ (QTensorSpace n) :=
+  FiniteDimensional.of_injective (valLinearMap n) val_injective
+
+/-- Completeness of `QTensorSpace n` with respect to the Frobenius metric. -/
+instance instCompleteSpace (n : ℕ) : CompleteSpace (QTensorSpace n) :=
+  FiniteDimensional.completeSpace ℝ (QTensorSpace n)
+
+/-- Second-countability of `QTensorSpace n`. -/
+instance instSecondCountableTopology (n : ℕ) : SecondCountableTopology (QTensorSpace n) :=
+  secondCountable_of_proper
+
+/-- Borel measurable structure on `QTensorSpace n`. -/
+instance instMeasurableSpace (n : ℕ) : MeasurableSpace (QTensorSpace n) := borel (QTensorSpace n)
+
+/-- `QTensorSpace n` carries its Borel measurable structure. -/
+instance instBorelSpace (n : ℕ) : BorelSpace (QTensorSpace n) := ⟨rfl⟩
+
+open scoped Matrix.Norms.Frobenius in
+/-- Agreement of the inner product on `QTensorSpace n` with `Matrix.Norms.Frobenius`. -/
+theorem inner_val (A B : QTensorSpace n) : ⟪A.val, B.val⟫_ℝ = ⟪A, B⟫_ℝ := rfl
+
+open scoped Matrix.Norms.Frobenius in
+/-- Agreement of the norm on `QTensorSpace n` with `Matrix.Norms.Frobenius`. -/
+theorem norm_val (A : QTensorSpace n) : ‖A.val‖ = ‖A‖ := rfl
+
+/-- Entrywise Frobenius formula for the inner product on `QTensorSpace n`. -/
+theorem inner_def (A B : QTensorSpace n) : ⟪A, B⟫_ℝ = ∑ i, ∑ j, A.val i j * B.val i j := by
+  open scoped Matrix.Norms.Frobenius in
+  exact Matrix.frobenius_real_inner_eq_sum_mul A.val B.val
+
+/-- Trace formula for the Frobenius inner product on `QTensorSpace n`. -/
+theorem inner_eq_trace_mul (A B : QTensorSpace n) : ⟪A, B⟫_ℝ = (A.val * B.val).trace := by
+  rw [inner_def, Matrix.trace]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Matrix.diag_apply, Matrix.mul_apply]
+  exact Finset.sum_congr rfl fun j _ ↦ by rw [B.isSymm.apply j i]
+
+/-- Squared Frobenius norm as the sum of squared entries. -/
+theorem norm_sq_eq_sum_sq (A : QTensorSpace n) : ‖A‖ ^ 2 = ∑ i, ∑ j, A.val i j ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, inner_def]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ (sq _).symm
+
+/-- Frobenius norm as the square root of the sum of squared entries. -/
+theorem norm_eq_sqrt_sum_sq (A : QTensorSpace n) : ‖A‖ = Real.sqrt (∑ i, ∑ j, A.val i j ^ 2) := by
+  rw [← norm_sq_eq_sum_sq, Real.sqrt_sq (norm_nonneg A)]
+
+/-- Squared Frobenius norm as the trace of the matrix square. -/
+theorem norm_sq_eq_trace_mul (A : QTensorSpace n) : ‖A‖ ^ 2 = (A.val * A.val).trace := by
+  rw [← real_inner_self_eq_norm_sq, inner_eq_trace_mul]
+
+/-- Entrywise absolute value bound `|A.val i j| ≤ ‖A‖`. -/
+theorem abs_val_apply_le_norm (A : QTensorSpace n) (i j : Fin n) : |A.val i j| ≤ ‖A‖ := by
+  have hsq : A.val i j ^ 2 ≤ ‖A‖ ^ 2 := by
+    rw [norm_sq_eq_sum_sq]
+    exact (Finset.single_le_sum (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)).trans
+      (Finset.single_le_sum (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+        (Finset.mem_univ i))
+  exact abs_le.mpr (abs_le_of_sq_le_sq' hsq (norm_nonneg A))
+
+/-- Continuity of each matrix entry `Q ↦ Q.val i j` on `QTensorSpace n`. -/
+@[fun_prop]
+theorem continuous_val_apply (i j : Fin n) :
+    Continuous (fun Q : QTensorSpace n ↦ Q.val i j) := by
+  refine Metric.continuous_iff.mpr fun Q ε hε ↦ ⟨ε, hε, fun P hP ↦ ?_⟩
+  rw [Real.dist_eq]
+  exact (abs_val_apply_le_norm (P - Q) i j).trans_lt (by simpa [dist_eq_norm] using hP)
+
+/-- Continuity of the matrix-valued forgetful map `QTensorSpace.val`. -/
+@[fun_prop]
+theorem continuous_val : Continuous (val (n := n)) :=
+  continuous_pi fun i ↦ continuous_pi fun j ↦ continuous_val_apply i j
+
+end AlgebraicStructure
+
+/-! ### 2. Explicit 5-Dimensional Orthonormal Basis and `EuclideanSpace ℝ (Fin 5)` Isometry -/
+
+section DimensionFive
+
+/-- Explicit linear isometry equivalence identifying `QTensorSpace 3` with
+`EuclideanSpace ℝ (Fin 5)` via the standard traceless-symmetric Frobenius orthonormal basis. -/
+def equivEuclideanFive : QTensorSpace 3 ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 5) where
+  toLinearEquiv :=
+    { toFun Q := WithLp.toLp 2 ![(Q.val 0 0 - Q.val 1 1) / Real.sqrt 2,
+        (3 / Real.sqrt 6) * Q.val 2 2, Real.sqrt 2 * Q.val 0 1, Real.sqrt 2 * Q.val 0 2,
+        Real.sqrt 2 * Q.val 1 2]
+      invFun x :=
+        { val := Matrix.of fun i j ↦
+            if i = 0 ∧ j = 0 then x 0 / Real.sqrt 2 - x 1 / Real.sqrt 6
+            else if i = 1 ∧ j = 1 then -(x 0 / Real.sqrt 2) - x 1 / Real.sqrt 6
+            else if i = 2 ∧ j = 2 then 2 * x 1 / Real.sqrt 6
+            else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then x 2 / Real.sqrt 2
+            else if (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then x 3 / Real.sqrt 2
+            else x 4 / Real.sqrt 2
+          isSymm := by ext i j; fin_cases i <;> fin_cases j <;> rfl
+          trace_eq_zero := by
+            simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_three, Matrix.of_apply]
+            norm_num; ring }
+      map_add' A B := by ext k; fin_cases k <;> simp <;> ring
+      map_smul' c A := by ext k; fin_cases k <;> simp <;> ring
+      left_inv Q := by
+        have htr : Q.val 0 0 + Q.val 1 1 + Q.val 2 2 = 0 := by
+          simpa [Matrix.trace, Matrix.diag, Fin.sum_univ_three] using Q.trace_eq_zero
+        have hs01 : Q.val 1 0 = Q.val 0 1 := Q.isSymm.apply 0 1
+        have hs02 : Q.val 2 0 = Q.val 0 2 := Q.isSymm.apply 0 2
+        have hs12 : Q.val 2 1 = Q.val 1 2 := Q.isSymm.apply 1 2
+        have hrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr zero_lt_two).ne'
+        have hrt6 : Real.sqrt 6 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 6)).ne'
+        have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+        have hsq6 : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+        ext i j; fin_cases i <;> fin_cases j <;> simp [hs01, hs02, hs12]
+        · field_simp [hrt2, hrt6]; rw [hsq2, hsq6]; linarith
+        · field_simp [hrt2, hrt6]; rw [hsq2, hsq6]; linarith
+        · field_simp [hrt6]; rw [hsq6]; ring
+      right_inv x := by
+        have hrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr zero_lt_two).ne'
+        have hrt6 : Real.sqrt 6 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 6)).ne'
+        have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+        have hsq6 : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+        ext k; fin_cases k <;>
+          simp only [Fin.isValue, Matrix.of_apply, and_self, ↓reduceIte, one_ne_zero,
+            sub_sub_sub_cancel_right, sub_neg_eq_add, Fin.reduceEq, and_false, zero_ne_one,
+            and_true, or_false, or_self, Fin.reduceFinMk, Matrix.cons_val, Matrix.cons_val_zero,
+            Matrix.cons_val_one]
+        · field_simp [hrt2, hrt6]; rw [hsq2]; ring
+        · field_simp [hrt6]; rw [hsq6]; ring
+        · exact mul_div_cancel₀ _ hrt2
+        · exact mul_div_cancel₀ _ hrt2
+        · exact mul_div_cancel₀ _ hrt2 }
+  norm_map' Q := by
+    have htr : Q.val 0 0 + Q.val 1 1 + Q.val 2 2 = 0 := by
+      simpa [Matrix.trace, Matrix.diag, Fin.sum_univ_three] using Q.trace_eq_zero
+    have hs01 : Q.val 1 0 = Q.val 0 1 := Q.isSymm.apply 0 1
+    have hs02 : Q.val 2 0 = Q.val 0 2 := Q.isSymm.apply 0 2
+    have hs12 : Q.val 2 1 = Q.val 1 2 := Q.isSymm.apply 1 2
+    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+    have hsq6 : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq_sum_sq, EuclideanSpace.norm_sq_eq]
+    simp only [LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, Fin.sum_univ_five,
+      Fin.sum_univ_three, Real.norm_eq_abs, sq_abs, WithLp.ofLp_toLp, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val, Fin.isValue, hs01, hs02, hs12, div_pow, mul_pow,
+      hsq2, hsq6]
+    have hq2 : Q.val 2 2 = -(Q.val 0 0 + Q.val 1 1) := by linarith
+    rw [hq2]
+    ring
+
+/-- Definitional formula for `Matrix.QTensorSpace.equivEuclideanFive`. -/
+theorem equivEuclideanFive_def (Q : QTensorSpace 3) :
+    equivEuclideanFive Q = WithLp.toLp 2 ![(Q.val 0 0 - Q.val 1 1) / Real.sqrt 2,
+      (3 / Real.sqrt 6) * Q.val 2 2, Real.sqrt 2 * Q.val 0 1, Real.sqrt 2 * Q.val 0 2,
+      Real.sqrt 2 * Q.val 1 2] := rfl
+
+@[simp, grind =] theorem equivEuclideanFive_zero (Q : QTensorSpace 3) :
+    equivEuclideanFive Q 0 = (Q.val 0 0 - Q.val 1 1) / Real.sqrt 2 := rfl
+@[simp, grind =] theorem equivEuclideanFive_one (Q : QTensorSpace 3) :
+    equivEuclideanFive Q 1 = (3 / Real.sqrt 6) * Q.val 2 2 := rfl
+@[simp, grind =] theorem equivEuclideanFive_two (Q : QTensorSpace 3) :
+    equivEuclideanFive Q 2 = Real.sqrt 2 * Q.val 0 1 := rfl
+@[simp, grind =] theorem equivEuclideanFive_three (Q : QTensorSpace 3) :
+    equivEuclideanFive Q 3 = Real.sqrt 2 * Q.val 0 2 := rfl
+@[simp, grind =] theorem equivEuclideanFive_four (Q : QTensorSpace 3) :
+    equivEuclideanFive Q 4 = Real.sqrt 2 * Q.val 1 2 := rfl
+
+theorem equivEuclideanFive_symm_val (x : EuclideanSpace ℝ (Fin 5)) (i j : Fin 3) :
+    (equivEuclideanFive.symm x).val i j =
+      if i = 0 ∧ j = 0 then x 0 / Real.sqrt 2 - x 1 / Real.sqrt 6
+      else if i = 1 ∧ j = 1 then -(x 0 / Real.sqrt 2) - x 1 / Real.sqrt 6
+      else if i = 2 ∧ j = 2 then 2 * x 1 / Real.sqrt 6
+      else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then x 2 / Real.sqrt 2
+      else if (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then x 3 / Real.sqrt 2
+      else x 4 / Real.sqrt 2 := rfl
+
+/-- Explicit orthonormal basis of `QTensorSpace 3` indexed by `Fin 5`. -/
+def orthonormalBasisThree : OrthonormalBasis (Fin 5) ℝ (QTensorSpace 3) :=
+  OrthonormalBasis.ofRepr equivEuclideanFive
+
+@[simp] theorem orthonormalBasisThree_repr : orthonormalBasisThree.repr = equivEuclideanFive := rfl
+
+end DimensionFive
+
+end QTensorSpace
+
+/-- The space `QTensorSpace 3` of `3 × 3` real traceless symmetric matrices has dimension `5`. -/
+theorem finrank_qTensorSpace_three : Module.finrank ℝ (QTensorSpace 3) = 5 := by
+  rw [QTensorSpace.equivEuclideanFive.toLinearEquiv.finrank_eq, finrank_euclideanSpace_fin]
+
+/-! ### 3. Orthogonal Projection, Rank-One Generator, and Orthogonal Conjugation -/
+
+section ProjectionAndGenerators
+
+/-- Orthogonal projection from `Matrix (Fin n) (Fin n) ℝ` onto `QTensorSpace n`, sending
+`A ↦ (1 / 2) • (A + Aᵀ) - (A.trace / n) • 1`. -/
+def toQTensorProj (n : ℕ) [NeZero n] : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] QTensorSpace n where
+  toFun A :=
+    { val := (1 / 2 : ℝ) • (A + Aᵀ) - (A.trace / (n : ℝ)) • (1 : Matrix (Fin n) (Fin n) ℝ)
+      isSymm := by
+        rw [Matrix.IsSymm, Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_add,
+          Matrix.transpose_transpose, add_comm, Matrix.transpose_smul, Matrix.transpose_one]
+      trace_eq_zero := by
+        have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
+        rw [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_add, Matrix.trace_transpose,
+          Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin]
+        simp only [smul_eq_mul]; field_simp [hn]; ring }
+  map_add' A B := by
+    ext i j; simp only [QTensorSpace.val_add, Matrix.sub_apply, Matrix.add_apply,
+      Matrix.smul_apply, Matrix.transpose_add, Matrix.transpose_apply, Matrix.trace_add,
+      smul_eq_mul]; ring
+  map_smul' c A := by
+    ext i j; simp only [QTensorSpace.val_smul, Matrix.sub_apply, Matrix.add_apply,
+      Matrix.smul_apply, Matrix.transpose_smul, Matrix.transpose_apply, Matrix.trace_smul,
+      smul_eq_mul, RingHom.id_apply]; ring
+
+/-- Definitional formula for the underlying matrix of `Matrix.toQTensorProj`. -/
+theorem toQTensorProj_def (n : ℕ) [NeZero n] (A : Matrix (Fin n) (Fin n) ℝ) :
+    (toQTensorProj n A).val =
+      (1 / 2 : ℝ) • (A + Aᵀ) - (A.trace / (n : ℝ)) • (1 : Matrix (Fin n) (Fin n) ℝ) := rfl
+
+@[simp, grind =]
+theorem toQTensorProj_val_apply {n : ℕ} [NeZero n] (A : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
+    (toQTensorProj n A).val i j =
+      (1 / 2 : ℝ) * (A i j + A j i) - if i = j then A.trace / (n : ℝ) else 0 := by
+  simp only [toQTensorProj_def, Matrix.sub_apply, Matrix.smul_apply, Matrix.add_apply,
+    Matrix.transpose_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+
+/-- `Matrix.toQTensorProj` acts as the identity on elements of `QTensorSpace n`. -/
+@[simp]
+theorem toQTensorProj_val_self {n : ℕ} [NeZero n] (Q : QTensorSpace n) :
+    toQTensorProj n Q.val = Q := by
+  ext i j
+  rw [toQTensorProj_val_apply, Q.isSymm.apply i j, Q.trace_eq_zero, zero_div, ite_self, sub_zero]
+  ring
+
+/-- Frobenius adjunction of `Matrix.toQTensorProj`:
+`⟪toQTensorProj n A, Q⟫_ℝ = ∑ i, ∑ j, A i j * Q.val i j`. -/
+theorem inner_toQTensorProj {n : ℕ} [NeZero n] (A : Matrix (Fin n) (Fin n) ℝ)
+    (Q : QTensorSpace n) :
+    ⟪toQTensorProj n A, Q⟫_ℝ = ∑ i, ∑ j, A i j * Q.val i j := by
+  rw [QTensorSpace.inner_def]
+  have hsplit : (∑ i : Fin n, ∑ j : Fin n, (toQTensorProj n A).val i j * Q.val i j) =
+      (1 / 2 : ℝ) * (∑ i, ∑ j, A i j * Q.val i j) +
+        (1 / 2 : ℝ) * (∑ i, ∑ j, A j i * Q.val i j) - (A.trace / (n : ℝ)) * Q.val.trace := by
+    simp only [toQTensorProj_val_apply, sub_mul, Finset.sum_sub_distrib, add_mul, mul_add,
+      Finset.sum_add_distrib, Finset.mul_sum, ite_mul, zero_mul, Finset.sum_ite_eq,
+      Finset.mem_univ, ↓reduceIte, Matrix.trace, Matrix.diag]
+    congr 1
+    · congr 1 <;> exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hswap : (∑ i : Fin n, ∑ j : Fin n, A j i * Q.val i j) =
+      ∑ i : Fin n, ∑ j : Fin n, A i j * Q.val i j := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [Q.isSymm.apply i j]
+  rw [hsplit, hswap, Q.trace_eq_zero, mul_zero, sub_zero]; ring
+
+/-- Exact Pythagorean norm-square identity for the traceless projection of a symmetric matrix. -/
+theorem norm_sq_toQTensorProj_of_isSymm {n : ℕ} [NeZero n] {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : A.IsSymm) :
+    ‖toQTensorProj n A‖ ^ 2 = (∑ i, ∑ j, A i j ^ 2) - A.trace ^ 2 / (n : ℝ) := by
+  rw [← real_inner_self_eq_norm_sq, inner_toQTensorProj]
+  have hrow : ∀ i : Fin n, (∑ j : Fin n, A i j * (toQTensorProj n A).val i j) =
+      (∑ j : Fin n, A i j ^ 2) - A i i * (A.trace / (n : ℝ)) := fun i ↦ by
+    simp only [toQTensorProj_val_apply, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+    congr 1; exact Finset.sum_congr rfl fun j _ ↦ by rw [hA.apply i j]; ring
+  simp only [hrow, Finset.sum_sub_distrib, ← Finset.sum_mul]
+  change (∑ i, ∑ j, A i j ^ 2) - A.trace * (A.trace / (n : ℝ)) = _; ring
+
+/-- Rank-one traceless symmetric generator `p ⊗ p - (‖p‖² / 3) I₃` in `QTensorSpace 3`. -/
+def rankOneQTensor (p : EuclideanSpace ℝ (Fin 3)) : QTensorSpace 3 where
+  val := Matrix.of fun i j ↦ p i * p j - if i = j then ‖p‖ ^ 2 / 3 else 0
+  isSymm := by
+    ext i j; simp only [Matrix.transpose_apply, Matrix.of_apply, mul_comm (p j) (p i), eq_comm]
+  trace_eq_zero := by
+    simp only [Matrix.trace, Matrix.diag, Matrix.of_apply, ↓reduceIte, Finset.sum_sub_distrib,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
+    have hnorm : (∑ i : Fin 3, p i * p i) = ‖p‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      exact Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs, sq]
+    rw [hnorm]; ring
+
+/-- Definitional formula for the underlying matrix of `Matrix.rankOneQTensor`. -/
+theorem rankOneQTensor_def (p : EuclideanSpace ℝ (Fin 3)) :
+    (rankOneQTensor p).val =
+      Matrix.of fun i j ↦ p i * p j - if i = j then ‖p‖ ^ 2 / 3 else 0 := rfl
+
+@[simp, grind =]
+theorem rankOneQTensor_val_apply (p : EuclideanSpace ℝ (Fin 3)) (i j : Fin 3) :
+    (rankOneQTensor p).val i j = p i * p j - if i = j then ‖p‖ ^ 2 / 3 else 0 := rfl
+
+/-- Pairing with `rankOneQTensor p` evaluates the quadratic form `pᵀ Q p`. -/
+theorem inner_rankOneQTensor (Q : QTensorSpace 3) (p : EuclideanSpace ℝ (Fin 3)) :
+    ⟪Q, rankOneQTensor p⟫_ℝ = ∑ i, ∑ j, Q.val i j * p i * p j := by
+  rw [QTensorSpace.inner_def]
+  have hrow : ∀ i : Fin 3, (∑ j : Fin 3, Q.val i j * (rankOneQTensor p).val i j) =
+      (∑ j : Fin 3, Q.val i j * p i * p j) - Q.val i i * (‖p‖ ^ 2 / 3) := fun i ↦ by
+    simp only [rankOneQTensor_val_apply, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+    congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  simp only [hrow, Finset.sum_sub_distrib, ← Finset.sum_mul]
+  have htr : (∑ i : Fin 3, Q.val i i) = 0 := Q.trace_eq_zero
+  rw [htr, zero_mul, sub_zero]
+
+/-- Exact Frobenius norm of `rankOneQTensor p`: `‖rankOneQTensor p‖ = √(2 / 3) * ‖p‖²`. -/
+theorem norm_rankOneQTensor (p : EuclideanSpace ℝ (Fin 3)) :
+    ‖rankOneQTensor p‖ = Real.sqrt (2 / 3) * ‖p‖ ^ 2 := by
+  have hnorm_sq : (∑ i : Fin 3, p i ^ 2) = ‖p‖ ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    exact Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs]
+  have hsq : ‖rankOneQTensor p‖ ^ 2 = (2 / 3 : ℝ) * ‖p‖ ^ 4 := by
+    rw [← real_inner_self_eq_norm_sq, inner_rankOneQTensor]
+    have hrow : ∀ i : Fin 3, (∑ j : Fin 3, (rankOneQTensor p).val i j * p i * p j) =
+        p i ^ 2 * (∑ j : Fin 3, p j ^ 2) - (‖p‖ ^ 2 / 3) * p i ^ 2 := fun i ↦ by
+      simp only [rankOneQTensor_val_apply, sub_mul, Finset.sum_sub_distrib, ite_mul, zero_mul,
+        Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
+      congr 1
+      · exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      · ring
+    simp only [hrow, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hnorm_sq]; ring
+  rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity), hsq, mul_pow, Real.sq_sqrt (by norm_num)]; ring
+
+end ProjectionAndGenerators
+
+namespace QTensorSpace
+
+section OrthogonalConjugation
+
+variable {n : ℕ}
+
+private theorem transpose_mul_self_of_orth (U : Matrix.orthogonalGroup (Fin n) ℝ) :
+    U.1ᵀ * U.1 = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
+
+/-- Orthogonal conjugation `U * Q * Uᵀ` acting on `QTensorSpace n`. -/
+def conj (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) : QTensorSpace n where
+  val := U.1 * Q.val * U.1ᵀ
+  isSymm := by
+    rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Q.isSymm.eq, Matrix.mul_assoc]
+  trace_eq_zero := by
+    rw [Matrix.trace_mul_cycle, transpose_mul_self_of_orth U, Matrix.one_mul, Q.trace_eq_zero]
+
+theorem conj_def (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
+    (Q.conj U).val = U.1 * Q.val * U.1ᵀ := rfl
+@[simp, grind =] theorem conj_val (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
+    (Q.conj U).val = U.1 * Q.val * U.1ᵀ := rfl
+@[simp] theorem conj_one (Q : QTensorSpace n) : Q.conj 1 = Q := by ext i j; simp [conj_val]
+theorem conj_mul (U V : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
+    Q.conj (U * V) = (Q.conj V).conj U := by
+  ext i j; simp only [conj_val, Submonoid.coe_mul, Matrix.transpose_mul, Matrix.mul_assoc]
+@[simp] theorem conj_inv_conj (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
+    (Q.conj U).conj U⁻¹ = Q := by rw [← conj_mul, inv_mul_cancel, conj_one]
+@[simp] theorem conj_conj_inv (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
+    (Q.conj U⁻¹).conj U = Q := by rw [← conj_mul, mul_inv_cancel, conj_one]
+
+/-- Orthogonal conjugation preserves the Frobenius inner product on `QTensorSpace n`. -/
+theorem inner_conj (U : Matrix.orthogonalGroup (Fin n) ℝ) (P Q : QTensorSpace n) :
+    ⟪P.conj U, Q.conj U⟫_ℝ = ⟪P, Q⟫_ℝ := by
+  rw [inner_eq_trace_mul, inner_eq_trace_mul, conj_val, conj_val]
+  have hU := transpose_mul_self_of_orth U
+  calc (U.1 * P.val * U.1ᵀ * (U.1 * Q.val * U.1ᵀ)).trace
+      = (U.1 * (P.val * (U.1ᵀ * U.1) * Q.val) * U.1ᵀ).trace := by simp only [Matrix.mul_assoc]
+    _ = (P.val * Q.val).trace := by
+        rw [hU, Matrix.mul_one, Matrix.trace_mul_cycle, hU, Matrix.one_mul]
+
+/-- Orthogonal conjugation preserves the Frobenius norm on `QTensorSpace n`. -/
+@[simp]
+theorem norm_conj (U : Matrix.orthogonalGroup (Fin n) ℝ) (Q : QTensorSpace n) :
+    ‖Q.conj U‖ = ‖Q‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
+    ← real_inner_self_eq_norm_sq, inner_conj]
+
+/-- Orthogonal conjugation bundled as a linear isometry equivalence on `QTensorSpace n`. -/
+def conjLIE (U : Matrix.orthogonalGroup (Fin n) ℝ) : QTensorSpace n ≃ₗᵢ[ℝ] QTensorSpace n where
+  toLinearEquiv :=
+    { toFun := conj U
+      invFun := conj U⁻¹
+      left_inv := conj_inv_conj U
+      right_inv := conj_conj_inv U
+      map_add' P Q := by ext i j; simp only [conj_val, val_add, Matrix.mul_add, Matrix.add_mul]
+      map_smul' c Q := by
+        ext i j
+        simp only [conj_val, val_smul, Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply] }
+  norm_map' := norm_conj U
+
+@[simp, grind =] theorem conjLIE_apply (U : Matrix.orthogonalGroup (Fin n) ℝ)
+    (Q : QTensorSpace n) : conjLIE U Q = Q.conj U := rfl
+@[simp] theorem conjLIE_symm_apply (U : Matrix.orthogonalGroup (Fin n) ℝ)
+    (Q : QTensorSpace n) : (conjLIE U).symm Q = Q.conj U⁻¹ := rfl
+
+end OrthogonalConjugation
+
+/-! ### 4. Ordered Eigenvalues and Weyl Frobenius Lipschitz Stability on `QTensorSpace 3` -/
+
+section SpectrumThree
+
+private def revFinThreeEquiv : Fin 3 ≃ Fin (Fintype.card (Fin 3)) :=
+  Fin.revPerm.trans (finCongr (Fintype.card_fin 3).symm)
+
+private def eigIndexPerm : Equiv.Perm (Fin 3) :=
+  revFinThreeEquiv.trans (Fintype.equivOfCardEq (Fintype.card_fin 3))
+
+/-- Ordered eigenvalues of `Q : QTensorSpace 3` arranged in non-decreasing order
+`λ₀(Q) ≤ λ₁(Q) ≤ λ₂(Q)`, obtained by reversing Mathlib's decreasing enumeration
+`Matrix.IsHermitian.eigenvalues₀`. -/
+def eigenvalue (Q : QTensorSpace 3) (i : Fin 3) : ℝ :=
+  Q.isHermitian.eigenvalues₀ (Fin.cast (Fintype.card_fin 3).symm i.rev)
+
+/-- Definitional formula for `Matrix.QTensorSpace.eigenvalue`. -/
+theorem eigenvalue_def (Q : QTensorSpace 3) (i : Fin 3) :
+    Q.eigenvalue i = Q.isHermitian.eigenvalues₀ (Fin.cast (Fintype.card_fin 3).symm i.rev) := rfl
+
+private theorem eigenvalue_eq_isHermitian_eigenvalues (Q : QTensorSpace 3) (i : Fin 3) :
+    Q.eigenvalue i = Q.isHermitian.eigenvalues (eigIndexPerm i) := by
+  exact (Q.isHermitian.eigenvalues_apply_equivOfCardEq (revFinThreeEquiv i)).symm
+
+/-- The eigenvalues of `Q : QTensorSpace 3` are ordered non-decreasingly (`λ₀ ≤ λ₁ ≤ λ₂`). -/
+theorem eigenvalue_mono (Q : QTensorSpace 3) : Monotone Q.eigenvalue := fun _ _ hij ↦
+  Q.isHermitian.eigenvalues₀_antitone (Fin.rev_le_rev.mpr hij)
+
+/-- The eigenvalues of a traceless symmetric `3 × 3` matrix sum to zero. -/
+theorem sum_eigenvalue (Q : QTensorSpace 3) : ∑ i : Fin 3, Q.eigenvalue i = 0 := by
+  have hsum : (∑ i : Fin 3, Q.eigenvalue i) = ∑ k : Fin 3, Q.isHermitian.eigenvalues k := by
+    simp_rw [eigenvalue_eq_isHermitian_eigenvalues]
+    exact Equiv.sum_comp eigIndexPerm Q.isHermitian.eigenvalues
+  have htr : Q.val.trace = ∑ k : Fin 3, Q.isHermitian.eigenvalues k :=
+    Q.isHermitian.trace_eq_sum_eigenvalues
+  rw [hsum, ← htr, Q.trace_eq_zero]
+
+/-- Every `Q : QTensorSpace 3` is orthogonally conjugate to `Matrix.diagonal Q.eigenvalue`. -/
+theorem exists_orthogonal_diag (Q : QTensorSpace 3) :
+    ∃ U : Matrix.orthogonalGroup (Fin 3) ℝ, (Q.conj U).val = Matrix.diagonal Q.eigenvalue := by
+  let P : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦ if eigIndexPerm j = i then 1 else 0
+  have hP_orth : P ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+    rw [Matrix.mem_orthogonalGroup_iff]
+    ext i j
+    simp only [P, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, mul_ite, mul_one,
+      mul_zero, Matrix.one_apply]
+    rw [Finset.sum_eq_single (eigIndexPerm.symm j)]
+    · simp [eq_comm]
+    · intro x _ hx
+      rw [ite_eq_right fun h ↦ hx (eigIndexPerm.injective (by simpa using h))]
+    · intro hi; exact absurd (Finset.mem_univ _) hi
+  let V : Matrix.orthogonalGroup (Fin 3) ℝ :=
+    ⟨Q.isHermitian.eigenvectorUnitary.1 * P,
+      Submonoid.mul_mem _ Q.isHermitian.eigenvectorUnitary.2 hP_orth⟩
+  refine ⟨V⁻¹, ?_⟩
+  have hspec := Q.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
+  simp only [Unitary.conjStarAlgAut_apply, Unitary.coe_star, star_eq_conjTranspose,
+    Matrix.conjTranspose_eq_transpose_of_trivial, RCLike.ofReal_real_eq_id] at hspec
+  have hVinv : (V⁻¹ : Matrix.orthogonalGroup (Fin 3) ℝ).1 =
+      Pᵀ * Q.isHermitian.eigenvectorUnitary.1ᵀ := by
+    change V.1ᵀ = _; simp [V, Matrix.transpose_mul]
+  rw [conj_val, hVinv, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_transpose]
+  calc Pᵀ * Q.isHermitian.eigenvectorUnitary.1ᵀ * Q.val *
+        (Q.isHermitian.eigenvectorUnitary.1 * P)
+      = Pᵀ * (Q.isHermitian.eigenvectorUnitary.1ᵀ * Q.val *
+          Q.isHermitian.eigenvectorUnitary.1) * P := by simp only [Matrix.mul_assoc]
+    _ = Pᵀ * Matrix.diagonal Q.isHermitian.eigenvalues * P := by
+        simpa using congrArg (Pᵀ * · * P) hspec
+    _ = Matrix.diagonal Q.eigenvalue := by
+        ext i j
+        simp only [P, Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply,
+          Matrix.of_apply, mul_ite, mul_one, mul_zero, ite_mul, one_mul, zero_mul,
+          Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, eigenvalue_eq_isHermitian_eigenvalues]
+        split_ifs with h <;> simp [h]
+
+/-- The sum of squared ordered eigenvalues equals the squared Frobenius norm `‖Q‖²`. -/
+theorem sum_sq_eigenvalue (Q : QTensorSpace 3) :
+    ∑ i : Fin 3, Q.eigenvalue i ^ 2 = ‖Q‖ ^ 2 := by
+  obtain ⟨U, hU⟩ := Q.exists_orthogonal_diag
+  rw [← norm_conj U Q, norm_sq_eq_sum_sq, hU]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro j _ hji; simp [Ne.symm hji]
+  · intro hi; exact absurd (Finset.mem_univ i) hi
+
+/-- Orthogonal conjugation leaves all ordered eigenvalues invariant. -/
+theorem eigenvalue_conj (Q : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    (Q.conj U).eigenvalue = Q.eigenvalue := by
+  have hcp : (Q.conj U).val.charpoly = Q.val.charpoly := by
+    rw [conj_val, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
+      transpose_mul_self_of_orth U, Matrix.one_mul]
+  have heig := ((Q.conj U).isHermitian.eigenvalues_eq_eigenvalues_iff Q.isHermitian).mpr hcp
+  ext i
+  rw [eigenvalue_eq_isHermitian_eigenvalues, eigenvalue_eq_isHermitian_eigenvalues, heig]
+
+/-- If `Q.val = Matrix.diagonal d` for a non-decreasing triple `d : Fin 3 → ℝ`, then
+`Q.eigenvalue = d`. -/
+theorem eigenvalue_eq_of_val_eq_diagonal {Q : QTensorSpace 3} {d : Fin 3 → ℝ}
+    (hQ : Q.val = Matrix.diagonal d) (hd : Monotone d) : Q.eigenvalue = d := by
+  let dRev : Fin (Fintype.card (Fin 3)) → ℝ := fun k ↦ d (revFinThreeEquiv.symm k)
+  have hdRev_anti : Antitone dRev := fun _ _ hab ↦ hd (Fin.rev_le_rev.mpr hab)
+  have hsort_d : (Q.val.charpoly.roots.map RCLike.re).sort (· ≥ ·) = List.ofFn dRev := by
+    rw [hQ, Matrix.charpoly_diagonal, Polynomial.roots_prod]
+    · simp only [Polynomial.roots_X_sub_C, Multiset.bind_singleton]
+      have hmap : Multiset.map (RCLike.re : ℝ → ℝ) (Multiset.map d Finset.univ.val) =
+          Multiset.ofList (List.ofFn dRev) := by
+        simp only [RCLike.re_to_real, Fin.univ_val_map, Multiset.map_coe, List.map_ofFn]
+        apply Multiset.coe_eq_coe.mpr
+        have hl : List.ofFn ((fun x : ℝ ↦ x) ∘ d) = [d 0, d 1, d 2] := rfl
+        have hr : List.ofFn dRev = [d 2, d 1, d 0] := rfl
+        rw [hl, hr]
+        exact (List.reverse_perm [d 0, d 1, d 2]).symm
+      rw [hmap, Multiset.coe_sort]
+      apply List.mergeSort_of_pairwise
+      simp_rw [decide_eq_true_eq, ← List.sortedGE_iff_pairwise]
+      exact hdRev_anti.sortedGE_ofFn
+    · simp [Finset.prod_ne_zero_iff, Polynomial.X_sub_C_ne_zero]
+  have hfn : Q.isHermitian.eigenvalues₀ = dRev :=
+    List.ofFn_inj.mp (by rw [← Q.isHermitian.sort_roots_charpoly_eq_eigenvalues₀, hsort_d])
+  ext i
+  rw [eigenvalue_def, hfn]
+  change d (revFinThreeEquiv.symm (revFinThreeEquiv i)) = d i
+  rw [Equiv.symm_apply_apply]
+
+@[simp]
+theorem eigenvalue_zero_tensor (i : Fin 3) : (0 : QTensorSpace 3).eigenvalue i = 0 :=
+  congrFun (eigenvalue_eq_of_val_eq_diagonal (Q := (0 : QTensorSpace 3)) (d := 0)
+    (by ext a b; simp) (fun _ _ _ ↦ le_rfl)) i
+
+/-- Scaling a `QTensorSpace 3` element by a nonnegative scalar scales each ordered eigenvalue. -/
+theorem eigenvalue_smul_of_nonneg (Q : QTensorSpace 3) {c : ℝ} (hc : 0 ≤ c) (i : Fin 3) :
+    (c • Q).eigenvalue i = c * Q.eigenvalue i := by
+  obtain ⟨U, hU⟩ := Q.exists_orthogonal_diag
+  have hdiag : ((c • Q).conj U).val = Matrix.diagonal (fun j ↦ c * Q.eigenvalue j) := by
+    rw [conj_val, val_smul, Matrix.mul_smul, Matrix.smul_mul, ← conj_val, hU]
+    ext a b; by_cases hab : a = b <;> simp [hab]
+  rw [← eigenvalue_conj (c • Q) U, eigenvalue_eq_of_val_eq_diagonal hdiag
+    (fun _ _ hab ↦ mul_le_mul_of_nonneg_left (Q.eigenvalue_mono hab) hc)]
+
+private theorem quadForm_eq_sum_eigenvalue_mul_sq (Q : QTensorSpace 3)
+    {U : Matrix.orthogonalGroup (Fin 3) ℝ} (hU : (Q.conj U).val = Matrix.diagonal Q.eigenvalue)
+    (v : EuclideanSpace ℝ (Fin 3)) :
+    (∑ i, ∑ j, Q.val i j * v i * v j) =
+      ∑ k : Fin 3, Q.eigenvalue k * (U.1 *ᵥ v) k ^ 2 ∧
+      (∑ k : Fin 3, (U.1 *ᵥ v) k ^ 2) = ‖v‖ ^ 2 := by
+  have hUtU := transpose_mul_self_of_orth U
+  have hQval : Q.val = U.1ᵀ * Matrix.diagonal Q.eigenvalue * U.1 := by
+    calc Q.val = (U.1ᵀ * U.1) * Q.val * (U.1ᵀ * U.1) := by rw [hUtU, Matrix.one_mul, Matrix.mul_one]
+      _ = U.1ᵀ * (U.1 * Q.val * U.1ᵀ) * U.1 := by simp only [Matrix.mul_assoc]
+      _ = U.1ᵀ * Matrix.diagonal Q.eigenvalue * U.1 := by rw [← conj_val, hU]
+  have hdot : (∑ i : Fin 3, ∑ j : Fin 3, Q.val i j * v i * v j) = v ⬝ᵥ (Q.val *ᵥ v) := by
+    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hquad : v ⬝ᵥ (Q.val *ᵥ v) = ∑ k : Fin 3, Q.eigenvalue k * (U.1 *ᵥ v) k ^ 2 := by
+    rw [hQval, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+      Matrix.vecMul_transpose]
+    simp only [dotProduct, Matrix.mulVec_diagonal]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hnorm : (∑ k : Fin 3, (U.1 *ᵥ v) k ^ 2) = ‖v‖ ^ 2 := by
+    calc (∑ k : Fin 3, (U.1 *ᵥ v) k ^ 2) = (U.1 *ᵥ v) ⬝ᵥ (U.1 *ᵥ v) :=
+          Finset.sum_congr rfl fun _ _ ↦ sq _
+      _ = (U.1ᵀ *ᵥ (U.1 *ᵥ v)) ⬝ᵥ v := by rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+      _ = v ⬝ᵥ v := by rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
+      _ = ‖v‖ ^ 2 := by
+          rw [EuclideanSpace.norm_sq_eq]
+          exact Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs, sq]
+  exact ⟨hdot.trans hquad, hnorm⟩
+
+/-- Rayleigh lower bound: `Q.eigenvalue 0 * ‖v‖² ≤ ∑ i, ∑ j, Q.val i j * v i * v j`. -/
+theorem eigenvalue_zero_mul_norm_sq_le_quadForm (Q : QTensorSpace 3)
+    (v : EuclideanSpace ℝ (Fin 3)) :
+    Q.eigenvalue 0 * ‖v‖ ^ 2 ≤ ∑ i, ∑ j, Q.val i j * v i * v j := by
+  obtain ⟨U, hU⟩ := Q.exists_orthogonal_diag
+  obtain ⟨hquad, hnorm⟩ := quadForm_eq_sum_eigenvalue_mul_sq Q hU v
+  rw [hquad, ← hnorm, Finset.mul_sum]
+  exact Finset.sum_le_sum fun k _ ↦
+    mul_le_mul_of_nonneg_right (Q.eigenvalue_mono (Fin.zero_le k)) (sq_nonneg _)
+
+/-- Rayleigh upper bound: `∑ i, ∑ j, Q.val i j * v i * v j ≤ Q.eigenvalue 2 * ‖v‖²`. -/
+theorem quadForm_le_eigenvalue_two_mul_norm_sq (Q : QTensorSpace 3)
+    (v : EuclideanSpace ℝ (Fin 3)) :
+    (∑ i, ∑ j, Q.val i j * v i * v j) ≤ Q.eigenvalue 2 * ‖v‖ ^ 2 := by
+  obtain ⟨U, hU⟩ := Q.exists_orthogonal_diag
+  obtain ⟨hquad, hnorm⟩ := quadForm_eq_sum_eigenvalue_mul_sq Q hU v
+  rw [hquad, ← hnorm, Finset.mul_sum]
+  exact Finset.sum_le_sum fun k _ ↦
+    mul_le_mul_of_nonneg_right (Q.eigenvalue_mono (Fin.le_last k)) (sq_nonneg _)
+
+/-- Unit-sphere Rayleigh lower bound `Q.eigenvalue 0 ≤ ∑ i, ∑ j, Q.val i j * v i * v j`. -/
+theorem eigenvalue_zero_le_quadForm (Q : QTensorSpace 3) {v : EuclideanSpace ℝ (Fin 3)}
+    (hv : ‖v‖ = 1) : Q.eigenvalue 0 ≤ ∑ i, ∑ j, Q.val i j * v i * v j := by
+  simpa [hv] using eigenvalue_zero_mul_norm_sq_le_quadForm Q v
+
+/-- Unit-sphere Rayleigh upper bound `∑ i, ∑ j, Q.val i j * v i * v j ≤ Q.eigenvalue 2`. -/
+theorem quadForm_le_eigenvalue_two (Q : QTensorSpace 3) {v : EuclideanSpace ℝ (Fin 3)}
+    (hv : ‖v‖ = 1) : (∑ i, ∑ j, Q.val i j * v i * v j) ≤ Q.eigenvalue 2 := by
+  simpa [hv] using quadForm_le_eigenvalue_two_mul_norm_sq Q v
+
+/-- Every ordered eigenvalue `Q.eigenvalue i` is attained by a unit eigenvector of `Q.val`. -/
+theorem exists_unit_eigenvector (Q : QTensorSpace 3) (i : Fin 3) :
+    ∃ v : EuclideanSpace ℝ (Fin 3), ‖v‖ = 1 ∧ Q.val *ᵥ v = Q.eigenvalue i • v ∧
+      (∑ r, ∑ s, Q.val r s * v r * v s) = Q.eigenvalue i := by
+  let v : EuclideanSpace ℝ (Fin 3) := Q.isHermitian.eigenvectorBasis (eigIndexPerm i)
+  have hv_norm : ‖v‖ = 1 := Q.isHermitian.eigenvectorBasis.norm_eq_one (eigIndexPerm i)
+  have hv_eig : Q.val *ᵥ v = Q.eigenvalue i • v := by
+    rw [eigenvalue_eq_isHermitian_eigenvalues]
+    exact Q.isHermitian.mulVec_eigenvectorBasis (eigIndexPerm i)
+  refine ⟨v, hv_norm, hv_eig, ?_⟩
+  have hsum : (∑ r : Fin 3, ∑ s : Fin 3, Q.val r s * v r * v s) = v ⬝ᵥ (Q.val *ᵥ v) := by
+    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hdot : v ⬝ᵥ v = 1 := by
+    have h := EuclideanSpace.norm_sq_eq v
+    rw [hv_norm, one_pow] at h
+    calc v ⬝ᵥ v = ∑ r : Fin 3, ‖v r‖ ^ 2 :=
+          Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs, sq]
+      _ = 1 := h.symm
+  rw [hsum, hv_eig, dotProduct_smul, smul_eq_mul, hdot, mul_one]
+
+/-- **Weyl's Frobenius Lipschitz bound** on `QTensorSpace 3`:
+`|P.eigenvalue i - Q.eigenvalue i| ≤ ‖P - Q‖` for all `P, Q : QTensorSpace 3` and `i : Fin 3`. -/
+theorem abs_eigenvalue_sub_le_norm (P Q : QTensorSpace 3) (i : Fin 3) :
+    |P.eigenvalue i - Q.eigenvalue i| ≤ ‖P - Q‖ := by
+  have hweyl : |P.eigenvalue i - Q.eigenvalue i| ≤
+      @Norm.norm (Matrix (Fin 3) (Fin 3) ℝ) Matrix.instL2OpNormedAddCommGroup.toNorm
+        (P.val - Q.val) :=
+    P.isHermitian.abs_eigenvalues₀_sub_le_norm Q.isHermitian
+      (Fin.cast (Fintype.card_fin 3).symm i.rev)
+  refine hweyl.trans ?_
+  let _ := Matrix.instL2OpNormedAddCommGroup (m := Fin 3) (n := Fin 3) (𝕜 := ℝ)
+  rw [← Matrix.l2_opNorm_toEuclideanCLM (P.val - Q.val)]
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (P - Q)) fun x ↦ ?_
+  rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _)), mul_pow,
+    EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, norm_sq_eq_sum_sq]
+  calc ∑ r : Fin 3, ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (P.val - Q.val) x) r‖ ^ 2
+      = ∑ r : Fin 3, (∑ s : Fin 3, (P - Q).val r s * x s) ^ 2 :=
+        Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs]; rfl
+    _ ≤ ∑ r : Fin 3, (∑ s : Fin 3, (P - Q).val r s ^ 2) * (∑ s : Fin 3, x s ^ 2) :=
+        Finset.sum_le_sum fun r _ ↦
+          Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun s ↦ (P - Q).val r s) (fun s ↦ x s)
+    _ = (∑ r : Fin 3, ∑ s : Fin 3, (P - Q).val r s ^ 2) * ∑ s : Fin 3, ‖x s‖ ^ 2 := by
+        rw [← Finset.sum_mul]; congr 1
+        exact Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs]
+
+/-- Each ordered eigenvalue functional `Q ↦ Q.eigenvalue i` is `1`-Lipschitz on `QTensorSpace 3`. -/
+theorem lipschitzWith_eigenvalue (i : Fin 3) :
+    LipschitzWith 1 (fun Q : QTensorSpace 3 ↦ Q.eigenvalue i) :=
+  LipschitzWith.of_dist_le_mul fun P Q ↦ by
+    simpa only [NNReal.coe_one, one_mul, Real.dist_eq, dist_eq_norm, Real.norm_eq_abs] using
+      abs_eigenvalue_sub_le_norm P Q i
+
+/-- Continuity of each ordered eigenvalue functional on `QTensorSpace 3`. -/
+@[fun_prop]
+theorem continuous_eigenvalue (i : Fin 3) :
+    Continuous (fun Q : QTensorSpace 3 ↦ Q.eigenvalue i) :=
+  (lipschitzWith_eigenvalue i).continuous
+
+private theorem quadForm_add_smul (P Q : QTensorSpace 3) (a b : ℝ)
+    (v : EuclideanSpace ℝ (Fin 3)) :
+    (∑ r, ∑ s, (a • P + b • Q).val r s * v r * v s) =
+      a * (∑ r, ∑ s, P.val r s * v r * v s) + b * (∑ r, ∑ s, Q.val r s * v r * v s) := by
+  simp only [val_add, val_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, add_mul,
+    Finset.sum_add_distrib, Finset.mul_sum]
+  congr 1 <;> exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
+/-- The smallest eigenvalue `Q ↦ Q.eigenvalue 0` is concave on `QTensorSpace 3`. -/
+theorem concaveOn_eigenvalue_zero :
+    ConcaveOn ℝ Set.univ (fun Q : QTensorSpace 3 ↦ Q.eigenvalue 0) := by
+  refine ⟨convex_univ, fun P _ Q _ a b ha hb _ ↦ ?_⟩
+  obtain ⟨v, hv, _, hquad⟩ := (a • P + b • Q).exists_unit_eigenvector 0
+  dsimp only [smul_eq_mul]; rw [← hquad, quadForm_add_smul]
+  exact add_le_add (mul_le_mul_of_nonneg_left (P.eigenvalue_zero_le_quadForm hv) ha)
+    (mul_le_mul_of_nonneg_left (Q.eigenvalue_zero_le_quadForm hv) hb)
+
+/-- The largest eigenvalue `Q ↦ Q.eigenvalue 2` is convex on `QTensorSpace 3`. -/
+theorem convexOn_eigenvalue_two :
+    ConvexOn ℝ Set.univ (fun Q : QTensorSpace 3 ↦ Q.eigenvalue 2) := by
+  refine ⟨convex_univ, fun P _ Q _ a b ha hb _ ↦ ?_⟩
+  obtain ⟨v, hv, _, hquad⟩ := (a • P + b • Q).exists_unit_eigenvector 2
+  dsimp only [smul_eq_mul]; rw [← hquad, quadForm_add_smul]
+  exact add_le_add (mul_le_mul_of_nonneg_left (P.quadForm_le_eigenvalue_two hv) ha)
+    (mul_le_mul_of_nonneg_left (Q.quadForm_le_eigenvalue_two hv) hb)
+
+end SpectrumThree
+
+end QTensorSpace
+
+/-! ### 5. Physical $Q$-Tensor Domain and Exact Distance to the Physical Boundary -/
+
+section PhysicalDomain
+
+/-- The open domain of physical three-dimensional Landau–de Gennes $Q$-tensors whose eigenvalues
+all lie strictly inside `(-1 / 3, 2 / 3)`. -/
+def physicalQTensorSet : Set (QTensorSpace 3) :=
+  {Q | ∀ i : Fin 3, -(1 / 3 : ℝ) < Q.eigenvalue i ∧ Q.eigenvalue i < 2 / 3}
+
+theorem physicalQTensorSet_def :
+    physicalQTensorSet =
+      {Q : QTensorSpace 3 |
+        ∀ i : Fin 3, -(1 / 3 : ℝ) < Q.eigenvalue i ∧ Q.eigenvalue i < 2 / 3} := rfl
+
+@[simp, grind =]
+theorem mem_physicalQTensorSet_iff (Q : QTensorSpace 3) :
+    Q ∈ physicalQTensorSet ↔
+      ∀ i : Fin 3, -(1 / 3 : ℝ) < Q.eigenvalue i ∧ Q.eigenvalue i < 2 / 3 := Iff.rfl
+
+/-- Because the eigenvalues of `Q : QTensorSpace 3` sum to `0` and are ordered non-decreasingly,
+`Q ∈ physicalQTensorSet` is equivalent to the single lower bound `-1 / 3 < Q.eigenvalue 0`. -/
+theorem mem_physicalQTensorSet_iff_neg_one_third_lt (Q : QTensorSpace 3) :
+    Q ∈ physicalQTensorSet ↔ -(1 / 3 : ℝ) < Q.eigenvalue 0 := by
+  refine ⟨fun hQ ↦ (hQ 0).1, fun h0 i ↦ ?_⟩
+  have hsum : Q.eigenvalue 0 + Q.eigenvalue 1 + Q.eigenvalue 2 = 0 := by
+    simpa [Fin.sum_univ_three] using Q.sum_eigenvalue
+  have h01 := Q.eigenvalue_mono (show (0 : Fin 3) ≤ 1 by decide)
+  have h0i := Q.eigenvalue_mono (Fin.zero_le i)
+  have hi2 : Q.eigenvalue i ≤ Q.eigenvalue 2 := Q.eigenvalue_mono (Fin.le_last i)
+  exact ⟨by linarith, by linarith⟩
+
+/-- Spectral margin to the physical boundary:
+`min (Q.eigenvalue 0 + 1 / 3) (2 / 3 - Q.eigenvalue 2)`. -/
+def physicalBoundaryDistMargin (Q : QTensorSpace 3) : ℝ :=
+  min (Q.eigenvalue 0 + 1 / 3) (2 / 3 - Q.eigenvalue 2)
+
+theorem physicalBoundaryDistMargin_def (Q : QTensorSpace 3) :
+    physicalBoundaryDistMargin Q = min (Q.eigenvalue 0 + 1 / 3) (2 / 3 - Q.eigenvalue 2) := rfl
+
+/-- `physicalBoundaryDistMargin Q` equals the minimum of `{λ_i + 1/3, 2/3 - λ_i}` over all three
+eigenvalues `i : Fin 3`. -/
+theorem physicalBoundaryDistMargin_eq_min_all (Q : QTensorSpace 3) :
+    physicalBoundaryDistMargin Q =
+      Finset.univ.inf' Finset.univ_nonempty
+        (fun i : Fin 3 ↦ min (Q.eigenvalue i + 1 / 3) (2 / 3 - Q.eigenvalue i)) := by
+  apply le_antisymm
+  · refine Finset.le_inf' Finset.univ_nonempty _ fun i _ ↦ ?_
+    have h0i := Q.eigenvalue_mono (Fin.zero_le i)
+    have hi2 : Q.eigenvalue i ≤ Q.eigenvalue 2 := Q.eigenvalue_mono (Fin.le_last i)
+    exact le_min ((min_le_left _ _).trans (by linarith)) ((min_le_right _ _).trans (by linarith))
+  · exact le_min ((Finset.inf'_le _ (Finset.mem_univ (0 : Fin 3))).trans (min_le_left _ _))
+      ((Finset.inf'_le _ (Finset.mem_univ (2 : Fin 3))).trans (min_le_right _ _))
+
+/-- `physicalQTensorSet` is an open subset of `QTensorSpace 3`. -/
+theorem isOpen_physicalQTensorSet : IsOpen physicalQTensorSet := by
+  have heq : physicalQTensorSet =
+      (fun Q : QTensorSpace 3 ↦ Q.eigenvalue 0) ⁻¹' Set.Ioi (-(1 / 3 : ℝ)) := by
+    ext Q; exact mem_physicalQTensorSet_iff_neg_one_third_lt Q
+  rw [heq]; exact isOpen_Ioi.preimage (QTensorSpace.continuous_eigenvalue 0)
+
+/-- `physicalQTensorSet` is convex in `QTensorSpace 3`. -/
+theorem convex_physicalQTensorSet : Convex ℝ physicalQTensorSet := by
+  intro P hP Q hQ a b ha hb hab
+  rw [mem_physicalQTensorSet_iff_neg_one_third_lt] at hP hQ ⊢
+  have hconc := QTensorSpace.concaveOn_eigenvalue_zero.2 (Set.mem_univ P) (Set.mem_univ Q) ha hb hab
+  simp only [smul_eq_mul] at hconc
+  rcases ha.eq_or_lt with rfl | ha_pos
+  · have hb1 : b = 1 := by linarith
+    subst hb1; linarith
+  · have h1 := mul_lt_mul_of_pos_left hP ha_pos
+    have h2 := mul_le_mul_of_nonneg_left hQ.le hb
+    linarith
+
+/-- The zero tensor belongs to `physicalQTensorSet`. -/
+theorem zero_mem_physicalQTensorSet : (0 : QTensorSpace 3) ∈ physicalQTensorSet := by
+  rw [mem_physicalQTensorSet_iff_neg_one_third_lt, QTensorSpace.eigenvalue_zero_tensor]; norm_num
+
+/-- Orthogonal conjugation preserves `physicalQTensorSet`. -/
+theorem conj_mem_physicalQTensorSet (U : Matrix.orthogonalGroup (Fin 3) ℝ) {Q : QTensorSpace 3}
+    (hQ : Q ∈ physicalQTensorSet) : Q.conj U ∈ physicalQTensorSet := by
+  rw [mem_physicalQTensorSet_iff_neg_one_third_lt] at hQ ⊢; rwa [QTensorSpace.eigenvalue_conj]
+
+/-- Every physical $Q$-tensor has Frobenius norm strictly less than `√(2 / 3)`. -/
+theorem norm_lt_sqrt_two_thirds_of_mem_physicalQTensorSet {Q : QTensorSpace 3}
+    (hQ : Q ∈ physicalQTensorSet) : ‖Q‖ < Real.sqrt (2 / 3) := by
+  rw [mem_physicalQTensorSet_iff_neg_one_third_lt] at hQ
+  have h01 := Q.eigenvalue_mono (show (0 : Fin 3) ≤ 1 by decide)
+  have h12 := Q.eigenvalue_mono (show (1 : Fin 3) ≤ 2 by decide)
+  have hsum : Q.eigenvalue 0 + Q.eigenvalue 1 + Q.eigenvalue 2 = 0 := by
+    simpa [Fin.sum_univ_three] using Q.sum_eigenvalue
+  have hsq : ‖Q‖ ^ 2 < 2 / 3 := by
+    rw [← Q.sum_sq_eigenvalue, Fin.sum_univ_three]
+    have hx0 : 0 < Q.eigenvalue 0 + 1 / 3 := by linarith
+    have hx1 : 0 < Q.eigenvalue 1 + 1 / 3 := by linarith
+    have hx2 : 0 < Q.eigenvalue 2 + 1 / 3 := by linarith
+    have hprod : 0 < (Q.eigenvalue 0 + 1 / 3) * (Q.eigenvalue 1 + 1 / 3) +
+        (Q.eigenvalue 0 + 1 / 3) * (Q.eigenvalue 2 + 1 / 3) +
+        (Q.eigenvalue 1 + 1 / 3) * (Q.eigenvalue 2 + 1 / 3) := by positivity
+    nlinarith [hsum, hprod]
+  rw [← Real.sqrt_sq (norm_nonneg Q)]
+  exact Real.sqrt_lt_sqrt (sq_nonneg ‖Q‖) hsq
+
+/-- `physicalQTensorSet` is bounded in `QTensorSpace 3`. -/
+theorem isBounded_physicalQTensorSet : Bornology.IsBounded physicalQTensorSet :=
+  isBounded_iff_forall_norm_le.mpr
+    ⟨Real.sqrt (2 / 3), fun _ hQ ↦ (norm_lt_sqrt_two_thirds_of_mem_physicalQTensorSet hQ).le⟩
+
+/-- The closure of `physicalQTensorSet` is compact in `QTensorSpace 3`. -/
+theorem isCompact_closure_physicalQTensorSet : IsCompact (closure physicalQTensorSet) :=
+  Metric.isCompact_iff_isClosed_bounded.mpr ⟨isClosed_closure, isBounded_physicalQTensorSet.closure⟩
+
+/-- Exact spectral characterization of the closure of `physicalQTensorSet`. -/
+theorem closure_physicalQTensorSet_eq :
+    closure physicalQTensorSet = {Q : QTensorSpace 3 | -(1 / 3 : ℝ) ≤ Q.eigenvalue 0} := by
+  apply Set.Subset.antisymm
+  · exact closure_minimal (fun Q hQ ↦ ((mem_physicalQTensorSet_iff_neg_one_third_lt Q).mp hQ).le)
+      (isClosed_Ici.preimage (QTensorSpace.continuous_eigenvalue 0))
+  · intro Q hQ
+    rw [Set.mem_ofPred_eq] at hQ; rw [Metric.mem_closure_iff]
+    intro ε hε
+    by_cases hQ0 : Q = 0
+    · exact ⟨0, zero_mem_physicalQTensorSet, by simpa [hQ0] using hε⟩
+    · have hnorm_pos : 0 < ‖Q‖ := norm_pos_iff.mpr hQ0
+      let δ : ℝ := min (1 / 2) (ε / (2 * ‖Q‖))
+      have hδ_pos : 0 < δ := lt_min (by norm_num) (div_pos hε (by positivity))
+      have hδ_lt_one : δ < 1 := (min_le_left _ _).trans_lt (by norm_num)
+      refine ⟨(1 - δ) • Q, ?_, ?_⟩
+      · rw [mem_physicalQTensorSet_iff_neg_one_third_lt,
+          Q.eigenvalue_smul_of_nonneg (by linarith) 0]; nlinarith [hQ, hδ_pos]
+      · rw [dist_eq_norm, show Q - (1 - δ) • Q = δ • Q by
+          ext i j; simp only [QTensorSpace.val_sub, QTensorSpace.val_smul, Matrix.sub_apply,
+            Matrix.smul_apply, smul_eq_mul]; ring, norm_smul, Real.norm_of_nonneg hδ_pos.le]
+        calc δ * ‖Q‖ ≤ (ε / (2 * ‖Q‖)) * ‖Q‖ :=
+              mul_le_mul_of_nonneg_right (min_le_right _ _) hnorm_pos.le
+          _ = ε / 2 := by field_simp [hnorm_pos.ne']
+          _ < ε := by linarith
+
+/-- On `closure physicalQTensorSet`, the boundary margin `physicalBoundaryDistMargin Q` reduces
+identically to `Q.eigenvalue 0 + 1 / 3`. -/
+theorem physicalBoundaryDistMargin_eq_eigenvalue_zero_add {Q : QTensorSpace 3}
+    (hQ : Q ∈ closure physicalQTensorSet) :
+    physicalBoundaryDistMargin Q = Q.eigenvalue 0 + 1 / 3 := by
+  rw [closure_physicalQTensorSet_eq, Set.mem_ofPred_eq] at hQ
+  have hsum : Q.eigenvalue 0 + Q.eigenvalue 1 + Q.eigenvalue 2 = 0 := by
+    simpa [Fin.sum_univ_three] using Q.sum_eigenvalue
+  have h01 := Q.eigenvalue_mono (show (0 : Fin 3) ≤ 1 by decide)
+  rw [physicalBoundaryDistMargin_def, min_eq_left]; linarith
+
+/-- Exact spectral characterization of the frontier of `physicalQTensorSet`. -/
+theorem frontier_physicalQTensorSet_eq :
+    frontier physicalQTensorSet = {Q : QTensorSpace 3 | Q.eigenvalue 0 = -(1 / 3 : ℝ)} := by
+  rw [frontier, isOpen_physicalQTensorSet.interior_eq, closure_physicalQTensorSet_eq]
+  ext Q
+  simp only [Set.mem_sdiff, Set.mem_ofPred_eq, mem_physicalQTensorSet_iff_neg_one_third_lt]
+  exact ⟨fun ⟨hle, hnot⟩ ↦ by linarith, fun heq ↦ ⟨heq.ge, by linarith⟩⟩
+
+/-- Exact Frobenius distance from any `Q ∈ closure physicalQTensorSet` to the physical boundary:
+`Metric.infDist Q (frontier physicalQTensorSet) = √6 / 2 * (Q.eigenvalue 0 + 1 / 3)`. -/
+theorem infDist_frontier_physicalQTensorSet_of_mem_closure {Q : QTensorSpace 3}
+    (hQ : Q ∈ closure physicalQTensorSet) :
+    Metric.infDist Q (frontier physicalQTensorSet) =
+      Real.sqrt 6 / 2 * (Q.eigenvalue 0 + 1 / 3) := by
+  rw [closure_physicalQTensorSet_eq, Set.mem_ofPred_eq] at hQ
+  have hδ_nonneg : 0 ≤ Q.eigenvalue 0 + 1 / 3 := by linarith
+  obtain ⟨U, hU⟩ := Q.exists_orthogonal_diag
+  let δ : ℝ := Q.eigenvalue 0 + 1 / 3
+  let dP : Fin 3 → ℝ := ![-(1 / 3 : ℝ), Q.eigenvalue 1 + δ / 2, Q.eigenvalue 2 + δ / 2]
+  have hdP_tr : (Matrix.diagonal dP).trace = 0 := by
+    have hsum : Q.eigenvalue 0 + Q.eigenvalue 1 + Q.eigenvalue 2 = 0 := by
+      simpa [Fin.sum_univ_three] using Q.sum_eigenvalue
+    simp only [Matrix.trace_diagonal, Fin.sum_univ_three, dP, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val, δ]; linarith
+  have hdP_mono : Monotone dP := by
+    have h01 := Q.eigenvalue_mono (show (0 : Fin 3) ≤ 1 by decide)
+    have h12 := Q.eigenvalue_mono (show (1 : Fin 3) ≤ 2 by decide)
+    intro i j hij; fin_cases i <;> fin_cases j <;> simp [dP, δ] at hij ⊢ <;> linarith
+  let Pdiag : QTensorSpace 3 := ⟨Matrix.diagonal dP, Matrix.isSymm_diagonal dP, hdP_tr⟩
+  let P : QTensorSpace 3 := Pdiag.conj U⁻¹
+  have hP_front : P ∈ frontier physicalQTensorSet := by
+    rw [frontier_physicalQTensorSet_eq, Set.mem_ofPred_eq, QTensorSpace.eigenvalue_conj,
+      QTensorSpace.eigenvalue_eq_of_val_eq_diagonal (Q := Pdiag) rfl hdP_mono]; rfl
+  have hdist_P : dist Q P = Real.sqrt 6 / 2 * δ := by
+    rw [dist_eq_norm, ← QTensorSpace.norm_conj U (Q - P)]
+    have hconj_sub : (Q - P).conj U = Q.conj U - Pdiag := by
+      rw [← QTensorSpace.conjLIE_apply, map_sub, QTensorSpace.conjLIE_apply,
+        QTensorSpace.conjLIE_apply, QTensorSpace.conj_conj_inv]
+    have hsub : ((Q - P).conj U).val = Matrix.diagonal (fun i ↦ Q.eigenvalue i - dP i) := by
+      rw [hconj_sub, QTensorSpace.val_sub, hU]
+      ext r s; by_cases hrs : r = s <;> simp [hrs, Pdiag]
+    have hsq6 : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+    have hsq : ‖(Q - P).conj U‖ ^ 2 = (Real.sqrt 6 / 2 * δ) ^ 2 := by
+      rw [QTensorSpace.norm_sq_eq_sum_sq, hsub]
+      simp only [Fin.sum_univ_three, Matrix.diagonal_apply, dP, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val, δ, ↓reduceIte, Fin.isValue]
+      norm_num; nlinarith [hsq6]
+    exact (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+  apply le_antisymm
+  · exact (Metric.infDist_le_dist_of_mem hP_front).trans_eq hdist_P
+  · refine (Metric.le_infDist ⟨P, hP_front⟩).mpr fun R hR ↦ ?_
+    rw [frontier_physicalQTensorSet_eq, Set.mem_ofPred_eq] at hR
+    obtain ⟨v, hv, _, hRquad⟩ := R.exists_unit_eigenvector 0
+    have hinner : δ ≤ ⟪Q - R, rankOneQTensor v⟫_ℝ := by
+      rw [inner_rankOneQTensor]
+      have hdiff : (∑ i, ∑ j, (Q - R).val i j * v i * v j) =
+          (∑ i, ∑ j, Q.val i j * v i * v j) - ∑ i, ∑ j, R.val i j * v i * v j := by
+        simp only [QTensorSpace.val_sub, Matrix.sub_apply, sub_mul, Finset.sum_sub_distrib]
+      rw [hdiff, hRquad, hR]; dsimp only [δ]; linarith [Q.eigenvalue_zero_le_quadForm hv]
+    have hcs : ⟪Q - R, rankOneQTensor v⟫_ℝ ≤ ‖Q - R‖ * Real.sqrt (2 / 3) := by
+      have h := real_inner_le_norm (Q - R) (rankOneQTensor v)
+      rwa [norm_rankOneQTensor, hv, one_pow, mul_one] at h
+    have hprod : Real.sqrt (2 / 3) * (Real.sqrt 6 / 2) = 1 :=
+      (sq_eq_sq₀ (by positivity) zero_le_one).mp <| by
+        rw [mul_pow, div_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt (by norm_num)]; norm_num
+    rw [dist_eq_norm]
+    calc Real.sqrt 6 / 2 * δ = δ * (Real.sqrt 6 / 2) := mul_comm _ _
+      _ ≤ ‖Q - R‖ * Real.sqrt (2 / 3) * (Real.sqrt 6 / 2) :=
+          mul_le_mul_of_nonneg_right (hinner.trans hcs) (by positivity)
+      _ = ‖Q - R‖ := by rw [mul_assoc, hprod, mul_one]
+
+/-- Exact Frobenius distance from any physical $Q$-tensor to the physical boundary:
+`Metric.infDist Q (frontier physicalQTensorSet) = √6 / 2 * (Q.eigenvalue 0 + 1 / 3)`. -/
+theorem infDist_frontier_physicalQTensorSet {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet) :
+    Metric.infDist Q (frontier physicalQTensorSet) =
+      Real.sqrt 6 / 2 * (Q.eigenvalue 0 + 1 / 3) :=
+  infDist_frontier_physicalQTensorSet_of_mem_closure (subset_closure hQ)
+
+end PhysicalDomain
+
+/-! ### 6. Anisotropic Elastic Fourier Symbol on `QTensorSpace 3` -/
+
+section AnisotropicElastic
+
+/-- Anisotropic elastic Fourier quadratic form on `QTensorSpace 3`:
+`L₁ * |ξ|² * ‖M‖² + (L₂ + L₃) * |M ξ|²`. -/
+def anisotropicElasticForm (L₁ L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) : ℝ :=
+  L₁ * (∑ k, ξ k ^ 2) * ‖M‖ ^ 2 + (L₂ + L₃) * ∑ i, (∑ k, M.val i k * ξ k) ^ 2
+
+theorem anisotropicElasticForm_def (L₁ L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    anisotropicElasticForm L₁ L₂ L₃ ξ M =
+      L₁ * (∑ k, ξ k ^ 2) * ‖M‖ ^ 2 + (L₂ + L₃) * ∑ i, (∑ k, M.val i k * ξ k) ^ 2 := rfl
+
+private def anisotropicElasticRaw (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    Matrix (Fin 3) (Fin 3) ℝ :=
+  Matrix.of fun i j ↦ (∑ k, M.val i k * ξ k) * ξ j + ξ i * ∑ k, M.val j k * ξ k
+
+private theorem isSymm_anisotropicElasticRaw (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    (anisotropicElasticRaw ξ M).IsSymm := by
+  ext i j; simp only [Matrix.transpose_apply, anisotropicElasticRaw, Matrix.of_apply]; ring
+
+/-- Anisotropic elastic Fourier symbol operator on `QTensorSpace 3`:
+`M ↦ 2 L₁ |ξ|² M + (L₂ + L₃) Π_Q ((M ξ) ξᵀ + ξ (M ξ)ᵀ)`. -/
+def anisotropicElasticOp (L₁ L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ) :
+    QTensorSpace 3 →ₗ[ℝ] QTensorSpace 3 where
+  toFun M :=
+    (2 * L₁ * ∑ k, ξ k ^ 2) • M +
+      (L₂ + L₃) • toQTensorProj 3
+        (Matrix.of fun i j ↦ (∑ k, M.val i k * ξ k) * ξ j + ξ i * ∑ k, M.val j k * ξ k)
+  map_add' M N := by
+    have hraw : (Matrix.of fun i j ↦
+          (∑ k, (M + N).val i k * ξ k) * ξ j + ξ i * ∑ k, (M + N).val j k * ξ k) =
+        anisotropicElasticRaw ξ M + anisotropicElasticRaw ξ N := by
+      ext i j; simp only [anisotropicElasticRaw, Matrix.of_apply, Matrix.add_apply,
+        QTensorSpace.val_add, add_mul, Finset.sum_add_distrib, mul_add]; ring
+    rw [hraw, map_add, smul_add, smul_add]; abel
+  map_smul' c M := by
+    have hraw : (Matrix.of fun i j ↦
+          (∑ k, (c • M).val i k * ξ k) * ξ j + ξ i * ∑ k, (c • M).val j k * ξ k) =
+        c • anisotropicElasticRaw ξ M := by
+      ext i j; simp only [anisotropicElasticRaw, Matrix.of_apply, Matrix.smul_apply,
+        QTensorSpace.val_smul, smul_eq_mul, mul_assoc, ← Finset.mul_sum]; ring
+    rw [hraw, map_smul, RingHom.id_apply, smul_add]
+    congr 1
+    · rw [smul_comm]
+    · rw [smul_comm]; rfl
+
+/-- Definitional formula for `Matrix.anisotropicElasticOp`. -/
+theorem anisotropicElasticOp_def (L₁ L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    anisotropicElasticOp L₁ L₂ L₃ ξ M =
+      (2 * L₁ * ∑ k, ξ k ^ 2) • M +
+        (L₂ + L₃) • toQTensorProj 3
+          (Matrix.of fun i j ↦ (∑ k, M.val i k * ξ k) * ξ j + ξ i * ∑ k, M.val j k * ξ k) := rfl
+
+private theorem inner_toQTensorProj_anisotropicElasticRaw (ξ : Fin 3 → ℝ) (M N : QTensorSpace 3) :
+    ⟪toQTensorProj 3 (anisotropicElasticRaw ξ M), N⟫_ℝ =
+      2 * ∑ i, (∑ k, M.val i k * ξ k) * ∑ j, N.val i j * ξ j := by
+  rw [inner_toQTensorProj]
+  have h1 : (∑ i : Fin 3, ∑ j : Fin 3,
+        ((∑ k, M.val i k * ξ k) * ξ j + ξ i * ∑ k, M.val j k * ξ k) * N.val i j) =
+      (∑ i, (∑ k, M.val i k * ξ k) * ∑ j, N.val i j * ξ j) +
+        ∑ j, (∑ k, M.val j k * ξ k) * ∑ i, N.val j i * ξ i := by
+    simp only [add_mul, Finset.sum_add_distrib]
+    congr 1
+    · refine Finset.sum_congr rfl fun _ _ ↦ ?_
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    · rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ ↦ by rw [N.isSymm.apply i j]; ring
+  change (∑ i : Fin 3, ∑ j : Fin 3,
+      ((∑ k, M.val i k * ξ k) * ξ j + ξ i * ∑ k, M.val j k * ξ k) * N.val i j) = _
+  rw [h1]; ring
+
+/-- Symmetry of `Matrix.anisotropicElasticOp` with respect to the Frobenius inner product. -/
+theorem anisotropicElasticOp_symm (L₁ L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ) (M N : QTensorSpace 3) :
+    ⟪anisotropicElasticOp L₁ L₂ L₃ ξ M, N⟫_ℝ = ⟪M, anisotropicElasticOp L₁ L₂ L₃ ξ N⟫_ℝ := by
+  change ⟪(2 * L₁ * ∑ k, ξ k ^ 2) • M + (L₂ + L₃) • toQTensorProj 3 (anisotropicElasticRaw ξ M),
+      N⟫_ℝ =
+    ⟪M, (2 * L₁ * ∑ k, ξ k ^ 2) • N + (L₂ + L₃) • toQTensorProj 3 (anisotropicElasticRaw ξ N)⟫_ℝ
+  rw [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_left,
+    real_inner_smul_right, real_inner_smul_right,
+    real_inner_comm (toQTensorProj 3 (anisotropicElasticRaw ξ N)) M,
+    inner_toQTensorProj_anisotropicElasticRaw, inner_toQTensorProj_anisotropicElasticRaw]
+  congr 2; congr 1; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
+/-- Pairing `anisotropicElasticOp L₁ L₂ L₃ ξ M` with `M` yields twice `anisotropicElasticForm`. -/
+theorem inner_anisotropicElasticOp_self (L₁ L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    ⟪anisotropicElasticOp L₁ L₂ L₃ ξ M, M⟫_ℝ = 2 * anisotropicElasticForm L₁ L₂ L₃ ξ M := by
+  change ⟪(2 * L₁ * ∑ k, ξ k ^ 2) • M + (L₂ + L₃) • toQTensorProj 3 (anisotropicElasticRaw ξ M),
+      M⟫_ℝ = _
+  rw [anisotropicElasticForm_def, inner_add_left, real_inner_smul_left, real_inner_smul_left,
+    real_inner_self_eq_norm_sq, inner_toQTensorProj_anisotropicElasticRaw]
+  have hsq : (∑ i : Fin 3, (∑ k, M.val i k * ξ k) * ∑ j, M.val i j * ξ j) =
+      ∑ i : Fin 3, (∑ k, M.val i k * ξ k) ^ 2 := Finset.sum_congr rfl fun _ _ ↦ (sq _).symm
+  rw [hsq]; ring
+
+private theorem sum_mulVec_sq_le (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    (∑ i : Fin 3, (∑ k : Fin 3, M.val i k * ξ k) ^ 2) ≤ (∑ k : Fin 3, ξ k ^ 2) * ‖M‖ ^ 2 := by
+  rw [QTensorSpace.norm_sq_eq_sum_sq, mul_comm, Finset.sum_mul]
+  exact Finset.sum_le_sum fun i _ ↦
+    Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun k ↦ M.val i k) ξ
+
+/-- Coercivity lower bound for `Matrix.anisotropicElasticForm`. -/
+theorem anisotropicElasticForm_ge (L₁ L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    (L₁ - |L₂ + L₃|) * (∑ k, ξ k ^ 2) * ‖M‖ ^ 2 ≤ anisotropicElasticForm L₁ L₂ L₃ ξ M := by
+  rw [anisotropicElasticForm_def]
+  have hv_nn : 0 ≤ ∑ i : Fin 3, (∑ k, M.val i k * ξ k) ^ 2 :=
+    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have h1 := mul_le_mul_of_nonneg_left (sum_mulVec_sq_le ξ M) (abs_nonneg (L₂ + L₃))
+  have h2 := mul_le_mul_of_nonneg_right (neg_abs_le (L₂ + L₃)) hv_nn
+  linarith
+
+/-- Upper bound for `Matrix.anisotropicElasticForm`. -/
+theorem anisotropicElasticForm_le (L₁ L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    anisotropicElasticForm L₁ L₂ L₃ ξ M ≤ (L₁ + |L₂ + L₃|) * (∑ k, ξ k ^ 2) * ‖M‖ ^ 2 := by
+  rw [anisotropicElasticForm_def]
+  have hv_nn : 0 ≤ ∑ i : Fin 3, (∑ k, M.val i k * ξ k) ^ 2 :=
+    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have h1 := mul_le_mul_of_nonneg_left (sum_mulVec_sq_le ξ M) (abs_nonneg (L₂ + L₃))
+  have h2 := mul_le_mul_of_nonneg_right (le_abs_self (L₂ + L₃)) hv_nn
+  linarith
+
+/-- Exact coordinate-free Frobenius norm-square identity for the projected anisotropic tensor:
+`‖Π_Q((M ξ) ξᵀ + ξ (M ξ)ᵀ)‖² = 2 |ξ|² |M ξ|² + (2 / 3) (ξᵀ M ξ)²`. -/
+theorem norm_sq_anisotropicElasticProj (ξ : Fin 3 → ℝ) (M : QTensorSpace 3) :
+    ‖toQTensorProj 3
+        (Matrix.of fun i j ↦ (∑ k, M.val i k * ξ k) * ξ j + ξ i * ∑ k, M.val j k * ξ k)‖ ^ 2 =
+      2 * (∑ k, ξ k ^ 2) * (∑ i, (∑ k, M.val i k * ξ k) ^ 2) +
+        (2 / 3 : ℝ) * (∑ i, ∑ k, M.val i k * ξ i * ξ k) ^ 2 := by
+  let v : Fin 3 → ℝ := fun i ↦ ∑ k, M.val i k * ξ k
+  let q : ℝ := ∑ i, v i * ξ i
+  have hq : q = ∑ i, ∑ k, M.val i k * ξ i * ξ k := by
+    simp only [q, v, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  have htr : (anisotropicElasticRaw ξ M).trace = 2 * q := by
+    dsimp only [Matrix.trace, Matrix.diag, anisotropicElasticRaw, Matrix.of_apply, q, v]
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hfrob : (∑ i : Fin 3, ∑ j : Fin 3, anisotropicElasticRaw ξ M i j ^ 2) =
+      2 * (∑ k, ξ k ^ 2) * (∑ i, v i ^ 2) + 2 * q ^ 2 := by
+    have hexp : ∀ i j : Fin 3, anisotropicElasticRaw ξ M i j ^ 2 =
+        v i ^ 2 * ξ j ^ 2 + 2 * (v i * ξ i) * (v j * ξ j) + ξ i ^ 2 * v j ^ 2 := fun _ _ ↦ by
+      simp only [anisotropicElasticRaw, Matrix.of_apply, v]; ring
+    simp only [hexp, Finset.sum_add_distrib]
+    have h1 : (∑ i : Fin 3, ∑ j : Fin 3, v i ^ 2 * ξ j ^ 2) = (∑ i, v i ^ 2) * (∑ j, ξ j ^ 2) := by
+      rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).symm
+    have h2 : (∑ i : Fin 3, ∑ j : Fin 3, 2 * (v i * ξ i) * (v j * ξ j)) = 2 * q ^ 2 := by
+      dsimp only [q]; rw [sq, Finset.sum_mul, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun _ _ ↦ ?_
+      rw [Finset.mul_sum, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    have h3 : (∑ i : Fin 3, ∑ j : Fin 3, ξ i ^ 2 * v j ^ 2) = (∑ i, ξ i ^ 2) * (∑ j, v j ^ 2) := by
+      rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).symm
+    rw [h1, h2, h3]; ring
+  change ‖toQTensorProj 3 (anisotropicElasticRaw ξ M)‖ ^ 2 = _
+  rw [norm_sq_toQTensorProj_of_isSymm (isSymm_anisotropicElasticRaw ξ M), hfrob, htr, ← hq]
+  norm_num; ring
+
+/-- Sharp Frobenius norm bound for `Matrix.anisotropicElasticOp`: for `0 ≤ L₁`,
+`‖anisotropicElasticOp L₁ L₂ L₃ ξ M‖ ≤ 2 * (L₁ + |L₂ + L₃|) * |ξ|² * ‖M‖`. -/
+theorem norm_anisotropicElasticOp_le {L₁ : ℝ} (hL₁ : 0 ≤ L₁) (L₂ L₃ : ℝ) (ξ : Fin 3 → ℝ)
+    (M : QTensorSpace 3) :
+    ‖anisotropicElasticOp L₁ L₂ L₃ ξ M‖ ≤ 2 * (L₁ + |L₂ + L₃|) * (∑ k, ξ k ^ 2) * ‖M‖ := by
+  have hξ_nn : 0 ≤ ∑ k : Fin 3, ξ k ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  let B : QTensorSpace 3 := toQTensorProj 3 (anisotropicElasticRaw ξ M)
+  have hB : ‖B‖ ≤ 2 * (∑ k, ξ k ^ 2) * ‖M‖ := by
+    refine (sq_le_sq₀ (norm_nonneg B) (by positivity)).mp ?_
+    have hv_le := sum_mulVec_sq_le ξ M
+    have hq_le : (∑ i, ∑ k, M.val i k * ξ i * ξ k) ^ 2 ≤ (∑ k, ξ k ^ 2) ^ 2 * ‖M‖ ^ 2 := by
+      have hrew : (∑ i : Fin 3, ∑ k : Fin 3, M.val i k * ξ i * ξ k) =
+          ∑ i : Fin 3, (∑ k : Fin 3, M.val i k * ξ k) * ξ i :=
+        Finset.sum_congr rfl fun _ _ ↦ by
+          rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      rw [hrew]
+      calc (∑ i, (∑ k, M.val i k * ξ k) * ξ i) ^ 2
+          ≤ (∑ i, (∑ k, M.val i k * ξ k) ^ 2) * (∑ i, ξ i ^ 2) :=
+            Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i ↦ ∑ k, M.val i k * ξ k) ξ
+        _ ≤ ((∑ k, ξ k ^ 2) * ‖M‖ ^ 2) * (∑ k, ξ k ^ 2) :=
+            mul_le_mul_of_nonneg_right hv_le hξ_nn
+        _ = (∑ k, ξ k ^ 2) ^ 2 * ‖M‖ ^ 2 := by ring
+    have hB_eq : ‖B‖ ^ 2 =
+        2 * (∑ k, ξ k ^ 2) * (∑ i, (∑ k, M.val i k * ξ k) ^ 2) +
+          (2 / 3 : ℝ) * (∑ i, ∑ k, M.val i k * ξ i * ξ k) ^ 2 :=
+      norm_sq_anisotropicElasticProj ξ M
+    rw [hB_eq]
+    have h1 := mul_le_mul_of_nonneg_left hv_le (show 0 ≤ 2 * ∑ k, ξ k ^ 2 by positivity)
+    have h2 := mul_le_mul_of_nonneg_left hq_le (by norm_num : (0 : ℝ) ≤ 2 / 3)
+    have hnn : 0 ≤ (∑ k, ξ k ^ 2) ^ 2 * ‖M‖ ^ 2 := by positivity
+    nlinarith
+  change ‖(2 * L₁ * ∑ k, ξ k ^ 2) • M + (L₂ + L₃) • B‖ ≤ _
+  calc ‖(2 * L₁ * ∑ k, ξ k ^ 2) • M + (L₂ + L₃) • B‖
+      ≤ ‖(2 * L₁ * ∑ k, ξ k ^ 2) • M‖ + ‖(L₂ + L₃) • B‖ := norm_add_le _ _
+    _ = (2 * L₁ * ∑ k, ξ k ^ 2) * ‖M‖ + |L₂ + L₃| * ‖B‖ := by
+        rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    _ ≤ (2 * L₁ * ∑ k, ξ k ^ 2) * ‖M‖ + |L₂ + L₃| * (2 * (∑ k, ξ k ^ 2) * ‖M‖) :=
+        add_le_add le_rfl (mul_le_mul_of_nonneg_left hB (abs_nonneg _))
+    _ = 2 * (L₁ + |L₂ + L₃|) * (∑ k, ξ k ^ 2) * ‖M‖ := by ring
+
+end AnisotropicElastic
+
+/-! ### 7. Non-Vacuity and Separating Witnesses -/
+
+section Witnesses
+
+namespace QTensorSpace
+
+/-- Explicit frontier witness `diag(-1/3, -1/3, 2/3)` in `QTensorSpace 3`. -/
+def diagBoundaryWitness : QTensorSpace 3 where
+  val := Matrix.diagonal ![-(1 / 3 : ℝ), -(1 / 3 : ℝ), 2 / 3]
+  isSymm := Matrix.isSymm_diagonal _
+  trace_eq_zero := by
+    simp only [Matrix.trace_diagonal, Fin.sum_univ_three, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val]; norm_num
+
+/-- `diagBoundaryWitness` lies on `frontier physicalQTensorSet` and attains `‖Q‖ = √(2 / 3)`. -/
+theorem diagBoundaryWitness_mem_frontier :
+    diagBoundaryWitness ∈ frontier physicalQTensorSet ∧
+      ‖diagBoundaryWitness‖ = Real.sqrt (2 / 3) := by
+  have hmono : Monotone (![-(1 / 3 : ℝ), -(1 / 3 : ℝ), 2 / 3] : Fin 3 → ℝ) := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> norm_num
+  have heig : diagBoundaryWitness.eigenvalue = ![-(1 / 3 : ℝ), -(1 / 3 : ℝ), 2 / 3] :=
+    eigenvalue_eq_of_val_eq_diagonal rfl hmono
+  refine ⟨by rw [frontier_physicalQTensorSet_eq, Set.mem_ofPred_eq, heig]; rfl, ?_⟩
+  rw [← sq_eq_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _), Real.sq_sqrt (by norm_num),
+    ← diagBoundaryWitness.sum_sq_eigenvalue, heig, Fin.sum_univ_three]; norm_num
+
+/-- Explicit exterior witness `diag(-1, 0, 1)` outside `closure physicalQTensorSet`. -/
+def diagExteriorWitness : QTensorSpace 3 where
+  val := Matrix.diagonal ![(-1 : ℝ), 0, 1]
+  isSymm := Matrix.isSymm_diagonal _
+  trace_eq_zero := by
+    simp only [Matrix.trace_diagonal, Fin.sum_univ_three, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val]; norm_num
+
+/-- `diagExteriorWitness` does not belong to `closure physicalQTensorSet`. -/
+theorem diagExteriorWitness_notMem_closure :
+    diagExteriorWitness ∉ closure physicalQTensorSet := by
+  have hmono : Monotone (![(-1 : ℝ), 0, 1] : Fin 3 → ℝ) := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp at hij ⊢
+  rw [closure_physicalQTensorSet_eq, Set.mem_ofPred_eq,
+    eigenvalue_eq_of_val_eq_diagonal (Q := diagExteriorWitness) rfl hmono]; norm_num
+
+end QTensorSpace
+
+/-- Non-vacuity and genuine-anisotropy witness for `Matrix.anisotropicElasticOp`: at
+`L₁ = 2`, `L₂ = 1`, `L₃ = 0`, and `ξ = (0, 0, 1)`, the operator has strictly distinct positive
+eigenvalues `4` and `5` on the orthonormal basis vectors `E₀` and `E₃` of `QTensorSpace 3`. -/
+theorem anisotropicElasticOp_witness :
+    let ξ : Fin 3 → ℝ := ![0, 0, 1]
+    let E₀ : QTensorSpace 3 := QTensorSpace.orthonormalBasisThree 0
+    let E₃ : QTensorSpace 3 := QTensorSpace.orthonormalBasisThree 3
+    anisotropicElasticOp 2 1 0 ξ E₀ = (4 : ℝ) • E₀ ∧
+      anisotropicElasticOp 2 1 0 ξ E₃ = (5 : ℝ) • E₃ ∧
+      anisotropicElasticForm 2 1 0 ξ E₀ = 2 ∧
+      anisotropicElasticForm 2 1 0 ξ E₃ = 5 / 2 := by
+  let ξ : Fin 3 → ℝ := ![0, 0, 1]
+  let E₀ : QTensorSpace 3 := QTensorSpace.orthonormalBasisThree 0
+  let E₃ : QTensorSpace 3 := QTensorSpace.orthonormalBasisThree 3
+  have hE₀ : E₀ = QTensorSpace.equivEuclideanFive.symm (EuclideanSpace.single 0 1) := by
+    simp [E₀, QTensorSpace.orthonormalBasisThree]
+  have hE₃ : E₃ = QTensorSpace.equivEuclideanFive.symm (EuclideanSpace.single 3 1) := by
+    simp [E₃, QTensorSpace.orthonormalBasisThree]
+  have hE₀_val : ∀ i j : Fin 3, E₀.val i j =
+      if i = 0 ∧ j = 0 then 1 / Real.sqrt 2
+      else if i = 1 ∧ j = 1 then -(1 / Real.sqrt 2) else 0 := by
+    intro i j
+    rw [hE₀, QTensorSpace.equivEuclideanFive_symm_val]
+    fin_cases i <;> fin_cases j <;> simp [EuclideanSpace.single]
+  have hE₃_val : ∀ i j : Fin 3, E₃.val i j =
+      if (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then 1 / Real.sqrt 2 else 0 := by
+    intro i j
+    rw [hE₃, QTensorSpace.equivEuclideanFive_symm_val]
+    fin_cases i <;> fin_cases j <;> simp [EuclideanSpace.single]
+  have hE₀_op : anisotropicElasticOp 2 1 0 ξ E₀ = (4 : ℝ) • E₀ := by
+    ext i j
+    rw [anisotropicElasticOp_def]
+    simp only [QTensorSpace.val_add, QTensorSpace.val_smul, Matrix.add_apply, Matrix.smul_apply,
+      toQTensorProj_val_apply, Matrix.of_apply, Matrix.trace, Matrix.diag, Fin.sum_univ_three,
+      hE₀_val, ξ, smul_eq_mul]
+    fin_cases i <;> fin_cases j <;> simp <;> ring
+  have hE₃_op : anisotropicElasticOp 2 1 0 ξ E₃ = (5 : ℝ) • E₃ := by
+    ext i j
+    rw [anisotropicElasticOp_def]
+    simp only [QTensorSpace.val_add, QTensorSpace.val_smul, Matrix.add_apply, Matrix.smul_apply,
+      toQTensorProj_val_apply, Matrix.of_apply, Matrix.trace, Matrix.diag, Fin.sum_univ_three,
+      hE₃_val, ξ, smul_eq_mul]
+    fin_cases i <;> fin_cases j <;> simp <;> ring
+  have hE₀_form : anisotropicElasticForm 2 1 0 ξ E₀ = 2 := by
+    have h := inner_anisotropicElasticOp_self 2 1 0 ξ E₀
+    rw [hE₀_op, real_inner_smul_left, real_inner_self_eq_norm_sq,
+      QTensorSpace.orthonormalBasisThree.norm_eq_one 0, one_pow, mul_one] at h; linarith
+  have hE₃_form : anisotropicElasticForm 2 1 0 ξ E₃ = 5 / 2 := by
+    have h := inner_anisotropicElasticOp_self 2 1 0 ξ E₃
+    rw [hE₃_op, real_inner_smul_left, real_inner_self_eq_norm_sq,
+      QTensorSpace.orthonormalBasisThree.norm_eq_one 3, one_pow, mul_one] at h; linarith
+  exact ⟨hE₀_op, hE₃_op, hE₀_form, hE₃_form⟩
+
+end Witnesses
+
+end Matrix
+
+/-! ### 8. Hilbert-Space Angle-Cone Inner-Product Lower Bound -/
+
+namespace InnerProductGeometry
+
+section AngleCone
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+
+/-- **Angle-cone upper bound** via Mathlib's Hilbert-space angle triangle inequality
+`InnerProductGeometry.angle_le_angle_add_angle`: if `a`, `b`, `z` are nonzero vectors in a real
+inner product space satisfying `⟪a, z⟫_ℝ ≥ c₁ * ‖a‖ * ‖z‖` (`0 ≤ c₁ ≤ 1`) and `⟪b, z⟫_ℝ ≥ 0`,
+then `angle a b ≤ Real.arccos c₁ + π / 2`. -/
+theorem angle_le_arccos_add_pi_div_two {a b z : H} (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hz0 : z ≠ 0)
+    {c₁ : ℝ} (hc₁0 : 0 ≤ c₁) (hc₁1 : c₁ ≤ 1)
+    (ha : c₁ * ‖a‖ * ‖z‖ ≤ ⟪a, z⟫_ℝ) (hb : 0 ≤ ⟪b, z⟫_ℝ) :
+    angle a b ≤ Real.arccos c₁ + Real.pi / 2 := by
+  have hna : 0 < ‖a‖ := norm_pos_iff.mpr ha0
+  have hnb : 0 < ‖b‖ := norm_pos_iff.mpr hb0
+  have hnz : 0 < ‖z‖ := norm_pos_iff.mpr hz0
+  have hcos_az : Real.cos (Real.arccos c₁) ≤ Real.cos (angle a z) := by
+    rw [Real.cos_arccos (by linarith) hc₁1, cos_angle, le_div_iff₀ (mul_pos hna hnz)]; linarith
+  have haz : angle a z ≤ Real.arccos c₁ :=
+    (Real.strictAntiOn_cos.le_iff_ge ⟨Real.arccos_nonneg c₁, Real.arccos_le_pi c₁⟩
+      ⟨angle_nonneg a z, angle_le_pi a z⟩).mp hcos_az
+  have hcos_zb : Real.cos (Real.pi / 2) ≤ Real.cos (angle z b) := by
+    rw [Real.cos_pi_div_two, angle_comm, cos_angle]
+    exact div_nonneg hb (mul_nonneg hnb.le hnz.le)
+  have hzb : angle z b ≤ Real.pi / 2 :=
+    (Real.strictAntiOn_cos.le_iff_ge ⟨by positivity, by linarith [Real.pi_pos]⟩
+      ⟨angle_nonneg z b, angle_le_pi z b⟩).mp hcos_zb
+  exact (angle_le_angle_add_angle a z b).trans (add_le_add haz hzb)
+
+/-- **Angle-cone inner-product lower bound** in an arbitrary real inner product space `H`: if
+`z ≠ 0`, `⟪a, z⟫_ℝ ≥ c₁ * ‖a‖ * ‖z‖` (`0 ≤ c₁ ≤ 1`), and `⟪b, z⟫_ℝ ≥ 0`, then
+`⟪a, b⟫_ℝ ≥ -√(1 - c₁²) * ‖a‖ * ‖b‖`. -/
+theorem neg_sqrt_one_sub_sq_mul_norm_le_inner {a b z : H} (hz0 : z ≠ 0) {c₁ : ℝ}
+    (hc₁0 : 0 ≤ c₁) (hc₁1 : c₁ ≤ 1)
+    (ha : c₁ * ‖a‖ * ‖z‖ ≤ ⟪a, z⟫_ℝ) (hb : 0 ≤ ⟪b, z⟫_ℝ) :
+    -Real.sqrt (1 - c₁ ^ 2) * ‖a‖ * ‖b‖ ≤ ⟪a, b⟫_ℝ := by
+  by_cases ha0 : a = 0
+  · simp [ha0]
+  by_cases hb0 : b = 0
+  · simp [hb0]
+  have hang := angle_le_arccos_add_pi_div_two ha0 hb0 hz0 hc₁0 hc₁1 ha hb
+  have harccos_le : Real.arccos c₁ ≤ Real.pi / 2 := by
+    rw [← Real.arccos_zero]; exact Real.arccos_le_arccos hc₁0
+  have hcos : -Real.sqrt (1 - c₁ ^ 2) ≤ Real.cos (angle a b) := by
+    rw [← Real.sin_arccos, ← Real.cos_add_pi_div_two]
+    exact Real.strictAntiOn_cos.antitoneOn ⟨angle_nonneg a b, angle_le_pi a b⟩
+      ⟨add_nonneg (Real.arccos_nonneg c₁) (by positivity), by linarith⟩ hang
+  have hmul := mul_le_mul_of_nonneg_right hcos
+    (mul_pos (norm_pos_iff.mpr ha0) (norm_pos_iff.mpr hb0)).le
+  rw [cos_angle, div_mul_cancel₀ _
+    (mul_pos (norm_pos_iff.mpr ha0) (norm_pos_iff.mpr hb0)).ne'] at hmul
+  linarith
+
+end AngleCone
+
+end InnerProductGeometry

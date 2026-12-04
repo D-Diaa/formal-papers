@@ -1,0 +1,1201 @@
+module
+
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Nat.PadicValNat
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.GroupTheory.Perm.Sign
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fin.SuccPred
+import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.Data.ZMod.QuotientGroup
+import Mathlib.GroupTheory.Coset.Card
+import Mathlib.GroupTheory.Perm.Cycle.Type
+import Mathlib.LinearAlgebra.Charpoly.Basic
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Equivariant Torsion Transfer and Spectral-Sequence Stabilizer Bounds
+
+Formalizes K. S. Brown's and C. Soule's equivariant spectral-sequence order multiplicativity and
+transfer-restriction cohomology torsion bounds for arithmetic groups: `CosetTransversal` transfer
+`cor ∘ res = [G : H] • id`, homogeneous `Nat.card G` annihilation and `stabilizerEllValuation`,
+`DescendingAddFiltration` valuation additivity on finite filtrations, cyclotomic prime bounds
+`minkowskiPrimeBound F N` and `principalCongruenceSubgroup`, and closed arithmetic ground witnesses.
+-/
+
+@[expose] public section
+
+open scoped BigOperators Matrix NumberField Polynomial
+
+namespace NumberTheory.EtaleCohomology.EquivarTorsTransf
+
+/-! ### 1. Coset Transversals and 1-Cocycle Transfer-Restriction -/
+
+/-- Explicit finite-index coset transversal of size `m` in a group `G`. -/
+structure CosetTransversal (G : Type*) (m : ℕ) where
+  /-- Chosen left coset representative for each index `i : Fin m`. -/
+  rep : Fin m → G
+  /-- Two-sided multiplicative inverse of `rep i` for each `i : Fin m`. -/
+  invRep : Fin m → G
+  /-- Assignment sending each group element `g : G` to its left coset index in `Fin m`. -/
+  cosetIndex : G → Fin m
+
+/-- Extensionality for `CosetTransversal`. -/
+@[scoped ext]
+theorem CosetTransversal_ext {G : Type*} {m : ℕ} {T₁ T₂ : CosetTransversal G m}
+    (hrep : T₁.rep = T₂.rep) (hinv : T₁.invRep = T₂.invRep)
+    (hidx : T₁.cosetIndex = T₂.cosetIndex) : T₁ = T₂ := by
+  rcases T₁ with ⟨r₁, i₁, c₁⟩
+  rcases T₂ with ⟨r₂, i₂, c₂⟩
+  subst hrep hinv hidx
+  rfl
+
+/-- Scoped `Inhabited` instance on `CosetTransversal G (m + 1)` when `1 : G` is available. -/
+scoped instance instInhabitedCosetTransversal (G : Type*) [One G] (m : ℕ) :
+    Inhabited (CosetTransversal G (m + 1)) :=
+  ⟨{ rep := fun _ => 1, invRep := fun _ => 1, cosetIndex := fun _ => 0 }⟩
+
+/-- Predicate asserting that `T : CosetTransversal G m` forms a left coset section for `H ≤ G`. -/
+def LeftCosetSection {G : Type*} [Group G] {m : ℕ} (H : Subgroup G)
+    (T : CosetTransversal G m) : Prop :=
+  (∀ i : Fin m, T.rep i * T.invRep i = 1 ∧ T.invRep i * T.rep i = 1) ∧
+    (∀ i : Fin m, T.cosetIndex (T.rep i) = i) ∧
+    (∀ g : G, ∀ h : H, T.cosetIndex (g * h.1) = T.cosetIndex g) ∧
+    (∀ g : G, T.invRep (T.cosetIndex g) * g ∈ H)
+
+/-- Every subgroup `H ≤ G` with finite quotient `G ⧸ H` admits a `LeftCosetSection`. -/
+theorem exists_leftCosetSection_of_fintypeQuotient {G : Type*} [Group G] (H : Subgroup G)
+    [Fintype (G ⧸ H)] :
+    ∃ T : CosetTransversal G (Fintype.card (G ⧸ H)), LeftCosetSection H T := by
+  let e : (G ⧸ H) ≃ Fin (Fintype.card (G ⧸ H)) := Fintype.equivFin (G ⧸ H)
+  let r : Fin (Fintype.card (G ⧸ H)) → G := fun i => Quotient.out (e.symm i)
+  refine ⟨⟨r, fun i => (r i)⁻¹, fun g => e (QuotientGroup.mk g)⟩,
+    fun i => ⟨mul_inv_cancel (r i), inv_mul_cancel (r i)⟩, ?_, ?_, ?_⟩
+  · intro i
+    dsimp only
+    rw [show QuotientGroup.mk (s := H) (r i) = e.symm i from Quotient.out_eq (e.symm i),
+      e.apply_symm_apply]
+  · intro g h
+    dsimp only
+    congr 1
+    apply QuotientGroup.eq.mpr
+    rw [show (g * h.1)⁻¹ * g = h.1⁻¹ by group]
+    exact inv_mem h.2
+  · intro g
+    dsimp only
+    exact QuotientGroup.eq.mp (by simp [r])
+
+/-- Alternating subgroup `A_3 ≤ S_3` realized as the kernel of `Equiv.Perm.sign` on `Fin 3`. -/
+def symmThreeEvenSubgroup : Subgroup (Equiv.Perm (Fin 3)) := Equiv.Perm.sign.ker
+
+/-- Closed ground `CosetTransversal` of index `2` for `A_3 ≤ S_3`. -/
+def symmThreeSignTransversal : CosetTransversal (Equiv.Perm (Fin 3)) 2 :=
+  ⟨![1, Equiv.swap 0 1], ![1, Equiv.swap 0 1], fun σ => if Equiv.Perm.sign σ = 1 then 0 else 1⟩
+
+/-- Order-2 subgroup `{0, 3}` inside `Multiplicative (ZMod 6)` generated by `ofAdd 3`. -/
+def cyclicSixOrderTwoSubgroup : Subgroup (Multiplicative (ZMod 6)) :=
+  Subgroup.zpowers (Multiplicative.ofAdd (3 : ZMod 6))
+
+/-- Closed ground `CosetTransversal` of index `3` for `{0, 3} ≤ Multiplicative (ZMod 6)`. -/
+def cyclicSixEvenTransversal : CosetTransversal (Multiplicative (ZMod 6)) 3 :=
+  ⟨![Multiplicative.ofAdd 0, Multiplicative.ofAdd 1, Multiplicative.ofAdd 2],
+   ![Multiplicative.ofAdd 0, Multiplicative.ofAdd 5, Multiplicative.ofAdd 4],
+   fun x => ⟨(Multiplicative.toAdd x).val % 3, Nat.mod_lt _ (by decide)⟩⟩
+
+/-- Ground verification of all fields of `symmThreeSignTransversal`. -/
+theorem symmThreeSignTransversal_fields :
+    symmThreeSignTransversal.rep 0 = 1 ∧ symmThreeSignTransversal.invRep 1 = Equiv.swap 0 1 ∧
+      symmThreeSignTransversal.cosetIndex 1 = 0 ∧
+      symmThreeSignTransversal.cosetIndex (Equiv.swap 0 1) = 1 :=
+  ⟨rfl, rfl, by decide, by decide⟩
+
+/-- Ground verification of all fields of `cyclicSixEvenTransversal`. -/
+theorem cyclicSixEvenTransversal_fields :
+    cyclicSixEvenTransversal.rep 1 = Multiplicative.ofAdd 1 ∧
+      cyclicSixEvenTransversal.invRep 2 = Multiplicative.ofAdd 4 ∧
+      cyclicSixEvenTransversal.cosetIndex (Multiplicative.ofAdd 4) = 1 ∧
+      cyclicSixEvenTransversal.cosetIndex (Multiplicative.ofAdd 5) = 2 :=
+  ⟨rfl, rfl, by decide, by decide⟩
+
+/-- `symmThreeSignTransversal` is a left coset section for `symmThreeEvenSubgroup`. -/
+theorem symmThreeSignTransversal_section :
+    LeftCosetSection symmThreeEvenSubgroup symmThreeSignTransversal := by
+  refine ⟨by decide, by decide, ?_, ?_⟩
+  · intro g h
+    have hsign : Equiv.Perm.sign h.1 = 1 := h.2
+    change (if Equiv.Perm.sign (g * h.1) = 1 then (0 : Fin 2) else 1) =
+      if Equiv.Perm.sign g = 1 then 0 else 1
+    rw [map_mul, hsign, mul_one]
+  · intro g
+    change Equiv.Perm.sign (symmThreeSignTransversal.invRep
+      (symmThreeSignTransversal.cosetIndex g) * g) = 1
+    by_cases hg : Equiv.Perm.sign g = 1
+    · rw [show symmThreeSignTransversal.cosetIndex g = 0 by simp [symmThreeSignTransversal, hg]]
+      simpa [symmThreeSignTransversal] using hg
+    · rw [show symmThreeSignTransversal.cosetIndex g = 1 by simp [symmThreeSignTransversal, hg]]
+      change Equiv.Perm.sign (Equiv.swap (0 : Fin 3) 1 * g) = 1
+      rw [map_mul, Equiv.Perm.sign_swap (by decide)]
+      rcases Int.units_eq_one_or (Equiv.Perm.sign g) with h1 | hm1
+      · exact False.elim (hg h1)
+      · rw [hm1]
+        rfl
+
+/-- `cyclicSixEvenTransversal` is a left coset section for `cyclicSixOrderTwoSubgroup`. -/
+theorem cyclicSixEvenTransversal_section :
+    LeftCosetSection cyclicSixOrderTwoSubgroup cyclicSixEvenTransversal := by
+  refine ⟨by decide, by decide, ?_, ?_⟩
+  · intro g h
+    rcases h with ⟨hval, k, rfl⟩
+    apply Fin.ext
+    change (Multiplicative.toAdd (g * Multiplicative.ofAdd (3 : ZMod 6) ^ k)).val % 3 =
+      (Multiplicative.toAdd g).val % 3
+    rw [show Multiplicative.toAdd (g * Multiplicative.ofAdd (3 : ZMod 6) ^ k) =
+        Multiplicative.toAdd g + (k : ZMod 6) * (3 : ZMod 6) by simp [zsmul_eq_mul]]
+    generalize (k : ZMod 6) = c
+    fin_cases g
+    all_goals
+      fin_cases c
+      all_goals decide
+  · intro g
+    refine ⟨if (Multiplicative.toAdd g).val < 3 then 0 else 1, ?_⟩
+    fin_cases g
+    all_goals decide
+
+private theorem leftCosetSection_rep_mul_mem {G : Type*} [Group G] {m : ℕ}
+    {H : Subgroup G} {T : CosetTransversal G m} (hT : LeftCosetSection H T) (g : G) :
+    g = T.rep (T.cosetIndex g) * (T.invRep (T.cosetIndex g) * g) := by
+  rw [← mul_assoc, (hT.1 (T.cosetIndex g)).1, one_mul]
+
+private theorem leftCosetSection_action_assoc {G : Type*} [Group G] {m : ℕ}
+    {H : Subgroup G} {T : CosetTransversal G m} (hT : LeftCosetSection H T)
+    (g₁ g₂ : G) (i : Fin m) :
+    T.cosetIndex (g₁ * g₂ * T.rep i) =
+      T.cosetIndex (g₁ * T.rep (T.cosetIndex (g₂ * T.rep i))) := by
+  let u : G := g₂ * T.rep i
+  let h : H := ⟨T.invRep (T.cosetIndex u) * u, hT.2.2.2 u⟩
+  calc
+    T.cosetIndex (g₁ * g₂ * T.rep i) = T.cosetIndex (g₁ * u) := by rw [mul_assoc]
+    _ = T.cosetIndex ((g₁ * T.rep (T.cosetIndex u)) * h.1) := by
+        rw [congrArg (g₁ * ·) (leftCosetSection_rep_mul_mem hT u), ← mul_assoc]
+    _ = T.cosetIndex (g₁ * T.rep (T.cosetIndex u)) := hT.2.2.1 _ h
+
+private theorem leftCosetAction_sum_eq {G α : Type*} [Group G] [AddCommMonoid α] {m : ℕ}
+    {H : Subgroup G} {T : CosetTransversal G m} (hT : LeftCosetSection H T)
+    (g : G) (f : Fin m → α) :
+    ∑ i : Fin m, f (T.cosetIndex (g * T.rep i)) = ∑ i : Fin m, f i :=
+  Equiv.sum_comp
+    { toFun := fun i => T.cosetIndex (g * T.rep i)
+      invFun := fun i => T.cosetIndex (g⁻¹ * T.rep i)
+      left_inv := fun i => by
+        dsimp only
+        rw [← leftCosetSection_action_assoc hT g⁻¹ g i, inv_mul_cancel, one_mul, hT.2.1 i]
+      right_inv := fun i => by
+        dsimp only
+        rw [← leftCosetSection_action_assoc hT g g⁻¹ i, mul_inv_cancel, one_mul, hT.2.1 i] } f
+
+/-- A `LeftCosetSection` of size `m` establishes `(G ⧸ H) ≃ Fin m`, so `H.index = m`. -/
+theorem index_eq_of_leftCosetSection {G : Type*} [Group G] {m : ℕ}
+    (H : Subgroup G) (T : CosetTransversal G m) (hT : LeftCosetSection H T) :
+    H.index = m := by
+  let heq : (G ⧸ H) ≃ Fin m :=
+    { toFun := Quotient.lift T.cosetIndex fun a b hab => by
+        rw [show b = a * (a⁻¹ * b) by group]
+        exact (hT.2.2.1 a ⟨a⁻¹ * b, QuotientGroup.leftRel_apply.mp hab⟩).symm
+      invFun := fun i => QuotientGroup.mk (T.rep i)
+      left_inv := Quotient.ind fun g => by
+        apply QuotientGroup.eq.mpr
+        change (T.rep (T.cosetIndex g))⁻¹ * g ∈ H
+        rw [mul_left_cancel (a := T.rep (T.cosetIndex g))
+          ((mul_inv_cancel _).trans (hT.1 (T.cosetIndex g)).1.symm)]
+        exact hT.2.2.2 g
+      right_inv := fun i => hT.2.1 i }
+  rw [Subgroup.index, Nat.card_congr heq, Nat.card_fin]
+
+/-- Cardinalities of `symmThreeEvenSubgroup` (`3`) and `cyclicSixOrderTwoSubgroup` (`2`). -/
+theorem ground_coset_subgroups_card :
+    Nat.card symmThreeEvenSubgroup = 3 ∧ Nat.card cyclicSixOrderTwoSubgroup = 2 := by
+  refine ⟨?_, ?_⟩
+  · have hmul := Subgroup.card_mul_index symmThreeEvenSubgroup
+    have htot : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
+      rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+      decide
+    rw [index_eq_of_leftCosetSection symmThreeEvenSubgroup symmThreeSignTransversal
+      symmThreeSignTransversal_section, htot] at hmul
+    omega
+  · rcases Nat.prime_two.eq_one_or_self_of_dvd _
+      (orderOf_dvd_of_pow_eq_one (by decide : Multiplicative.ofAdd (3 : ZMod 6) ^ 2 = 1)) with
+      h1 | h2
+    · exact False.elim ((by decide : Multiplicative.ofAdd (3 : ZMod 6) ≠ 1)
+        (orderOf_eq_one_iff.mp h1))
+    · rw [cyclicSixOrderTwoSubgroup, Nat.card_zpowers, h2]
+
+/-- Inhomogeneous 1-coboundary homomorphism `M →+ (G → M)` sending `x ↦ (g ↦ g • x - x)`. -/
+def oneCoboundaryHom (G M : Type*) [Group G] [AddCommGroup M] [DistribMulAction G M] :
+    M →+ (G → M) :=
+  AddMonoidHom.mk' (fun x g => g • x - x) fun _ _ => by
+    funext g
+    simp only [Pi.add_apply, smul_add]
+    abel
+
+/-- Evaluation rule for `oneCoboundaryHom`. -/
+@[scoped simp]
+theorem oneCoboundaryHom_apply (G M : Type*) [Group G] [AddCommGroup M] [DistribMulAction G M]
+    (x : M) (g : G) : oneCoboundaryHom G M x g = g • x - x := rfl
+
+/-- Subgroup of inhomogeneous 1-cocycles `z : G → M` with `z (g₁ * g₂) = z g₁ + g₁ • z g₂`. -/
+def oneCocycleSubgroup (G M : Type*) [Group G] [AddCommGroup M] [DistribMulAction G M] :
+    AddSubgroup (G → M) :=
+  (AddMonoidHom.mk' (fun (z : G → M) (p : G × G) => z p.1 + p.1 • z p.2 - z (p.1 * p.2))
+    fun _ _ => by
+      funext p
+      simp only [Pi.add_apply, smul_add]
+      abel).ker
+
+private theorem mem_oneCocycleSubgroup_iff {G M : Type*} [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (z : G → M) :
+    z ∈ oneCocycleSubgroup G M ↔ ∀ g₁ g₂ : G, z (g₁ * g₂) = z g₁ + g₁ • z g₂ := by
+  change (fun p : G × G => z p.1 + p.1 • z p.2 - z (p.1 * p.2)) = 0 ↔ _
+  rw [funext_iff]
+  exact ⟨fun hz g₁ g₂ => (sub_eq_zero.mp (hz (g₁, g₂))).symm,
+    fun hz p => sub_eq_zero.mpr (hz p.1 p.2).symm⟩
+
+/-- Every 1-coboundary lies in `oneCocycleSubgroup G M`. -/
+theorem oneCoboundary_range_le_oneCocycle (G M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] : (oneCoboundaryHom G M).range ≤ oneCocycleSubgroup G M := by
+  rintro z ⟨x, rfl⟩
+  rw [mem_oneCocycleSubgroup_iff]
+  intro g₁ g₂
+  simp only [oneCoboundaryHom_apply, smul_sub, mul_smul]
+  abel
+
+/-- Subgroup of 1-coboundaries pulled back into `oneCocycleSubgroup G M`. -/
+def firstCoboundaryInCocycles (G M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] : AddSubgroup ↥(oneCocycleSubgroup G M) :=
+  (oneCoboundaryHom G M).range.comap (oneCocycleSubgroup G M).subtype
+
+/-- Restriction homomorphism on inhomogeneous 1-cocycles from `G` to `H ≤ G`. -/
+def restrictOneCocycle {G : Type*} (M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (H : Subgroup G) :
+    ↥(oneCocycleSubgroup G M) →+ ↥(oneCocycleSubgroup H M) where
+  toFun := fun z => ⟨fun h => z.1 h.1, by
+    rw [mem_oneCocycleSubgroup_iff]
+    exact fun h₁ h₂ => (mem_oneCocycleSubgroup_iff z.1).mp z.2 h₁.1 h₂.1⟩
+  map_zero' := rfl
+  map_add' := fun _ _ => rfl
+
+/-- `restrictOneCocycle` maps every `G`-1-coboundary into `firstCoboundaryInCocycles H M`. -/
+theorem restrictOneCocycle_maps_coboundary {G : Type*} (M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (H : Subgroup G) (x : M) :
+    restrictOneCocycle M H
+      ⟨oneCoboundaryHom G M x, oneCoboundary_range_le_oneCocycle G M ⟨x, rfl⟩⟩ ∈
+      firstCoboundaryInCocycles H M := ⟨x, funext fun _ => rfl⟩
+
+/-- Corestriction (transfer) homomorphism on inhomogeneous 1-cocycles from `H ≤ G` to `G`. -/
+def corestrictOneCocycle {G : Type*} (M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] {m : ℕ} (H : Subgroup G) (T : CosetTransversal G m)
+    (hT : LeftCosetSection H T) :
+    ↥(oneCocycleSubgroup H M) →+ ↥(oneCocycleSubgroup G M) where
+  toFun := fun u =>
+    let w : G → Fin m → H := fun g i =>
+      ⟨T.invRep (T.cosetIndex (g * T.rep i)) * (g * T.rep i), hT.2.2.2 (g * T.rep i)⟩
+    ⟨fun g => ∑ i : Fin m, T.rep (T.cosetIndex (g * T.rep i)) • u.1 (w g i), by
+      rw [mem_oneCocycleSubgroup_iff]
+      intro g₁ g₂
+      have hu := (mem_oneCocycleSubgroup_iff u.1).mp u.2
+      have hstep : ∀ i : Fin m,
+          T.rep (T.cosetIndex ((g₁ * g₂) * T.rep i)) • u.1 (w (g₁ * g₂) i) =
+            T.rep (T.cosetIndex (g₁ * T.rep (T.cosetIndex (g₂ * T.rep i)))) •
+              u.1 (w g₁ (T.cosetIndex (g₂ * T.rep i))) +
+            g₁ • (T.rep (T.cosetIndex (g₂ * T.rep i)) • u.1 (w g₂ i)) := fun i => by
+        let k : Fin m := T.cosetIndex (g₂ * T.rep i)
+        let j : Fin m := T.cosetIndex (g₁ * T.rep k)
+        have hj : T.cosetIndex ((g₁ * g₂) * T.rep i) = j :=
+          leftCosetSection_action_assoc hT g₁ g₂ i
+        have hprod : w (g₁ * g₂) i = w g₁ k * w g₂ i := by
+          apply Subtype.ext
+          change T.invRep (T.cosetIndex ((g₁ * g₂) * T.rep i)) * ((g₁ * g₂) * T.rep i) =
+            (T.invRep j * (g₁ * T.rep k)) * (T.invRep k * (g₂ * T.rep i))
+          rw [hj, show T.invRep j * ((g₁ * g₂) * T.rep i) =
+            T.invRep j * (g₁ * (1 * (g₂ * T.rep i))) by group, ← (hT.1 k).1]
+          group
+        have hrep1 : T.rep j * (w g₁ k).1 = g₁ * T.rep k :=
+          (leftCosetSection_rep_mul_mem hT (g₁ * T.rep k)).symm
+        calc
+          T.rep (T.cosetIndex ((g₁ * g₂) * T.rep i)) • u.1 (w (g₁ * g₂) i) =
+              T.rep j • (u.1 (w g₁ k) + (w g₁ k).1 • u.1 (w g₂ i)) := by
+              rw [hprod, hj, hu (w g₁ k) (w g₂ i), Subgroup.smul_def]
+          _ = T.rep j • u.1 (w g₁ k) + g₁ • (T.rep k • u.1 (w g₂ i)) := by
+              rw [smul_add, smul_smul (T.rep j) (w g₁ k).1, hrep1, mul_smul]
+      simp_rw [hstep, Finset.sum_add_distrib, ← Finset.smul_sum]
+      congr 1
+      exact leftCosetAction_sum_eq hT g₂
+        (fun k => T.rep (T.cosetIndex (g₁ * T.rep k)) • u.1 (w g₁ k))⟩
+  map_zero' := Subtype.ext (funext fun _ => by simp)
+  map_add' := fun _ _ => Subtype.ext (funext fun _ => by
+    simp only [AddSubgroup.coe_add, Pi.add_apply, smul_add, Finset.sum_add_distrib])
+
+/-- Explicit cochain-level transfer-restriction formula on inhomogeneous 1-cocycles. -/
+theorem corestrict_restrict_oneCocycle_eq {G : Type*} (M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] {m : ℕ} (H : Subgroup G) (T : CosetTransversal G m)
+    (hT : LeftCosetSection H T) :
+    ∀ z : ↥(oneCocycleSubgroup G M),
+      (corestrictOneCocycle M H T hT (restrictOneCocycle M H z)).1 =
+        H.index • z.1 + oneCoboundaryHom G M (∑ i : Fin m, z.1 (T.rep i)) := by
+  intro z
+  have hz := (mem_oneCocycleSubgroup_iff z.1).mp z.2
+  funext g
+  have hterm : ∀ i : Fin m,
+      T.rep (T.cosetIndex (g * T.rep i)) •
+        z.1 (T.invRep (T.cosetIndex (g * T.rep i)) * (g * T.rep i)) =
+      z.1 g + g • z.1 (T.rep i) - z.1 (T.rep (T.cosetIndex (g * T.rep i))) := fun i => by
+    let j : Fin m := T.cosetIndex (g * T.rep i)
+    let h : G := T.invRep j * (g * T.rep i)
+    have rhs_eq : z.1 (g * T.rep i) = z.1 (T.rep j) + T.rep j • z.1 h := by
+      conv_lhs => rw [leftCosetSection_rep_mul_mem hT (g * T.rep i)]
+      exact hz (T.rep j) h
+    exact eq_sub_of_add_eq' (rhs_eq.symm.trans (hz g (T.rep i)))
+  change ∑ i : Fin m,
+      T.rep (T.cosetIndex (g * T.rep i)) •
+        z.1 (T.invRep (T.cosetIndex (g * T.rep i)) * (g * T.rep i)) =
+    (H.index • z.1) g + oneCoboundaryHom G M (∑ i : Fin m, z.1 (T.rep i)) g
+  simp_rw [hterm]
+  rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, ← Finset.smul_sum,
+    leftCosetAction_sum_eq hT g (fun j => z.1 (T.rep j)),
+    index_eq_of_leftCosetSection H T hT, Pi.smul_apply, oneCoboundaryHom_apply]
+  abel
+
+/-- Cohomological restriction homomorphism `res^G_H : H^1(G, M) →+ H^1(H, M)`. -/
+def firstCohomologyRes {G : Type*} (M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (H : Subgroup G) :
+    (↥(oneCocycleSubgroup G M) ⧸ firstCoboundaryInCocycles G M) →+
+      (↥(oneCocycleSubgroup H M) ⧸ firstCoboundaryInCocycles H M) :=
+  QuotientAddGroup.map (firstCoboundaryInCocycles G M) (firstCoboundaryInCocycles H M)
+    (restrictOneCocycle M H) fun _ ⟨x, hx⟩ => ⟨x, funext fun h => congrFun hx h.1⟩
+
+/-- Cohomological corestriction (transfer) homomorphism `cor^G_H : H^1(H, M) →+ H^1(G, M)`. -/
+def firstCohomologyCor {G : Type*} (M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] {m : ℕ} (H : Subgroup G) (T : CosetTransversal G m)
+    (hT : LeftCosetSection H T) :
+    (↥(oneCocycleSubgroup H M) ⧸ firstCoboundaryInCocycles H M) →+
+      (↥(oneCocycleSubgroup G M) ⧸ firstCoboundaryInCocycles G M) :=
+  QuotientAddGroup.map (firstCoboundaryInCocycles H M) (firstCoboundaryInCocycles G M)
+    (corestrictOneCocycle M H T hT) (by
+      rintro u ⟨x, hx⟩
+      have hu : u = ⟨oneCoboundaryHom H M x,
+          oneCoboundary_range_le_oneCocycle H M ⟨x, rfl⟩⟩ := Subtype.ext hx.symm
+      rw [hu]
+      refine ⟨∑ i : Fin m, T.rep i • x, funext fun g => ?_⟩
+      have hterm : ∀ i : Fin m,
+          T.rep (T.cosetIndex (g * T.rep i)) •
+            ((⟨T.invRep (T.cosetIndex (g * T.rep i)) * (g * T.rep i),
+              hT.2.2.2 (g * T.rep i)⟩ : H) • x - x) =
+          g • (T.rep i • x) - T.rep (T.cosetIndex (g * T.rep i)) • x := fun i => by
+        let j : Fin m := T.cosetIndex (g * T.rep i)
+        change T.rep j • ((T.invRep j * (g * T.rep i)) • x - x) = g • (T.rep i • x) - T.rep j • x
+        rw [smul_sub, ← mul_smul, ← mul_assoc, (hT.1 j).1, one_mul, mul_smul]
+      change oneCoboundaryHom G M (∑ i : Fin m, T.rep i • x) g =
+        ∑ i : Fin m, T.rep (T.cosetIndex (g * T.rep i)) •
+          ((⟨T.invRep (T.cosetIndex (g * T.rep i)) * (g * T.rep i),
+            hT.2.2.2 (g * T.rep i)⟩ : H) • x - x)
+      simp_rw [hterm]
+      rw [Finset.sum_sub_distrib, ← Finset.smul_sum,
+        leftCosetAction_sum_eq hT g (fun j => T.rep j • x), oneCoboundaryHom_apply])
+
+/-- Brown's finite-index transfer-restriction theorem `cor^G_H (res^G_H c) = [G : H] • c`. -/
+theorem firstCohomology_cor_res_eq_index {G : Type*} (M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] {m : ℕ} (H : Subgroup G) (T : CosetTransversal G m)
+    (hT : LeftCosetSection H T) :
+    ∀ c : ↥(oneCocycleSubgroup G M) ⧸ firstCoboundaryInCocycles G M,
+      firstCohomologyCor M H T hT (firstCohomologyRes M H c) = H.index • c := by
+  refine Quotient.ind (fun z => ?_)
+  change QuotientAddGroup.mk (corestrictOneCocycle M H T hT (restrictOneCocycle M H z)) =
+    QuotientAddGroup.mk (H.index • z)
+  rw [QuotientAddGroup.eq]
+  refine ⟨-(∑ i : Fin m, z.1 (T.rep i)), ?_⟩
+  rw [map_neg, map_add, map_neg, map_nsmul]
+  change -(oneCoboundaryHom G M (∑ i : Fin m, z.1 (T.rep i))) =
+    -(corestrictOneCocycle M H T hT (restrictOneCocycle M H z)).1 + H.index • z.1
+  rw [corestrict_restrict_oneCocycle_eq M H T hT z]
+  abel
+
+private theorem eq_zero_of_coprime_nsmul {A : Type*} [AddCommGroup A] {a b : ℕ} {x : A}
+    (hcop : Nat.Coprime a b) (ha : a • x = 0) (hb : b • x = 0) : x = 0 := by
+  have hdvd : addOrderOf x ∣ Nat.gcd a b :=
+    Nat.dvd_gcd (addOrderOf_dvd_of_nsmul_eq_zero ha) (addOrderOf_dvd_of_nsmul_eq_zero hb)
+  rw [hcop.gcd_eq_one] at hdvd
+  exact AddMonoid.addOrderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd)
+
+/-- Brown's prime-to-`l` restriction injectivity theorem on `H^1(G, M)`. -/
+theorem firstCohomology_res_injective_of_coprime {G : Type*} (l k : ℕ) (M : Type*) [Group G]
+    [AddCommGroup M] [DistribMulAction G M] [Module (ZMod (l ^ k)) M] {m : ℕ}
+    (H : Subgroup G) (T : CosetTransversal G m) (hT : LeftCosetSection H T)
+    (hcop : Nat.Coprime l H.index) :
+    Function.Injective (firstCohomologyRes M H) := by
+  rw [← AddMonoidHom.ker_eq_bot_iff, eq_bot_iff]
+  intro c hc
+  have hind_zero : H.index • c = 0 := by
+    rw [← firstCohomology_cor_res_eq_index M H T hT c]
+    have hres0 : firstCohomologyRes M H c = 0 := hc
+    rw [hres0, map_zero]
+  have hpow_zero : (l ^ k) • c = 0 := Quotient.inductionOn c fun z => by
+    change QuotientAddGroup.mk ((l ^ k) • z) = 0
+    have hz0 : (l ^ k) • z = 0 := Subtype.ext (funext fun g => by
+      change (l ^ k) • z.1 g = 0
+      rw [← Nat.cast_smul_eq_nsmul (ZMod (l ^ k)) (l ^ k), ZMod.natCast_self, zero_smul])
+    rw [hz0, QuotientAddGroup.mk_zero]
+  exact eq_zero_of_coprime_nsmul (hcop.symm.pow_right k) hind_zero hpow_zero
+
+/-! ### 2. All-Degree Homogeneous Group Cohomology Annihilation and Stabilizer `ℓ`-Valuations -/
+
+/-- Additive subgroup of `G`-equivariant homogeneous degree-`n` cochains `(Fin (n + 1) → G) → M`. -/
+def homogCochainSubgroup (G M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (n : ℕ) : AddSubgroup ((Fin (n + 1) → G) → M) :=
+  (AddMonoidHom.mk'
+    (fun (c : (Fin (n + 1) → G) → M) (p : G × (Fin (n + 1) → G)) =>
+      c (fun k => p.1 * p.2 k) - p.1 • c p.2)
+    fun _ _ => by
+      funext p
+      simp only [Pi.add_apply, smul_add]
+      abel).ker
+
+private theorem mem_homogCochainSubgroup_iff {G M : Type*} [Group G] [AddCommGroup M]
+    [DistribMulAction G M] {n : ℕ} (c : (Fin (n + 1) → G) → M) :
+    c ∈ homogCochainSubgroup G M n ↔
+      ∀ (g : G) (x : Fin (n + 1) → G), c (fun k => g * x k) = g • c x := by
+  change (fun p : G × (Fin (n + 1) → G) => c (fun k => p.1 * p.2 k) - p.1 • c p.2) = 0 ↔ _
+  rw [funext_iff]
+  exact ⟨fun hc g x => sub_eq_zero.mp (hc (g, x)), fun hc p => sub_eq_zero.mpr (hc p.1 p.2)⟩
+
+/-- Every `G`-invariant element `x ∈ M^G` defines a constant cochain in `homogCochainSubgroup`. -/
+theorem const_mem_homogCochainSubgroup_of_fixed {G M : Type*} [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (n : ℕ) {x : M} (hx : ∀ g : G, g • x = x) :
+    (fun _ : Fin (n + 1) → G => x) ∈ homogCochainSubgroup G M n :=
+  (mem_homogCochainSubgroup_iff _).mpr fun g _ => (hx g).symm
+
+/-- Homogeneous coboundary differential `d^n : C^n(G, M) →+ C^{n+1}(G, M)`. -/
+def homogDifferential (G M : Type*) [Group G] [AddCommGroup M] [DistribMulAction G M] (n : ℕ) :
+    ↥(homogCochainSubgroup G M n) →+ ↥(homogCochainSubgroup G M (n + 1)) where
+  toFun := fun c =>
+    ⟨fun x => ∑ j : Fin (n + 2), ((-1 : ℤ) ^ (j : ℕ)) • c.1 (x ∘ j.succAbove), by
+      rw [mem_homogCochainSubgroup_iff]
+      intro g x
+      have hc := (mem_homogCochainSubgroup_iff c.1).mp c.2
+      rw [Finset.smul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      have hcomp : (fun k => g * x k) ∘ j.succAbove = fun k => g * (x ∘ j.succAbove) k := rfl
+      rw [hcomp, hc g (x ∘ j.succAbove), smul_comm]⟩
+  map_zero' := Subtype.ext (funext fun _ => by simp)
+  map_add' := fun _ _ => Subtype.ext (funext fun _ => by
+    simp only [AddSubgroup.coe_add, Pi.add_apply, smul_add, Finset.sum_add_distrib])
+
+/-- Subgroup of homogeneous `n`-cocycles `ker d^n ⊆ C^n(G, M)`. -/
+def homogCocycleSubgroup (G M : Type*) [Group G] [AddCommGroup M] [DistribMulAction G M] (n : ℕ) :
+    AddSubgroup ↥(homogCochainSubgroup G M n) := (homogDifferential G M n).ker
+
+/-- Subgroup of homogeneous `(m + 1)`-coboundaries inside `(m + 1)`-cocycles (`s = m + 1 ≥ 1`). -/
+def homogCoboundaryInCocycles (G M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (m : ℕ) : AddSubgroup ↥(homogCocycleSubgroup G M (m + 1)) :=
+  (homogDifferential G M m).range.comap (homogCocycleSubgroup G M (m + 1)).subtype
+
+private theorem snoc_comp_castSucc_succAbove {α : Type*} {r : ℕ}
+    (x : Fin (r + 1) → α) (y : α) (i : Fin (r + 1)) :
+    (Fin.snoc (α := fun _ => α) x y) ∘ i.castSucc.succAbove =
+      Fin.snoc (α := fun _ => α) (x ∘ i.succAbove) y := by
+  funext k
+  refine Fin.lastCases ?_ (fun j => ?_) k
+  · simp only [Function.comp_apply, Fin.snoc_last]
+    rw [Fin.succAbove_of_le_castSucc _ _ (Fin.castSucc_le_castSucc_iff.mpr (Fin.le_last i)),
+      Fin.succ_last, Fin.snoc_last]
+  · simp only [Function.comp_apply, Fin.snoc_castSucc]
+    by_cases hji : j.castSucc < i
+    · rw [Fin.succAbove_of_castSucc_lt _ _ (Fin.castSucc_lt_castSucc_iff.mpr hji),
+        Fin.succAbove_of_castSucc_lt _ _ hji, Fin.snoc_castSucc]
+    · have hle : i ≤ j.castSucc := le_of_not_gt hji
+      rw [Fin.succAbove_of_le_castSucc _ _ (Fin.castSucc_le_castSucc_iff.mpr hle),
+        Fin.succAbove_of_le_castSucc _ _ hle, Fin.succ_castSucc, Fin.snoc_castSucc]
+
+/-- Homogeneous finite-group transfer cochain homotopy `C^{m+1}(G, M) →+ C^m(G, M)`. -/
+def homogTransferHomotopy (G M : Type*) [Group G] [Fintype G] [AddCommGroup M]
+    [DistribMulAction G M] (m : ℕ) :
+    ↥(homogCochainSubgroup G M (m + 1)) →+ ↥(homogCochainSubgroup G M m) where
+  toFun := fun c =>
+    ⟨fun z => ((-1 : ℤ) ^ (m + 1)) • ∑ y : G, c.1 (Fin.snoc (α := fun _ => G) z y), by
+      rw [mem_homogCochainSubgroup_iff]
+      intro g z
+      have hc := (mem_homogCochainSubgroup_iff c.1).mp c.2
+      rw [smul_comm g ((-1 : ℤ) ^ (m + 1))]
+      congr 1
+      rw [Finset.smul_sum, show (∑ y : G, g • c.1 (Fin.snoc (α := fun _ => G) z y)) =
+          ∑ y : G, c.1 (fun k => g * Fin.snoc (α := fun _ => G) z y k) from
+        Finset.sum_congr rfl fun y _ => (hc g _).symm]
+      have hsnoc : ∀ y : G, (fun k => g * Fin.snoc (α := fun _ => G) z y k) =
+          Fin.snoc (α := fun _ => G) (fun k => g * z k) (g * y) := fun y =>
+        funext fun k => Fin.lastCases (by simp) (fun _ => by simp) k
+      simp_rw [hsnoc]
+      exact (Equiv.sum_comp (Equiv.mulLeft g)
+        (fun y => c.1 (Fin.snoc (α := fun _ => G) (fun k => g * z k) y))).symm⟩
+  map_zero' := Subtype.ext (funext fun _ => by simp)
+  map_add' := fun _ _ => Subtype.ext (funext fun _ => by
+    simp only [AddSubgroup.coe_add, Pi.add_apply, Finset.sum_add_distrib, smul_add])
+
+/-- Differential square-zero law `d^{n+1} ∘ d^n = 0` on homogeneous `G`-equivariant cochains. -/
+theorem homogDifferential_comp_eq_zero (G M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (n : ℕ) :
+    (homogDifferential G M (n + 1)).comp (homogDifferential G M n) = 0 := by
+  ext c x
+  simp only [AddMonoidHom.comp_apply, AddMonoidHom.zero_apply]
+  change ∑ i : Fin (n + 3), ((-1 : ℤ) ^ (i : ℕ)) •
+      (∑ j : Fin (n + 2), ((-1 : ℤ) ^ (j : ℕ)) • c.1 ((x ∘ i.succAbove) ∘ j.succAbove)) = 0
+  simp_rw [Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  have hcomm_face : ∀ (a b : Fin (n + 2)), a ≤ b →
+      (x ∘ b.succ.succAbove) ∘ a.succAbove = (x ∘ a.castSucc.succAbove) ∘ b.succAbove := by
+    intro a b hab
+    funext m
+    simp only [Function.comp_apply]
+    congr 1
+    rcases lt_or_ge m.castSucc a with hma | ham
+    · have hmb : m.castSucc < b := lt_of_lt_of_le hma hab
+      rw [Fin.succAbove_of_castSucc_lt a m hma, Fin.succAbove_of_castSucc_lt b m hmb,
+        Fin.succAbove_succ_of_le b m.castSucc (le_of_lt hmb),
+        Fin.succAbove_castSucc_of_lt a m.castSucc hma]
+    · rcases lt_or_ge m.castSucc b with hmb | hbm
+      · have hmsb : m.succ ≤ b := by
+          rw [Fin.le_def, Fin.val_succ]
+          exact hmb
+        rw [Fin.succAbove_of_le_castSucc a m ham, Fin.succAbove_of_castSucc_lt b m hmb,
+          Fin.succAbove_succ_of_le b m.succ hmsb,
+          Fin.succAbove_castSucc_of_le a m.castSucc ham, Fin.succ_castSucc]
+      · rw [Fin.succAbove_of_le_castSucc a m ham, Fin.succAbove_of_le_castSucc b m hbm,
+          Fin.succAbove_succ_of_lt b m.succ (lt_of_le_of_lt hbm Fin.castSucc_lt_succ),
+          Fin.succAbove_castSucc_of_le a m.succ (le_trans ham (Fin.castSucc_le_succ m))]
+  have hsq1 : ∀ m : ℕ, (-1 : ℤ) ^ m * (-1 : ℤ) ^ m = 1 := fun m => by
+    rw [← mul_pow]
+    norm_num
+  have hrow : ∀ j : Fin (n + 2),
+      ∑ i : Fin (n + 3), ((-1 : ℤ) ^ (i : ℕ) * (-1 : ℤ) ^ (j : ℕ)) •
+        c.1 ((x ∘ i.succAbove) ∘ j.succAbove) =
+      ∑ k ∈ Finset.univ.filter (fun k : Fin (n + 2) => k < j),
+        ((-1 : ℤ) ^ (k : ℕ) * (-1 : ℤ) ^ (j : ℕ)) •
+          c.1 ((x ∘ k.castSucc.succAbove) ∘ j.succAbove) +
+      ∑ k ∈ Finset.univ.filter (fun k : Fin (n + 2) => j < k),
+        ((-1 : ℤ) ^ ((k : ℕ) + 1) * (-1 : ℤ) ^ (j : ℕ)) •
+          c.1 ((x ∘ j.castSucc.succAbove) ∘ k.succAbove) := fun j => by
+    rw [Fin.sum_univ_succAbove _ j.castSucc, Fin.val_castSucc, hsq1 (j : ℕ), one_smul,
+      ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun k : Fin (n + 2) => k < j)]
+    have hge_set : Finset.univ.filter (fun k : Fin (n + 2) => ¬ k < j) =
+        insert j (Finset.univ.filter (fun k : Fin (n + 2) => j < k)) := by
+      ext k
+      simp [not_lt, le_iff_eq_or_lt, eq_comm]
+    have hsign_j : (-1 : ℤ) ^ ((j : ℕ) + 1) * (-1 : ℤ) ^ (j : ℕ) = -1 := by
+      rw [pow_succ, mul_right_comm, hsq1 (j : ℕ), one_mul]
+    rw [hge_set, Finset.sum_insert (by simp), Fin.succAbove_castSucc_self, Fin.val_succ,
+      hcomm_face j j le_rfl, hsign_j, neg_one_smul]
+    have hlt_eq : ∑ k ∈ Finset.univ.filter (fun k : Fin (n + 2) => k < j),
+        ((-1 : ℤ) ^ (j.castSucc.succAbove k : ℕ) * (-1 : ℤ) ^ (j : ℕ)) •
+          c.1 ((x ∘ (j.castSucc.succAbove k).succAbove) ∘ j.succAbove) =
+        ∑ k ∈ Finset.univ.filter (fun k : Fin (n + 2) => k < j),
+          ((-1 : ℤ) ^ (k : ℕ) * (-1 : ℤ) ^ (j : ℕ)) •
+            c.1 ((x ∘ k.castSucc.succAbove) ∘ j.succAbove) :=
+      Finset.sum_congr rfl fun k hk => by
+        rw [Fin.succAbove_castSucc_of_lt j k (Finset.mem_filter.mp hk).2, Fin.val_castSucc]
+    have hgt_eq : ∑ k ∈ Finset.univ.filter (fun k : Fin (n + 2) => j < k),
+        ((-1 : ℤ) ^ (j.castSucc.succAbove k : ℕ) * (-1 : ℤ) ^ (j : ℕ)) •
+          c.1 ((x ∘ (j.castSucc.succAbove k).succAbove) ∘ j.succAbove) =
+        ∑ k ∈ Finset.univ.filter (fun k : Fin (n + 2) => j < k),
+          ((-1 : ℤ) ^ ((k : ℕ) + 1) * (-1 : ℤ) ^ (j : ℕ)) •
+            c.1 ((x ∘ j.castSucc.succAbove) ∘ k.succAbove) :=
+      Finset.sum_congr rfl fun k hk => by
+        have hjk := le_of_lt (Finset.mem_filter.mp hk).2
+        rw [Fin.succAbove_castSucc_of_le j k hjk, Fin.val_succ, hcomm_face j k hjk]
+    rw [hlt_eq, hgt_eq]
+    abel
+  simp_rw [hrow, Finset.sum_add_distrib, Finset.sum_filter]
+  rw [Finset.sum_comm, ← Finset.sum_add_distrib]
+  refine Finset.sum_eq_zero fun k _ => ?_
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_eq_zero fun j _ => ?_
+  by_cases hkj : k < j
+  · simp only [hkj, ↓reduceIte]
+    have hcoef : (-1 : ℤ) ^ ((j : ℕ) + 1) * (-1 : ℤ) ^ (k : ℕ) =
+        -((-1 : ℤ) ^ (k : ℕ) * (-1 : ℤ) ^ (j : ℕ)) := by
+      rw [pow_succ]
+      ring
+    rw [hcoef, neg_smul, add_neg_cancel]
+  · simp only [hkj, ↓reduceIte, add_zero]
+
+/-- Every homogeneous `m`-coboundary is an `(m + 1)`-cocycle (`range d^m ≤ ker d^{m+1}`). -/
+theorem homogCoboundary_le_homogCocycle (G M : Type*) [Group G] [AddCommGroup M]
+    [DistribMulAction G M] (m : ℕ) :
+    (homogDifferential G M m).range ≤ homogCocycleSubgroup G M (m + 1) := by
+  rintro c ⟨b, rfl⟩
+  change (homogDifferential G M (m + 1)).comp (homogDifferential G M m) b = 0
+  rw [homogDifferential_comp_eq_zero]
+  rfl
+
+/-- Cochain-level transfer annihilation: `d^m (homogTransferHomotopy c) = Fintype.card G • c`. -/
+theorem homogTransferHomotopy_cocycle_eq_card_nsmul (G M : Type*) [Group G] [Fintype G]
+    [AddCommGroup M] [DistribMulAction G M] (m : ℕ) :
+    ∀ c : ↥(homogCocycleSubgroup G M (m + 1)),
+      homogDifferential G M m (homogTransferHomotopy G M m c.1) = Fintype.card G • c.1 := by
+  intro c
+  apply Subtype.ext
+  funext x
+  have hsplit : ∀ y : G,
+      ∑ i : Fin (m + 2), ((-1 : ℤ) ^ (i : ℕ)) •
+        c.1.1 (Fin.snoc (α := fun _ => G) (x ∘ i.succAbove) y) +
+      ((-1 : ℤ) ^ (m + 2)) • c.1.1 x = 0 := fun y => by
+    have hker : homogDifferential G M (m + 1) c.1 = 0 := c.2
+    have hy : (homogDifferential G M (m + 1) c.1).1 (Fin.snoc (α := fun _ => G) x y) = 0 := by
+      rw [hker]
+      rfl
+    change ∑ j : Fin (m + 3), ((-1 : ℤ) ^ (j : ℕ)) •
+      c.1.1 ((Fin.snoc (α := fun _ => G) x y) ∘ j.succAbove) = 0 at hy
+    rw [Fin.sum_univ_castSucc] at hy
+    have hlast : (Fin.snoc (α := fun _ => G) x y) ∘ (Fin.last (m + 2)).succAbove = x :=
+      funext fun k => by simp [Function.comp_apply, Fin.succAbove_last]
+    simpa only [Fin.val_castSucc, Fin.val_last, snoc_comp_castSucc_succAbove, hlast] using hy
+  have h0 : ∑ y : G, (∑ i : Fin (m + 2), ((-1 : ℤ) ^ (i : ℕ)) •
+      c.1.1 (Fin.snoc (α := fun _ => G) (x ∘ i.succAbove) y) +
+      ((-1 : ℤ) ^ (m + 2)) • c.1.1 x) = 0 := by simp_rw [hsplit, Finset.sum_const_zero]
+  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ← smul_comm] at h0
+  change ∑ i : Fin (m + 2), ((-1 : ℤ) ^ (i : ℕ)) •
+      (((-1 : ℤ) ^ (m + 1)) • ∑ y : G, c.1.1 (Fin.snoc (α := fun _ => G) (x ∘ i.succAbove) y)) =
+    Fintype.card G • c.1.1 x
+  have hcomm_sum : ∑ i : Fin (m + 2), ((-1 : ℤ) ^ (i : ℕ)) •
+      (((-1 : ℤ) ^ (m + 1)) • ∑ y : G, c.1.1 (Fin.snoc (α := fun _ => G) (x ∘ i.succAbove) y)) =
+      ((-1 : ℤ) ^ (m + 1)) • ∑ y : G, ∑ i : Fin (m + 2),
+        ((-1 : ℤ) ^ (i : ℕ)) • c.1.1 (Fin.snoc (α := fun _ => G) (x ∘ i.succAbove) y) := by
+    rw [Finset.sum_comm, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun _ _ => by rw [← Finset.smul_sum, smul_comm]
+  have hsq : (-1 : ℤ) ^ (m + 1) * (-1 : ℤ) ^ (m + 1) = 1 := by
+    rw [← mul_pow]
+    norm_num
+  rw [hcomm_sum, eq_neg_of_add_eq_zero_left h0, smul_neg, smul_smul,
+    pow_succ (-1 : ℤ) (m + 1), ← mul_assoc, hsq, one_mul, neg_one_smul, neg_neg]
+
+/-- `Nat.card G` annihilates every higher group cohomology class `x ∈ H^{m+1}(G, M)` (`s ≥ 1`). -/
+theorem higherCohomology_annihilated_by_card (G M : Type*) [Group G] [Finite G]
+    [AddCommGroup M] [DistribMulAction G M] (m : ℕ) :
+    ∀ x : ↥(homogCocycleSubgroup G M (m + 1)) ⧸ homogCoboundaryInCocycles G M m,
+      Nat.card G • x = 0 := by
+  cases nonempty_fintype G
+  refine Quotient.ind (fun c => ?_)
+  rw [Nat.card_eq_fintype_card]
+  change QuotientAddGroup.mk (Fintype.card G • c) = 0
+  rw [QuotientAddGroup.eq_zero_iff]
+  exact ⟨homogTransferHomotopy G M m c.1, homogTransferHomotopy_cocycle_eq_card_nsmul G M m c⟩
+
+/-- Linear equivalence on any `(ZMod (l ^ k))`-module given by `n • ·` when `Nat.Coprime l n`. -/
+def zmodCoprimeNsmulEquiv (l k n : ℕ) (M : Type*) [AddCommGroup M] [Module (ZMod (l ^ k)) M]
+    (hcop : Nat.Coprime l n) : M ≃ₗ[ZMod (l ^ k)] M :=
+  let u : (ZMod (l ^ k))ˣ := ZMod.unitOfCoprime n (hcop.symm.pow_right k)
+  { toFun := fun x => n • x
+    map_add' := fun x y => nsmul_add x y n
+    map_smul' := fun r x => by
+      dsimp only [RingHom.id_apply]
+      rw [← Nat.cast_smul_eq_nsmul (ZMod (l ^ k)) n (r • x),
+        ← Nat.cast_smul_eq_nsmul (ZMod (l ^ k)) n x, smul_comm]
+    invFun := fun x => u.inv • x
+    left_inv := fun x => by
+      dsimp only
+      rw [← Nat.cast_smul_eq_nsmul (ZMod (l ^ k)) n x,
+        ← ZMod.coe_unitOfCoprime n (hcop.symm.pow_right k), smul_smul, u.inv_val, one_smul]
+    right_inv := fun x => by
+      dsimp only
+      rw [← Nat.cast_smul_eq_nsmul (ZMod (l ^ k)) n (u.inv • x),
+        ← ZMod.coe_unitOfCoprime n (hcop.symm.pow_right k), smul_smul, u.val_inv, one_smul] }
+
+/-- Evaluation rule for `zmodCoprimeNsmulEquiv`. -/
+@[scoped simp]
+theorem zmodCoprimeNsmulEquiv_apply (l k n : ℕ) (M : Type*) [AddCommGroup M]
+    [Module (ZMod (l ^ k)) M] (hcop : Nat.Coprime l n) (x : M) :
+    zmodCoprimeNsmulEquiv l k n M hcop x = n • x := rfl
+
+/-- Multiplication by `Nat.card G` is bijective on `(ZMod (l ^ k))`-modules if `Coprime l |G|`. -/
+theorem zmodCoprimeNsmulEquiv_bijective (l k : ℕ) (G M : Type*) [Group G] [Finite G]
+    [AddCommGroup M] [Module (ZMod (l ^ k)) M] (hcop : Nat.Coprime l (Nat.card G)) :
+    0 < Nat.card G ∧ Function.Bijective (zmodCoprimeNsmulEquiv l k (Nat.card G) M hcop) :=
+  ⟨Nat.card_pos, (zmodCoprimeNsmulEquiv l k (Nat.card G) M hcop).bijective⟩
+
+/-- If `Nat.Coprime l (Nat.card G)`, every `(ZMod (l ^ k))`-module has `H^{m+1}(G, M) = 0`. -/
+theorem higherCohomology_zmod_subsingleton_of_coprime (l k m : ℕ) (G M : Type*)
+    [Group G] [Finite G] [AddCommGroup M] [DistribMulAction G M]
+    [Module (ZMod (l ^ k)) M] (hcop : Nat.Coprime l (Nat.card G)) :
+    Subsingleton (↥(homogCocycleSubgroup G M (m + 1)) ⧸ homogCoboundaryInCocycles G M m) := by
+  constructor
+  intro a b
+  have hzero : ∀ x : ↥(homogCocycleSubgroup G M (m + 1)) ⧸ homogCoboundaryInCocycles G M m,
+      x = 0 := Quotient.ind fun c => by
+    have hc0 : (l ^ k) • c = 0 := Subtype.ext (Subtype.ext (funext fun t => by
+      change (l ^ k) • c.1.1 t = 0
+      rw [← Nat.cast_smul_eq_nsmul (ZMod (l ^ k)) (l ^ k), ZMod.natCast_self, zero_smul]))
+    have hpow_c : (l ^ k) • (QuotientAddGroup.mk c :
+        ↥(homogCocycleSubgroup G M (m + 1)) ⧸ homogCoboundaryInCocycles G M m) = 0 := by
+      change QuotientAddGroup.mk ((l ^ k) • c) = 0
+      rw [hc0, QuotientAddGroup.mk_zero]
+    exact eq_zero_of_coprime_nsmul (hcop.symm.pow_right k)
+      (higherCohomology_annihilated_by_card G M m (QuotientAddGroup.mk c)) hpow_c
+  rw [hzero a, hzero b]
+
+/-- The `ℓ`-adic valuation `v_ℓ(|G|) = padicValNat l (Nat.card G)` of a finite group `G`. -/
+@[nolint unusedArguments]
+noncomputable def stabilizerEllValuation (l : ℕ) (G : Type*) [Group G] [Finite G] : ℕ :=
+  padicValNat l (Nat.card G)
+
+/-- Real inverse `ℓ`-adic norm factor `|G|_ℓ⁻¹ = l ^ v_ℓ(|G|)` of a finite group `G`. -/
+noncomputable def stabilizerEllFactor (l : ℕ) (G : Type*) [Group G] [Finite G] : ℝ :=
+  (l : ℝ) ^ stabilizerEllValuation l G
+
+/-- `l ^ stabilizerEllValuation l G` divides `|G|`, and `v_ℓ(|G|) = 0 ↔ Nat.Coprime l |G|`. -/
+theorem stabilizerEllValuation_dvd_and_eq_zero_iff (l : ℕ) [hp : Fact (Nat.Prime l)]
+    (G : Type*) [Group G] [Finite G] :
+    l ^ stabilizerEllValuation l G ∣ Nat.card G ∧
+      (stabilizerEllValuation l G = 0 ↔ Nat.Coprime l (Nat.card G)) := by
+  have hpos : Nat.card G ≠ 0 := Nat.ne_of_gt Nat.card_pos
+  refine ⟨?_, ?_⟩
+  · rw [stabilizerEllValuation, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd l (Nat.card G)
+  · rw [stabilizerEllValuation, Nat.padicValNat_def, hp.out.coprime_iff_not_dvd]
+    exact ⟨fun h0 hdvd => (dvd_iff_multiplicity_ne_zero hpos).mp hdvd h0,
+      multiplicity_eq_zero_of_not_dvd⟩
+
+/-- `1 ≤ stabilizerEllFactor l G`, with equality if and only if `Nat.Coprime l (Nat.card G)`. -/
+theorem one_le_stabilizerEllFactor_and_eq_one_iff (l : ℕ) [hp : Fact (Nat.Prime l)]
+    (G : Type*) [Group G] [Finite G] :
+    (1 : ℝ) ≤ stabilizerEllFactor l G ∧
+      (stabilizerEllFactor l G = 1 ↔ Nat.Coprime l (Nat.card G)) := by
+  have hl1 : (1 : ℝ) < (l : ℝ) := by exact_mod_cast hp.out.one_lt
+  refine ⟨one_le_pow₀ (le_of_lt hl1), ?_⟩
+  unfold stabilizerEllFactor
+  have hpow1 : (l : ℝ) ^ stabilizerEllValuation l G = 1 ↔ stabilizerEllValuation l G = 0 :=
+    ⟨fun h => Classical.byContradiction fun hne => absurd h (ne_of_gt (one_lt_pow₀ hl1 hne)),
+     fun h0 => by rw [h0, pow_zero]⟩
+  exact hpow1.trans (stabilizerEllValuation_dvd_and_eq_zero_iff l G).2
+
+/-- `ℓ`-power-torsion classes in `H^{m+1}(G, M)` are killed by `l ^ stabilizerEllValuation l G`. -/
+theorem higherCohomology_ell_primary_exponent_bound (l k m : ℕ) [hp : Fact (Nat.Prime l)]
+    (G M : Type*) [Group G] [Finite G] [AddCommGroup M] [DistribMulAction G M]
+    (x : ↥(homogCocycleSubgroup G M (m + 1)) ⧸ homogCoboundaryInCocycles G M m)
+    (hx : (l ^ k) • x = 0) :
+    (l ^ stabilizerEllValuation l G) • x = 0 := by
+  let v := stabilizerEllValuation l G
+  let u := (Nat.card G).divMaxPow l
+  have hndvd : ¬ l ∣ u := Nat.not_dvd_divMaxPow hp.out.one_lt (Nat.ne_of_gt Nat.card_pos)
+  have hu_smul : u • ((l ^ v) • x) = 0 := by
+    rw [← mul_smul]
+    dsimp only [u, v, stabilizerEllValuation]
+    rw [Nat.divMaxPow_mul_pow_padicValNat l (Nat.card G)]
+    exact higherCohomology_annihilated_by_card G M m x
+  have hlk_smul : (l ^ k) • ((l ^ v) • x) = 0 := by rw [smul_comm, hx, smul_zero]
+  exact eq_zero_of_coprime_nsmul ((hp.out.coprime_iff_not_dvd.mpr hndvd).symm.pow_right k)
+    hu_smul hlk_smul
+
+/-- Bounded-rank `ℓ`-primary order bound for quotients of `Fin μ → ZMod (l ^ v_ℓ(|G|))`. -/
+theorem bounded_rank_stabilizer_exponent_card_bound (l μ : ℕ) [hp : Fact (Nat.Prime l)]
+    (G A : Type*) [Group G] [Finite G] [AddCommGroup A] [Finite A]
+    (π : (Fin μ → ZMod (l ^ stabilizerEllValuation l G)) →+ A) (hπ : Function.Surjective π) :
+    0 < Nat.card A ∧
+      padicValNat l (Nat.card A) ≤ μ * stabilizerEllValuation l G ∧
+      (l : ℝ) ^ padicValNat l (Nat.card A) ≤ (stabilizerEllFactor l G) ^ μ := by
+  let v := stabilizerEllValuation l G
+  have hdvd : Nat.card A ∣ Nat.card (Fin μ → ZMod (l ^ v)) := by
+    rw [Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective π hπ).symm.toEquiv,
+      AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup π.ker]
+    exact dvd_mul_right _ _
+  have hnz : NeZero (l ^ v) := ⟨pow_ne_zero v hp.out.ne_zero⟩
+  rw [Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Nat.card_zmod,
+    ← pow_mul] at hdvd
+  have hval_le : padicValNat l (Nat.card A) ≤ μ * v := by
+    rw [mul_comm μ v, Nat.padicValNat_def, ← multiplicity_base_pow hp.out.one_lt (v * μ),
+      ← Nat.pow_dvd_iff_le_multiplicity hp.out.ne_one (pow_ne_zero _ hp.out.ne_zero)]
+    exact dvd_trans (pow_multiplicity_dvd l (Nat.card A)) hdvd
+  refine ⟨Nat.card_pos, hval_le, ?_⟩
+  unfold stabilizerEllFactor
+  rw [← pow_mul, mul_comm v μ]
+  exact pow_le_pow_right₀ (by exact_mod_cast hp.out.one_le) hval_le
+
+/-! ### 3. Equivariant Spectral-Sequence Filtration Multiplicativity -/
+
+/-- Descending `L`-step filtration `H = F 0 ≥ F 1 ≥ ... ≥ F L = 0` of an additive group `H`. -/
+def DescendingAddFiltration {H : Type*} [AddCommGroup H] (L : ℕ) (F : ℕ → AddSubgroup H) : Prop :=
+  F 0 = ⊤ ∧ F L = ⊥ ∧ ∀ r : ℕ, r < L → F (r + 1) ≤ F r
+
+/-- Relative subgroup `F (r + 1)` pulled back into `F r`. -/
+def filtrationStepSubgroup {H : Type*} [AddCommGroup H] (F : ℕ → AddSubgroup H) (r : ℕ) :
+    AddSubgroup ↥(F r) := (F (r + 1)).comap (F r).subtype
+
+/-- Exact cardinality multiplicativity along any finite descending abelian-group filtration. -/
+theorem card_eq_prod_filtration_quotients {H : Type*} [AddCommGroup H] [Finite H]
+    {L : ℕ} (F : ℕ → AddSubgroup H) (hF : DescendingAddFiltration L F) :
+    0 < Nat.card H ∧
+      Nat.card H = ∏ r ∈ Finset.range L, Nat.card (↥(F r) ⧸ filtrationStepSubgroup F r) := by
+  refine ⟨Nat.card_pos, ?_⟩
+  have hpref : ∀ k : ℕ, (∀ r : ℕ, r < k → F (r + 1) ≤ F r) → Nat.card ↥(F 0) =
+      (∏ r ∈ Finset.range k, Nat.card (↥(F r) ⧸ filtrationStepSubgroup F r)) *
+        Nat.card ↥(F k) := fun k => by
+    induction k with
+    | zero => exact fun _ => by simp
+    | succ k ih =>
+      intro hstep
+      have hle : F (k + 1) ≤ F k := hstep k (Nat.lt_succ_self k)
+      have hstep_eq : Nat.card ↥(F k) =
+          Nat.card (↥(F k) ⧸ filtrationStepSubgroup F k) * Nat.card ↥(F (k + 1)) := by
+        rw [AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup (filtrationStepSubgroup F k)]
+        exact congrArg _ (Nat.card_congr ⟨fun x => ⟨x.1.1, x.2⟩,
+          fun y => ⟨⟨y.1, hle y.2⟩, y.2⟩, fun _ => rfl, fun _ => rfl⟩)
+      rw [ih fun r hr => hstep r (Nat.lt_succ_of_lt hr), hstep_eq, Finset.prod_range_succ,
+        mul_assoc]
+  have htop : Nat.card H = Nat.card ↥(F 0) := by
+    rw [hF.1]
+    exact (Nat.card_congr AddSubgroup.topEquiv.toEquiv).symm
+  have hbot : Nat.card ↥(F L) = 1 := by
+    rw [hF.2.1]
+    exact Nat.card_unique
+  rw [htop, hpref L hF.2.2, hbot, mul_one]
+
+/-- Exact `ℓ`-adic valuation additivity along any finite descending abelian-group filtration. -/
+theorem padicValNat_card_eq_sum_filtration (l : ℕ) [Fact (Nat.Prime l)]
+    {H : Type*} [AddCommGroup H] [Finite H] {L : ℕ} (F : ℕ → AddSubgroup H)
+    (hF : DescendingAddFiltration L F) :
+    padicValNat l (Nat.card H) =
+      ∑ r ∈ Finset.range L, padicValNat l (Nat.card (↥(F r) ⧸ filtrationStepSubgroup F r)) := by
+  rw [(card_eq_prod_filtration_quotients F hF).2]
+  clear hF
+  induction L with
+  | zero => simp [Nat.padicValNat_def]
+  | succ k ih =>
+    rw [Finset.prod_range_succ, Finset.sum_range_succ]
+    have hprod_ne : (∏ r ∈ Finset.range k,
+        Nat.card (↥(F r) ⧸ filtrationStepSubgroup F r)) ≠ 0 :=
+      Finset.prod_ne_zero_iff.mpr (fun _ _ => Nat.ne_of_gt Nat.card_pos)
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul hprod_ne (Nat.ne_of_gt Nat.card_pos),
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def, ih]
+
+/-- Subquotient divisibility and `ℓ`-adic valuation monotonicity. -/
+theorem subquotient_card_dvd_and_padicValNat_le (l : ℕ) [hp : Fact (Nat.Prime l)]
+    {Q E : Type*} [AddCommGroup Q] [AddCommGroup E] [Finite E]
+    (Z B : AddSubgroup E) (f : Q →+ (↥Z ⧸ B.comap Z.subtype)) (hf : Function.Injective f) :
+    Nat.card Q ∣ Nat.card E ∧ padicValNat l (Nat.card Q) ≤ padicValNat l (Nat.card E) := by
+  have hdvd2 : Nat.card (↥Z ⧸ B.comap Z.subtype) ∣ Nat.card ↥Z := by
+    rw [AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup (B.comap Z.subtype)]
+    exact dvd_mul_right _ _
+  have hdvd : Nat.card Q ∣ Nat.card E := by
+    rw [Nat.card_congr (Equiv.ofInjective f hf)]
+    exact dvd_trans (AddSubgroup.card_addSubgroup_dvd_card f.range)
+      (dvd_trans hdvd2 (AddSubgroup.card_addSubgroup_dvd_card Z))
+  refine ⟨hdvd, ?_⟩
+  rw [Nat.padicValNat_def, Nat.padicValNat_def,
+    ← Nat.pow_dvd_iff_le_multiplicity hp.out.ne_one (Nat.ne_of_gt Nat.card_pos)]
+  exact dvd_trans (pow_multiplicity_dvd l (Nat.card Q)) hdvd
+
+/-- Double-indexed Brown Ch. VII Sec. 7 equivariant spectral-sequence bound in degree `q`. -/
+theorem equivariant_double_sum_filtration_bound (l q : ℕ) [Fact (Nat.Prime l)]
+    {H E0 : Type*} [AddCommGroup H] [Finite H] [AddCommGroup E0] [Finite E0]
+    (F : ℕ → AddSubgroup H) (hF : DescendingAddFiltration (q + 1) F)
+    (cellCount : ℕ → ℕ) (rowMult : (r : ℕ) → Fin (cellCount r) → ℕ)
+    (stabOrd : (r : ℕ) → Fin (cellCount r) → ℕ) (Z0 B0 : AddSubgroup E0)
+    (f0 : (↥(F q) ⧸ filtrationStepSubgroup F q) →+ (↥Z0 ⧸ B0.comap Z0.subtype))
+    (hf0 : Function.Injective f0)
+    (hstep : ∀ r ∈ Finset.range q,
+      padicValNat l (Nat.card (↥(F r) ⧸ filtrationStepSubgroup F r)) ≤
+        ∑ i : Fin (cellCount r), rowMult r i * padicValNat l (stabOrd r i)) :
+    padicValNat l (Nat.card H) ≤
+      padicValNat l (Nat.card E0) +
+        ∑ r ∈ Finset.range q, ∑ i : Fin (cellCount r),
+          rowMult r i * padicValNat l (stabOrd r i) := by
+  have hsum := padicValNat_card_eq_sum_filtration l F hF
+  rw [Finset.sum_range_succ, add_comm] at hsum
+  rw [hsum]
+  exact add_le_add ((subquotient_card_dvd_and_padicValNat_le l Z0 B0 f0 hf0).2)
+    (Finset.sum_le_sum hstep)
+
+/-! ### 4. Minkowski-Serre-Soule Stabilizer Threshold and Principal Congruence Reduction -/
+
+/-- Minkowski-Soule prime threshold `N * Module.finrank ℚ F + 1` for `[FiniteDimensional ℚ F]`. -/
+@[nolint unusedArguments]
+noncomputable def minkowskiPrimeBound (F : Type*) [Field F] [Algebra ℚ F] [FiniteDimensional ℚ F]
+    (N : ℕ) : ℕ := N * Module.finrank ℚ F + 1
+
+/-- Lower bound `N + 2 ≤ minkowskiPrimeBound F N` whenever `1 ≤ N` and `2 ≤ Module.finrank ℚ F`. -/
+theorem rank_add_two_le_minkowskiPrimeBound (F : Type*) [Field F] [Algebra ℚ F]
+    [FiniteDimensional ℚ F] {N : ℕ} (hN : 1 ≤ N) (hdeg : 2 ≤ Module.finrank ℚ F) :
+    N + 2 ≤ minkowskiPrimeBound F N := by
+  unfold minkowskiPrimeBound
+  nlinarith
+
+/-- Cyclotomic degree bound for elements `g ∈ GL_N(F)` of prime multiplicative order `l`. -/
+theorem prime_orderOf_gl_le_minkowskiPrimeBound (F : Type*) [Field F] [Algebra ℚ F]
+    [FiniteDimensional ℚ F] {N l : ℕ} [hp : Fact (Nat.Prime l)]
+    (g : Matrix.GeneralLinearGroup (Fin N) F) (hord : orderOf g = l) :
+    l - 1 ≤ N * Module.finrank ℚ F ∧ l ≤ minkowskiPrimeBound F N := by
+  let V := Fin N → F
+  let T : V →ₗ[ℚ] V := (Matrix.mulVecLin g.1).restrictScalars ℚ
+  have hmulVec : ∀ k : ℕ, ∀ w : V, (T ^ k) w = Matrix.mulVec (g.1 ^ k) w := by
+    intro k
+    induction k with
+    | zero => exact fun w => by simp
+    | succ k ih =>
+      intro w
+      rw [pow_succ']
+      change Matrix.mulVec g.1 ((T ^ k) w) = Matrix.mulVec (g.1 ^ (k + 1)) w
+      rw [ih w, Matrix.mulVec_mulVec, pow_succ']
+  have hT_pow : T ^ l = 1 := LinearMap.ext fun v => funext fun i => by
+    have hg_pow : g.1 ^ l = 1 := by
+      rw [← Units.val_pow_eq_pow_val g l, ← hord, pow_orderOf_eq_one, Units.val_one]
+    have hval := congrFun (hmulVec l v) i
+    rw [hg_pow, Matrix.one_mulVec] at hval
+    exact hval
+  have hT_ne_one : T ≠ 1 := fun hT1 => by
+    have hg1 : g = 1 := Units.ext (Matrix.ext fun i j => by
+      let ej : V := Pi.single j (1 : F)
+      have hv := congrFun (LinearMap.congr_fun hT1 ej) i
+      change (Matrix.mulVec g.1 ej) i = ej i at hv
+      rw [show ej = Pi.single j (1 : F) from rfl, Matrix.mulVec_single_one] at hv
+      simpa [Matrix.one_apply, Pi.single_apply, eq_comm] using hv)
+    rw [hg1, orderOf_one] at hord
+    exact hp.out.ne_one hord.symm
+  have hmin_dvd_pow : minpoly ℚ T ∣ Polynomial.cyclotomic l ℚ * (Polynomial.X - 1) := by
+    rw [Polynomial.cyclotomic_prime_mul_X_sub_one ℚ l]
+    refine minpoly.dvd ℚ T ?_
+    rw [map_sub, map_pow, Polynomial.aeval_X, map_one, hT_pow, sub_self]
+  have hmin_not_dvd_sub : ¬ (minpoly ℚ T ∣ (Polynomial.X - 1 : ℚ[X])) := fun ⟨q, hq⟩ => by
+    have haeval_sub : Polynomial.aeval T (Polynomial.X - 1 : ℚ[X]) = 0 := by
+      rw [hq, map_mul, minpoly.aeval, zero_mul]
+    rw [map_sub, Polynomial.aeval_X, map_one, sub_eq_zero] at haeval_sub
+    exact hT_ne_one haeval_sub
+  have hirr : Irreducible (Polynomial.cyclotomic l ℚ) :=
+    Polynomial.cyclotomic.irreducible_rat hp.out.pos
+  have hcyc_dvd_char : Polynomial.cyclotomic l ℚ ∣ T.charpoly := by
+    refine dvd_trans ?_ (LinearMap.minpoly_dvd_charpoly T)
+    by_contra hndvd
+    exact hmin_not_dvd_sub
+      ((hirr.coprime_iff_not_dvd.mpr hndvd).symm.dvd_of_dvd_mul_left hmin_dvd_pow)
+  have hdeg_le : (Polynomial.cyclotomic l ℚ).natDegree ≤ T.charpoly.natDegree :=
+    Polynomial.natDegree_le_of_dvd hcyc_dvd_char (LinearMap.charpoly_monic T).ne_zero
+  have hchar_deg : T.charpoly.natDegree = N * Module.finrank ℚ F := by
+    rw [LinearMap.charpoly_natDegree]
+    change Module.finrank ℚ (Fin N → F) = N * Module.finrank ℚ F
+    rw [Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      smul_eq_mul]
+  rw [Polynomial.natDegree_cyclotomic, Nat.totient_prime hp.out, hchar_deg] at hdeg_le
+  refine ⟨hdeg_le, ?_⟩
+  unfold minkowskiPrimeBound
+  have hl1 : 1 ≤ l := hp.out.one_le
+  omega
+
+/-- Principal congruence subgroup `Γ(p) = ker(GL_N(ℤ) → GL_N(ZMod p))` of level `p` in `GL_N(ℤ)`. -/
+def principalCongruenceSubgroup (N p : ℕ) : Subgroup (Matrix.GeneralLinearGroup (Fin N) ℤ) :=
+  (Matrix.GeneralLinearGroup.map (Int.castRingHom (ZMod p))).ker
+
+/-- Finite subgroups `S ≤ GL_N(ℤ)` disjoint from `principalCongruenceSubgroup N p` embed mod `p`. -/
+theorem card_dvd_gl_zmod_of_disjoint_congruence {N p : ℕ} [NeZero p]
+    (S : Subgroup (Matrix.GeneralLinearGroup (Fin N) ℤ)) [Finite S]
+    (hdisj : S ⊓ principalCongruenceSubgroup N p = ⊥) :
+    0 < Nat.card S ∧
+      0 < Nat.card (Matrix.GeneralLinearGroup (Fin N) (ZMod p)) ∧
+      Nat.card S ∣ Nat.card (Matrix.GeneralLinearGroup (Fin N) (ZMod p)) := by
+  refine ⟨Nat.card_pos, Nat.card_pos, ?_⟩
+  let ψ : S →* Matrix.GeneralLinearGroup (Fin N) (ZMod p) :=
+    (Matrix.GeneralLinearGroup.map (Int.castRingHom (ZMod p))).comp S.subtype
+  have hψ_inj : Function.Injective ψ := by
+    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
+    intro s hs
+    have hmem : s.1 ∈ S ⊓ principalCongruenceSubgroup N p := ⟨s.2, hs⟩
+    rw [hdisj, Subgroup.mem_bot] at hmem
+    exact Subtype.ext hmem
+  rw [Nat.card_congr (Equiv.ofInjective ψ hψ_inj)]
+  exact Subgroup.card_subgroup_dvd_card ψ.range
+
+/-- Minkowski-Serre-Soule stabilizer prime vanishing theorem for `S ≤ GL_N(R)` (`R ↪ F`). -/
+theorem stabilizer_vanishing_above_minkowskiPrimeBound (F : Type*) [Field F] [NumberField F]
+    {R : Type*} [CommRing R] (ι : R →+* F) (hι : Function.Injective ι)
+    {N l : ℕ} [hp : Fact (Nat.Prime l)] (S : Subgroup (Matrix.GeneralLinearGroup (Fin N) R))
+    [Finite S] (hl : minkowskiPrimeBound F N < l) :
+    Nat.Coprime l (Nat.card S) ∧ stabilizerEllValuation l S = 0 ∧ stabilizerEllFactor l S = 1 := by
+  have hndvd : ¬ (l ∣ Nat.card S) := fun hdvd => by
+    obtain ⟨s, hs⟩ := exists_prime_orderOf_dvd_card' l hdvd
+    let φ : Matrix.GeneralLinearGroup (Fin N) R →* Matrix.GeneralLinearGroup (Fin N) F :=
+      Matrix.GeneralLinearGroup.map ι
+    have hφ_inj : Function.Injective φ := fun a b hab =>
+      Units.ext (Matrix.ext fun i j => hι (Matrix.ext_iff.mpr (congrArg Units.val hab) i j))
+    have hord_F : orderOf (φ (S.subtype s)) = l := by
+      rw [orderOf_injective φ hφ_inj, orderOf_injective S.subtype Subtype.val_injective]
+      exact hs
+    have hbound := (prime_orderOf_gl_le_minkowskiPrimeBound F (φ (S.subtype s)) hord_F).2
+    omega
+  have hcop : Nat.Coprime l (Nat.card S) := hp.out.coprime_iff_not_dvd.mpr hndvd
+  exact ⟨hcop, (stabilizerEllValuation_dvd_and_eq_zero_iff l S).2.mpr hcop,
+    (one_le_stabilizerEllFactor_and_eq_one_iff l S).2.mpr hcop⟩
+
+/-- Specialization to finite subgroups `S ≤ GL_N(𝓞 F)` over the ring of integers `𝓞 F`. -/
+theorem ringOfIntegers_stabilizer_cohomology_vanishes (F : Type*) [Field F] [NumberField F]
+    {N l : ℕ} (k m : ℕ) [Fact (Nat.Prime l)]
+    (S : Subgroup (Matrix.GeneralLinearGroup (Fin N) (𝓞 F))) [Finite S]
+    (M : Type*) [AddCommGroup M] [DistribMulAction S M] [Module (ZMod (l ^ k)) M]
+    (hl : minkowskiPrimeBound F N < l) :
+    stabilizerEllValuation l S = 0 ∧
+      Subsingleton (↥(homogCocycleSubgroup S M (m + 1)) ⧸ homogCoboundaryInCocycles S M m) := by
+  have hvan := stabilizer_vanishing_above_minkowskiPrimeBound F (algebraMap (𝓞 F) F)
+    NumberField.RingOfIntegers.coe_injective S hl
+  exact ⟨hvan.2.1, higherCohomology_zmod_subsingleton_of_coprime l k m S M hvan.1⟩
+
+/-! ### 5. Concrete Arithmetic Ground Realizations and Sharpness Theorems -/
+
+private theorem padicValNat_eq_of_pow_mul_aux {p k m n : ℕ} [hp : Fact (Nat.Prime p)]
+    (hm : ¬ p ∣ m) (heq : p ^ k * m = n) : padicValNat p n = k := by
+  have hm_ne : m ≠ 0 := fun h0 => hm (h0 ▸ dvd_zero p)
+  rw [← heq, Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero k hp.out.ne_zero) hm_ne,
+    multiplicity_base_pow hp.out.one_lt k, multiplicity_eq_zero_of_not_dvd hm, add_zero]
+
+private theorem padicValNat_eq_of_pow_mul {p k m n : ℕ} (hp : Nat.Prime p) (hm : ¬ p ∣ m)
+    (heq : p ^ k * m = n) : padicValNat p n = k :=
+  @padicValNat_eq_of_pow_mul_aux p k m n ⟨hp⟩ hm heq
+
+private theorem orderOf_eq_of_pow_eq_one {G : Type*} [Group G] {g : G} {n : ℕ} (hn : 0 < n)
+    (hpow : g ^ n = 1) (hmin : ∀ m : ℕ, 0 < m → m < n → m ∣ n → g ^ m ≠ 1) : orderOf g = n := by
+  have hdvd : orderOf g ∣ n := orderOf_dvd_of_pow_eq_one hpow
+  have hpos : 0 < orderOf g := (isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, hpow⟩).orderOf_pos
+  by_contra hne
+  exact hmin (orderOf g) hpos (lt_of_le_of_ne (Nat.le_of_dvd hn hdvd) hne) hdvd
+    (pow_orderOf_eq_one g)
+
+/-- Elliptic order-4 element `J = [[0, -1], [1, 0]]` in `GL_2(ℤ)` stabilizing `i ∈ ℍ`. -/
+def gl2EllipticFour : Matrix.GeneralLinearGroup (Fin 2) ℤ :=
+  ⟨Matrix.of ![![0, -1], ![1, 0]], Matrix.of ![![0, 1], ![-1, 0]], by decide, by decide⟩
+
+/-- Elliptic order-6 element `R_6 = [[0, -1], [1, 1]]` in `GL_2(ℤ)` stabilizing `ρ ∈ ℍ`. -/
+def gl2EllipticSix : Matrix.GeneralLinearGroup (Fin 2) ℤ :=
+  ⟨Matrix.of ![![0, -1], ![1, 1]], Matrix.of ![![1, 1], ![-1, 0]], by decide, by decide⟩
+
+/-- Finite cyclic subgroup of order `4` in `GL_2(ℤ)` generated by `gl2EllipticFour`. -/
+def gl2OrderFourSubgroup : Subgroup (Matrix.GeneralLinearGroup (Fin 2) ℤ) :=
+  Subgroup.zpowers gl2EllipticFour
+
+/-- Finite cyclic subgroup of order `6` in `GL_2(ℤ)` generated by `gl2EllipticSix`. -/
+def gl2OrderSixSubgroup : Subgroup (Matrix.GeneralLinearGroup (Fin 2) ℤ) :=
+  Subgroup.zpowers gl2EllipticSix
+
+/-- Multiplicative orders `4` and `6` of `gl2EllipticFour` and `gl2EllipticSix` in `GL_2(ℤ)`. -/
+theorem gl2Elliptic_orders_four_and_six :
+    orderOf gl2EllipticFour = 4 ∧ orderOf gl2EllipticSix = 6 ∧
+      Nat.card gl2OrderFourSubgroup = 4 ∧ Nat.card gl2OrderSixSubgroup = 6 := by
+  have hord4 : orderOf gl2EllipticFour = 4 :=
+    orderOf_eq_of_pow_eq_one (by decide) (Units.ext (by decide)) fun m hm0 hmlt hmdvd hmp => by
+      rcases (by omega : m = 1 ∨ m = 2 ∨ m = 3) with rfl | rfl | rfl
+      · exact (by decide : gl2EllipticFour.1 ^ 1 ≠ 1) (congrArg Units.val hmp)
+      · exact (by decide : gl2EllipticFour.1 ^ 2 ≠ 1) (congrArg Units.val hmp)
+      · exact (by decide : ¬ (3 ∣ 4)) hmdvd
+  have hord6 : orderOf gl2EllipticSix = 6 :=
+    orderOf_eq_of_pow_eq_one (by decide) (Units.ext (by decide)) fun m hm0 hmlt hmdvd hmp => by
+      rcases (by omega : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5) with
+        rfl | rfl | rfl | rfl | rfl
+      · exact (by decide : gl2EllipticSix.1 ^ 1 ≠ 1) (congrArg Units.val hmp)
+      · exact (by decide : gl2EllipticSix.1 ^ 2 ≠ 1) (congrArg Units.val hmp)
+      · exact (by decide : gl2EllipticSix.1 ^ 3 ≠ 1) (congrArg Units.val hmp)
+      · exact (by decide : ¬ (4 ∣ 6)) hmdvd
+      · exact (by decide : ¬ (5 ∣ 6)) hmdvd
+  exact ⟨hord4, hord6, by rw [gl2OrderFourSubgroup, Nat.card_zpowers, hord4],
+    by rw [gl2OrderSixSubgroup, Nat.card_zpowers, hord6]⟩
+
+/-- Companion matrix of `Φ_5(X)` in `GL_4(ℤ)` realizing exact order `5` at `l = 4 * 1 + 1 = 5`. -/
+def cyclotomicFiveCompanionGL4 : Matrix.GeneralLinearGroup (Fin 4) ℤ :=
+  ⟨Matrix.of ![![0, 0, 0, -1], ![1, 0, 0, -1], ![0, 1, 0, -1], ![0, 0, 1, -1]],
+   Matrix.of ![![-1, 1, 0, 0], ![-1, 0, 1, 0], ![-1, 0, 0, 1], ![-1, 0, 0, 0]],
+   by decide, by decide⟩
+
+/-- Finite cyclic subgroup of order `5` in `GL_4(ℤ)` generated by `cyclotomicFiveCompanionGL4`. -/
+def cyclotomicFiveSubgroupGL4 : Subgroup (Matrix.GeneralLinearGroup (Fin 4) ℤ) :=
+  Subgroup.zpowers cyclotomicFiveCompanionGL4
+
+/-- Explicit 3-step descending filtration on `ZMod 5 × ZMod 4 × ZMod 6`. -/
+def modularGapFiltration : ℕ → AddSubgroup (ZMod 5 × ZMod 4 × ZMod 6)
+  | 0 => ⊤
+  | 1 => ((AddMonoidHom.snd _ _).comp (AddMonoidHom.snd (ZMod 5) (ZMod 4 × ZMod 6))).ker
+  | 2 => (AddMonoidHom.snd (ZMod 5) (ZMod 4 × ZMod 6)).ker
+  | _ + 3 => ⊥
+
+/-- `modularGapFiltration` is a valid 3-step descending filtration on `ZMod 5 × ZMod 4 × ZMod 6`. -/
+theorem modularGapFiltration_descending :
+    DescendingAddFiltration 3 modularGapFiltration := by
+  refine ⟨rfl, rfl, fun r _ => ?_⟩
+  match r with
+  | 0 => exact le_top
+  | 1 => exact fun x (hx : x.2 = 0) => congrArg Prod.snd hx
+  | 2 =>
+    intro x hx
+    change x ∈ (⊥ : AddSubgroup (ZMod 5 × ZMod 4 × ZMod 6)) at hx
+    rw [AddSubgroup.mem_bot.mp hx]
+    rfl
+
+/-- Sharpness theorem 1: positive `2`- and `3`-adic stabilizer valuations in `GL_2(ℤ)`. -/
+theorem sharp_gl2_stabilizer_valuations_two_three :
+    padicValNat 2 (Nat.card gl2OrderFourSubgroup) = 2 ∧
+      padicValNat 3 (Nat.card gl2OrderSixSubgroup) = 1 := by
+  rw [gl2Elliptic_orders_four_and_six.2.2.1, gl2Elliptic_orders_four_and_six.2.2.2]
+  have hv24 : padicValNat 2 4 = 2 :=
+    padicValNat_eq_of_pow_mul (m := 1) (by decide) (by decide) (by decide)
+  have hv36 : padicValNat 3 6 = 1 :=
+    padicValNat_eq_of_pow_mul (m := 2) (by decide) (by decide) (by decide)
+  exact ⟨hv24, hv36⟩
+
+/-- Sharpness theorem 2: `cyclotomicFiveCompanionGL4 ∈ GL_4(ℤ)` has order `5` at threshold `5`. -/
+theorem sharp_minkowski_threshold_cyclotomic_five :
+    orderOf cyclotomicFiveCompanionGL4 = 5 ∧ Nat.card cyclotomicFiveSubgroupGL4 = 5 ∧
+      minkowskiPrimeBound ℚ 4 = 5 ∧ padicValNat 5 (Nat.card cyclotomicFiveSubgroupGL4) = 1 := by
+  have hpow5 : cyclotomicFiveCompanionGL4 ^ 5 = 1 := Units.ext (by decide)
+  have hord5 : orderOf cyclotomicFiveCompanionGL4 = 5 :=
+    orderOf_eq_of_pow_eq_one (by decide) hpow5 fun m hm0 hmlt hmdvd hmp => by
+      rcases (by decide : Nat.Prime 5).eq_one_or_self_of_dvd m hmdvd with rfl | rfl
+      · exact (by decide : cyclotomicFiveCompanionGL4.1 ^ 1 ≠ 1) (congrArg Units.val hmp)
+      · omega
+  have hcard5 : Nat.card cyclotomicFiveSubgroupGL4 = 5 := by
+    rw [cyclotomicFiveSubgroupGL4, Nat.card_zpowers, hord5]
+  have hmink : minkowskiPrimeBound ℚ 4 = 5 := by simp [minkowskiPrimeBound]
+  refine ⟨hord5, hcard5, hmink, ?_⟩
+  rw [hcard5]
+  exact padicValNat_eq_of_pow_mul (m := 1) (by decide) (by decide) (by decide)
+
+/-- Sharpness theorem 4: level-`2` congruence reduction fails torsion-freeness in `GL_2(ℤ)` since
+`gl2EllipticFour ^ 2 = -I` lies in `principalCongruenceSubgroup 2 2` with exact order `2`. -/
+theorem sharp_principalCongruence_level_two_torsion :
+    gl2EllipticFour ^ 2 ∈ principalCongruenceSubgroup 2 2 ∧
+      orderOf (gl2EllipticFour ^ 2) = 2 := by
+  have hsq : (gl2EllipticFour ^ 2).1 = Matrix.of ![![-1, 0], ![0, -1]] := by decide
+  refine ⟨?_, orderOf_eq_of_pow_eq_one (by decide) ?_ fun m hm0 hmlt _ hmp => ?_⟩
+  · change Matrix.GeneralLinearGroup.map (Int.castRingHom (ZMod 2)) (gl2EllipticFour ^ 2) = 1
+    refine Units.ext (Matrix.ext fun i j => ?_)
+    change (Int.castRingHom (ZMod 2)) ((gl2EllipticFour ^ 2).1 i j) =
+      (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) i j
+    rw [hsq]
+    fin_cases i
+    all_goals
+      fin_cases j
+      all_goals decide
+  · rw [← pow_mul]
+    exact Units.ext (by decide)
+  · have hm1 : m = 1 := by omega
+    subst hm1
+    rw [pow_one] at hmp
+    exact (by decide : gl2EllipticFour.1 ^ 2 ≠ 1) (congrArg Units.val hmp)
+
+end NumberTheory.EtaleCohomology.EquivarTorsTransf

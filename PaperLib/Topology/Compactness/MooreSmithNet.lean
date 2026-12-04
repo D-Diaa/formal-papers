@@ -1,0 +1,906 @@
+module
+
+public import Mathlib.Topology.Separation.Hausdorff
+
+/-!
+# Moore--Smith Nets, Kelley Subnets, and Set-Theoretic Ultrafilters
+
+This module develops the classical Moore--Smith theory of directed sets and nets, Kelley subnets,
+and the Dixmier--Cartan set-theoretic formulation of proper filters and ultrafilters, together
+with their canonical bridges to Mathlib's `Filter` and `Ultrafilter` libraries and the universal
+Kelley--Birkhoff--Cartan compactness characterization.
+
+## Main declarations
+
+- `IsDirectedRel`, `directedTailFilter`, `netFilter`, `IsNetTendsto`, `IsNetClusterPt`:
+  Moore--Smith directed relations (nonempty, transitive, pairwise upper-bounded without requiring
+  reflexivity), tail and net filters, net convergence, and net cluster points.
+- `IsKelleySubnetMap`, `IsKelleySubnet`, `isNetClusterPt_iff_exists_kelleySubnet_tendsto`:
+  Kelley cofinal subnet maps, Kelley subnets, and the universe-preserving equivalence between
+  cluster points and convergent Kelley subnets.
+- `FilterNetIndex`, `filterNetRel`, `filterNet`, `netFilter_filterNet`: canonical
+  universe-preserving conversion of a proper filter `F : Filter X` into a Moore--Smith net.
+- `IsProperFilterSets`, `properFilterSetsEquiv`, `properFilterSetsOrderIso`,
+  `IsFilterSetsTendsto`, `IsUltrafilterSets`, `ultrafilterSetsEquiv`: set-theoretic proper
+  filters and ultrafilters with canonical equivalences to `{F : Filter X // F.NeBot}` and
+  `Ultrafilter X`.
+- `compactSpace_net_ultrafilter_tfae`, `compactSpace_iff_forall_net_exists_clusterPt`,
+  `compactSpace_iff_forall_net_exists_kelleySubnet_tendsto`,
+  `compactSpace_iff_forall_isUltrafilterSets_tendsto`: five-way Kelley--Birkhoff--Cartan
+  characterization of compact spaces via nets, Kelley subnets, ultrafilters, and maximal proper
+  filter collections.
+-/
+
+@[expose] public section
+
+open Filter Set Topology
+
+universe u
+
+/-! ### Moore--Smith directed relations and nets -/
+
+section DirectedRelations
+
+variable {D X : Type*} {r : D → D → Prop}
+
+/-- A binary relation `r` on `D` is a Moore--Smith directed relation if `D` is nonempty, `r` is
+transitive, and every pair `d₁, d₂ : D` admits a common successor `d₃` with `r d₃ d₁` and
+`r d₃ d₂`. Reflexivity is not required. -/
+def IsDirectedRel {D : Type*} (r : D → D → Prop) : Prop :=
+  Nonempty D ∧ (∀ ⦃d₁ d₂ d₃ : D⦄, r d₁ d₂ → r d₂ d₃ → r d₁ d₃) ∧
+    ∀ d₁ d₂ : D, ∃ d₃ : D, r d₃ d₁ ∧ r d₃ d₂
+
+@[grind =]
+theorem isDirectedRel_iff :
+    IsDirectedRel r ↔
+      Nonempty D ∧ (∀ ⦃d₁ d₂ d₃ : D⦄, r d₁ d₂ → r d₂ d₃ → r d₁ d₃) ∧
+        ∀ d₁ d₂ : D, ∃ d₃ : D, r d₃ d₁ ∧ r d₃ d₂ :=
+  Iff.rfl
+
+/-- The index type of a Moore--Smith directed relation is nonempty. -/
+theorem IsDirectedRel.nonempty (hr : IsDirectedRel r) : Nonempty D := hr.1
+
+/-- A Moore--Smith directed relation is transitive. -/
+theorem IsDirectedRel.trans (hr : IsDirectedRel r) {d₁ d₂ d₃ : D}
+    (h₁ : r d₁ d₂) (h₂ : r d₂ d₃) : r d₁ d₃ :=
+  hr.2.1 h₁ h₂
+
+/-- Every pair of elements in a Moore--Smith directed relation admits a common successor. -/
+theorem IsDirectedRel.directed (hr : IsDirectedRel r) (d₁ d₂ : D) :
+    ∃ d₃ : D, r d₃ d₁ ∧ r d₃ d₂ :=
+  hr.2.2 d₁ d₂
+
+/-- Every nonempty linear order is Moore--Smith directed under `(· ≥ ·)`. -/
+theorem isDirectedRel_ge_of_linearOrder [LinearOrder D] [Nonempty D] :
+    IsDirectedRel (D := D) (· ≥ ·) :=
+  ⟨inferInstance, fun _ _ _ h₁ h₂ ↦ le_trans h₂ h₁,
+    fun d₁ d₂ ↦ ⟨max d₁ d₂, le_max_left d₁ d₂, le_max_right d₁ d₂⟩⟩
+
+/-- A linear order is Moore--Smith directed under `(· > ·)` iff it is nonempty with no maximum. -/
+theorem isDirectedRel_gt_iff_of_linearOrder [LinearOrder D] :
+    IsDirectedRel (D := D) (· > ·) ↔ Nonempty D ∧ NoMaxOrder D := by
+  constructor
+  · intro hr
+    refine ⟨hr.nonempty, ⟨fun a ↦ ?_⟩⟩
+    obtain ⟨b, hb, _⟩ := hr.directed a a
+    exact ⟨b, hb⟩
+  · rintro ⟨hne, hno⟩
+    refine ⟨hne, fun _ _ _ h₁ h₂ ↦ lt_trans h₂ h₁, fun d₁ d₂ ↦ ?_⟩
+    obtain ⟨d₃, hd₃⟩ := hno.exists_gt (max d₁ d₂)
+    exact ⟨d₃, lt_of_le_of_lt (le_max_left d₁ d₂) hd₃, lt_of_le_of_lt (le_max_right d₁ d₂) hd₃⟩
+
+/-- The strict order `(· > ·)` on `ℕ` is a Moore--Smith directed relation. -/
+theorem isDirectedRel_nat_gt : IsDirectedRel (D := ℕ) (· > ·) :=
+  isDirectedRel_gt_iff_of_linearOrder.mpr ⟨⟨0⟩, inferInstance⟩
+
+/-- The weak order `(· ≥ ·)` on `ℕ` is a Moore--Smith directed relation. -/
+theorem isDirectedRel_nat_ge : IsDirectedRel (D := ℕ) (· ≥ ·) :=
+  isDirectedRel_ge_of_linearOrder
+
+/-- Neighborhoods of `a` ordered by reverse inclusion form a Moore--Smith directed relation. -/
+theorem isDirectedRel_nhds_superset [TopologicalSpace X] (a : X) :
+    IsDirectedRel (D := {U : Set X // U ∈ 𝓝 a}) (fun U V ↦ U.1 ⊆ V.1) :=
+  ⟨⟨⟨univ, Filter.univ_mem⟩⟩, fun _ _ _ h₁ h₂ ↦ h₁.trans h₂,
+    fun U V ↦ ⟨⟨U.1 ∩ V.1, Filter.inter_mem U.2 V.2⟩, inter_subset_left, inter_subset_right⟩⟩
+
+/-- The tail filter associated to a binary relation `r` on `D`, generated by `{d | r d d₀}`. -/
+def directedTailFilter {D : Type*} (r : D → D → Prop) : Filter D :=
+  ⨅ d₀ : D, 𝓟 {d : D | r d d₀}
+
+theorem directedTailFilter_def (r : D → D → Prop) :
+    directedTailFilter r = ⨅ d₀ : D, 𝓟 {d : D | r d d₀} :=
+  rfl
+
+/-- Membership in `directedTailFilter r` for a directed relation `r` means containing a tail. -/
+theorem mem_directedTailFilter_iff (hr : IsDirectedRel r) {s : Set D} :
+    s ∈ directedTailFilter r ↔ ∃ d₀ : D, ∀ d : D, r d d₀ → d ∈ s := by
+  have hdir : Directed (· ≥ ·) (fun d₀ : D ↦ 𝓟 {d : D | r d d₀}) := by
+    intro d₁ d₂
+    obtain ⟨d₃, hd₃₁, hd₃₂⟩ := hr.directed d₁ d₂
+    exact ⟨d₃, Filter.principal_mono.mpr fun d hd ↦ hr.trans hd hd₃₁,
+      Filter.principal_mono.mpr fun d hd ↦ hr.trans hd hd₃₂⟩
+  have _ : Nonempty D := hr.nonempty
+  rw [directedTailFilter, Filter.mem_iInf_of_directed hdir]
+  simp only [Filter.mem_principal, Set.subset_def, Set.mem_ofPred_eq]
+
+/-- The tail filter of a Moore--Smith directed relation is proper (`NeBot`). -/
+theorem IsDirectedRel.neBot_directedTailFilter (hr : IsDirectedRel r) :
+    (directedTailFilter r).NeBot := by
+  rw [Filter.neBot_iff]
+  intro hbot
+  have hempty : (∅ : Set D) ∈ directedTailFilter r := by rw [hbot]; trivial
+  obtain ⟨d₀, hd₀⟩ := (mem_directedTailFilter_iff hr).mp hempty
+  obtain ⟨d₁, hd₁, _⟩ := hr.directed d₀ d₀
+  exact hd₀ d₁ hd₁
+
+/-- The tail filter of `(· > ·)` on `ℕ` equals `Filter.atTop`. -/
+@[simp]
+theorem directedTailFilter_nat_gt_eq_atTop :
+    directedTailFilter (D := ℕ) (· > ·) = Filter.atTop := by
+  ext s
+  rw [mem_directedTailFilter_iff isDirectedRel_nat_gt, Filter.mem_atTop_sets]
+  exact ⟨fun ⟨d₀, hd₀⟩ ↦ ⟨d₀ + 1, fun n hn ↦ hd₀ n (Nat.lt_of_succ_le hn)⟩,
+    fun ⟨n₀, hn₀⟩ ↦ ⟨n₀, fun n hn ↦ hn₀ n (Nat.le_of_lt hn)⟩⟩
+
+/-- The tail filter of `(· ≥ ·)` on `ℕ` equals `Filter.atTop`. -/
+@[simp]
+theorem directedTailFilter_nat_ge_eq_atTop :
+    directedTailFilter (D := ℕ) (· ≥ ·) = Filter.atTop := by
+  ext s
+  rw [mem_directedTailFilter_iff isDirectedRel_nat_ge, Filter.mem_atTop_sets]
+
+/-- The elementary filter (net filter) associated to a net `x : D → X` along a relation `r`. -/
+def netFilter {D X : Type*} (r : D → D → Prop) (x : D → X) : Filter X :=
+  Filter.map x (directedTailFilter r)
+
+theorem netFilter_def (r : D → D → Prop) (x : D → X) :
+    netFilter r x = Filter.map x (directedTailFilter r) :=
+  rfl
+
+/-- Membership in `netFilter r x` for a directed relation `r` means `x` eventually lies in `A`. -/
+theorem mem_netFilter_iff (hr : IsDirectedRel r) {x : D → X} {A : Set X} :
+    A ∈ netFilter r x ↔ ∃ d₀ : D, ∀ d : D, r d d₀ → x d ∈ A := by
+  rw [netFilter, Filter.mem_map, mem_directedTailFilter_iff hr]
+  rfl
+
+/-- The net filter of a net on a Moore--Smith directed set is proper (`NeBot`). -/
+theorem IsDirectedRel.neBot_netFilter (hr : IsDirectedRel r) (x : D → X) :
+    (netFilter r x).NeBot := by
+  have _ := hr.neBot_directedTailFilter
+  exact Filter.map_neBot
+
+end DirectedRelations
+
+section NetConvergence
+
+variable {D X : Type*} [TopologicalSpace X] {r : D → D → Prop} {x : D → X} {a b : X}
+
+/-- A net `x : D → X` indexed by `(D, r)` converges to `a : X` if every neighborhood `U ∈ 𝓝 a`
+eventually contains `x d`. -/
+def IsNetTendsto (r : D → D → Prop) (x : D → X) (a : X) : Prop :=
+  ∀ U ∈ 𝓝 a, ∃ d₀ : D, ∀ d : D, r d d₀ → x d ∈ U
+
+@[grind =]
+theorem isNetTendsto_iff :
+    IsNetTendsto r x a ↔ ∀ U ∈ 𝓝 a, ∃ d₀ : D, ∀ d : D, r d d₀ → x d ∈ U :=
+  Iff.rfl
+
+/-- For a directed relation `r`, `IsNetTendsto r x a` is equivalent to `netFilter r x ≤ 𝓝 a`. -/
+theorem isNetTendsto_iff_netFilter_le (hr : IsDirectedRel r) :
+    IsNetTendsto r x a ↔ netFilter r x ≤ 𝓝 a := by
+  rw [isNetTendsto_iff, Filter.le_def]
+  exact forall₂_congr fun _ _ ↦ (mem_netFilter_iff hr).symm
+
+/-- For a directed relation `r`, `IsNetTendsto r x a` is equivalent to `Filter.Tendsto`. -/
+theorem isNetTendsto_iff_tendsto (hr : IsDirectedRel r) :
+    IsNetTendsto r x a ↔ Filter.Tendsto x (directedTailFilter r) (𝓝 a) :=
+  isNetTendsto_iff_netFilter_le hr
+
+/-- A constant net on a nonempty index type converges to its value. -/
+theorem isNetTendsto_const [Nonempty D] (a : X) : IsNetTendsto r (fun _ ↦ a) a := fun _ hU ↦
+  let ⟨d₀⟩ := ‹Nonempty D›
+  ⟨d₀, fun _ _ ↦ mem_of_mem_nhds hU⟩
+
+/-- Convergence of a sequence `ℕ → X` under `(· > ·)` coincides with `Filter.Tendsto` at `atTop`. -/
+theorem isNetTendsto_nat_gt_iff {x : ℕ → X} :
+    IsNetTendsto (· > ·) x a ↔ Filter.Tendsto x Filter.atTop (𝓝 a) := by
+  rw [isNetTendsto_iff_tendsto isDirectedRel_nat_gt, directedTailFilter_nat_gt_eq_atTop]
+
+/-- Convergence of a sequence `ℕ → X` under `(· ≥ ·)` coincides with `Filter.Tendsto` at `atTop`. -/
+theorem isNetTendsto_nat_ge_iff {x : ℕ → X} :
+    IsNetTendsto (· ≥ ·) x a ↔ Filter.Tendsto x Filter.atTop (𝓝 a) := by
+  rw [isNetTendsto_iff_tendsto isDirectedRel_nat_ge, directedTailFilter_nat_ge_eq_atTop]
+
+/-- In a Hausdorff space, a Moore--Smith net has at most one limit. -/
+theorem IsNetTendsto.unique [T2Space X] (hr : IsDirectedRel r)
+    (ha : IsNetTendsto r x a) (hb : IsNetTendsto r x b) : a = b := by
+  have _ := hr.neBot_directedTailFilter
+  exact tendsto_nhds_unique ((isNetTendsto_iff_tendsto hr).mp ha)
+    ((isNetTendsto_iff_tendsto hr).mp hb)
+
+/-- A continuous map preserves convergence of Moore--Smith nets. -/
+theorem IsNetTendsto.comp_continuous {Y : Type*} [TopologicalSpace Y] {f : X → Y}
+    (hf : Continuous f) (hx : IsNetTendsto r x a) : IsNetTendsto r (f ∘ x) (f a) :=
+  fun _ hV ↦ hx _ (hf.continuousAt hV)
+
+/-- A point `a : X` is a cluster point of `(r, x)` if `x` frequently visits every `U ∈ 𝓝 a`. -/
+def IsNetClusterPt (r : D → D → Prop) (x : D → X) (a : X) : Prop :=
+  ∀ U ∈ 𝓝 a, ∀ d₀ : D, ∃ d : D, r d d₀ ∧ x d ∈ U
+
+@[grind =]
+theorem isNetClusterPt_iff :
+    IsNetClusterPt r x a ↔ ∀ U ∈ 𝓝 a, ∀ d₀ : D, ∃ d : D, r d d₀ ∧ x d ∈ U :=
+  Iff.rfl
+
+/-- For a directed relation `r`, `IsNetClusterPt r x a` equals `ClusterPt a (netFilter r x)`. -/
+theorem isNetClusterPt_iff_clusterPt (hr : IsDirectedRel r) :
+    IsNetClusterPt r x a ↔ ClusterPt a (netFilter r x) := by
+  rw [isNetClusterPt_iff, clusterPt_iff_nonempty]
+  constructor
+  · intro h U hU V hV
+    obtain ⟨d₀, hd₀⟩ := (mem_netFilter_iff hr).mp hV
+    obtain ⟨d, hd, hxd⟩ := h U hU d₀
+    exact ⟨x d, hxd, hd₀ d hd⟩
+  · intro h U hU d₀
+    have hV : x '' {d : D | r d d₀} ∈ netFilter r x :=
+      (mem_netFilter_iff hr).mpr ⟨d₀, fun d hd ↦ ⟨d, hd, rfl⟩⟩
+    obtain ⟨y, hyU, d, hd, rfl⟩ := h hU hV
+    exact ⟨d, hd, hyU⟩
+
+/-- Every limit of a Moore--Smith net is a cluster point of that net. -/
+theorem IsNetTendsto.isNetClusterPt (hr : IsDirectedRel r) (hx : IsNetTendsto r x a) :
+    IsNetClusterPt r x a := by
+  intro U hU d₀
+  obtain ⟨d₁, hd₁⟩ := hx U hU
+  obtain ⟨d, hd₀, hd₁'⟩ := hr.directed d₀ d₁
+  exact ⟨d, hd₀, hd₁ d hd₁'⟩
+
+end NetConvergence
+
+/-- A point `a : X` belongs to `closure s` iff some Moore--Smith net taking values in `s`
+(indexed in the same universe as `X`) converges to `a`. -/
+theorem mem_closure_iff_exists_isNetTendsto {X : Type u} [TopologicalSpace X] {s : Set X} {a : X} :
+    a ∈ closure s ↔
+      ∃ (D : Type u) (r : D → D → Prop) (x : D → X),
+        IsDirectedRel r ∧ (∀ d, x d ∈ s) ∧ IsNetTendsto r x a := by
+  classical
+  constructor
+  · intro ha
+    let D : Type u := {U : Set X // U ∈ 𝓝 a}
+    let rD : D → D → Prop := fun U V ↦ U.1 ⊆ V.1
+    have hne : ∀ U : D, (s ∩ U.1).Nonempty := fun U ↦ by
+      simpa only [Set.inter_comm] using mem_closure_iff_nhds.mp ha U.1 U.2
+    let y : D → X := fun U ↦ (hne U).choose
+    refine ⟨D, rD, y, isDirectedRel_nhds_superset a,
+      fun U ↦ ((hne U).choose_spec).1, fun U hU ↦ ?_⟩
+    exact ⟨⟨U, hU⟩, fun V hVU ↦ hVU ((hne V).choose_spec).2⟩
+  · rintro ⟨D, rD, y, hrD, hys, hya⟩
+    rw [mem_closure_iff_nhds]
+    intro U hU
+    obtain ⟨d₀, hd₀⟩ := hya U hU
+    obtain ⟨d₁, hd₁, _⟩ := hrD.directed d₀ d₀
+    exact ⟨y d₁, hd₀ d₁ hd₁, hys d₁⟩
+
+/-! ### Kelley subnets and canonical filter-to-net bridges -/
+
+section KelleySubnets
+
+variable {B D X : Type*} {rB : B → B → Prop} {rD : D → D → Prop} {φ : B → D}
+variable {y : B → X} {x : D → X}
+
+/-- A map `φ : B → D` is a Kelley subnet map (cofinal reindexing) if for every `d : D` there
+exists `b₀ : B` such that `rD (φ b) d` whenever `rB b b₀`. -/
+def IsKelleySubnetMap {B D : Type*} (rB : B → B → Prop) (rD : D → D → Prop) (φ : B → D) : Prop :=
+  ∀ d : D, ∃ b₀ : B, ∀ b : B, rB b b₀ → rD (φ b) d
+
+@[grind =]
+theorem isKelleySubnetMap_iff :
+    IsKelleySubnetMap rB rD φ ↔ ∀ d : D, ∃ b₀ : B, ∀ b : B, rB b b₀ → rD (φ b) d :=
+  Iff.rfl
+
+/-- The identity map on any Moore--Smith directed set is a Kelley subnet map. -/
+theorem IsKelleySubnetMap.id (hrD : IsDirectedRel rD) : IsKelleySubnetMap rD rD id := fun d ↦
+  let ⟨d₀, hd₀, _⟩ := hrD.directed d d
+  ⟨d₀, fun _ hb ↦ hrD.trans hb hd₀⟩
+
+/-- The composition of two Kelley subnet maps is a Kelley subnet map. -/
+theorem IsKelleySubnetMap.comp {A : Type*} {rA : A → A → Prop} {ψ : A → B}
+    (hψ : IsKelleySubnetMap rA rB ψ) (hφ : IsKelleySubnetMap rB rD φ) :
+    IsKelleySubnetMap rA rD (φ ∘ ψ) := by
+  intro d
+  obtain ⟨b₀, hb₀⟩ := hφ d
+  obtain ⟨a₀, ha₀⟩ := hψ b₀
+  exact ⟨a₀, fun a ha ↦ hb₀ (ψ a) (ha₀ a ha)⟩
+
+/-- A map `φ : ℕ → ℕ` is a Kelley subnet map for `(· > ·)` iff it tends to `atTop` at `atTop`. -/
+theorem isKelleySubnetMap_nat_gt_iff_tendsto_atTop {φ : ℕ → ℕ} :
+    IsKelleySubnetMap (· > ·) (· > ·) φ ↔ Filter.Tendsto φ Filter.atTop Filter.atTop := by
+  rw [isKelleySubnetMap_iff, Filter.tendsto_atTop_atTop]
+  constructor
+  · intro h d
+    obtain ⟨b₀, hb₀⟩ := h d
+    exact ⟨b₀ + 1, fun b hb ↦ Nat.le_of_lt (hb₀ b (Nat.lt_of_succ_le hb))⟩
+  · intro h d
+    obtain ⟨b₀, hb₀⟩ := h (d + 1)
+    exact ⟨b₀, fun b hb ↦ Nat.lt_of_succ_le (hb₀ b (Nat.le_of_lt hb))⟩
+
+/-- A map `φ : ℕ → ℕ` is a Kelley subnet map for `(· ≥ ·)` iff it tends to `atTop` at `atTop`. -/
+theorem isKelleySubnetMap_nat_ge_iff_tendsto_atTop {φ : ℕ → ℕ} :
+    IsKelleySubnetMap (· ≥ ·) (· ≥ ·) φ ↔ Filter.Tendsto φ Filter.atTop Filter.atTop := by
+  rw [isKelleySubnetMap_iff, Filter.tendsto_atTop_atTop]
+
+/-- Every strictly increasing map `ℕ → ℕ` is a Kelley subnet map for `(· > ·)`. -/
+theorem StrictMono.isKelleySubnetMap_nat_gt {φ : ℕ → ℕ} (hφ : StrictMono φ) :
+    IsKelleySubnetMap (· > ·) (· > ·) φ :=
+  isKelleySubnetMap_nat_gt_iff_tendsto_atTop.mpr hφ.tendsto_atTop
+
+/-- Every strictly increasing map `ℕ → ℕ` is a Kelley subnet map for `(· ≥ ·)`. -/
+theorem StrictMono.isKelleySubnetMap_nat_ge {φ : ℕ → ℕ} (hφ : StrictMono φ) :
+    IsKelleySubnetMap (· ≥ ·) (· ≥ ·) φ :=
+  isKelleySubnetMap_nat_ge_iff_tendsto_atTop.mpr hφ.tendsto_atTop
+
+/-- A net `(rB, y)` is a Kelley subnet of `(rD, x)` if `rB` is directed and `y` factors through
+`x` via a Kelley subnet map `φ : B → D`. -/
+def IsKelleySubnet {B D X : Type*} (rB : B → B → Prop) (y : B → X)
+    (rD : D → D → Prop) (x : D → X) : Prop :=
+  IsDirectedRel rB ∧ ∃ φ : B → D, (∀ b, y b = x (φ b)) ∧ IsKelleySubnetMap rB rD φ
+
+@[grind =]
+theorem isKelleySubnet_iff :
+    IsKelleySubnet rB y rD x ↔
+      IsDirectedRel rB ∧ ∃ φ : B → D, (∀ b, y b = x (φ b)) ∧ IsKelleySubnetMap rB rD φ :=
+  Iff.rfl
+
+/-- The net filter of a Kelley subnet refines the net filter of the ambient net. -/
+theorem IsKelleySubnet.netFilter_le (hrD : IsDirectedRel rD) (hsub : IsKelleySubnet rB y rD x) :
+    netFilter rB y ≤ netFilter rD x := by
+  obtain ⟨hrB, φ, hy, hφ⟩ := hsub
+  intro A hA
+  obtain ⟨d₀, hd₀⟩ := (mem_netFilter_iff hrD).mp hA
+  obtain ⟨b₀, hb₀⟩ := hφ d₀
+  exact (mem_netFilter_iff hrB).mpr ⟨b₀, fun b hb ↦ by rw [hy b]; exact hd₀ (φ b) (hb₀ b hb)⟩
+
+/-- Every Kelley subnet of a convergent net converges to the same limit. -/
+theorem IsKelleySubnet.isNetTendsto [TopologicalSpace X] {a : X}
+    (hsub : IsKelleySubnet rB y rD x) (hx : IsNetTendsto rD x a) : IsNetTendsto rB y a := by
+  obtain ⟨_, φ, hy, hφ⟩ := hsub
+  intro U hU
+  obtain ⟨d₀, hd₀⟩ := hx U hU
+  obtain ⟨b₀, hb₀⟩ := hφ d₀
+  exact ⟨b₀, fun b hb ↦ by rw [hy b]; exact hd₀ (φ b) (hb₀ b hb)⟩
+
+/-- Every cluster point of a Kelley subnet is a cluster point of the ambient net. -/
+theorem IsKelleySubnet.isNetClusterPt [TopologicalSpace X] {a : X}
+    (hsub : IsKelleySubnet rB y rD x) (hy : IsNetClusterPt rB y a) : IsNetClusterPt rD x a := by
+  obtain ⟨_, φ, hcomp, hφ⟩ := hsub
+  intro U hU d₀
+  obtain ⟨b₀, hb₀⟩ := hφ d₀
+  obtain ⟨b, hb, hyb⟩ := hy U hU b₀
+  exact ⟨φ b, hb₀ b hb, hcomp b ▸ hyb⟩
+
+/-- Kelley's cluster-point theorem: for a Moore--Smith net `x : D → X` with `D` and `X` in the
+same universe `u`, `a : X` is a cluster point of `x` iff `x` admits a convergent Kelley subnet
+indexed in `Type u`. -/
+theorem isNetClusterPt_iff_exists_kelleySubnet_tendsto {X : Type u} {D : Type u}
+    [TopologicalSpace X] {rD : D → D → Prop} (hrD : IsDirectedRel rD) {x : D → X} {a : X} :
+    IsNetClusterPt rD x a ↔
+      ∃ (B : Type u) (rB : B → B → Prop) (y : B → X),
+        IsKelleySubnet rB y rD x ∧ IsNetTendsto rB y a := by
+  constructor
+  · intro hclust
+    let B : Type u := {p : D × Set X // p.2 ∈ 𝓝 a ∧ x p.1 ∈ p.2}
+    let rB : B → B → Prop := fun p q ↦ rD p.1.1 q.1.1 ∧ p.1.2 ⊆ q.1.2
+    let φ : B → D := fun p ↦ p.1.1
+    let y : B → X := fun p ↦ x p.1.1
+    have hrB : IsDirectedRel rB := by
+      refine ⟨?_, fun _ _ _ h₁ h₂ ↦ ⟨hrD.trans h₁.1 h₂.1, h₁.2.trans h₂.2⟩, fun p q ↦ ?_⟩
+      · obtain ⟨d₀⟩ := hrD.nonempty
+        obtain ⟨d, _, _⟩ := hclust univ Filter.univ_mem d₀
+        exact ⟨⟨(d, univ), Filter.univ_mem, trivial⟩⟩
+      · obtain ⟨d₀, hd₀p, hd₀q⟩ := hrD.directed p.1.1 q.1.1
+        have hW : p.1.2 ∩ q.1.2 ∈ 𝓝 a := Filter.inter_mem p.2.1 q.2.1
+        obtain ⟨d, hd, hxd⟩ := hclust (p.1.2 ∩ q.1.2) hW d₀
+        exact ⟨⟨(d, p.1.2 ∩ q.1.2), hW, hxd⟩,
+          ⟨hrD.trans hd hd₀p, inter_subset_left⟩,
+          ⟨hrD.trans hd hd₀q, inter_subset_right⟩⟩
+    have hφ : IsKelleySubnetMap rB rD φ := by
+      intro d
+      obtain ⟨d₁, hd₁, _⟩ := hclust univ Filter.univ_mem d
+      exact ⟨⟨(d₁, univ), Filter.univ_mem, trivial⟩, fun b hb ↦ hrD.trans hb.1 hd₁⟩
+    have htend : IsNetTendsto rB y a := by
+      intro U hU
+      obtain ⟨d₀⟩ := hrD.nonempty
+      obtain ⟨d₁, _, hxd₁⟩ := hclust U hU d₀
+      exact ⟨⟨(d₁, U), hU, hxd₁⟩, fun b hb ↦ hb.2 b.2.2⟩
+    exact ⟨B, rB, y, ⟨hrB, φ, fun _ ↦ rfl, hφ⟩, htend⟩
+  · rintro ⟨B, rB, y, hsub, htend⟩
+    exact hsub.isNetClusterPt (htend.isNetClusterPt hsub.1)
+
+/-- Canonical index type (in the same universe as `X`) for converting a proper filter `F` into a
+Moore--Smith net whose net filter equals `F`. -/
+def FilterNetIndex {X : Type*} (F : Filter X) : Type _ :=
+  {p : X × Set X // p.2 ∈ F ∧ p.1 ∈ p.2}
+
+/-- The Moore--Smith directed relation on `FilterNetIndex F`, ordering pairs by reverse inclusion
+of their filter sets. -/
+def filterNetRel {X : Type*} (F : Filter X) (p q : FilterNetIndex F) : Prop :=
+  p.1.2 ⊆ q.1.2
+
+@[grind =]
+theorem filterNetRel_iff {F : Filter X} {p q : FilterNetIndex F} :
+    filterNetRel F p q ↔ p.1.2 ⊆ q.1.2 :=
+  Iff.rfl
+
+/-- The canonical net on `FilterNetIndex F` projecting each pair `(x, A)` to `x`. -/
+def filterNet {X : Type*} (F : Filter X) (p : FilterNetIndex F) : X :=
+  p.1.1
+
+@[simp]
+theorem filterNet_apply (F : Filter X) (p : FilterNetIndex F) : filterNet F p = p.1.1 :=
+  rfl
+
+/-- For any proper filter `F`, `filterNetRel F` is a Moore--Smith directed relation. -/
+theorem isDirectedRel_filterNetRel (F : Filter X) [F.NeBot] :
+    IsDirectedRel (filterNetRel F) := by
+  refine ⟨?_, fun _ _ _ h₁ h₂ ↦ h₁.trans h₂, fun p q ↦ ?_⟩
+  · obtain ⟨x₀, hx₀⟩ := Filter.nonempty_of_mem (f := F) Filter.univ_mem
+    exact ⟨⟨(x₀, univ), Filter.univ_mem, hx₀⟩⟩
+  · have hA : p.1.2 ∩ q.1.2 ∈ F := Filter.inter_mem p.2.1 q.2.1
+    obtain ⟨x₀, hx₀⟩ := Filter.nonempty_of_mem hA
+    exact ⟨⟨(x₀, p.1.2 ∩ q.1.2), hA, hx₀⟩, inter_subset_left, inter_subset_right⟩
+
+/-- The net filter of the canonical net `filterNet F` recovers the proper filter `F`. -/
+@[simp]
+theorem netFilter_filterNet (F : Filter X) [F.NeBot] :
+    netFilter (filterNetRel F) (filterNet F) = F := by
+  ext A
+  rw [mem_netFilter_iff (isDirectedRel_filterNetRel F)]
+  constructor
+  · rintro ⟨p₀, hp₀⟩
+    refine Filter.mem_of_superset p₀.2.1 fun x₀ hx₀ ↦ ?_
+    exact hp₀ ⟨(x₀, p₀.1.2), p₀.2.1, hx₀⟩ Subset.rfl
+  · intro hA
+    obtain ⟨x₀, hx₀⟩ := Filter.nonempty_of_mem hA
+    exact ⟨⟨(x₀, A), hA, hx₀⟩, fun p hp ↦ hp p.2.2⟩
+
+/-- Cluster points of `filterNet F` coincide with filter cluster points of `F`. -/
+theorem isNetClusterPt_filterNet_iff [TopologicalSpace X] (F : Filter X) [F.NeBot] (a : X) :
+    IsNetClusterPt (filterNetRel F) (filterNet F) a ↔ ClusterPt a F := by
+  rw [isNetClusterPt_iff_clusterPt (isDirectedRel_filterNetRel F), netFilter_filterNet]
+
+/-- Convergence of `filterNet F` to `a` coincides with `F ≤ 𝓝 a`. -/
+theorem isNetTendsto_filterNet_iff [TopologicalSpace X] (F : Filter X) [F.NeBot] (a : X) :
+    IsNetTendsto (filterNetRel F) (filterNet F) a ↔ F ≤ 𝓝 a := by
+  rw [isNetTendsto_iff_netFilter_le (isDirectedRel_filterNetRel F), netFilter_filterNet]
+
+end KelleySubnets
+
+/-! ### Set-theoretic proper filters and ultrafilters (Dixmier / Cartan) -/
+
+section FilterSets
+
+variable {X : Type*} {Φ Ψ : Set (Set X)}
+
+/-- A family `Φ : Set (Set X)` is a set-theoretic proper filter (Cartan/Dixmier filter) if it is
+nonempty, excludes `∅`, is upward closed under inclusion, and is closed under binary
+intersections. -/
+def IsProperFilterSets {X : Type*} (Φ : Set (Set X)) : Prop :=
+  Φ.Nonempty ∧ ∅ ∉ Φ ∧
+    (∀ ⦃A B : Set X⦄, A ∈ Φ → A ⊆ B → B ∈ Φ) ∧
+    (∀ ⦃A B : Set X⦄, A ∈ Φ → B ∈ Φ → A ∩ B ∈ Φ)
+
+@[grind =]
+theorem isProperFilterSets_iff :
+    IsProperFilterSets Φ ↔
+      Φ.Nonempty ∧ ∅ ∉ Φ ∧
+        (∀ ⦃A B : Set X⦄, A ∈ Φ → A ⊆ B → B ∈ Φ) ∧
+        (∀ ⦃A B : Set X⦄, A ∈ Φ → B ∈ Φ → A ∩ B ∈ Φ) :=
+  Iff.rfl
+
+/-- Every set-theoretic proper filter contains `Set.univ`. -/
+theorem IsProperFilterSets.univ_mem (hΦ : IsProperFilterSets Φ) : univ ∈ Φ :=
+  let ⟨_, hA⟩ := hΦ.1
+  hΦ.2.2.1 hA (subset_univ _)
+
+/-- Every member of a set-theoretic proper filter is nonempty. -/
+theorem IsProperFilterSets.nonempty_of_mem (hΦ : IsProperFilterSets Φ) {A : Set X}
+    (hA : A ∈ Φ) : A.Nonempty := by
+  by_contra hempty
+  rw [Set.not_nonempty_iff_eq_empty] at hempty
+  exact hΦ.2.1 (hempty ▸ hA)
+
+/-- Characterization of `IsProperFilterSets` replacing `Φ.Nonempty` by `univ ∈ Φ`. -/
+theorem isProperFilterSets_iff_univ_mem :
+    IsProperFilterSets Φ ↔
+      univ ∈ Φ ∧ ∅ ∉ Φ ∧
+        (∀ ⦃A B : Set X⦄, A ∈ Φ → A ⊆ B → B ∈ Φ) ∧
+        (∀ ⦃A B : Set X⦄, A ∈ Φ → B ∈ Φ → A ∩ B ∈ Φ) :=
+  ⟨fun h ↦ ⟨h.univ_mem, h.2⟩, fun h ↦ ⟨⟨univ, h.1⟩, h.2⟩⟩
+
+/-- The empty collection of subsets is never a set-theoretic proper filter. -/
+@[simp]
+theorem not_isProperFilterSets_empty : ¬ IsProperFilterSets (∅ : Set (Set X)) :=
+  fun h ↦ h.1.ne_empty rfl
+
+/-- The set family `F.sets` of any proper Mathlib filter `F` is a set-theoretic proper filter. -/
+theorem isProperFilterSets_sets_of_neBot (F : Filter X) [F.NeBot] :
+    IsProperFilterSets F.sets :=
+  ⟨⟨univ, Filter.univ_mem⟩, Filter.empty_notMem F,
+    fun _ _ hA hAB ↦ Filter.mem_of_superset hA hAB,
+    fun _ _ hA hB ↦ Filter.inter_mem hA hB⟩
+
+/-- Canonical equivalence between set-theoretic proper filters on `X` and proper Mathlib filters
+`{F : Filter X // F.NeBot}`. -/
+def properFilterSetsEquiv (X : Type*) :
+    {Φ : Set (Set X) // IsProperFilterSets Φ} ≃ {F : Filter X // F.NeBot} where
+  toFun Φ :=
+    let F : Filter X :=
+      { sets := Φ.1
+        univ_sets := Φ.2.univ_mem
+        sets_of_superset := fun hA hAB ↦ Φ.2.2.2.1 hA hAB
+        inter_sets := fun hA hB ↦ Φ.2.2.2.2 hA hB }
+    ⟨F, Filter.neBot_iff.mpr fun hbot ↦ Φ.2.2.1 (by change ∅ ∈ F; rw [hbot]; trivial)⟩
+  invFun F := ⟨F.1.sets, let _ := F.2; isProperFilterSets_sets_of_neBot F.1⟩
+  left_inv _ := Subtype.ext rfl
+  right_inv _ := Subtype.ext (Filter.ext fun _ ↦ Iff.rfl)
+
+@[simp]
+theorem properFilterSetsEquiv_apply_sets (Φ : {Φ : Set (Set X) // IsProperFilterSets Φ}) :
+    (properFilterSetsEquiv X Φ).1.sets = Φ.1 :=
+  rfl
+
+@[simp]
+theorem mem_properFilterSetsEquiv_iff (Φ : {Φ : Set (Set X) // IsProperFilterSets Φ})
+    (A : Set X) : A ∈ (properFilterSetsEquiv X Φ).1 ↔ A ∈ Φ.1 :=
+  Iff.rfl
+
+@[simp]
+theorem properFilterSetsEquiv_symm_apply_coe (F : {F : Filter X // F.NeBot}) :
+    ((properFilterSetsEquiv X).symm F : Set (Set X)) = F.1.sets :=
+  rfl
+
+/-- Canonical order isomorphism between set-theoretic proper filters ordered by inclusion and
+`{F : Filter X // F.NeBot}ᵒᵈ`. -/
+def properFilterSetsOrderIso (X : Type*) :
+    {Φ : Set (Set X) // IsProperFilterSets Φ} ≃o {F : Filter X // F.NeBot}ᵒᵈ where
+  toEquiv := (properFilterSetsEquiv X).trans OrderDual.toDual
+  map_rel_iff' := Iff.rfl
+
+@[simp]
+theorem properFilterSetsOrderIso_apply (Φ : {Φ : Set (Set X) // IsProperFilterSets Φ}) :
+    properFilterSetsOrderIso X Φ = OrderDual.toDual (properFilterSetsEquiv X Φ) :=
+  rfl
+
+@[simp]
+theorem properFilterSetsOrderIso_symm_apply (F : {F : Filter X // F.NeBot}ᵒᵈ) :
+    (properFilterSetsOrderIso X).symm F = (properFilterSetsEquiv X).symm (OrderDual.ofDual F) :=
+  rfl
+
+/-- A set collection `Φ : Set (Set X)` converges to `a : X` if every `U ∈ 𝓝 a` belongs to `Φ`. -/
+def IsFilterSetsTendsto [TopologicalSpace X] (Φ : Set (Set X)) (a : X) : Prop :=
+  ∀ U ∈ 𝓝 a, U ∈ Φ
+
+@[grind =]
+theorem isFilterSetsTendsto_iff [TopologicalSpace X] {a : X} :
+    IsFilterSetsTendsto Φ a ↔ ∀ U ∈ 𝓝 a, U ∈ Φ :=
+  Iff.rfl
+
+/-- For a Mathlib filter `F`, `IsFilterSetsTendsto F.sets a` is equivalent to `F ≤ 𝓝 a`. -/
+theorem isFilterSetsTendsto_sets_iff_le_nhds [TopologicalSpace X] (F : Filter X) (a : X) :
+    IsFilterSetsTendsto F.sets a ↔ F ≤ 𝓝 a :=
+  Iff.rfl
+
+/-- For a Mathlib filter `F`, `IsFilterSetsTendsto F.sets a` equals `Filter.Tendsto id F (𝓝 a)`. -/
+theorem isFilterSetsTendsto_sets_iff_tendsto_id [TopologicalSpace X] (F : Filter X) (a : X) :
+    IsFilterSetsTendsto F.sets a ↔ Filter.Tendsto id F (𝓝 a) := by
+  rw [Filter.tendsto_id']
+  rfl
+
+/-- A set collection `Ψ : Set (Set X)` is a set-theoretic ultrafilter if it is a maximal proper
+filter under inclusion. -/
+def IsUltrafilterSets {X : Type*} (Ψ : Set (Set X)) : Prop :=
+  IsProperFilterSets Ψ ∧ ∀ Φ : Set (Set X), IsProperFilterSets Φ → Ψ ⊆ Φ → Φ = Ψ
+
+@[grind =]
+theorem isUltrafilterSets_iff :
+    IsUltrafilterSets Ψ ↔
+      IsProperFilterSets Ψ ∧ ∀ Φ : Set (Set X), IsProperFilterSets Φ → Ψ ⊆ Φ → Φ = Ψ :=
+  Iff.rfl
+
+/-- A set-theoretic ultrafilter is equivalently a proper filter strictly contained in no other. -/
+theorem isUltrafilterSets_iff_not_ssubset :
+    IsUltrafilterSets Ψ ↔
+      IsProperFilterSets Ψ ∧ ∀ Φ : Set (Set X), IsProperFilterSets Φ → ¬ Ψ ⊂ Φ := by
+  refine and_congr_right fun _ ↦ ⟨fun h Φ hΦ hss ↦ hss.ne' (h Φ hΦ hss.subset),
+    fun h Φ hΦ hsub ↦ ?_⟩
+  rcases eq_or_ssubset_of_subset hsub with rfl | hss
+  · rfl
+  · exact absurd hss (h Φ hΦ)
+
+/-- The set family `(U : Filter X).sets` of any `Ultrafilter X` is a set-theoretic ultrafilter. -/
+theorem isUltrafilterSets_sets (U : Ultrafilter X) : IsUltrafilterSets (U : Filter X).sets := by
+  refine ⟨isProperFilterSets_sets_of_neBot (U : Filter X), fun Φ hΦ hsub ↦ ?_⟩
+  let F := properFilterSetsEquiv X ⟨Φ, hΦ⟩
+  exact congrArg Filter.sets (U.unique hsub F.2)
+
+/-- Canonical equivalence between set-theoretic ultrafilters on `X` and `Ultrafilter X`. -/
+def ultrafilterSetsEquiv (X : Type*) :
+    {Ψ : Set (Set X) // IsUltrafilterSets Ψ} ≃ Ultrafilter X where
+  toFun Ψ :=
+    let F := properFilterSetsEquiv X ⟨Ψ.1, Ψ.2.1⟩
+    { toFilter := F.1
+      neBot' := F.2
+      le_of_le := fun G hG hGF ↦ by
+        have hproper : IsProperFilterSets G.sets :=
+          let _ := hG
+          isProperFilterSets_sets_of_neBot G
+        have heq : G.sets = Ψ.1 := Ψ.2.2 G.sets hproper hGF
+        intro A hA
+        change A ∈ F.1.sets
+        rw [properFilterSetsEquiv_apply_sets, ← heq]
+        exact hA }
+  invFun U := ⟨(U : Filter X).sets, isUltrafilterSets_sets U⟩
+  left_inv _ := Subtype.ext rfl
+  right_inv _ := Ultrafilter.coe_injective (Filter.ext fun _ ↦ Iff.rfl)
+
+@[simp]
+theorem ultrafilterSetsEquiv_apply_sets (Ψ : {Ψ : Set (Set X) // IsUltrafilterSets Ψ}) :
+    ((ultrafilterSetsEquiv X Ψ : Ultrafilter X) : Filter X).sets = Ψ.1 :=
+  rfl
+
+@[simp]
+theorem mem_ultrafilterSetsEquiv_iff (Ψ : {Ψ : Set (Set X) // IsUltrafilterSets Ψ}) (A : Set X) :
+    A ∈ ultrafilterSetsEquiv X Ψ ↔ A ∈ Ψ.1 :=
+  Iff.rfl
+
+@[simp]
+theorem ultrafilterSetsEquiv_symm_apply_coe (U : Ultrafilter X) :
+    ((ultrafilterSetsEquiv X).symm U : Set (Set X)) = (U : Filter X).sets :=
+  rfl
+
+/-- Cartan's dichotomy: a set-theoretic proper filter `Ψ` is an ultrafilter iff for every
+`A : Set X`, either `A ∈ Ψ` or `Aᶜ ∈ Ψ`. -/
+theorem isUltrafilterSets_iff_compl_mem_or_mem :
+    IsUltrafilterSets Ψ ↔ IsProperFilterSets Ψ ∧ ∀ A : Set X, A ∈ Ψ ∨ Aᶜ ∈ Ψ := by
+  constructor
+  · intro hΨ
+    refine ⟨hΨ.1, fun A ↦ ?_⟩
+    simpa only [mem_ultrafilterSetsEquiv_iff] using
+      Ultrafilter.mem_or_compl_mem (ultrafilterSetsEquiv X ⟨Ψ, hΨ⟩) A
+  · rintro ⟨hprop, hcomp⟩
+    refine ⟨hprop, fun Φ hΦ hsub ↦ Set.Subset.antisymm (fun A hA ↦ ?_) hsub⟩
+    rcases hcomp A with hmem | hcompl
+    · exact hmem
+    · exfalso
+      have hne : (A ∩ Aᶜ).Nonempty := hΦ.nonempty_of_mem (hΦ.2.2.2 hA (hsub hcompl))
+      simp only [Set.inter_compl_self, Set.not_nonempty_empty] at hne
+
+/-- Ultrafilter lemma: every set-theoretic proper filter is contained in an ultrafilter. -/
+theorem exists_isUltrafilterSets_superset (hΦ : IsProperFilterSets Φ) :
+    ∃ Ψ : Set (Set X), IsUltrafilterSets Ψ ∧ Φ ⊆ Ψ := by
+  let F := properFilterSetsEquiv X ⟨Φ, hΦ⟩
+  have _ := F.2
+  let U : Ultrafilter X := Ultrafilter.of F.1
+  exact ⟨(U : Filter X).sets, isUltrafilterSets_sets U, Ultrafilter.of_le F.1⟩
+
+/-- The principal collection `{A : Set X | x ∈ A}` at any point `x : X` is an ultrafilter. -/
+theorem isUltrafilterSets_principal_point (x : X) : IsUltrafilterSets {A : Set X | x ∈ A} := by
+  have h := isUltrafilterSets_sets (pure x : Ultrafilter X)
+  simpa only [Ultrafilter.coe_pure, Filter.pure_sets] using h
+
+end FilterSets
+
+/-! ### Universal Kelley--Birkhoff--Cartan compactness equivalence -/
+
+section CompactnessEquivalence
+
+/-- Universal Kelley--Birkhoff--Cartan compactness characterization: for any topological space
+`X : Type u`, compactness is equivalent to every net having a cluster point, every net having a
+convergent Kelley subnet, every Mathlib ultrafilter converging, and every set-theoretic
+ultrafilter converging. -/
+theorem compactSpace_net_ultrafilter_tfae (X : Type u) [TopologicalSpace X] :
+    List.TFAE
+      [CompactSpace X,
+       ∀ (D : Type u) (r : D → D → Prop) (x : D → X),
+         IsDirectedRel r → ∃ a : X, IsNetClusterPt r x a,
+       ∀ (D : Type u) (r : D → D → Prop) (x : D → X),
+         IsDirectedRel r →
+           ∃ (B : Type u) (rB : B → B → Prop) (y : B → X) (a : X),
+             IsKelleySubnet rB y r x ∧ IsNetTendsto rB y a,
+       ∀ U : Ultrafilter X, ∃ a : X, (U : Filter X) ≤ 𝓝 a,
+       ∀ Ψ : Set (Set X), IsUltrafilterSets Ψ → ∃ a : X, IsFilterSetsTendsto Ψ a] := by
+  tfae_have 1 → 2 := by
+    intro hcomp D r x hr
+    have _ := hr.neBot_netFilter x
+    obtain ⟨a, _, ha⟩ :=
+      hcomp.isCompact_univ.exists_clusterPt (f := netFilter r x)
+        (Filter.le_principal_iff.mpr Filter.univ_mem)
+    exact ⟨a, (isNetClusterPt_iff_clusterPt hr).mpr ha⟩
+  tfae_have 2 → 3 := by
+    intro h D r x hr
+    obtain ⟨a, ha⟩ := h D r x hr
+    obtain ⟨B, rB, y, hsub, htend⟩ := (isNetClusterPt_iff_exists_kelleySubnet_tendsto hr).mp ha
+    exact ⟨B, rB, y, a, hsub, htend⟩
+  tfae_have 3 → 2 := by
+    intro h D r x hr
+    obtain ⟨B, rB, y, a, hsub, htend⟩ := h D r x hr
+    exact ⟨a, hsub.isNetClusterPt (htend.isNetClusterPt hsub.1)⟩
+  tfae_have 2 → 4 := by
+    intro h U
+    obtain ⟨a, ha⟩ :=
+      h (FilterNetIndex (U : Filter X)) (filterNetRel (U : Filter X)) (filterNet (U : Filter X))
+        (isDirectedRel_filterNetRel (U : Filter X))
+    exact ⟨a, Ultrafilter.clusterPt_iff.mp ((isNetClusterPt_filterNet_iff (U : Filter X) a).mp ha)⟩
+  tfae_have 4 → 5 := by
+    intro h Ψ hΨ
+    obtain ⟨a, ha⟩ := h (ultrafilterSetsEquiv X ⟨Ψ, hΨ⟩)
+    exact ⟨a, (isFilterSetsTendsto_sets_iff_le_nhds _ a).mpr ha⟩
+  tfae_have 5 → 4 := by
+    intro h U
+    obtain ⟨a, ha⟩ := h (U : Filter X).sets (isUltrafilterSets_sets U)
+    exact ⟨a, (isFilterSetsTendsto_sets_iff_le_nhds (U : Filter X) a).mp ha⟩
+  tfae_have 4 → 1 := by
+    intro h
+    refine ⟨isCompact_iff_ultrafilter_le_nhds'.mpr fun U _ ↦ ?_⟩
+    obtain ⟨a, ha⟩ := h U
+    exact ⟨a, trivial, ha⟩
+  tfae_finish
+
+/-- `X : Type u` is compact iff every Moore--Smith net in `X` indexed in `Type u` has a cluster
+point. -/
+theorem compactSpace_iff_forall_net_exists_clusterPt (X : Type u) [TopologicalSpace X] :
+    CompactSpace X ↔
+      ∀ (D : Type u) (r : D → D → Prop) (x : D → X),
+        IsDirectedRel r → ∃ a : X, IsNetClusterPt r x a :=
+  (compactSpace_net_ultrafilter_tfae X).out 1 2
+
+/-- `X : Type u` is compact iff every Moore--Smith net in `X` indexed in `Type u` admits a
+convergent Kelley subnet indexed in `Type u`. -/
+theorem compactSpace_iff_forall_net_exists_kelleySubnet_tendsto (X : Type u) [TopologicalSpace X] :
+    CompactSpace X ↔
+      ∀ (D : Type u) (r : D → D → Prop) (x : D → X),
+        IsDirectedRel r →
+          ∃ (B : Type u) (rB : B → B → Prop) (y : B → X) (a : X),
+            IsKelleySubnet rB y r x ∧ IsNetTendsto rB y a :=
+  (compactSpace_net_ultrafilter_tfae X).out 1 3
+
+/-- `X` is compact iff every set-theoretic ultrafilter on `X` converges to some point of `X`. -/
+theorem compactSpace_iff_forall_isUltrafilterSets_tendsto (X : Type u) [TopologicalSpace X] :
+    CompactSpace X ↔
+      ∀ Ψ : Set (Set X), IsUltrafilterSets Ψ → ∃ a : X, IsFilterSetsTendsto Ψ a :=
+  (compactSpace_net_ultrafilter_tfae X).out 1 5
+
+end CompactnessEquivalence
+
+/-! ### Non-vacuity and sharpness witnesses on nontrivial carriers -/
+
+section Witnesses
+
+/-- Positive witness for `IsDirectedRel` on the nontrivial carrier `ℕ`. -/
+theorem exists_nontrivial_isDirectedRel : ∃ r : ℕ → ℕ → Prop, IsDirectedRel r :=
+  ⟨(· > ·), isDirectedRel_nat_gt⟩
+
+/-- Negative witness for `IsDirectedRel`: equality on `ℕ` is not directed. -/
+theorem exists_nontrivial_not_isDirectedRel : ∃ r : ℕ → ℕ → Prop, ¬ IsDirectedRel r :=
+  ⟨Eq, fun h ↦ by
+    obtain ⟨d, h0, h1⟩ := h.directed 0 1
+    exact Nat.zero_ne_one (h0.symm.trans h1)⟩
+
+/-- Positive witness for `IsNetTendsto` on the nontrivial discrete space `ℕ`. -/
+theorem exists_nontrivial_isNetTendsto :
+    ∃ (x : ℕ → ℕ) (a : ℕ), IsNetTendsto (· ≥ ·) x a :=
+  ⟨fun _ ↦ 0, 0, isNetTendsto_const 0⟩
+
+/-- Negative witness for `IsNetClusterPt`: the identity net on discrete `ℕ` has no cluster point. -/
+theorem not_exists_isNetClusterPt_nat_id :
+    ¬ ∃ a : ℕ, IsNetClusterPt (· ≥ ·) (id : ℕ → ℕ) a := by
+  rintro ⟨a, ha⟩
+  have hmem : ({a} : Set ℕ) ∈ 𝓝 a := by rw [nhds_discrete]; exact Filter.mem_pure.mpr rfl
+  obtain ⟨d, hd, hda⟩ := ha {a} hmem (a + 1)
+  have heq : d = a := hda
+  omega
+
+/-- Strictness witness on the nontrivial compact space `Bool`: the alternating parity net clusters
+at `true` without converging to `true`. -/
+theorem exists_nontrivial_isNetClusterPt_not_isNetTendsto :
+    ∃ (x : ℕ → Bool) (a : Bool), IsNetClusterPt (· ≥ ·) x a ∧ ¬ IsNetTendsto (· ≥ ·) x a := by
+  refine ⟨fun n ↦ decide (n % 2 = 0), true, ?_, ?_⟩
+  · intro U hU n₀
+    refine ⟨2 * n₀, by omega, ?_⟩
+    have htrue : decide ((2 * n₀) % 2 = 0) = true := by simp [Nat.mul_mod_right]
+    dsimp only
+    rw [htrue]
+    exact mem_of_mem_nhds hU
+  · intro htend
+    have hmem : ({true} : Set Bool) ∈ 𝓝 true := by rw [nhds_discrete]; exact Filter.mem_pure.mpr rfl
+    obtain ⟨n₀, hn₀⟩ := htend {true} hmem
+    have hodd : decide ((2 * n₀ + 1) % 2 = 0) = true := hn₀ (2 * n₀ + 1) (by omega)
+    simp at hodd
+
+/-- Positive witness for `IsKelleySubnetMap` on `ℕ`. -/
+theorem exists_nontrivial_isKelleySubnetMap :
+    ∃ φ : ℕ → ℕ, IsKelleySubnetMap (· ≥ ·) (· ≥ ·) φ :=
+  ⟨id, IsKelleySubnetMap.id isDirectedRel_nat_ge⟩
+
+/-- Negative witness for `IsKelleySubnetMap`: a constant map on `ℕ` is not cofinal. -/
+theorem exists_nontrivial_not_isKelleySubnetMap :
+    ∃ φ : ℕ → ℕ, ¬ IsKelleySubnetMap (· ≥ ·) (· ≥ ·) φ :=
+  ⟨fun _ ↦ 0, fun h ↦ by obtain ⟨b₀, hb₀⟩ := h 1; have h1 : 0 ≥ 1 := hb₀ b₀ le_rfl; omega⟩
+
+/-- Positive witness for `IsKelleySubnet` on the nontrivial carrier `Bool`. -/
+theorem exists_nontrivial_isKelleySubnet :
+    ∃ (y x : ℕ → Bool), IsKelleySubnet (· ≥ ·) y (· ≥ ·) x :=
+  ⟨fun n ↦ decide (n % 2 = 0), fun n ↦ decide (n % 2 = 0),
+    ⟨isDirectedRel_nat_ge, id, fun _ ↦ rfl, IsKelleySubnetMap.id isDirectedRel_nat_ge⟩⟩
+
+/-- Negative witness for `IsKelleySubnet`: a constant net is not a Kelley subnet of `id : ℕ → ℕ`. -/
+theorem exists_nontrivial_not_isKelleySubnet :
+    ∃ (y x : ℕ → ℕ), ¬ IsKelleySubnet (· ≥ ·) y (· ≥ ·) x := by
+  refine ⟨fun _ ↦ 0, id, fun h ↦ ?_⟩
+  obtain ⟨_, φ, hcomp, hφ⟩ := h
+  obtain ⟨b₀, hb₀⟩ := hφ 1
+  have h1 : φ b₀ ≥ 1 := hb₀ b₀ le_rfl
+  have h0 : (0 : ℕ) = φ b₀ := hcomp b₀
+  omega
+
+/-- Strictness witness: the cofinite filter on `ℕ` is a proper filter set but not an ultrafilter. -/
+theorem exists_nontrivial_isProperFilterSets_not_isUltrafilterSets :
+    ∃ Φ : Set (Set ℕ), IsProperFilterSets Φ ∧ ¬ IsUltrafilterSets Φ := by
+  refine ⟨(Filter.cofinite : Filter ℕ).sets,
+    isProperFilterSets_sets_of_neBot (Filter.cofinite : Filter ℕ), fun hU ↦ ?_⟩
+  have hdiv := (isUltrafilterSets_iff_compl_mem_or_mem.mp hU).2 {n : ℕ | n % 2 = 0}
+  rcases hdiv with heven | hodd
+  · have hinf : ({n : ℕ | n % 2 = 0}ᶜ : Set ℕ).Infinite :=
+      Set.infinite_of_injective_forall_mem (f := fun k : ℕ ↦ 2 * k + 1)
+        (fun _ _ h ↦ by dsimp only at h; omega)
+        (fun k hk ↦ by simp only [Set.mem_ofPred_eq] at hk; omega)
+    exact hinf heven
+  · have hinf : ({n : ℕ | n % 2 = 0} : Set ℕ).Infinite :=
+      Set.infinite_of_injective_forall_mem (f := fun k : ℕ ↦ 2 * k)
+        (fun _ _ h ↦ by dsimp only at h; omega)
+        (fun k ↦ by simp only [Set.mem_ofPred_eq]; omega)
+    have hfin : ({n : ℕ | n % 2 = 0}ᶜᶜ : Set ℕ).Finite := hodd
+    rw [compl_compl] at hfin
+    exact hinf hfin
+
+/-- Negative witness for `IsProperFilterSets` on the nontrivial carrier `ℕ`. -/
+theorem exists_nontrivial_not_isProperFilterSets :
+    ∃ Φ : Set (Set ℕ), ¬ IsProperFilterSets Φ :=
+  ⟨∅, not_isProperFilterSets_empty⟩
+
+/-- Positive witness for `IsUltrafilterSets` on the nontrivial carrier `ℕ`. -/
+theorem exists_nontrivial_isUltrafilterSets :
+    ∃ Ψ : Set (Set ℕ), IsUltrafilterSets Ψ :=
+  ⟨{A : Set ℕ | (0 : ℕ) ∈ A}, isUltrafilterSets_principal_point 0⟩
+
+/-- Positive witness for `IsFilterSetsTendsto` on the nontrivial discrete space `ℕ`. -/
+theorem exists_nontrivial_isFilterSetsTendsto :
+    ∃ (Ψ : Set (Set ℕ)) (a : ℕ), IsUltrafilterSets Ψ ∧ IsFilterSetsTendsto Ψ a :=
+  ⟨{A : Set ℕ | (0 : ℕ) ∈ A}, 0, isUltrafilterSets_principal_point 0,
+    fun U hU ↦ (mem_of_mem_nhds hU : (0 : ℕ) ∈ U)⟩
+
+/-- Negative witness for `IsFilterSetsTendsto` on the nontrivial discrete space `ℕ`. -/
+theorem exists_nontrivial_not_isFilterSetsTendsto :
+    ∃ (Ψ : Set (Set ℕ)) (a : ℕ), IsUltrafilterSets Ψ ∧ ¬ IsFilterSetsTendsto Ψ a := by
+  refine ⟨{A : Set ℕ | (0 : ℕ) ∈ A}, 1, isUltrafilterSets_principal_point 0, fun htend ↦ ?_⟩
+  have hmem : ({1} : Set ℕ) ∈ 𝓝 (1 : ℕ) := by rw [nhds_discrete]; exact Filter.mem_pure.mpr rfl
+  have h01 : (0 : ℕ) ∈ ({1} : Set ℕ) := htend {1} hmem
+  exact Nat.zero_ne_one h01
+
+/-- Positive compactness witness on the nontrivial space `Bool`: every Moore--Smith net in `Bool`
+admits a convergent Kelley subnet. -/
+theorem forall_net_exists_kelleySubnet_tendsto_bool :
+    ∀ (D : Type) (r : D → D → Prop) (x : D → Bool),
+      IsDirectedRel r →
+        ∃ (B : Type) (rB : B → B → Prop) (y : B → Bool) (a : Bool),
+          IsKelleySubnet rB y r x ∧ IsNetTendsto rB y a :=
+  (compactSpace_iff_forall_net_exists_kelleySubnet_tendsto Bool).mp inferInstance
+
+/-- Negative compactness witness on the nontrivial discrete space `ℕ`, deduced from
+`compactSpace_iff_forall_net_exists_clusterPt`. -/
+theorem not_compactSpace_nat_via_net : ¬ CompactSpace ℕ := by
+  rw [compactSpace_iff_forall_net_exists_clusterPt]
+  intro h
+  exact not_exists_isNetClusterPt_nat_id (h ℕ (· ≥ ·) id isDirectedRel_nat_ge)
+
+end Witnesses

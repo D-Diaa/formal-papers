@@ -1,0 +1,1085 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.NumberTheory.CriticalLineMoments.JacobsLadder
+
+import PaperLib.NumberTheory.SelbergDelange.PrimePowerSums
+
+/-!
+# Reverse Iteration of Jacob's Ladders and Disconnected Critical-Line Sets
+
+This module constructs Moser's reverse-iterated Jacob's ladder sequence $\overset{k}{T}$
+(`jacobsLadderRevIter μ k T`), establishes unconditional (under standard Lean axioms) uniqueness,
+Intermediate Value Theorem existence, strict monotonicity, and continuity, and proves Moser's
+asymptotic properties:
+
+- Strictly expansive eventual growth $\varphi_1(T) < T$ and $T < \overset{1}{T}$ (using
+  $\gamma < 2/3 < 1$).
+- First-order asymptotics $\overset{k}{T} \sim T$ and adjacent-iterate separation
+  $\overset{r+1}{T} - \overset{r}{T} \sim (1 - \gamma) T / \log T \sim (1 - \gamma) \pi(T)$.
+- Reverse-image identity $\varphi_1([\overset{k}{T}, \overset{k}{\wideparen{T + U}}]) =
+  [\overset{k-1}{T}, \overset{k-1}{\wideparen{T + U}}]$, component length bound
+  $\overset{k}{\wideparen{T + U}} - \overset{k}{T} = o(T / \log T)$ for $U = o(T / \log T)$,
+  gap distance $\overset{k}{T} - \overset{k-1}{\wideparen{T + U}} \sim (1 - \gamma) \pi(T)$, and
+  strict disjoint ordering of the disconnected union $\bigcup_{r=0}^k
+  [\overset{r}{T}, \overset{r}{\wideparen{T + U}}]$.
+
+## Main declarations
+
+- `RiemannZeta.jacobsLadderRevStep`, `RiemannZeta.jacobsLadderRevIter`: canonical reverse
+  Jacob's ladder step and $k$-fold iteration under standard Lean axioms.
+- `RiemannZeta.jacobsLadderRevStep_eq_of_eq`, `RiemannZeta.exists_jacobsLadderRevStep_of_between`,
+  `RiemannZeta.jacobsLadder_jacobsLadderRevStep_of_eq`,
+  `RiemannZeta.jacobsLadderRevStep_jacobsLadder_of_eq`,
+  `RiemannZeta.strictMonoOn_jacobsLadderRevStep_of_mem`,
+  `RiemannZeta.continuousAt_jacobsLadderRevStep_of_strict`: unconditional uniqueness, IVT
+  existence, inverse laws, monotonicity, and continuity under standard Lean axioms.
+- `RiemannZeta.jacobsLadder_lt_id`, `RiemannZeta.id_lt_jacobsLadderRevStep`: eventual strict
+  expansiveness $\varphi_1(T) < T < \overset{1}{T}$.
+- `RiemannZeta.exists_jacobsLadderRevIter_threshold`,
+  `RiemannZeta.jacobsLadderRevIter_isEquivalent_id`,
+  `RiemannZeta.jacobsLadderRevIter_segment_length_isLittleO`,
+  `RiemannZeta.jacobsLadderRevIter_gap_isEquivalent_div_log`,
+  `RiemannZeta.jacobsLadderRevIter_gap_isEquivalent_primeCounting`,
+  `RiemannZeta.eventually_jacobsLadderRevIter_disjoint`: Moser's disconnected-set laws.
+-/
+
+@[expose] public section
+
+open Asymptotics Complex Filter MeasureTheory Real Set Topology
+
+namespace RiemannZeta
+
+/-! ### 1. Definitions and Unconditional Local Properties -/
+
+/-- Canonical one-step reverse iterate $v = \varphi_1^{-1}(y)$ solving
+$\int_0^v \lvert \zeta(1/2 + it) \rvert^2\,dt = \mathrm{zetaCutoffLaplace}\,\mu\,(2 y)$
+with $v \ge 0$ when a solution exists (defaulting to `0` otherwise). -/
+noncomputable def jacobsLadderRevStep (μ : ℝ → ℝ) (y : ℝ) : ℝ := by
+  classical
+  exact if h : ∃ v : ℝ, 0 ≤ v ∧ zetaMeanSq v = zetaCutoffLaplace μ (2 * y)
+    then Classical.choose h else 0
+
+/-- Definitional expansion of `RiemannZeta.jacobsLadderRevStep`. -/
+theorem jacobsLadderRevStep_def (μ : ℝ → ℝ) (y : ℝ) :
+    jacobsLadderRevStep μ y =
+      (by classical
+        exact if h : ∃ v : ℝ, 0 ≤ v ∧ zetaMeanSq v = zetaCutoffLaplace μ (2 * y)
+          then Classical.choose h else 0) :=
+  rfl
+
+/-- Moser's $k$-fold reverse iteration $\overset{k}{T} = \varphi_1^{-k}(T)$ of a parameter $T$. -/
+noncomputable def jacobsLadderRevIter (μ : ℝ → ℝ) : ℕ → ℝ → ℝ
+  | 0, T => T
+  | k + 1, T => jacobsLadderRevStep μ (jacobsLadderRevIter μ k T)
+
+/-- Zero-th reverse iterate equals `T`. -/
+@[simp]
+theorem jacobsLadderRevIter_zero (μ : ℝ → ℝ) (T : ℝ) :
+    jacobsLadderRevIter μ 0 T = T :=
+  rfl
+
+/-- Successor step of `jacobsLadderRevIter`. -/
+@[simp]
+theorem jacobsLadderRevIter_succ (μ : ℝ → ℝ) (k : ℕ) (T : ℝ) :
+    jacobsLadderRevIter μ (k + 1) T = jacobsLadderRevStep μ (jacobsLadderRevIter μ k T) :=
+  rfl
+
+/-- Uniqueness of `jacobsLadderRevStep`: any `v ≥ 0` satisfying
+`zetaMeanSq v = zetaCutoffLaplace μ (2 * y)` equals `jacobsLadderRevStep μ y`
+(under standard Lean axioms). -/
+theorem jacobsLadderRevStep_eq_of_eq {μ : ℝ → ℝ} {y v : ℝ} (hv : 0 ≤ v)
+    (heq : zetaMeanSq v = zetaCutoffLaplace μ (2 * y)) :
+    jacobsLadderRevStep μ y = v := by
+  classical
+  have hex : ∃ w : ℝ, 0 ≤ w ∧ zetaMeanSq w = zetaCutoffLaplace μ (2 * y) := ⟨v, hv, heq⟩
+  have hchoose : jacobsLadderRevStep μ y = Classical.choose hex := by
+    rw [jacobsLadderRevStep_def]
+    split_ifs
+    rfl
+  rw [hchoose]
+  have hspec := Classical.choose_spec hex
+  exact strictMonoOn_zetaMeanSq.injOn hspec.1 hv (hspec.2.trans heq.symm)
+
+/-- Unconditional Intermediate Value Theorem existence for `jacobsLadderRevStep` whenever
+`0 ≤ zetaCutoffLaplace μ (2 * y) ≤ zetaMeanSq B` for some `B ≥ 0` (in Lean with standard
+axioms). -/
+theorem exists_jacobsLadderRevStep_of_between {μ : ℝ → ℝ} {y B : ℝ} (hB : 0 ≤ B)
+    (hlo : 0 ≤ zetaCutoffLaplace μ (2 * y)) (hhi : zetaCutoffLaplace μ (2 * y) ≤ zetaMeanSq B) :
+    0 ≤ jacobsLadderRevStep μ y ∧
+      zetaMeanSq (jacobsLadderRevStep μ y) = zetaCutoffLaplace μ (2 * y) := by
+  have hcont : ContinuousOn zetaMeanSq (Set.Icc 0 B) := continuous_zetaMeanSq.continuousOn
+  have h0 : zetaMeanSq 0 = 0 := zetaMeanSq_zero
+  obtain ⟨v, hv_mem, hv_eq⟩ := intermediate_value_Icc hB hcont ⟨by linarith, hhi⟩
+  have heq : jacobsLadderRevStep μ y = v := jacobsLadderRevStep_eq_of_eq hv_mem.1 hv_eq
+  rw [heq]
+  exact ⟨hv_mem.1, hv_eq⟩
+
+/-- Unconditional right-inverse property `jacobsLadder μ (jacobsLadderRevStep μ y) = y` whenever
+`jacobsLadderCutoffStart μ ≤ 2 * y` and `jacobsLadderRevStep μ y` solves the defining integral
+equation (under standard Lean axioms). -/
+theorem jacobsLadder_jacobsLadderRevStep_of_eq {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    {y : ℝ} (hy : jacobsLadderCutoffStart μ ≤ 2 * y)
+    (heq : zetaMeanSq (jacobsLadderRevStep μ y) = zetaCutoffLaplace μ (2 * y)) :
+    jacobsLadder μ (jacobsLadderRevStep μ y) = y :=
+  jacobsLadder_eq_of_eq hμ hy heq.symm
+
+/-- Unconditional left-inverse property `jacobsLadderRevStep μ (jacobsLadder μ v) = v` whenever
+`0 ≤ v` and `v` solves the Jacob's ladder equation (under standard Lean axioms). -/
+theorem jacobsLadderRevStep_jacobsLadder_of_eq {μ : ℝ → ℝ} {v : ℝ} (hv : 0 ≤ v)
+    (heq : zetaCutoffLaplace μ (jacobsLadderBase μ v) = zetaMeanSq v) :
+    jacobsLadderRevStep μ (jacobsLadder μ v) = v := by
+  refine jacobsLadderRevStep_eq_of_eq hv ?_
+  rw [two_mul_jacobsLadder, heq]
+
+/-- Unconditional strict monotonicity of `jacobsLadderRevStep` on pairs solving its defining
+equation above `jacobsLadderCutoffStart μ / 2` (under standard Lean axioms). -/
+theorem strictMonoOn_jacobsLadderRevStep_of_mem {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    {y₁ y₂ : ℝ} (h₁₂ : y₁ < y₂) (hs₁ : jacobsLadderCutoffStart μ ≤ 2 * y₁)
+    (hv₁ : 0 ≤ jacobsLadderRevStep μ y₁)
+    (heq₁ : zetaMeanSq (jacobsLadderRevStep μ y₁) = zetaCutoffLaplace μ (2 * y₁))
+    (hv₂ : 0 ≤ jacobsLadderRevStep μ y₂)
+    (heq₂ : zetaMeanSq (jacobsLadderRevStep μ y₂) = zetaCutoffLaplace μ (2 * y₂)) :
+    jacobsLadderRevStep μ y₁ < jacobsLadderRevStep μ y₂ := by
+  have hs₂ : jacobsLadderCutoffStart μ ≤ 2 * y₂ := by linarith
+  have hF : zetaCutoffLaplace μ (2 * y₁) < zetaCutoffLaplace μ (2 * y₂) :=
+    strictMonoOn_zetaCutoffLaplace_of_isAdmissible hμ hs₁ hs₂ (by linarith)
+  have hM : zetaMeanSq (jacobsLadderRevStep μ y₁) < zetaMeanSq (jacobsLadderRevStep μ y₂) := by
+    linarith
+  exact strictMonoOn_zetaMeanSq.lt_iff_lt hv₁ hv₂ |>.mp hM
+
+/-- Unconditional local continuity of `jacobsLadderRevStep` at any `y₀` where
+`jacobsLadderCutoffStart μ < 2 * y₀` and `0 < jacobsLadderRevStep μ y₀` solves the integral
+equation (under standard Lean axioms). -/
+theorem continuousAt_and_eventually_spec_jacobsLadderRevStep {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {y₀ : ℝ}
+    (hys : jacobsLadderCutoffStart μ < 2 * y₀)
+    (hv₀ : 0 < jacobsLadderRevStep μ y₀)
+    (heq : zetaMeanSq (jacobsLadderRevStep μ y₀) = zetaCutoffLaplace μ (2 * y₀)) :
+    ContinuousAt (jacobsLadderRevStep μ) y₀ ∧
+      ∀ᶠ y : ℝ in 𝓝 y₀,
+        jacobsLadderCutoffStart μ < 2 * y ∧ 0 < jacobsLadderRevStep μ y ∧
+          zetaMeanSq (jacobsLadderRevStep μ y) = zetaCutoffLaplace μ (2 * y) := by
+  let v₀ : ℝ := jacobsLadderRevStep μ y₀
+  let F : ℝ → ℝ := zetaCutoffLaplace μ
+  have hcontF := continuousOn_zetaCutoffLaplace_of_isAdmissible hμ
+  have hlocal : ∀ η : ℝ, 0 < η → ∀ᶠ y : ℝ in 𝓝 y₀,
+      jacobsLadderCutoffStart μ < 2 * y ∧ 0 < jacobsLadderRevStep μ y ∧
+        zetaMeanSq (jacobsLadderRevStep μ y) = F (2 * y) ∧
+        |jacobsLadderRevStep μ y - v₀| ≤ η := by
+    intro η hη
+    let ε : ℝ := min η (v₀ / 2)
+    have hε : 0 < ε := lt_min hη (half_pos hv₀)
+    have hv_lo_pos : 0 < v₀ - ε := by
+      have : ε ≤ v₀ / 2 := min_le_right _ _
+      linarith
+    have hM_lo : zetaMeanSq (v₀ - ε) < F (2 * y₀) := by
+      dsimp only [F]
+      rw [← heq]
+      exact strictMonoOn_zetaMeanSq hv_lo_pos.le hv₀.le (by linarith)
+    have hM_hi : F (2 * y₀) < zetaMeanSq (v₀ + ε) := by
+      dsimp only [F]
+      rw [← heq]
+      exact strictMonoOn_zetaMeanSq hv₀.le (Set.mem_Ici.mpr (by dsimp only [v₀]; linarith))
+        (by linarith)
+    have hcont2F : ContinuousAt (fun y : ℝ ↦ F (2 * y)) y₀ := by
+      have h_lin : ContinuousAt (fun y : ℝ ↦ 2 * y) y₀ :=
+        (continuous_const.mul continuous_id).continuousAt
+      have h_mem : Set.Ici (jacobsLadderCutoffStart μ) ∈ 𝓝 (2 * y₀) :=
+        Ici_mem_nhds hys
+      exact (hcontF.continuousAt h_mem).comp h_lin
+    have hev_F : ∀ᶠ y : ℝ in 𝓝 y₀,
+        jacobsLadderCutoffStart μ < 2 * y ∧
+          F (2 * y) ∈ Set.Ioo (zetaMeanSq (v₀ - ε)) (zetaMeanSq (v₀ + ε)) :=
+      (continuous_const.mul continuous_id |>.continuousAt.eventually (Ioi_mem_nhds hys)).and
+        (hcont2F.eventually (Ioo_mem_nhds hM_lo hM_hi))
+    filter_upwards [hev_F] with y ⟨hys', hyF⟩
+    have hcontM : ContinuousOn zetaMeanSq (Set.Icc (v₀ - ε) (v₀ + ε)) :=
+      continuous_zetaMeanSq.continuousOn
+    obtain ⟨v, hv_mem, hv_eq⟩ := intermediate_value_Icc (by linarith : v₀ - ε ≤ v₀ + ε)
+      hcontM ⟨hyF.1.le, hyF.2.le⟩
+    have hv_pos : 0 < v := hv_lo_pos.trans_le hv_mem.1
+    have hrev : jacobsLadderRevStep μ y = v := jacobsLadderRevStep_eq_of_eq hv_pos.le hv_eq
+    rw [hrev]
+    refine ⟨hys', hv_pos, hv_eq, ?_⟩
+    rw [abs_le]
+    have hε_η : ε ≤ η := min_le_left _ _
+    constructor <;> linarith [hv_mem.1, hv_mem.2]
+  refine ⟨Metric.tendsto_nhds.mpr fun η hη ↦ ?_, ?_⟩
+  · filter_upwards [hlocal (η / 2) (half_pos hη)] with y hy
+    rw [Real.dist_eq]
+    exact hy.2.2.2.trans_lt (half_lt_self hη)
+  · filter_upwards [hlocal 1 one_pos] with y hy
+    exact ⟨hy.1, hy.2.1, hy.2.2.1⟩
+
+/-! ### 2. Global Reverse-Step Growth and Asymptotics -/
+
+/-- Global eventual satisfaction of the reverse Jacob's ladder equation for any admissible
+cutoff `μ`. -/
+theorem eventually_jacobsLadderRevStep_spec {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ) :
+    ∀ᶠ y : ℝ in atTop,
+      jacobsLadderCutoffStart μ < 2 * y ∧ 0 < jacobsLadderRevStep μ y ∧
+        zetaMeanSq (jacobsLadderRevStep μ y) = zetaCutoffLaplace μ (2 * y) ∧
+        jacobsLadder μ (jacobsLadderRevStep μ y) = y := by
+  let s : ℝ := jacobsLadderCutoffStart μ
+  have hev_y : ∀ᶠ y : ℝ in atTop, s < 2 * y ∧ 0 < zetaCutoffLaplace μ (2 * y) := by
+    have h1 : ∀ᶠ y : ℝ in atTop, s / 2 + 1 ≤ y := eventually_ge_atTop (s / 2 + 1)
+    have h2 : ∀ᶠ y : ℝ in atTop, 0 < zetaCutoffLaplace μ (2 * y) :=
+      (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).eventually
+        ((tendsto_zetaCutoffLaplace_atTop hμ).eventually_gt_atTop 0)
+    filter_upwards [h1, h2] with y hy1 hy2
+    exact ⟨by linarith, hy2⟩
+  filter_upwards [hev_y] with y ⟨hys, hF_pos⟩
+  obtain ⟨B, hB_ge, hB_le⟩ :=
+    ((eventually_ge_atTop (0 : ℝ)).and
+      (tendsto_zetaMeanSq_atTop.eventually_ge_atTop (zetaCutoffLaplace μ (2 * y)))).exists
+  have hspec := exists_jacobsLadderRevStep_of_between hB_ge hF_pos.le hB_le
+  have hv_pos : 0 < jacobsLadderRevStep μ y := by
+    rcases lt_or_eq_of_le hspec.1 with hlt | heq0
+    · exact hlt
+    · exfalso
+      rw [← heq0, zetaMeanSq_zero] at hspec
+      linarith
+  exact ⟨hys, hv_pos, hspec.2, jacobsLadder_jacobsLadderRevStep_of_eq hμ hys.le hspec.2⟩
+
+/-- Divergence `jacobsLadderRevStep μ y → ∞` as `y → ∞`. -/
+theorem tendsto_jacobsLadderRevStep_atTop {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ) :
+    Tendsto (jacobsLadderRevStep μ) atTop atTop := by
+  rw [tendsto_atTop_atTop]
+  intro b
+  let B := max b 1
+  have hev_F : ∀ᶠ y : ℝ in atTop, zetaMeanSq B ≤ zetaCutoffLaplace μ (2 * y) :=
+    (tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).eventually
+      ((tendsto_zetaCutoffLaplace_atTop hμ).eventually_ge_atTop (zetaMeanSq B))
+  obtain ⟨y₀, hy₀⟩ := eventually_atTop.mp (hev_F.and (eventually_jacobsLadderRevStep_spec hμ))
+  refine ⟨y₀, fun y hy ↦ ?_⟩
+  obtain ⟨hMB, _, hv_pos, heq, _⟩ := hy₀ y hy
+  have hM_le : zetaMeanSq B ≤ zetaMeanSq (jacobsLadderRevStep μ y) := by linarith
+  have hB_le : B ≤ jacobsLadderRevStep μ y := by
+    by_contra hlt
+    push Not at hlt
+    have hlt_M := strictMonoOn_zetaMeanSq hv_pos.le (by positivity : (0 : ℝ) ≤ B) hlt
+    linarith
+  exact (le_max_left _ _).trans hB_le
+
+/-- Eventual strict inequality `jacobsLadder μ T < T` as `T → ∞` (using `γ < 2 / 3 < 1`). -/
+theorem jacobsLadder_lt_id {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ) :
+    ∀ᶠ T : ℝ in atTop, jacobsLadder μ T < T := by
+  have h1γ : 0 < 1 - Real.eulerMascheroniConstant := by
+    linarith [Real.eulerMascheroniConstant_lt_two_thirds]
+  have hbd := (id_sub_jacobsLadder_isEquivalent_div_log hμ).isLittleO.bound
+    (by norm_num : (0 : ℝ) < 1 / 2)
+  filter_upwards [hbd, eventually_ge_atTop (2 : ℝ)] with T hT hT2
+  have hT_pos : 0 < T := by linarith
+  have hlog_pos : 0 < Real.log T := Real.log_pos (by linarith)
+  have hnorm : ‖(1 - Real.eulerMascheroniConstant) * (T / Real.log T)‖ =
+      (1 - Real.eulerMascheroniConstant) * (T / Real.log T) :=
+    Real.norm_of_nonneg (mul_nonneg h1γ.le (div_nonneg hT_pos.le hlog_pos.le))
+  rw [Real.norm_eq_abs, hnorm] at hT
+  dsimp only [Pi.sub_apply] at hT
+  have hl := (abs_le.mp hT).1
+  have hpos_rhs : 0 < (1 / 2 : ℝ) * ((1 - Real.eulerMascheroniConstant) * (T / Real.log T)) := by
+    positivity
+  linarith
+
+/-- Eventual strict inequality `y < jacobsLadderRevStep μ y` as `y → ∞`. -/
+theorem id_lt_jacobsLadderRevStep {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ) :
+    ∀ᶠ y : ℝ in atTop, y < jacobsLadderRevStep μ y := by
+  have h_lt := (tendsto_jacobsLadderRevStep_atTop hμ).eventually (jacobsLadder_lt_id hμ)
+  filter_upwards [h_lt, eventually_jacobsLadderRevStep_spec hμ] with y hy_lt ⟨_, _, _, hφ⟩
+  linarith
+
+/-- Asymptotic equivalence `jacobsLadderRevStep μ y ~ y` as `y → ∞`. -/
+theorem jacobsLadderRevStep_isEquivalent_id {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ) :
+    jacobsLadderRevStep μ ~[atTop] id := by
+  have hcomp := (jacobsLadder_isEquivalent_id hμ).comp_tendsto
+    (tendsto_jacobsLadderRevStep_atTop hμ)
+  have heq : (jacobsLadder μ ∘ jacobsLadderRevStep μ) =ᶠ[atTop] id := by
+    filter_upwards [eventually_jacobsLadderRevStep_spec hμ] with y ⟨_, _, _, hφ⟩
+    exact hφ
+  exact hcomp.symm.congr_right heq
+
+/-- Asymptotic formula for the reverse step increment:
+$\overset{1}{y} - y \sim (1 - \gamma) \frac{y}{\log y}$ as $y \to \infty$. -/
+theorem jacobsLadderRevStep_sub_id_isEquivalent_div_log {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) :
+    (fun y : ℝ ↦ jacobsLadderRevStep μ y - y) ~[atTop]
+      fun y : ℝ ↦ (1 - Real.eulerMascheroniConstant) * (y / Real.log y) := by
+  have hcomp := (id_sub_jacobsLadder_isEquivalent_div_log hμ).comp_tendsto
+    (tendsto_jacobsLadderRevStep_atTop hμ)
+  have hl : ((fun T : ℝ ↦ T - jacobsLadder μ T) ∘ jacobsLadderRevStep μ) =ᶠ[atTop]
+      fun y : ℝ ↦ jacobsLadderRevStep μ y - y := by
+    filter_upwards [eventually_jacobsLadderRevStep_spec hμ] with y ⟨_, _, _, hφ⟩
+    dsimp only [Function.comp_apply]
+    rw [hφ]
+  have h_ratio : (fun y : ℝ ↦ jacobsLadderRevStep μ y / Real.log (jacobsLadderRevStep μ y))
+      ~[atTop] fun y : ℝ ↦ y / Real.log y := by
+    have h_v : jacobsLadderRevStep μ ~[atTop] id := jacobsLadderRevStep_isEquivalent_id hμ
+    have h_log : (fun y : ℝ ↦ Real.log (jacobsLadderRevStep μ y)) ~[atTop] Real.log := by
+      rw [Asymptotics.IsEquivalent, Asymptotics.isLittleO_iff]
+      intro ε hε
+      have hbd := h_v.isLittleO.bound (by norm_num : (0 : ℝ) < 1 / 2)
+      filter_upwards [hbd, Real.tendsto_log_atTop.eventually_ge_atTop (Real.log 2 / ε),
+        eventually_ge_atTop (2 : ℝ)] with y hy hlog_y hy2
+      have hy_pos : 0 < y := by linarith
+      have hv_lo : (1 / 2 : ℝ) * y ≤ jacobsLadderRevStep μ y := by
+        rw [Real.norm_eq_abs, id_eq, Real.norm_of_nonneg hy_pos.le] at hy
+        dsimp only [Pi.sub_apply, id_eq] at hy
+        linarith [(abs_le.mp hy).1]
+      have hv_hi : jacobsLadderRevStep μ y ≤ (3 / 2 : ℝ) * y := by
+        rw [Real.norm_eq_abs, id_eq, Real.norm_of_nonneg hy_pos.le] at hy
+        dsimp only [Pi.sub_apply, id_eq] at hy
+        linarith [(abs_le.mp hy).2]
+      have hv_pos : 0 < jacobsLadderRevStep μ y := by linarith
+      have h1 : Real.log y - Real.log 2 ≤ Real.log (jacobsLadderRevStep μ y) := by
+        have h := Real.log_le_log (by positivity) hv_lo
+        rw [Real.log_mul (by norm_num) hy_pos.ne', one_div, Real.log_inv] at h
+        linarith
+      have h2 : Real.log (jacobsLadderRevStep μ y) ≤ Real.log y + Real.log 2 := by
+        have h := Real.log_le_log hv_pos (by linarith : jacobsLadderRevStep μ y ≤ 2 * y)
+        rw [Real.log_mul (by norm_num) hy_pos.ne'] at h
+        linarith
+      have hlog_pos : 0 < Real.log y := Real.log_pos (by linarith)
+      rw [Real.norm_eq_abs, Real.norm_of_nonneg hlog_pos.le]
+      dsimp only [Pi.sub_apply]
+      rw [abs_le]
+      have hlog2 : Real.log 2 ≤ ε * Real.log y := by
+        have := mul_le_mul_of_nonneg_left hlog_y hε.le
+        have hne : ε ≠ 0 := hε.ne'
+        field_simp [hne] at this
+        exact this
+      constructor <;> linarith
+    exact h_v.div h_log
+  have hconst : (fun _ : ℝ ↦ 1 - Real.eulerMascheroniConstant) ~[atTop]
+      fun _ : ℝ ↦ 1 - Real.eulerMascheroniConstant := IsEquivalent.refl
+  exact (hcomp.congr_left hl).trans (hconst.mul h_ratio)
+
+/-! ### 3. $k$-Fold Reverse Iterations and Disconnected Critical-Line Sets (eqs. (2.2)–(2.7)) -/
+
+private lemma eventually_forall_lt {P : ℕ → ℝ → Prop} (n : ℕ)
+    (hP : ∀ r < n, ∀ᶠ T : ℝ in atTop, P r T) :
+    ∀ᶠ T : ℝ in atTop, ∀ r < n, P r T := by
+  induction n with
+  | zero => exact Eventually.of_forall fun _ _ hr ↦ absurd hr (Nat.not_lt_zero _)
+  | succ n ih =>
+      have ih' := ih fun r hr ↦ hP r (Nat.lt_succ_of_lt hr)
+      have hn := hP n (Nat.lt_succ_self n)
+      filter_upwards [ih', hn] with T hT_lt hT_n r hr
+      rcases Nat.lt_succ_iff_lt_or_eq.mp hr with h | rfl
+      · exact hT_lt r h
+      · exact hT_n
+
+/-- Divergence `jacobsLadderRevIter μ k T → ∞` as `T → ∞` for every `k : ℕ`. -/
+theorem tendsto_jacobsLadderRevIter_atTop {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    (k : ℕ) :
+    Tendsto (jacobsLadderRevIter μ k) atTop atTop := by
+  induction k with
+  | zero => exact tendsto_id.congr fun _ ↦ rfl
+  | succ k ih => exact (tendsto_jacobsLadderRevStep_atTop hμ).comp ih
+
+/-- Asymptotic equivalence `jacobsLadderRevIter μ k T ~ T` as `T → ∞` for every `k : ℕ`. -/
+theorem jacobsLadderRevIter_isEquivalent_id {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    (k : ℕ) :
+    jacobsLadderRevIter μ k ~[atTop] id := by
+  induction k with
+  | zero => exact IsEquivalent.refl
+  | succ k ih =>
+      have hstep := (jacobsLadderRevStep_isEquivalent_id hμ).comp_tendsto
+        (tendsto_jacobsLadderRevIter_atTop hμ k)
+      exact hstep.trans ih
+
+/-- Eventual forward-inverse and strict ordering laws for all reverse iterates `r ≤ k`. -/
+theorem eventually_jacobsLadderRevIter_spec {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    (k : ℕ) :
+    ∀ᶠ T : ℝ in atTop,
+      (∀ r ≤ k, 0 < jacobsLadderRevIter μ r T ∧
+        jacobsLadderCutoffStart μ ≤ jacobsLadderBase μ (jacobsLadderRevIter μ r T) ∧
+        zetaCutoffLaplace μ (jacobsLadderBase μ (jacobsLadderRevIter μ r T)) =
+          zetaMeanSq (jacobsLadderRevIter μ r T)) ∧
+      (∀ r < k, jacobsLadder μ (jacobsLadderRevIter μ (r + 1) T) = jacobsLadderRevIter μ r T ∧
+        jacobsLadderRevIter μ r T < jacobsLadderRevIter μ (r + 1) T) ∧
+      (∀ r ≤ k, (jacobsLadder μ)^[k - r] (jacobsLadderRevIter μ k T) =
+        jacobsLadderRevIter μ r T) := by
+  have hbase_step : ∀ r : ℕ, ∀ᶠ T : ℝ in atTop,
+      0 < jacobsLadderRevIter μ r T ∧
+        jacobsLadderCutoffStart μ < jacobsLadderBase μ (jacobsLadderRevIter μ r T) ∧
+        zetaCutoffLaplace μ (jacobsLadderBase μ (jacobsLadderRevIter μ r T)) =
+          zetaMeanSq (jacobsLadderRevIter μ r T) := fun r ↦ by
+    have htend := tendsto_jacobsLadderRevIter_atTop hμ r
+    filter_upwards [htend.eventually_gt_atTop 0,
+      htend.eventually (eventually_jacobsLadderBase_spec hμ)] with T hpos hspec
+    exact ⟨hpos, hspec⟩
+  have hrev_step : ∀ r : ℕ, ∀ᶠ T : ℝ in atTop,
+      jacobsLadder μ (jacobsLadderRevIter μ (r + 1) T) = jacobsLadderRevIter μ r T ∧
+        jacobsLadderRevIter μ r T < jacobsLadderRevIter μ (r + 1) T := fun r ↦ by
+    have htend := tendsto_jacobsLadderRevIter_atTop hμ r
+    filter_upwards [htend.eventually (eventually_jacobsLadderRevStep_spec hμ),
+      htend.eventually (id_lt_jacobsLadderRevStep hμ)] with T ⟨_, _, _, hφ⟩ hlt
+    exact ⟨hφ, hlt⟩
+  have h_all_base : ∀ᶠ T : ℝ in atTop, ∀ r ≤ k,
+      0 < jacobsLadderRevIter μ r T ∧
+        jacobsLadderCutoffStart μ ≤ jacobsLadderBase μ (jacobsLadderRevIter μ r T) ∧
+        zetaCutoffLaplace μ (jacobsLadderBase μ (jacobsLadderRevIter μ r T)) =
+          zetaMeanSq (jacobsLadderRevIter μ r T) := by
+    have hfin := eventually_forall_lt (k + 1) fun r _ ↦ hbase_step r
+    filter_upwards [hfin] with T hT r hr
+    obtain ⟨h1, h2, h3⟩ := hT r (Nat.lt_succ_of_le hr)
+    exact ⟨h1, h2.le, h3⟩
+  have h_all_rev := eventually_forall_lt k fun r _ ↦ hrev_step r
+  filter_upwards [h_all_base, h_all_rev] with T hB hR
+  refine ⟨hB, hR, ?_⟩
+  have hiter : ∀ m : ℕ, ∀ r ≤ k, k - r = m →
+      (jacobsLadder μ)^[m] (jacobsLadderRevIter μ k T) = jacobsLadderRevIter μ r T := by
+    intro m
+    induction m with
+    | zero =>
+        intro r hr hm
+        have hrk : r = k := by omega
+        subst hrk
+        simp
+    | succ m ih =>
+        intro r hr hm
+        have hrm : r < k := by omega
+        have ih_r := ih (r + 1) (by omega) (by omega)
+        rw [Function.iterate_succ_apply', ih_r]
+        exact (hR r hrm).1
+  intro r hr
+  exact hiter (k - r) r hr rfl
+
+/-- Existence of a threshold `T₀ ≥ 2` above which `jacobsLadderRevIter μ r` is strictly
+increasing and continuous for all `r ≤ k`, and all ladder/reverse-iteration laws hold pointwise
+(including differentiability of `jacobsLadder μ` on `[T₀, ∞)`). -/
+theorem exists_jacobsLadderRevIter_threshold {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    (k : ℕ) :
+    ∃ T₀ : ℝ, 2 ≤ T₀ ∧
+      StrictMonoOn (jacobsLadder μ) (Set.Ici T₀) ∧
+      ContinuousOn (jacobsLadder μ) (Set.Ici T₀) ∧
+      (∀ T : ℝ, T₀ ≤ T →
+        jacobsLadderCutoffStart μ < jacobsLadderBase μ T ∧
+          zetaCutoffLaplace μ (jacobsLadderBase μ T) = zetaMeanSq T ∧
+          HasDerivAt (jacobsLadder μ)
+            (‖riemannZeta ((1 / 2 : ℂ) + (T : ℂ) * Complex.I)‖ ^ 2 /
+              (2 * deriv (zetaCutoffLaplace μ) (2 * jacobsLadder μ T))) T) ∧
+      (∀ r ≤ k, StrictMonoOn (jacobsLadderRevIter μ r) (Set.Ici T₀) ∧
+        ContinuousOn (jacobsLadderRevIter μ r) (Set.Ici T₀)) ∧
+      (∀ T : ℝ, T₀ ≤ T →
+        (∀ r ≤ k, 0 < jacobsLadderRevIter μ r T ∧
+          jacobsLadderCutoffStart μ < jacobsLadderBase μ (jacobsLadderRevIter μ r T) ∧
+          zetaCutoffLaplace μ (jacobsLadderBase μ (jacobsLadderRevIter μ r T)) =
+            zetaMeanSq (jacobsLadderRevIter μ r T)) ∧
+        (∀ r < k, jacobsLadder μ (jacobsLadderRevIter μ (r + 1) T) = jacobsLadderRevIter μ r T ∧
+          jacobsLadderRevIter μ r T < jacobsLadderRevIter μ (r + 1) T) ∧
+        (∀ r ≤ k, (jacobsLadder μ)^[k - r] (jacobsLadderRevIter μ k T) =
+          jacobsLadderRevIter μ r T)) := by
+  obtain ⟨T₁, hT₁_ge, hT₁_mono, hT₁_cont, hT₁_spec⟩ := exists_jacobsLadder_threshold hμ
+  have hev_step_all : ∀ᶠ T : ℝ in atTop, ∀ r ≤ k,
+      jacobsLadderCutoffStart μ < 2 * jacobsLadderRevIter μ r T ∧
+        0 < jacobsLadderRevStep μ (jacobsLadderRevIter μ r T) ∧
+        zetaMeanSq (jacobsLadderRevStep μ (jacobsLadderRevIter μ r T)) =
+          zetaCutoffLaplace μ (2 * jacobsLadderRevIter μ r T) ∧
+        jacobsLadder μ (jacobsLadderRevStep μ (jacobsLadderRevIter μ r T)) =
+          jacobsLadderRevIter μ r T := by
+    have hfin := eventually_forall_lt (k + 1) fun r _ ↦
+      (tendsto_jacobsLadderRevIter_atTop hμ r).eventually (eventually_jacobsLadderRevStep_spec hμ)
+    filter_upwards [hfin] with T hT r hr
+    exact hT r (Nat.lt_succ_of_le hr)
+  have hev_base_all : ∀ᶠ T : ℝ in atTop, ∀ r ≤ k,
+      0 < jacobsLadderRevIter μ r T ∧
+        jacobsLadderCutoffStart μ < jacobsLadderBase μ (jacobsLadderRevIter μ r T) ∧
+        zetaCutoffLaplace μ (jacobsLadderBase μ (jacobsLadderRevIter μ r T)) =
+          zetaMeanSq (jacobsLadderRevIter μ r T) := by
+    have hfin := eventually_forall_lt (k + 1) fun r _ ↦
+      (tendsto_jacobsLadderRevIter_atTop hμ r).eventually
+        ((tendsto_id.eventually_gt_atTop 0).and (eventually_jacobsLadderBase_spec hμ))
+    filter_upwards [hfin] with T hT r hr
+    exact hT r (Nat.lt_succ_of_le hr)
+  obtain ⟨T₂, hT₂⟩ := eventually_atTop.mp
+    ((eventually_jacobsLadderRevIter_spec hμ k).and (hev_step_all.and hev_base_all))
+  let T₀ := max T₁ (max T₂ 2)
+  have hT₀_ge1 : T₁ ≤ T₀ := le_max_left _ _
+  have hT₀_ge2 : T₂ ≤ T₀ := (le_max_left _ _).trans (le_max_right _ _)
+  have hT₀_2 : 2 ≤ T₀ := (le_max_right _ _).trans (le_max_right _ _)
+  refine ⟨T₀, hT₀_2, hT₁_mono.mono fun _ hx ↦ hT₀_ge1.trans hx,
+    hT₁_cont.mono fun _ hx ↦ hT₀_ge1.trans hx,
+    fun T hT ↦ hT₁_spec T (hT₀_ge1.trans hT), ?_, ?_⟩
+  · intro r hr
+    induction r with
+    | zero =>
+        refine ⟨fun _ _ _ _ h ↦ h, continuousOn_id⟩
+    | succ r ih =>
+        obtain ⟨ih_mono, ih_cont⟩ := ih (Nat.le_of_succ_le hr)
+        refine ⟨?_, ?_⟩
+        · intro a ha b hb hab
+          have ha2 : T₂ ≤ a := hT₀_ge2.trans ha
+          have hb2 : T₂ ≤ b := hT₀_ge2.trans hb
+          have ha_s := (hT₂ a ha2).2.1 r (Nat.le_of_succ_le hr)
+          have hb_s := (hT₂ b hb2).2.1 r (Nat.le_of_succ_le hr)
+          exact strictMonoOn_jacobsLadderRevStep_of_mem hμ (ih_mono ha hb hab)
+            ha_s.1.le ha_s.2.1.le ha_s.2.2.1 hb_s.2.1.le hb_s.2.2.1
+        · intro T hT
+          have hT2 : T₂ ≤ T := hT₀_ge2.trans hT
+          have hTs := (hT₂ T hT2).2.1 r (Nat.le_of_succ_le hr)
+          have hcont_step := (continuousAt_and_eventually_spec_jacobsLadderRevStep hμ
+            hTs.1 hTs.2.1 hTs.2.2.1).1
+          exact hcont_step.continuousWithinAt.comp (ih_cont T hT) (Set.mapsTo_univ _ _)
+  · intro T hT
+    have hT2 : T₂ ≤ T := hT₀_ge2.trans hT
+    obtain ⟨h_spec, _, h_base⟩ := hT₂ T hT2
+    exact ⟨h_base, h_spec.2.1, h_spec.2.2⟩
+
+private lemma jacobsLadderRevIter_div_log_isEquivalent {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) (r : ℕ) :
+    (fun T : ℝ ↦ jacobsLadderRevIter μ r T / Real.log (jacobsLadderRevIter μ r T))
+      ~[atTop] fun T : ℝ ↦ T / Real.log T := by
+  have h_v := jacobsLadderRevIter_isEquivalent_id hμ r
+  have h_l : (fun T : ℝ ↦ Real.log (jacobsLadderRevIter μ r T)) ~[atTop] Real.log := by
+    rw [Asymptotics.IsEquivalent, Asymptotics.isLittleO_iff]
+    intro ε hε
+    have hbd := h_v.isLittleO.bound (by norm_num : (0 : ℝ) < 1 / 2)
+    filter_upwards [hbd, Real.tendsto_log_atTop.eventually_ge_atTop (Real.log 2 / ε),
+      eventually_ge_atTop (2 : ℝ)] with T hT hlog_T hT2
+    have hT_pos : 0 < T := by linarith
+    rw [Real.norm_eq_abs, id_eq, Real.norm_of_nonneg hT_pos.le] at hT
+    dsimp only [Pi.sub_apply, id_eq] at hT
+    have hv_lo : (1 / 2 : ℝ) * T ≤ jacobsLadderRevIter μ r T := by linarith [(abs_le.mp hT).1]
+    have hv_hi : jacobsLadderRevIter μ r T ≤ (3 / 2 : ℝ) * T := by linarith [(abs_le.mp hT).2]
+    have hv_pos : 0 < jacobsLadderRevIter μ r T := by linarith
+    have h1 : Real.log T - Real.log 2 ≤ Real.log (jacobsLadderRevIter μ r T) := by
+      have h := Real.log_le_log (by positivity) hv_lo
+      rw [Real.log_mul (by norm_num) hT_pos.ne', one_div, Real.log_inv] at h
+      linarith
+    have h2 : Real.log (jacobsLadderRevIter μ r T) ≤ Real.log T + Real.log 2 := by
+      have h := Real.log_le_log hv_pos (by linarith : jacobsLadderRevIter μ r T ≤ 2 * T)
+      rw [Real.log_mul (by norm_num) hT_pos.ne'] at h
+      linarith
+    have hlog_pos : 0 < Real.log T := Real.log_pos (by linarith)
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg hlog_pos.le]
+    dsimp only [Pi.sub_apply]
+    rw [abs_le]
+    have hlog2 : Real.log 2 ≤ ε * Real.log T := by
+      have := mul_le_mul_of_nonneg_left hlog_T hε.le
+      have hne : ε ≠ 0 := hε.ne'
+      field_simp [hne] at this
+      exact this
+    constructor <;> linarith
+  exact h_v.div h_l
+
+/-- Adjacent reverse-iterate gap asymptotic **(2.5)/(2.9)**:
+$\overset{r+1}{T} - \overset{r}{T} \sim (1 - \gamma) \frac{T}{\log T}$ as $T \to \infty$. -/
+theorem jacobsLadderRevIter_succ_sub_isEquivalent_div_log {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) (r : ℕ) :
+    (fun T : ℝ ↦ jacobsLadderRevIter μ (r + 1) T - jacobsLadderRevIter μ r T) ~[atTop]
+      fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * (T / Real.log T) := by
+  have hcomp := (jacobsLadderRevStep_sub_id_isEquivalent_div_log hμ).comp_tendsto
+    (tendsto_jacobsLadderRevIter_atTop hμ r)
+  have hconst : (fun _ : ℝ ↦ 1 - Real.eulerMascheroniConstant) ~[atTop]
+      fun _ : ℝ ↦ 1 - Real.eulerMascheroniConstant := IsEquivalent.refl
+  exact hcomp.trans (hconst.mul (jacobsLadderRevIter_div_log_isEquivalent hμ r))
+
+/-- Adjacent reverse-iterate gap asymptotic in terms of $\pi(T)$:
+$\overset{r+1}{T} - \overset{r}{T} \sim (1 - \gamma) \pi(\lfloor T \rfloor)$ as $T \to \infty$. -/
+theorem jacobsLadderRevIter_succ_sub_isEquivalent_primeCounting {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) (r : ℕ) :
+    (fun T : ℝ ↦ jacobsLadderRevIter μ (r + 1) T - jacobsLadderRevIter μ r T) ~[atTop]
+      fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * (Nat.primeCounting ⌊T⌋₊ : ℝ) := by
+  have hconst : (fun _ : ℝ ↦ 1 - Real.eulerMascheroniConstant) ~[atTop]
+      fun _ : ℝ ↦ 1 - Real.eulerMascheroniConstant := IsEquivalent.refl
+  exact (jacobsLadderRevIter_succ_sub_isEquivalent_div_log hμ r).trans
+    (hconst.mul ArithmeticFunction.primeCounting_floor_isEquivalent_div_log.symm)
+
+private lemma jacobsLadderRevStep_shift_isLittleO_div_log {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {g h : ℝ → ℝ}
+    (hg : Tendsto g atTop atTop) (hh_nn : ∀ᶠ x : ℝ in atTop, 0 ≤ h x)
+    (hh_lo : h =o[atTop] fun x : ℝ ↦ g x / Real.log (g x)) :
+    (fun x : ℝ ↦ jacobsLadderRevStep μ (g x + h x) - jacobsLadderRevStep μ (g x)) =o[atTop]
+      fun x : ℝ ↦ g x / Real.log (g x) := by
+  have h1γ_pos : 0 ≤ 1 - Real.eulerMascheroniConstant := by
+    linarith [Real.eulerMascheroniConstant_lt_two_thirds]
+  have h1γ_le : 1 - Real.eulerMascheroniConstant ≤ 1 := by
+    linarith [Real.one_half_lt_eulerMascheroniConstant]
+  have hstep_o := (jacobsLadderRevStep_sub_id_isEquivalent_div_log hμ).isLittleO
+  rw [Asymptotics.isLittleO_iff]
+  intro ε hε
+  let δ := min (ε / 8) (1 / 4)
+  have hδ_pos : 0 < δ := by positivity
+  have hδ_4 : δ ≤ 1 / 4 := min_le_right _ _
+  have hδ_8 : δ ≤ ε / 8 := min_le_left _ _
+  have hg_add : Tendsto (fun x : ℝ ↦ g x + h x) atTop atTop :=
+    tendsto_atTop_mono' atTop (by filter_upwards [hh_nn] with x hx; linarith) hg
+  have h_diff1 := hg.eventually (hstep_o.bound hδ_pos)
+  have h_diff2 := hg_add.eventually (hstep_o.bound hδ_pos)
+  have h_lo := hh_lo.bound hδ_pos
+  have hg_exp := hg.eventually_ge_atTop (Real.exp 2)
+  filter_upwards [hh_nn, h_diff1, h_diff2, h_lo, hg_exp] with x hx_nn hd1 hd2 hlo hu_exp
+  let u := g x
+  let v := g x + h x
+  have hu_ge1 : 1 ≤ u :=
+    (by linarith [Real.add_one_le_exp (2 : ℝ)] : (1 : ℝ) ≤ Real.exp 2).trans hu_exp
+  have hu_pos : 0 < u := by linarith
+  have hlog_u_ge2 : 2 ≤ Real.log u := by
+    rw [← Real.log_exp 2]
+    exact Real.log_le_log (Real.exp_pos 2) hu_exp
+  have hlog_u_pos : 0 < Real.log u := by linarith
+  have hnorm_u : ‖u / Real.log u‖ = u / Real.log u :=
+    Real.norm_of_nonneg (div_nonneg hu_pos.le hlog_u_pos.le)
+  rw [Real.norm_eq_abs, hnorm_u] at hlo
+  have hh_le : h x ≤ δ * (u / Real.log u) := by
+    rwa [abs_of_nonneg hx_nn] at hlo
+  have hh_le_u : h x ≤ u := by
+    have h1 : δ * (u / Real.log u) ≤ (1 / 4) * (u / 2) := by
+      have : u / Real.log u ≤ u / 2 := div_le_div_of_nonneg_left hu_pos.le (by norm_num) hlog_u_ge2
+      exact mul_le_mul hδ_4 this (div_nonneg hu_pos.le hlog_u_pos.le) (by positivity)
+    linarith
+  have hv_ge : u ≤ v := by dsimp only [v, u]; linarith
+  have hv_le : v ≤ 2 * u := by dsimp only [v, u]; linarith
+  have hv_pos : 0 < v := by linarith
+  have hlog_v_ge : Real.log u ≤ Real.log v := Real.log_le_log hu_pos hv_ge
+  have hlog_v_pos : 0 < Real.log v := by linarith
+  have hlog_v_le : Real.log v ≤ 2 * Real.log u := by
+    have h1 : Real.log v ≤ Real.log (2 * u) := Real.log_le_log hv_pos hv_le
+    have h2 : Real.log (2 * u) = Real.log 2 + Real.log u := Real.log_mul (by norm_num) hu_pos.ne'
+    have h3 : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos two_pos]
+    linarith
+  have hv_div_le : v / Real.log v ≤ 2 * (u / Real.log u) := by
+    calc
+      v / Real.log v ≤ (2 * u) / Real.log v := div_le_div_of_nonneg_right hv_le hlog_v_pos.le
+      _ ≤ (2 * u) / Real.log u := div_le_div_of_nonneg_left (by positivity) hlog_u_pos hlog_v_ge
+      _ = 2 * (u / Real.log u) := by ring
+  have hnorm_rhs_u : ‖(1 - Real.eulerMascheroniConstant) * (u / Real.log u)‖ =
+      (1 - Real.eulerMascheroniConstant) * (u / Real.log u) :=
+    Real.norm_of_nonneg (mul_nonneg h1γ_pos (div_nonneg hu_pos.le hlog_u_pos.le))
+  have hnorm_rhs_v : ‖(1 - Real.eulerMascheroniConstant) * (v / Real.log v)‖ =
+      (1 - Real.eulerMascheroniConstant) * (v / Real.log v) :=
+    Real.norm_of_nonneg (mul_nonneg h1γ_pos (div_nonneg hv_pos.le hlog_v_pos.le))
+  rw [Real.norm_eq_abs, hnorm_rhs_u] at hd1
+  dsimp only [Pi.sub_apply] at hd1
+  rw [Real.norm_eq_abs, hnorm_rhs_v] at hd2
+  dsimp only [Pi.sub_apply] at hd2
+  have hd1_le : |jacobsLadderRevStep μ u - u -
+      (1 - Real.eulerMascheroniConstant) * (u / Real.log u)| ≤ δ * (u / Real.log u) := by
+    have : δ * ((1 - Real.eulerMascheroniConstant) * (u / Real.log u)) ≤ δ * (u / Real.log u) := by
+      have h1 : (1 - Real.eulerMascheroniConstant) * (u / Real.log u) ≤ u / Real.log u :=
+        mul_le_of_le_one_left (div_nonneg hu_pos.le hlog_u_pos.le) h1γ_le
+      exact mul_le_mul_of_nonneg_left h1 hδ_pos.le
+    exact hd1.trans this
+  have hd2_le : |jacobsLadderRevStep μ v - v -
+      (1 - Real.eulerMascheroniConstant) * (v / Real.log v)| ≤ 2 * δ * (u / Real.log u) := by
+    have h1 : (1 - Real.eulerMascheroniConstant) * (v / Real.log v) ≤ 2 * (u / Real.log u) := by
+      calc
+        (1 - Real.eulerMascheroniConstant) * (v / Real.log v) ≤ v / Real.log v :=
+            mul_le_of_le_one_left (div_nonneg hv_pos.le hlog_v_pos.le) h1γ_le
+        _ ≤ 2 * (u / Real.log u) := hv_div_le
+    calc
+      |jacobsLadderRevStep μ v - v - (1 - Real.eulerMascheroniConstant) * (v / Real.log v)|
+          ≤ δ * ((1 - Real.eulerMascheroniConstant) * (v / Real.log v)) := hd2
+      _ ≤ δ * (2 * (u / Real.log u)) := mul_le_mul_of_nonneg_left h1 hδ_pos.le
+      _ = 2 * δ * (u / Real.log u) := by ring
+  have hlog_sub_le : Real.log v - Real.log u ≤ δ / Real.log u := by
+    have hdiv_eq : Real.log v - Real.log u = Real.log (v / u) :=
+      (Real.log_div hv_pos.ne' hu_pos.ne').symm
+    have hlog_vu : Real.log (v / u) ≤ v / u - 1 :=
+      Real.log_le_sub_one_of_pos (div_pos hv_pos hu_pos)
+    have hvu_sub : v / u - 1 = h x / u := by
+      have hne : u ≠ 0 := hu_pos.ne'
+      dsimp only [v, u] at hne ⊢
+      field_simp [hne]
+      ring
+    have h_hx_u : h x / u ≤ δ / Real.log u := by
+      rw [div_le_div_iff₀ hu_pos hlog_u_pos]
+      have hmul := mul_le_mul_of_nonneg_right hh_le hlog_u_pos.le
+      have hrew : δ * (u / Real.log u) * Real.log u = δ * u := by
+        field_simp [hlog_u_pos.ne']
+      linarith
+    linarith
+  have hdiv_diff_le : |v / Real.log v - u / Real.log u| ≤ 2 * δ * (u / Real.log u) := by
+    have hid : v / Real.log v - u / Real.log u =
+        (v - u) / Real.log v - u * (Real.log v - Real.log u) / (Real.log u * Real.log v) := by
+      field_simp [hlog_u_pos.ne', hlog_v_pos.ne']
+      ring
+    have ht1 : |(v - u) / Real.log v| ≤ δ * (u / Real.log u) := by
+      have hvu_nn : 0 ≤ v - u := by dsimp only [v, u]; linarith
+      rw [abs_of_nonneg (div_nonneg hvu_nn hlog_v_pos.le)]
+      calc
+        (v - u) / Real.log v = h x / Real.log v := by dsimp only [v, u]; ring
+        _ ≤ h x / Real.log u := div_le_div_of_nonneg_left hx_nn hlog_u_pos hlog_v_ge
+        _ ≤ (δ * (u / Real.log u)) / Real.log u :=
+            div_le_div_of_nonneg_right hh_le hlog_u_pos.le
+        _ ≤ (δ * (u / Real.log u)) / 1 :=
+            div_le_div_of_nonneg_left (mul_nonneg hδ_pos.le (div_nonneg hu_pos.le hlog_u_pos.le))
+              zero_lt_one (by linarith)
+        _ = δ * (u / Real.log u) := div_one _
+    have ht2 : |u * (Real.log v - Real.log u) / (Real.log u * Real.log v)| ≤
+        δ * (u / Real.log u) := by
+      have hlog_nn : 0 ≤ Real.log v - Real.log u := sub_nonneg.mpr hlog_v_ge
+      have hden_pos : 0 < Real.log u * Real.log v := mul_pos hlog_u_pos hlog_v_pos
+      rw [abs_of_nonneg (div_nonneg (mul_nonneg hu_pos.le hlog_nn) hden_pos.le)]
+      calc
+        u * (Real.log v - Real.log u) / (Real.log u * Real.log v)
+            ≤ u * (δ / Real.log u) / (Real.log u * Real.log v) := by
+              refine div_le_div_of_nonneg_right ?_ hden_pos.le
+              exact mul_le_mul_of_nonneg_left hlog_sub_le hu_pos.le
+        _ ≤ u * (δ / Real.log u) / 1 := by
+              have hnum_nn : 0 ≤ u * (δ / Real.log u) :=
+                mul_nonneg hu_pos.le (div_nonneg hδ_pos.le hlog_u_pos.le)
+              refine div_le_div_of_nonneg_left hnum_nn zero_lt_one ?_
+              nlinarith
+        _ = δ * (u / Real.log u) := by ring
+    rw [hid]
+    calc
+      |(v - u) / Real.log v - u * (Real.log v - Real.log u) / (Real.log u * Real.log v)|
+          ≤ |(v - u) / Real.log v| + |u * (Real.log v - Real.log u) / (Real.log u * Real.log v)| :=
+            abs_sub _ _
+      _ ≤ δ * (u / Real.log u) + δ * (u / Real.log u) := add_le_add ht1 ht2
+      _ = 2 * δ * (u / Real.log u) := by ring
+  let q₁ := jacobsLadderRevStep μ v - v - (1 - Real.eulerMascheroniConstant) * (v / Real.log v)
+  let q₂ := jacobsLadderRevStep μ u - u - (1 - Real.eulerMascheroniConstant) * (u / Real.log u)
+  let q₃ := (1 - Real.eulerMascheroniConstant) * (v / Real.log v - u / Real.log u)
+  have hq3 : |q₃| ≤ 2 * δ * (u / Real.log u) := by
+    dsimp only [q₃]
+    rw [abs_mul, abs_of_nonneg h1γ_pos]
+    calc
+      (1 - Real.eulerMascheroniConstant) * |v / Real.log v - u / Real.log u|
+          ≤ 1 * (2 * δ * (u / Real.log u)) :=
+            mul_le_mul h1γ_le hdiv_diff_le (abs_nonneg _) zero_le_one
+      _ = 2 * δ * (u / Real.log u) := one_mul _
+  have hsplit : jacobsLadderRevStep μ v - jacobsLadderRevStep μ u = h x + q₁ - q₂ + q₃ := by
+    dsimp only [q₁, q₂, q₃, v, u]
+    ring
+  rw [Real.norm_eq_abs, hnorm_u]
+  dsimp only [u, v] at hsplit hd1_le hd2_le hq3 ⊢
+  rw [hsplit]
+  have htri1 : |h x + q₁| ≤ |h x| + |q₁| := abs_add_le _ _
+  have htri2 : |h x + q₁ - q₂| ≤ |h x + q₁| + |q₂| := abs_sub _ _
+  have htri3 : |h x + q₁ - q₂ + q₃| ≤ |h x + q₁ - q₂| + |q₃| := abs_add_le _ _
+  calc
+    |h x + q₁ - q₂ + q₃| ≤ |h x| + |q₁| + |q₂| + |q₃| := by linarith
+    _ = h x + |q₁| + |q₂| + |q₃| := by rw [abs_of_nonneg hx_nn]
+    _ ≤ δ * (g x / Real.log (g x)) + 2 * δ * (g x / Real.log (g x)) +
+          δ * (g x / Real.log (g x)) + 2 * δ * (g x / Real.log (g x)) := by
+          linarith
+    _ = (6 * δ) * (g x / Real.log (g x)) := by ring
+    _ ≤ ε * (g x / Real.log (g x)) :=
+          mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hu_pos.le hlog_u_pos.le)
+
+/-- Component length bound **(2.4)**: whenever $0 \le U(T)$ eventually and
+$U(T) = o(T / \log T)$, every component satisfies
+$\overset{r}{\wideparen{T + U(T)}} - \overset{r}{T} = o(T / \log T)$. -/
+theorem jacobsLadderRevIter_segment_length_isLittleO {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {U : ℝ → ℝ} (hU_nn : ∀ᶠ T : ℝ in atTop, 0 ≤ U T)
+    (hU_lo : U =o[atTop] fun T : ℝ ↦ T / Real.log T) (r : ℕ) :
+    (fun T : ℝ ↦ jacobsLadderRevIter μ r (T + U T) - jacobsLadderRevIter μ r T) =o[atTop]
+      fun T : ℝ ↦ T / Real.log T := by
+  induction r with
+  | zero =>
+      refine hU_lo.congr' ?_ (Eventually.of_forall fun _ ↦ rfl)
+      filter_upwards with T
+      simp
+  | succ r ih =>
+      obtain ⟨T₀, _, _, _, _, hmono_all, _⟩ := exists_jacobsLadderRevIter_threshold hμ r
+      have h_mono := (hmono_all r le_rfl).1
+      have h_nn : ∀ᶠ T : ℝ in atTop,
+          0 ≤ jacobsLadderRevIter μ r (T + U T) - jacobsLadderRevIter μ r T := by
+        filter_upwards [hU_nn, eventually_ge_atTop T₀] with T hUT hT0
+        have hle : T ≤ T + U T := by linarith
+        rcases eq_or_lt_of_le hle with heq | hlt
+        · rw [← heq, sub_self]
+        · exact sub_nonneg.mpr (h_mono hT0 (hT0.trans hle) hlt).le
+      have h_div_equiv := (jacobsLadderRevIter_div_log_isEquivalent hμ r).symm.isBigO
+      have h_lo_g : (fun T : ℝ ↦ jacobsLadderRevIter μ r (T + U T) - jacobsLadderRevIter μ r T)
+          =o[atTop] fun T : ℝ ↦
+            jacobsLadderRevIter μ r T / Real.log (jacobsLadderRevIter μ r T) :=
+        ih.trans_isBigO h_div_equiv
+      have h_step := jacobsLadderRevStep_shift_isLittleO_div_log hμ
+        (tendsto_jacobsLadderRevIter_atTop hμ r) h_nn h_lo_g
+      have h_equiv_fwd := (jacobsLadderRevIter_div_log_isEquivalent hμ r).isBigO
+      refine (h_step.trans_isBigO h_equiv_fwd).congr' ?_ (Eventually.of_forall fun _ ↦ rfl)
+      filter_upwards with T
+      simp [jacobsLadderRevIter_succ]
+
+/-- Uniform component length bound **(2.4)** over all $u \in [0, U_0(T)]$: whenever
+$0 \le U_0(T)$ eventually and $U_0(T) = o(T / \log T)$, for every $k \in \mathbb{N}$ and
+$\varepsilon > 0$, eventually for all $r \le k$ and all $u \in [0, U_0(T)]$,
+$0 \le \overset{r}{\wideparen{T + u}} - \overset{r}{T} \le \varepsilon T / \log T$. -/
+theorem eventually_jacobsLadderRevIter_segment_length_uniform {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {U₀ : ℝ → ℝ} (hU_nn : ∀ᶠ T : ℝ in atTop, 0 ≤ U₀ T)
+    (hU_lo : U₀ =o[atTop] fun T : ℝ ↦ T / Real.log T) (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ T : ℝ in atTop, ∀ r ≤ k, ∀ u : ℝ, 0 ≤ u → u ≤ U₀ T →
+      0 ≤ jacobsLadderRevIter μ r (T + u) - jacobsLadderRevIter μ r T ∧
+        jacobsLadderRevIter μ r (T + u) - jacobsLadderRevIter μ r T ≤ ε * (T / Real.log T) := by
+  obtain ⟨T₀, _, _, _, _, hmono_all, _⟩ := exists_jacobsLadderRevIter_threshold hμ k
+  have hfin : ∀ᶠ T : ℝ in atTop, ∀ r < k + 1,
+      |jacobsLadderRevIter μ r (T + U₀ T) - jacobsLadderRevIter μ r T| ≤
+        ε * (T / Real.log T) := by
+    refine eventually_forall_lt (k + 1) fun r _ ↦ ?_
+    have hbd := (jacobsLadderRevIter_segment_length_isLittleO hμ hU_nn hU_lo r).bound hε
+    filter_upwards [hbd, eventually_ge_atTop (2 : ℝ)] with T hT hT2
+    have hT_pos : 0 < T := by linarith
+    have hlog_pos : 0 < Real.log T := Real.log_pos (by linarith)
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg (div_nonneg hT_pos.le hlog_pos.le)] at hT
+    exact hT
+  filter_upwards [hfin, hU_nn, eventually_ge_atTop (max T₀ 2)] with T hT_len hUT hT_ge
+  have hT_ge_T0 : T₀ ≤ T := (le_max_left _ _).trans hT_ge
+  intro r hr u hu0 hu_U
+  have hmono_r := (hmono_all r hr).1
+  have h1 : jacobsLadderRevIter μ r T ≤ jacobsLadderRevIter μ r (T + u) :=
+    hmono_r.monotoneOn (Set.mem_Ici.mpr hT_ge_T0) (Set.mem_Ici.mpr (by linarith)) (by linarith)
+  have h2 : jacobsLadderRevIter μ r (T + u) ≤ jacobsLadderRevIter μ r (T + U₀ T) :=
+    hmono_r.monotoneOn (Set.mem_Ici.mpr (by linarith)) (Set.mem_Ici.mpr (by linarith))
+      (by linarith)
+  have h_bd := (abs_le.mp (hT_len r (Nat.lt_succ_of_le hr))).2
+  exact ⟨by linarith, by linarith⟩
+
+/-- Disconnected-set gap distance **(2.5)**:
+$\overset{r+1}{T} - \overset{r}{\wideparen{T + U(T)}} \sim (1 - \gamma) \frac{T}{\log T}$
+whenever $0 \le U(T)$ eventually and $U(T) = o(T / \log T)$. -/
+theorem jacobsLadderRevIter_gap_isEquivalent_div_log {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) (r : ℕ) {U : ℝ → ℝ}
+    (hU_nn : ∀ᶠ T : ℝ in atTop, 0 ≤ U T)
+    (hU_lo : U =o[atTop] fun T : ℝ ↦ T / Real.log T) :
+    (fun T : ℝ ↦ jacobsLadderRevIter μ (r + 1) T - jacobsLadderRevIter μ r (T + U T)) ~[atTop]
+      fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * (T / Real.log T) := by
+  have h1γ_pos : 0 < 1 - Real.eulerMascheroniConstant := by
+    linarith [Real.eulerMascheroniConstant_lt_two_thirds]
+  have hmain := (jacobsLadderRevIter_succ_sub_isEquivalent_div_log hμ r).isLittleO
+  have hscale : (fun T : ℝ ↦ T / Real.log T) =O[atTop]
+      fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * (T / Real.log T) := by
+    rw [Asymptotics.isBigO_iff]
+    refine ⟨(1 - Real.eulerMascheroniConstant)⁻¹, Eventually.of_forall fun T ↦ ?_⟩
+    rw [norm_mul, Real.norm_of_nonneg h1γ_pos.le]
+    have hne : 1 - Real.eulerMascheroniConstant ≠ 0 := h1γ_pos.ne'
+    field_simp [hne]
+    exact le_rfl
+  have hseg := (jacobsLadderRevIter_segment_length_isLittleO hμ hU_nn hU_lo r).trans_isBigO hscale
+  rw [Asymptotics.IsEquivalent]
+  refine (hmain.sub hseg).congr'
+    (Eventually.of_forall fun T ↦ by dsimp only [Pi.sub_apply]; ring)
+    (Eventually.of_forall fun _ ↦ rfl)
+
+/-- Disconnected-set gap distance **(2.5)** in terms of $\pi(T)$:
+$\overset{r+1}{T} - \overset{r}{\wideparen{T + U(T)}} \sim (1 - \gamma) \pi(\lfloor T \rfloor)$. -/
+theorem jacobsLadderRevIter_gap_isEquivalent_primeCounting {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) (r : ℕ) {U : ℝ → ℝ}
+    (hU_nn : ∀ᶠ T : ℝ in atTop, 0 ≤ U T)
+    (hU_lo : U =o[atTop] fun T : ℝ ↦ T / Real.log T) :
+    (fun T : ℝ ↦ jacobsLadderRevIter μ (r + 1) T - jacobsLadderRevIter μ r (T + U T)) ~[atTop]
+      fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * (Nat.primeCounting ⌊T⌋₊ : ℝ) := by
+  have hconst : (fun _ : ℝ ↦ 1 - Real.eulerMascheroniConstant) ~[atTop]
+      fun _ : ℝ ↦ 1 - Real.eulerMascheroniConstant := IsEquivalent.refl
+  exact (jacobsLadderRevIter_gap_isEquivalent_div_log hμ r hU_nn hU_lo).trans
+    (hconst.mul ArithmeticFunction.primeCounting_floor_isEquivalent_div_log.symm)
+
+/-- Moser's disconnected-set properties **(2.3), (2.6), (2.7)**:
+for any $k \in \mathbb{N}$ and upper width bound $U_0(T) = o(T / \log T)$ with $0 \le U_0(T)$
+eventually, there exists $T_0 \ge 2$ such that for all $T \ge T_0$ and all $U \in (0, U_0(T)]$:
+1. each segment $[\overset{r}{T}, \overset{r}{\wideparen{T+U}}]$ ($r \le k$) is non-degenerate;
+2. $\overset{r}{\wideparen{T + U}} < \overset{r+1}{T}$ for all $r < k$, making the segments
+   strictly ordered and pairwise disjoint;
+3. $\varphi_1$ maps $[\overset{r+1}{T}, \overset{r+1}{\wideparen{T+U}}]$ and its interior onto
+   $[\overset{r}{T}, \overset{r}{\wideparen{T+U}}]$ and its interior;
+4. $\varphi_1^{k - r}$ maps $[\overset{k}{T}, \overset{k}{\wideparen{T+U}}]$ and its interior into
+   $[\overset{r}{T}, \overset{r}{\wideparen{T+U}}]$ and its interior. -/
+theorem eventually_jacobsLadderRevIter_disjoint {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    (k : ℕ) {U₀ : ℝ → ℝ} (hU_nn : ∀ᶠ T : ℝ in atTop, 0 ≤ U₀ T)
+    (hU_lo : U₀ =o[atTop] fun T : ℝ ↦ T / Real.log T) :
+    ∃ T₀ : ℝ, 2 ≤ T₀ ∧
+      StrictMonoOn (jacobsLadder μ) (Set.Ici T₀) ∧
+      ContinuousOn (jacobsLadder μ) (Set.Ici T₀) ∧
+      (∀ T : ℝ, T₀ ≤ T →
+        jacobsLadderCutoffStart μ < jacobsLadderBase μ T ∧
+          zetaCutoffLaplace μ (jacobsLadderBase μ T) = zetaMeanSq T ∧
+          HasDerivAt (jacobsLadder μ)
+            (‖riemannZeta ((1 / 2 : ℂ) + (T : ℂ) * Complex.I)‖ ^ 2 /
+              (2 * deriv (zetaCutoffLaplace μ) (2 * jacobsLadder μ T))) T) ∧
+      (∀ r ≤ k, StrictMonoOn (jacobsLadderRevIter μ r) (Set.Ici T₀) ∧
+        ContinuousOn (jacobsLadderRevIter μ r) (Set.Ici T₀)) ∧
+      ∀ T : ℝ, T₀ ≤ T → ∀ U : ℝ, 0 < U → U ≤ U₀ T →
+        (∀ r ≤ k, jacobsLadderRevIter μ r T < jacobsLadderRevIter μ r (T + U)) ∧
+        (∀ r < k, jacobsLadderRevIter μ r (T + U) < jacobsLadderRevIter μ (r + 1) T) ∧
+        (∀ r < k,
+          jacobsLadder μ (jacobsLadderRevIter μ (r + 1) T) = jacobsLadderRevIter μ r T ∧
+          jacobsLadder μ (jacobsLadderRevIter μ (r + 1) (T + U)) =
+            jacobsLadderRevIter μ r (T + U)) ∧
+        (∀ r < k,
+          jacobsLadder μ ''
+            Set.Icc (jacobsLadderRevIter μ (r + 1) T) (jacobsLadderRevIter μ (r + 1) (T + U)) =
+              Set.Icc (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U))) ∧
+        (∀ r < k,
+          jacobsLadder μ ''
+            Set.Ioo (jacobsLadderRevIter μ (r + 1) T) (jacobsLadderRevIter μ (r + 1) (T + U)) =
+              Set.Ioo (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U))) ∧
+        (∀ r ≤ k, ∀ y : ℝ,
+          y ∈ Set.Ioo (jacobsLadderRevIter μ k T) (jacobsLadderRevIter μ k (T + U)) →
+            (jacobsLadder μ)^[k - r] y ∈
+              Set.Ioo (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)) ∧
+              T₀ ≤ (jacobsLadder μ)^[k - r] y) ∧
+        (∀ r ≤ k, (jacobsLadder μ)^[k - r] (jacobsLadderRevIter μ k T) =
+          jacobsLadderRevIter μ r T ∧
+          (jacobsLadder μ)^[k - r] (jacobsLadderRevIter μ k (T + U)) =
+            jacobsLadderRevIter μ r (T + U)) ∧
+        (∀ r s : ℕ, r ≤ k → s ≤ k → r < s →
+          Disjoint (Set.Icc (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)))
+            (Set.Icc (jacobsLadderRevIter μ s T) (jacobsLadderRevIter μ s (T + U)))) := by
+  obtain ⟨T₁, hT₁_2, hT₁_mono, hT₁_cont, hT₁_deriv, hT₁_iter, hT₁_spec⟩ :=
+    exists_jacobsLadderRevIter_threshold hμ k
+  have h1γ_pos : 0 < 1 - Real.eulerMascheroniConstant := by
+    linarith [Real.eulerMascheroniConstant_lt_two_thirds]
+  have hev_gap : ∀ᶠ T : ℝ in atTop, ∀ r < k,
+      0 < jacobsLadderRevIter μ (r + 1) T - jacobsLadderRevIter μ r (T + U₀ T) := by
+    refine eventually_forall_lt k fun r _ ↦ ?_
+    have hbd := (jacobsLadderRevIter_gap_isEquivalent_div_log hμ r hU_nn hU_lo).isLittleO.bound
+      (by norm_num : (0 : ℝ) < 1 / 2)
+    filter_upwards [hbd, eventually_ge_atTop (2 : ℝ)] with T hT hT2
+    have hT_pos : 0 < T := by linarith
+    have hlog_pos : 0 < Real.log T := Real.log_pos (by linarith)
+    have hnorm : ‖(1 - Real.eulerMascheroniConstant) * (T / Real.log T)‖ =
+        (1 - Real.eulerMascheroniConstant) * (T / Real.log T) :=
+      Real.norm_of_nonneg (mul_nonneg h1γ_pos.le (div_nonneg hT_pos.le hlog_pos.le))
+    rw [Real.norm_eq_abs, hnorm] at hT
+    dsimp only [Pi.sub_apply] at hT
+    have hl := (abs_le.mp hT).1
+    have hpos : 0 < (1 / 2 : ℝ) * ((1 - Real.eulerMascheroniConstant) * (T / Real.log T)) := by
+      positivity
+    linarith
+  obtain ⟨T₂, hT₂⟩ := eventually_atTop.mp (hU_nn.and hev_gap)
+  let T₀ := max T₁ T₂
+  have hT₀_ge1 : T₁ ≤ T₀ := le_max_left _ _
+  have hT₀_ge2 : T₂ ≤ T₀ := le_max_right _ _
+  refine ⟨T₀, hT₁_2.trans hT₀_ge1, hT₁_mono.mono fun _ hx ↦ hT₀_ge1.trans hx,
+    hT₁_cont.mono fun _ hx ↦ hT₀_ge1.trans hx,
+    fun T hT ↦ hT₁_deriv T (hT₀_ge1.trans hT),
+    fun r hr ↦ ⟨(hT₁_iter r hr).1.mono fun _ hx ↦ hT₀_ge1.trans hx,
+      (hT₁_iter r hr).2.mono fun _ hx ↦ hT₀_ge1.trans hx⟩,
+    ?_⟩
+  intro T hT U hU_pos hU_le
+  have hT_ge1 : T₁ ≤ T := hT₀_ge1.trans hT
+  have hT_ge2 : T₂ ≤ T := hT₀_ge2.trans hT
+  obtain ⟨hU0_nn, hgap_T⟩ := hT₂ T hT_ge2
+  have hTU_ge1 : T₁ ≤ T + U := by linarith
+  obtain ⟨_, hrev_T, hiter_T⟩ := hT₁_spec T hT_ge1
+  obtain ⟨_, hrev_TU, hiter_TU⟩ := hT₁_spec (T + U) hTU_ge1
+  have hseg_lt : ∀ r ≤ k, jacobsLadderRevIter μ r T < jacobsLadderRevIter μ r (T + U) :=
+    fun r hr ↦ (hT₁_iter r hr).1 hT_ge1 hTU_ge1 (by linarith)
+  have hgap_lt : ∀ r < k, jacobsLadderRevIter μ r (T + U) < jacobsLadderRevIter μ (r + 1) T := by
+    intro r hr
+    have hgap0 := hgap_T r hr
+    have hmono_r := (hT₁_iter r hr.le).1
+    have hTU_le : jacobsLadderRevIter μ r (T + U) ≤ jacobsLadderRevIter μ r (T + U₀ T) :=
+      hmono_r.monotoneOn (Set.mem_Ici.mpr hTU_ge1) (Set.mem_Ici.mpr (by linarith)) (by linarith)
+    linarith
+  have hchain_T0 : ∀ r ≤ k, T₀ ≤ jacobsLadderRevIter μ r T := by
+    intro r hr
+    induction r with
+    | zero => simpa using hT
+    | succ r ih =>
+        have hlt := (hrev_T r (Nat.lt_of_succ_le hr)).2
+        exact (ih (Nat.le_of_succ_le hr)).trans hlt.le
+  have himg_Icc : ∀ r < k,
+      jacobsLadder μ ''
+        Set.Icc (jacobsLadderRevIter μ (r + 1) T) (jacobsLadderRevIter μ (r + 1) (T + U)) =
+          Set.Icc (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)) := by
+    intro r hr
+    let a := jacobsLadderRevIter μ (r + 1) T
+    let b := jacobsLadderRevIter μ (r + 1) (T + U)
+    have hab : a ≤ b := (hseg_lt (r + 1) hr).le
+    have ha_T0 : T₀ ≤ a := hchain_T0 (r + 1) hr
+    have hφa : jacobsLadder μ a = jacobsLadderRevIter μ r T := (hrev_T r hr).1
+    have hφb : jacobsLadder μ b = jacobsLadderRevIter μ r (T + U) := (hrev_TU r hr).1
+    ext z
+    constructor
+    · rintro ⟨y, ⟨hya, hyb⟩, rfl⟩
+      have h1 : jacobsLadder μ a ≤ jacobsLadder μ y :=
+        hT₁_mono.monotoneOn (hT₀_ge1.trans ha_T0) (hT₀_ge1.trans (ha_T0.trans hya)) hya
+      have h2 : jacobsLadder μ y ≤ jacobsLadder μ b :=
+        hT₁_mono.monotoneOn (hT₀_ge1.trans (ha_T0.trans hya))
+          (hT₀_ge1.trans (ha_T0.trans (hya.trans hyb))) hyb
+      exact ⟨hφa ▸ h1, hφb ▸ h2⟩
+    · intro ⟨hz1, hz2⟩
+      have hcont_seg : ContinuousOn (jacobsLadder μ) (Set.Icc a b) :=
+        hT₁_cont.mono fun _ hy ↦ hT₀_ge1.trans (ha_T0.trans hy.1)
+      obtain ⟨y, hy_mem, hy_eq⟩ :=
+        intermediate_value_Icc hab hcont_seg ⟨hφa.symm ▸ hz1, hφb.symm ▸ hz2⟩
+      exact ⟨y, hy_mem, hy_eq⟩
+  have himg_Ioo : ∀ r < k,
+      jacobsLadder μ ''
+        Set.Ioo (jacobsLadderRevIter μ (r + 1) T) (jacobsLadderRevIter μ (r + 1) (T + U)) =
+          Set.Ioo (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)) := by
+    intro r hr
+    let a := jacobsLadderRevIter μ (r + 1) T
+    let b := jacobsLadderRevIter μ (r + 1) (T + U)
+    have hab : a ≤ b := (hseg_lt (r + 1) hr).le
+    have ha_T0 : T₀ ≤ a := hchain_T0 (r + 1) hr
+    have hφa : jacobsLadder μ a = jacobsLadderRevIter μ r T := (hrev_T r hr).1
+    have hφb : jacobsLadder μ b = jacobsLadderRevIter μ r (T + U) := (hrev_TU r hr).1
+    ext z
+    constructor
+    · rintro ⟨y, ⟨hya, hyb⟩, rfl⟩
+      have h1 : jacobsLadder μ a < jacobsLadder μ y :=
+        hT₁_mono (hT₀_ge1.trans ha_T0) (hT₀_ge1.trans (ha_T0.trans hya.le)) hya
+      have h2 : jacobsLadder μ y < jacobsLadder μ b :=
+        hT₁_mono (hT₀_ge1.trans (ha_T0.trans hya.le))
+          (hT₀_ge1.trans (ha_T0.trans (hya.le.trans hyb.le))) hyb
+      exact ⟨hφa ▸ h1, hφb ▸ h2⟩
+    · intro ⟨hz1, hz2⟩
+      have hcont_seg : ContinuousOn (jacobsLadder μ) (Set.Icc a b) :=
+        hT₁_cont.mono fun _ hy ↦ hT₀_ge1.trans (ha_T0.trans hy.1)
+      obtain ⟨y, hy_mem, hy_eq⟩ :=
+        intermediate_value_Icc hab hcont_seg ⟨hφa.symm ▸ hz1.le, hφb.symm ▸ hz2.le⟩
+      have hy_a : a < y := by
+        rcases eq_or_lt_of_le hy_mem.1 with h_eq | h_lt
+        · exfalso; rw [← h_eq, hφa] at hy_eq; linarith
+        · exact h_lt
+      have hy_b : y < b := by
+        rcases eq_or_lt_of_le hy_mem.2 with h_eq | h_lt
+        · exfalso; rw [h_eq, hφb] at hy_eq; linarith
+        · exact h_lt
+      exact ⟨y, ⟨hy_a, hy_b⟩, hy_eq⟩
+  have hmaps_iter : ∀ r ≤ k, ∀ y : ℝ,
+      y ∈ Set.Ioo (jacobsLadderRevIter μ k T) (jacobsLadderRevIter μ k (T + U)) →
+        (jacobsLadder μ)^[k - r] y ∈
+          Set.Ioo (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)) ∧
+          T₀ ≤ (jacobsLadder μ)^[k - r] y := by
+    intro r hr y hy
+    have hk_eq : ∀ m : ℕ, m ≤ k →
+        (jacobsLadder μ)^[m] y ∈
+          Set.Ioo (jacobsLadderRevIter μ (k - m) T) (jacobsLadderRevIter μ (k - m) (T + U)) := by
+      intro m hm
+      induction m with
+      | zero => simpa using hy
+      | succ m ihm =>
+          have h_prev := ihm (Nat.le_of_succ_le hm)
+          have h_lt_k : k - (m + 1) < k := by omega
+          have h_succ_eq : k - m = (k - (m + 1)) + 1 := by omega
+          rw [h_succ_eq] at h_prev
+          rw [Function.iterate_succ_apply']
+          rw [← himg_Ioo (k - (m + 1)) h_lt_k]
+          exact ⟨(jacobsLadder μ)^[m] y, h_prev, rfl⟩
+    have hmem := hk_eq (k - r) (Nat.sub_le k r)
+    have h_kr : k - (k - r) = r := Nat.sub_sub_self hr
+    rw [h_kr] at hmem
+    exact ⟨hmem, (hchain_T0 r hr).trans hmem.1.le⟩
+  have hdisj : ∀ r s : ℕ, r ≤ k → s ≤ k → r < s →
+      Disjoint (Set.Icc (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)))
+        (Set.Icc (jacobsLadderRevIter μ s T) (jacobsLadderRevIter μ s (T + U))) := by
+    intro r s hr hs hrs
+    have h_step : ∀ m : ℕ, r < m → m ≤ k →
+        jacobsLadderRevIter μ r (T + U) < jacobsLadderRevIter μ m T := by
+      intro m hrm hmk
+      induction m with
+      | zero => omega
+      | succ m ihm =>
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hrm with hlt | rfl
+          · exact (ihm hlt (Nat.le_of_succ_le hmk)).trans (hrev_T m hmk).2
+          · exact hgap_lt r hmk
+    have h_lt_rs := h_step s hrs hs
+    rw [Set.disjoint_left]
+    intro x hxr hxs
+    linarith [hxr.2, hxs.1]
+  exact ⟨hseg_lt, hgap_lt, fun r hr ↦ ⟨(hrev_T r hr).1, (hrev_TU r hr).1⟩,
+    himg_Icc, himg_Ioo, hmaps_iter, fun r hr ↦ ⟨hiter_T r hr, hiter_TU r hr⟩, hdisj⟩
+
+end RiemannZeta
+

@@ -1,0 +1,1416 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import Mathlib.NumberTheory.LSeries.HardyZ
+public import Mathlib.NumberTheory.LSeries.ZetaZeros
+public import TauCeti.NumberTheory.LSeries.RiemannZeta
+
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import TauCeti.NumberTheory.LSeries.Convergence
+import TauCeti.NumberTheory.LSeries.SumCoeff
+
+/-!
+# Critical-Line Second Moments of the Riemann Zeta Function: Definitions and Basic Properties
+
+This module establishes the core definitions, elementary growth bounds, integrability,
+differentiability, monotonicity, and cutoff tail estimates for the second moment and weighted
+Laplace second moment of $\zeta(1/2 + it)$ on the critical line, under standard Lean axioms.
+
+## Main declarations
+
+- `RiemannZeta.zetaMeanSq`: the unweighted critical-line mean square
+  $\int_0^T \lvert \zeta(1/2 + it) \rvert^2 \, dt$.
+- `RiemannZeta.zetaLaplaceSq`: the Laplace-weighted critical-line mean square
+  $\int_0^\infty \lvert \zeta(1/2 + it) \rvert^2 e^{-\delta t} \, dt$.
+- `RiemannZeta.zetaLaplaceMoment`: the first-moment Laplace integral
+  $\int_0^\infty t \lvert \zeta(1/2 + it) \rvert^2 e^{-\delta t} \, dt$.
+- `RiemannZeta.zetaCutoffLaplace`: the truncated Laplace integral
+  $\int_0^{\mu(x)} \lvert \zeta(1/2 + it) \rvert^2 e^{-(2/x) t} \, dt$ appearing in Moser's
+  nonlinear integral equation for Jacob's ladders.
+- `RiemannZeta.atkinsonMain`, `RiemannZeta.hardyLittlewoodMain`: the main asymptotic profiles of
+  the Atkinson/Kober and Hardy–Littlewood critical-line second-moment formulas.
+- `RiemannZeta.IsAdmissibleLadderCutoff`, `RiemannZeta.standardLadderCutoff`: admissible cutoff
+  functions $\mu(y) > 7 y \log y$ and the canonical instance $\mu(y) = 8 y \log y$, plus
+  unconditional sharpness counterexamples.
+- `RiemannZeta.IsZetaAdmissibleOn`, `RiemannZeta.intervalMean`: the class $\tilde{C}_0[a, b]$
+  of continuous, nonnegative, non-identically-zero functions on $[a, b]$ and their interval mean.
+- `RiemannZeta.norm_riemannZeta_half_add_mul_I_sq_eq_hardyZ_sq`,
+  `RiemannZeta.norm_riemannZeta_half_add_mul_I_le`, `RiemannZeta.strictMonoOn_zetaMeanSq`,
+  `RiemannZeta.integrableOn_norm_riemannZeta_sq_mul_exp`,
+  `RiemannZeta.hasDerivAt_zetaLaplaceSq`, `RiemannZeta.zetaLaplaceSq_secant_le_deriv`,
+  `RiemannZeta.deriv_le_zetaLaplaceSq_secant`, `RiemannZeta.hasDerivAt_zetaCutoffLaplace`,
+  `RiemannZeta.zetaLaplaceSq_sub_zetaCutoffLaplace_isBigO`,
+  `RiemannZeta.zetaLaplaceMoment_sub_cutoff_isBigO`: foundational analytic properties under standard
+  Lean axioms.
+-/
+
+@[expose] public section
+
+open Asymptotics Complex Filter MeasureTheory Real Set Topology
+open scoped Interval
+
+namespace RiemannZeta
+
+/-! ### 1. Core Definitions and Definitional APIs -/
+
+/-- The unweighted critical-line mean square
+$\int_0^T \lvert \zeta(1/2 + it) \rvert^2 \, dt$. -/
+noncomputable def zetaMeanSq (T : ℝ) : ℝ :=
+  ∫ t in (0 : ℝ)..T, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2
+
+/-- Definitional expansion of `RiemannZeta.zetaMeanSq`. -/
+theorem zetaMeanSq_def (T : ℝ) :
+    zetaMeanSq T =
+      ∫ t in (0 : ℝ)..T, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 :=
+  rfl
+
+/-- At `T = 0`, `zetaMeanSq 0 = 0`. -/
+@[simp, grind =]
+theorem zetaMeanSq_zero : zetaMeanSq 0 = 0 := by
+  simp [zetaMeanSq_def]
+
+/-- The Laplace-weighted critical-line second moment
+$\int_0^\infty \lvert \zeta(1/2 + it) \rvert^2 e^{-\delta t} \, dt$. -/
+noncomputable def zetaLaplaceSq (δ : ℝ) : ℝ :=
+  ∫ t in Set.Ioi (0 : ℝ),
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t)
+
+/-- Definitional expansion of `RiemannZeta.zetaLaplaceSq`. -/
+theorem zetaLaplaceSq_def (δ : ℝ) :
+    zetaLaplaceSq δ =
+      ∫ t in Set.Ioi (0 : ℝ),
+        ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t) :=
+  rfl
+
+/-- The first-moment Laplace integral
+$\int_0^\infty t \lvert \zeta(1/2 + it) \rvert^2 e^{-\delta t} \, dt$. -/
+noncomputable def zetaLaplaceMoment (δ : ℝ) : ℝ :=
+  ∫ t in Set.Ioi (0 : ℝ),
+    t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t)
+
+/-- Definitional expansion of `RiemannZeta.zetaLaplaceMoment`. -/
+theorem zetaLaplaceMoment_def (δ : ℝ) :
+    zetaLaplaceMoment δ =
+      ∫ t in Set.Ioi (0 : ℝ),
+        t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t) :=
+  rfl
+
+/-- The truncated Laplace integral
+$\int_0^{\mu(x)} \lvert \zeta(1/2 + it) \rvert^2 e^{-(2/x) t} \, dt$ defining Moser's nonlinear
+integral operator for Jacob's ladders. -/
+noncomputable def zetaCutoffLaplace (μ : ℝ → ℝ) (x : ℝ) : ℝ :=
+  ∫ t in (0 : ℝ)..(μ x),
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(2 / x) * t)
+
+/-- Definitional expansion of `RiemannZeta.zetaCutoffLaplace`. -/
+theorem zetaCutoffLaplace_def (μ : ℝ → ℝ) (x : ℝ) :
+    zetaCutoffLaplace μ x =
+      ∫ t in (0 : ℝ)..(μ x),
+        ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(2 / x) * t) :=
+  rfl
+
+/-- The Atkinson–Kober main asymptotic term
+$u \log u + (\gamma - \log(2\pi)) u$. -/
+noncomputable def atkinsonMain (u : ℝ) : ℝ :=
+  u * Real.log u + (Real.eulerMascheroniConstant - Real.log (2 * Real.pi)) * u
+
+/-- Definitional expansion of `RiemannZeta.atkinsonMain`. -/
+theorem atkinsonMain_def (u : ℝ) :
+    atkinsonMain u =
+      u * Real.log u + (Real.eulerMascheroniConstant - Real.log (2 * Real.pi)) * u :=
+  rfl
+
+/-- The Hardy–Littlewood main asymptotic term
+$T \log T + (2\gamma - 1 - \log(2\pi)) T$. -/
+noncomputable def hardyLittlewoodMain (T : ℝ) : ℝ :=
+  T * Real.log T + (2 * Real.eulerMascheroniConstant - 1 - Real.log (2 * Real.pi)) * T
+
+/-- Definitional expansion of `RiemannZeta.hardyLittlewoodMain`. -/
+theorem hardyLittlewoodMain_def (T : ℝ) :
+    hardyLittlewoodMain T =
+      T * Real.log T + (2 * Real.eulerMascheroniConstant - 1 - Real.log (2 * Real.pi)) * T :=
+  rfl
+
+/-- Relation between `atkinsonMain` at `x / 2` and the Atkinson–Kober Laplace profile at
+$\delta = 2 / x$. -/
+@[simp]
+theorem atkinsonMain_half_eq {x : ℝ} (hx : 0 < x) :
+    atkinsonMain (x / 2) =
+      (Real.eulerMascheroniConstant - Real.log (2 * Real.pi * (2 / x))) / (2 / x) := by
+  rw [atkinsonMain_def]
+  have h1 : 2 * Real.pi * (2 / x) = (2 * Real.pi) / (x / 2) := by field_simp [hx.ne']
+  rw [h1, Real.log_div (by positivity) (half_pos hx).ne', Real.log_div hx.ne' (by norm_num)]
+  have hdiv : (Real.eulerMascheroniConstant - (Real.log (2 * Real.pi) -
+      (Real.log x - Real.log 2))) / (2 / x) =
+      (x / 2) * (Real.log x - Real.log 2) +
+        (Real.eulerMascheroniConstant - Real.log (2 * Real.pi)) * (x / 2) := by
+    field_simp [hx.ne']
+    ring
+  exact hdiv.symm
+
+/-- Admissibility predicate for a cutoff function $\mu : \mathbb{R} \to \mathbb{R}$ generating a
+Jacob's ladder $\varphi(T; \mu)$: eventually on $[y_0, \infty)$ ($y_0 \ge 2$), $\mu$ is continuous,
+differentiable on $(y_0, \infty)$ with continuous derivative, strictly increasing, satisfies
+$\mu(y) > 7 y \log y$, and satisfies the boundary tail decay
+$\mu'(y)(1 + \mu(y))^2 e^{-(2/y)\mu(y)} \to 0$ as $y \to \infty$. -/
+def IsAdmissibleLadderCutoff (μ : ℝ → ℝ) : Prop :=
+  ∃ y₀ : ℝ, 2 ≤ y₀ ∧ ContinuousOn μ (Set.Ici y₀) ∧ DifferentiableOn ℝ μ (Set.Ioi y₀) ∧
+    ContinuousOn (deriv μ) (Set.Ioi y₀) ∧ StrictMonoOn μ (Set.Ici y₀) ∧
+    (∀ y : ℝ, y₀ ≤ y → 7 * y * Real.log y < μ y) ∧
+    Tendsto (fun y : ℝ ↦ deriv μ y * (1 + μ y) ^ 2 * Real.exp (-(2 / y) * μ y))
+      atTop (𝓝 0)
+
+/-- Definitional expansion of `RiemannZeta.IsAdmissibleLadderCutoff`. -/
+theorem isAdmissibleLadderCutoff_def (μ : ℝ → ℝ) :
+    IsAdmissibleLadderCutoff μ =
+      (∃ y₀ : ℝ, 2 ≤ y₀ ∧ ContinuousOn μ (Set.Ici y₀) ∧ DifferentiableOn ℝ μ (Set.Ioi y₀) ∧
+        ContinuousOn (deriv μ) (Set.Ioi y₀) ∧ StrictMonoOn μ (Set.Ici y₀) ∧
+        (∀ y : ℝ, y₀ ≤ y → 7 * y * Real.log y < μ y) ∧
+        Tendsto (fun y : ℝ ↦ deriv μ y * (1 + μ y) ^ 2 * Real.exp (-(2 / y) * μ y))
+          atTop (𝓝 0)) :=
+  rfl
+
+/-- Logical characterization of `RiemannZeta.IsAdmissibleLadderCutoff`. -/
+theorem isAdmissibleLadderCutoff_iff (μ : ℝ → ℝ) :
+    IsAdmissibleLadderCutoff μ ↔
+      (∃ y₀ : ℝ, 2 ≤ y₀ ∧ ContinuousOn μ (Set.Ici y₀) ∧ DifferentiableOn ℝ μ (Set.Ioi y₀) ∧
+        ContinuousOn (deriv μ) (Set.Ioi y₀) ∧ StrictMonoOn μ (Set.Ici y₀) ∧
+        (∀ y : ℝ, y₀ ≤ y → 7 * y * Real.log y < μ y) ∧
+        Tendsto (fun y : ℝ ↦ deriv μ y * (1 + μ y) ^ 2 * Real.exp (-(2 / y) * μ y))
+          atTop (𝓝 0)) :=
+  Iff.rfl
+
+/-- Canonical admissible Jacob's ladder cutoff $\mu(y) = 8 y \log y$. -/
+noncomputable def standardLadderCutoff (y : ℝ) : ℝ :=
+  8 * y * Real.log y
+
+/-- Definitional expansion of `RiemannZeta.standardLadderCutoff`. -/
+theorem standardLadderCutoff_def (y : ℝ) :
+    standardLadderCutoff y = 8 * y * Real.log y :=
+  rfl
+
+/-- Pointwise evaluation of `RiemannZeta.standardLadderCutoff`. -/
+@[simp, grind =]
+theorem standardLadderCutoff_apply (y : ℝ) :
+    standardLadderCutoff y = 8 * y * Real.log y :=
+  rfl
+
+/-- The class $\tilde{C}_0[a, b]$ of functions continuous, nonnegative, and not identically zero on
+the compact interval $[a, b]$ with $a < b$. -/
+def IsZetaAdmissibleOn (f : ℝ → ℝ) (a b : ℝ) : Prop :=
+  a < b ∧ ContinuousOn f (Set.Icc a b) ∧ (∀ t ∈ Set.Icc a b, 0 ≤ f t) ∧
+    ∃ t ∈ Set.Icc a b, 0 < f t
+
+/-- Definitional expansion of `RiemannZeta.IsZetaAdmissibleOn`. -/
+theorem isZetaAdmissibleOn_def (f : ℝ → ℝ) (a b : ℝ) :
+    IsZetaAdmissibleOn f a b =
+      (a < b ∧ ContinuousOn f (Set.Icc a b) ∧ (∀ t ∈ Set.Icc a b, 0 ≤ f t) ∧
+        ∃ t ∈ Set.Icc a b, 0 < f t) :=
+  rfl
+
+/-- Logical characterization of `RiemannZeta.IsZetaAdmissibleOn`. -/
+theorem isZetaAdmissibleOn_iff (f : ℝ → ℝ) (a b : ℝ) :
+    IsZetaAdmissibleOn f a b ↔
+      (a < b ∧ ContinuousOn f (Set.Icc a b) ∧ (∀ t ∈ Set.Icc a b, 0 ≤ f t) ∧
+        ∃ t ∈ Set.Icc a b, 0 < f t) :=
+  Iff.rfl
+
+/-- Average value $\frac{1}{b - a} \int_a^b f(t) \, dt$ of $f$ on $[a, b]$. -/
+noncomputable def intervalMean (a b : ℝ) (f : ℝ → ℝ) : ℝ :=
+  (b - a)⁻¹ * ∫ t in a..b, f t
+
+/-- Definitional expansion of `RiemannZeta.intervalMean`. -/
+theorem intervalMean_def (a b : ℝ) (f : ℝ → ℝ) :
+    intervalMean a b f = (b - a)⁻¹ * ∫ t in a..b, f t :=
+  rfl
+
+/-- Translation invariance of `intervalMean` written as $(1/U) \int_T^{T+U} f(t)\,dt$. -/
+theorem intervalMean_add (T U : ℝ) (f : ℝ → ℝ) :
+    intervalMean T (T + U) f = U⁻¹ * ∫ t in T..(T + U), f t := by
+  rw [intervalMean_def, add_sub_cancel_left]
+
+/-- An admissible function in $\tilde{C}_0[a, b]$ has strictly positive interval mean. -/
+theorem intervalMean_pos_of_isZetaAdmissibleOn {f : ℝ → ℝ} {a b : ℝ}
+    (hf : IsZetaAdmissibleOn f a b) :
+    0 < intervalMean a b f := by
+  rcases hf with ⟨hab, hcont, hnn, t₀, ht₀, ht₀_pos⟩
+  rw [intervalMean_def]
+  refine mul_pos (inv_pos.mpr (sub_pos.mpr hab)) ?_
+  exact intervalIntegral.integral_pos hab hcont
+    (fun x hx ↦ hnn x ⟨hx.1.le, hx.2⟩) ⟨t₀, ht₀, ht₀_pos⟩
+
+/-! ### 2. Continuity, Growth, and Mean-Square Monotonicity of $\zeta(1/2 + it)$ -/
+
+/-- Continuity of `t ↦ ζ(1/2 + it)` on `ℝ`. -/
+theorem continuous_riemannZeta_half_add_mul_I :
+    Continuous fun t : ℝ ↦ riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) := by
+  refine continuous_iff_continuousAt.mpr fun t ↦ ?_
+  have hne : (1 / 2 : ℂ) + (t : ℂ) * Complex.I ≠ 1 := by
+    intro h
+    have hre := congrArg Complex.re h
+    simp at hre
+  exact (differentiableAt_riemannZeta hne).continuousAt.comp
+    (f := fun u : ℝ ↦ (1 / 2 : ℂ) + (u : ℂ) * Complex.I) (by fun_prop)
+
+/-- Continuity of `t ↦ ‖ζ(1/2 + it)‖ ^ 2` on `ℝ`. -/
+theorem continuous_norm_riemannZeta_half_add_mul_I_sq :
+    Continuous fun t : ℝ ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 :=
+  (continuous_riemannZeta_half_add_mul_I.norm).pow 2
+
+/-- Identification of `‖ζ(1/2 + it)‖ ^ 2` with `hardyZ t ^ 2`. -/
+theorem norm_riemannZeta_half_add_mul_I_sq_eq_hardyZ_sq (t : ℝ) :
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 = hardyZ t ^ 2 := by
+  rw [← abs_hardyZ t, sq_abs]
+
+/-- Explicit elementary linear bound `‖ζ(1/2 + it)‖ ≤ 6 * (1 + |t|)` on the critical line,
+proved under standard Lean axioms from the alternating-series integral representation. -/
+theorem norm_riemannZeta_half_add_mul_I_le (t : ℝ) :
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ≤ 6 * (1 + |t|) := by
+  set s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+  have hsre : 0 < s.re := by simp [s]
+  have hs1 : s ≠ 1 := by
+    intro h
+    have hre := congrArg Complex.re h
+    simp [s] at hre
+  have hrep := TauCeti.one_sub_two_cpow_mul_riemannZeta_eq_mul_integral hsre hs1
+  have h2re : (1 - s).re = 1 / 2 := by simp [s]; norm_num
+  have hnorm_two : ‖(2 : ℂ) ^ (1 - s)‖ = Real.sqrt 2 := by
+    rw [← Complex.ofReal_ofNat, Complex.norm_cpow_eq_rpow_re_of_pos zero_lt_two, h2re,
+      ← Real.sqrt_eq_rpow]
+  have hdenom_ge : 1 / 3 ≤ ‖1 - (2 : ℂ) ^ (1 - s)‖ := by
+    have h2 : ‖(2 : ℂ) ^ (1 - s)‖ - ‖(1 : ℂ)‖ ≤ ‖1 - (2 : ℂ) ^ (1 - s)‖ := by
+      simpa [norm_sub_rev] using norm_sub_norm_le ((2 : ℂ) ^ (1 - s)) (1 : ℂ)
+    have hsqrt : (4 / 3 : ℝ) ≤ Real.sqrt 2 := by
+      rw [Real.le_sqrt (by norm_num) (by norm_num)]
+      norm_num
+    rw [hnorm_two, norm_one] at h2
+    linarith
+  have hint_bd := TauCeti.LSeries.norm_mul_integral_le_of_bound (fun n : ℕ ↦ (-1 : ℂ) ^ (n + 1))
+    (C := 1)
+    (fun n ↦ by simpa using TauCeti.LSeries.norm_sum_Icc_neg_one_pow_add_one_le (R := ℂ) n) hsre
+  have hnorm_s : ‖s‖ ≤ 1 + |t| := by
+    calc
+      ‖s‖ ≤ ‖(1 / 2 : ℂ)‖ + ‖(t : ℂ) * Complex.I‖ := norm_add_le _ _
+      _ = 1 / 2 + |t| := by simp
+      _ ≤ 1 + |t| := by linarith
+  have hrhs_le : ‖(1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s‖ ≤ 2 * (1 + |t|) := by
+    rw [hrep]
+    refine hint_bd.trans ?_
+    have hsre_eq : s.re = 1 / 2 := by simp [s]
+    rw [hsre_eq, one_mul, div_div_eq_mul_div, div_one]
+    linarith
+  have hmul_le : (1 / 3 : ℝ) * ‖riemannZeta s‖ ≤ 2 * (1 + |t|) := by
+    calc
+      (1 / 3 : ℝ) * ‖riemannZeta s‖ ≤ ‖1 - (2 : ℂ) ^ (1 - s)‖ * ‖riemannZeta s‖ :=
+          mul_le_mul_of_nonneg_right hdenom_ge (norm_nonneg _)
+      _ = ‖(1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s‖ := (norm_mul _ _).symm
+      _ ≤ 2 * (1 + |t|) := hrhs_le
+  linarith
+
+/-- Nonnegativity of `zetaMeanSq T` for `0 ≤ T`. -/
+theorem zetaMeanSq_nonneg {T : ℝ} (hT : 0 ≤ T) : 0 ≤ zetaMeanSq T := by
+  rw [zetaMeanSq_def]
+  exact intervalIntegral.integral_nonneg hT fun _ _ ↦ sq_nonneg _
+
+/-- Derivative of `zetaMeanSq` on `ℝ`: `(zetaMeanSq)'(T) = ‖ζ(1/2 + iT)‖ ^ 2`. -/
+theorem hasDerivAt_zetaMeanSq (T : ℝ) :
+    HasDerivAt zetaMeanSq (‖riemannZeta ((1 / 2 : ℂ) + (T : ℂ) * Complex.I)‖ ^ 2) T := by
+  change HasDerivAt
+    (fun x : ℝ ↦ ∫ t in (0 : ℝ)..x, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2)
+    (‖riemannZeta ((1 / 2 : ℂ) + (T : ℂ) * Complex.I)‖ ^ 2) T
+  exact intervalIntegral.integral_hasDerivAt_right
+    (continuous_norm_riemannZeta_half_add_mul_I_sq.intervalIntegrable 0 T)
+    continuous_norm_riemannZeta_half_add_mul_I_sq.aestronglyMeasurable.stronglyMeasurableAtFilter
+    continuous_norm_riemannZeta_half_add_mul_I_sq.continuousAt
+
+/-- Continuity of `zetaMeanSq` on `ℝ`. -/
+theorem continuous_zetaMeanSq : Continuous zetaMeanSq :=
+  continuous_iff_continuousAt.mpr fun T ↦ (hasDerivAt_zetaMeanSq T).continuousAt
+
+/-- Strict monotonicity of `zetaMeanSq` on `[0, ∞)` (proved via discreteness of
+`riemannZetaZeros`). -/
+theorem strictMonoOn_zetaMeanSq : StrictMonoOn zetaMeanSq (Set.Ici 0) := by
+  intro a _ b _ hab
+  have hdiff : zetaMeanSq b - zetaMeanSq a =
+      ∫ t in a..b, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 := by
+    rw [zetaMeanSq_def, zetaMeanSq_def, sub_eq_iff_eq_add']
+    exact (intervalIntegral.integral_add_adjacent_intervals
+      (continuous_norm_riemannZeta_half_add_mul_I_sq.intervalIntegrable 0 a)
+      (continuous_norm_riemannZeta_half_add_mul_I_sq.intervalIntegrable a b)).symm
+  suffices hpos : 0 < ∫ t in a..b, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 by
+    linarith
+  have hnn : 0 ≤ ∫ t in a..b, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 :=
+    intervalIntegral.integral_nonneg hab.le fun _ _ ↦ sq_nonneg _
+  rcases eq_or_lt_of_le hnn with hzero | hgt
+  · exfalso
+    have hcont := continuous_norm_riemannZeta_half_add_mul_I_sq
+    have hzero_on : ∀ t ∈ Set.Icc a b,
+        ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 = 0 := by
+      have hpos_not : ¬ (0 < ∫ t in a..b,
+          ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2) := by
+        linarith
+      intro t ht
+      by_contra hne
+      have hgt0 : 0 < ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 :=
+        lt_of_le_of_ne (sq_nonneg _) (Ne.symm hne)
+      exact hpos_not (intervalIntegral.integral_pos hab hcont.continuousOn
+        (fun x _ ↦ sq_nonneg _) ⟨t, ht, hgt0⟩)
+    let γ : ℝ → ℂ := fun t ↦ (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+    have hγ_inj : Function.Injective γ := fun t₁ t₂ h ↦ by
+      simpa [γ] using congrArg Complex.im h
+    have hsub : γ '' Set.Icc a b ⊆ riemannZetaZeros := by
+      rintro _ ⟨t, ht, rfl⟩
+      rw [mem_riemannZetaZeros, ← norm_eq_zero]
+      exact sq_eq_zero_iff.mp (hzero_on t ht)
+    have hK : IsCompact (γ '' Set.Icc a b) :=
+      isCompact_Icc.image (by fun_prop)
+    have hfin := hK.inter_riemannZetaZeros_finite
+    rw [Set.inter_eq_left.mpr hsub] at hfin
+    exact (Set.Icc_infinite hab).not_finite (hfin.of_finite_image hγ_inj.injOn)
+  · exact hgt
+
+/-! ### 3. Laplace Second Moment: Integrability, Differentiability, and Secant Bounds -/
+
+private lemma norm_riemannZeta_half_sq_le_quad {t : ℝ} (ht : 0 ≤ t) :
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 ≤ 72 * (1 + t ^ 2) := by
+  have h1 : ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 ≤ (6 * (1 + |t|)) ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) (norm_riemannZeta_half_add_mul_I_le t) 2
+  rw [abs_of_nonneg ht] at h1
+  nlinarith [sq_nonneg (t - 1)]
+
+/-- Integrability of `t ↦ ‖ζ(1/2 + it)‖^2 * exp(-δ * t)` on `(0, ∞)` for every `δ > 0`. -/
+theorem integrableOn_norm_riemannZeta_sq_mul_exp {δ : ℝ} (hδ : 0 < δ) :
+    IntegrableOn
+      (fun t : ℝ ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t))
+      (Set.Ioi (0 : ℝ)) := by
+  have hdom0 : IntegrableOn (fun t : ℝ ↦ t ^ (0 : ℝ) * Real.exp (-δ * t ^ (1 : ℝ))) (Set.Ioi 0) :=
+    integrableOn_rpow_mul_exp_neg_mul_rpow (by norm_num) zero_lt_one hδ
+  have hdom2 : IntegrableOn (fun t : ℝ ↦ t ^ (2 : ℝ) * Real.exp (-δ * t ^ (1 : ℝ))) (Set.Ioi 0) :=
+    integrableOn_rpow_mul_exp_neg_mul_rpow (by norm_num) zero_lt_one hδ
+  have hdom : IntegrableOn (fun t : ℝ ↦ 72 * (Real.exp (-δ * t) + t ^ 2 * Real.exp (-δ * t)))
+      (Set.Ioi 0) := by
+    refine ((hdom0.congr_fun (fun t _ ↦ by simp) measurableSet_Ioi).add
+      (hdom2.congr_fun (fun t _ ↦ by
+        simp only [Real.rpow_two, Real.rpow_one]) measurableSet_Ioi)).const_mul 72
+  refine hdom.mono' ?_ ?_
+  · exact ((continuous_norm_riemannZeta_half_add_mul_I_sq.mul
+      (by fun_prop)).aestronglyMeasurable).restrict
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hsq := norm_riemannZeta_half_sq_le_quad ht.le
+    rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (Real.exp_pos _).le)]
+    calc
+      ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t)
+          ≤ 72 * (1 + t ^ 2) * Real.exp (-δ * t) :=
+          mul_le_mul_of_nonneg_right hsq (Real.exp_pos _).le
+      _ = 72 * (Real.exp (-δ * t) + t ^ 2 * Real.exp (-δ * t)) := by ring
+
+/-- Integrability of `t ↦ t * ‖ζ(1/2 + it)‖^2 * exp(-δ * t)` on `(0, ∞)` for every `δ > 0`. -/
+theorem integrableOn_id_mul_norm_riemannZeta_sq_mul_exp {δ : ℝ} (hδ : 0 < δ) :
+    IntegrableOn
+      (fun t : ℝ ↦
+        t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t))
+      (Set.Ioi (0 : ℝ)) := by
+  have hdom1 : IntegrableOn (fun t : ℝ ↦ t ^ (1 : ℝ) * Real.exp (-δ * t ^ (1 : ℝ))) (Set.Ioi 0) :=
+    integrableOn_rpow_mul_exp_neg_mul_rpow (by norm_num) zero_lt_one hδ
+  have hdom3 : IntegrableOn (fun t : ℝ ↦ t ^ (3 : ℝ) * Real.exp (-δ * t ^ (1 : ℝ))) (Set.Ioi 0) :=
+    integrableOn_rpow_mul_exp_neg_mul_rpow (by norm_num) zero_lt_one hδ
+  have hdom : IntegrableOn (fun t : ℝ ↦ 72 * (t * Real.exp (-δ * t) + t ^ 3 * Real.exp (-δ * t)))
+      (Set.Ioi 0) := by
+    refine ((hdom1.congr_fun (fun t _ ↦ by simp) measurableSet_Ioi).add
+      (hdom3.congr_fun (fun t _ ↦ by
+        simp only [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast,
+          Real.rpow_one]) measurableSet_Ioi)).const_mul 72
+  refine hdom.mono' ?_ ?_
+  · exact (((continuous_id.mul continuous_norm_riemannZeta_half_add_mul_I_sq).mul
+      (by fun_prop)).aestronglyMeasurable).restrict
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hsq := norm_riemannZeta_half_sq_le_quad ht.le
+    rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg ht.le (sq_nonneg _)) (Real.exp_pos _).le)]
+    calc
+      t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t)
+          ≤ t * (72 * (1 + t ^ 2)) * Real.exp (-δ * t) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hsq ht.le) (Real.exp_pos _).le
+      _ = 72 * (t * Real.exp (-δ * t) + t ^ 3 * Real.exp (-δ * t)) := by ring
+
+private lemma riemannZeta_half_ne_zero : riemannZeta (1 / 2 : ℂ) ≠ 0 := by
+  have hlt := TauCeti.riemannZeta_lt_zero (σ := 1 / 2) (by norm_num) (by norm_num)
+  intro heq
+  have hcast : ((1 / 2 : ℝ) : ℂ) = (1 / 2 : ℂ) := by push_cast; rfl
+  rw [hcast, heq] at hlt
+  simp at hlt
+
+/-- Strict positivity of `zetaLaplaceSq δ` for every `δ > 0`. -/
+theorem zetaLaplaceSq_pos {δ : ℝ} (hδ : 0 < δ) : 0 < zetaLaplaceSq δ := by
+  let f : ℝ → ℝ := fun t ↦
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t)
+  have h0_pos : 0 < f 0 := by
+    dsimp [f]
+    rw [mul_zero, Real.exp_zero, mul_one, zero_mul, add_zero]
+    exact sq_pos_iff.mpr (norm_ne_zero_iff.mpr riemannZeta_half_ne_zero)
+  have hf_cont : Continuous f :=
+    continuous_norm_riemannZeta_half_add_mul_I_sq.mul (by fun_prop)
+  have hint := integrableOn_norm_riemannZeta_sq_mul_exp hδ
+  have hpos_int : 0 < ∫ t in (0 : ℝ)..1, f t :=
+    intervalIntegral.integral_pos zero_lt_one hf_cont.continuousOn
+      (fun _ _ ↦ mul_nonneg (sq_nonneg _) (Real.exp_pos _).le)
+      ⟨0, Set.left_mem_Icc.mpr zero_le_one, h0_pos⟩
+  rw [intervalIntegral.integral_of_le zero_le_one] at hpos_int
+  rw [zetaLaplaceSq_def]
+  exact hpos_int.trans_le (setIntegral_mono_set hint (ae_restrict_of_forall_mem measurableSet_Ioi
+    fun _ _ ↦ mul_nonneg (sq_nonneg _) (Real.exp_pos _).le) (ae_of_all _ Set.Ioc_subset_Ioi_self))
+
+/-- Derivative of `zetaLaplaceSq` on `(0, ∞)`: `(zetaLaplaceSq)'(δ) = -zetaLaplaceMoment δ`. -/
+theorem hasDerivAt_zetaLaplaceSq {δ : ℝ} (hδ : 0 < δ) :
+    HasDerivAt zetaLaplaceSq (-zetaLaplaceMoment δ) δ := by
+  let F : ℝ → ℝ → ℝ := fun u t ↦
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-u * t)
+  let F' : ℝ → ℝ → ℝ := fun u t ↦
+    -(t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-u * t))
+  let bound : ℝ → ℝ := fun t ↦
+    t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(δ / 2) * t)
+  have hmem : Metric.ball δ (δ / 2) ∈ 𝓝 δ := Metric.ball_mem_nhds δ (half_pos hδ)
+  have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume.restrict (Set.Ioi (0 : ℝ)))
+    (F := F) (F' := F') (bound := bound) hmem
+    (Eventually.of_forall fun u ↦
+      ((continuous_norm_riemannZeta_half_add_mul_I_sq.mul
+        (by fun_prop)).aestronglyMeasurable).restrict)
+    (integrableOn_norm_riemannZeta_sq_mul_exp hδ)
+    ((((continuous_id.mul continuous_norm_riemannZeta_half_add_mul_I_sq).mul
+      (by fun_prop)).neg.aestronglyMeasurable).restrict)
+    (by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht u hu
+      have hdist : |u - δ| < δ / 2 := by simpa [Metric.mem_ball, Real.dist_eq] using hu
+      have hu_ge : δ / 2 < u := (abs_lt.mp hdist).1 |> fun h1 ↦ by linarith
+      have hexp : Real.exp (-u * t) ≤ Real.exp (-(δ / 2) * t) :=
+        Real.exp_le_exp.mpr (by nlinarith [ht.le])
+      dsimp only [F', bound]
+      rw [Real.norm_of_nonpos (neg_nonpos.mpr (mul_nonneg (mul_nonneg ht.le (sq_nonneg _))
+        (Real.exp_pos _).le)), neg_neg]
+      exact mul_le_mul_of_nonneg_left hexp (mul_nonneg ht.le (sq_nonneg _)))
+    (integrableOn_id_mul_norm_riemannZeta_sq_mul_exp (half_pos hδ))
+    (by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with t _ u _
+      have hexp : HasDerivAt (fun x : ℝ ↦ Real.exp (-x * t)) (-t * Real.exp (-u * t)) u := by
+        have hlin : HasDerivAt (fun x : ℝ ↦ -x * t) (-t) u := by
+          simpa using ((hasDerivAt_id u).neg.mul_const t)
+        simpa [mul_comm] using hlin.exp
+      have hmul := hexp.const_mul (‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2)
+      refine hmul.congr_deriv ?_
+      ring)
+  have hd : HasDerivAt (fun u ↦ ∫ t in Set.Ioi (0 : ℝ), F u t)
+      (∫ t in Set.Ioi (0 : ℝ), F' δ t) δ := h.2
+  have hfn : (fun u ↦ ∫ t in Set.Ioi (0 : ℝ), F u t) = zetaLaplaceSq :=
+    funext fun u ↦ (zetaLaplaceSq_def u).symm
+  have hval : ∫ t in Set.Ioi (0 : ℝ), F' δ t = -zetaLaplaceMoment δ := by
+    rw [zetaLaplaceMoment_def, ← integral_neg]
+  rw [hfn, hval] at hd
+  exact hd
+
+/-- Continuity of `zetaLaplaceSq` on `(0, ∞)`. -/
+theorem continuousOn_zetaLaplaceSq : ContinuousOn zetaLaplaceSq (Set.Ioi 0) :=
+  fun _ hδ ↦ (hasDerivAt_zetaLaplaceSq hδ).continuousAt.continuousWithinAt
+
+private lemma intervalIntegral_id_mul_norm_zeta_sq_mul_exp_pos {b δ : ℝ} (hb : 0 < b) :
+    0 < ∫ t in (0 : ℝ)..b,
+      t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t) := by
+  let g : ℝ → ℝ := fun t ↦
+    t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t)
+  have hg_cont : Continuous g :=
+    (continuous_id.mul continuous_norm_riemannZeta_half_add_mul_I_sq).mul (by fun_prop)
+  have h0_pos : 0 < ‖riemannZeta ((1 / 2 : ℂ) + (0 : ℂ) * Complex.I)‖ ^ 2 := by
+    simpa using sq_pos_iff.mpr (norm_ne_zero_iff.mpr riemannZeta_half_ne_zero)
+  let k : ℝ → ℝ := fun t ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2
+  have hk_nhds : k ⁻¹' Set.Ioi (k 0 / 2) ∈ 𝓝 0 :=
+    continuous_norm_riemannZeta_half_add_mul_I_sq.continuousAt.preimage_mem_nhds
+      (isOpen_Ioi.mem_nhds (half_lt_self h0_pos))
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hk_nhds
+  let t₀ := min (r / 2) (b / 2)
+  have ht₀_pos : 0 < t₀ := lt_min (half_pos hr) (half_pos hb)
+  have ht₀_ball : t₀ ∈ Metric.ball 0 r := by
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht₀_pos]
+    exact (min_le_left _ _).trans_lt (half_lt_self hr)
+  refine intervalIntegral.integral_pos hb hg_cont.continuousOn
+    (fun t ht ↦ mul_nonneg (mul_nonneg ht.1.le (sq_nonneg _)) (Real.exp_pos _).le) ?_
+  exact ⟨t₀, ⟨ht₀_pos.le, (min_le_right _ _).trans (half_lt_self hb).le⟩,
+    mul_pos (mul_pos ht₀_pos (lt_trans (half_pos h0_pos) (hball ht₀_ball))) (Real.exp_pos _)⟩
+
+/-- Strict antitonicity of `zetaLaplaceSq` on `(0, ∞)`. -/
+theorem strictAntiOn_zetaLaplaceSq : StrictAntiOn zetaLaplaceSq (Set.Ioi 0) := by
+  refine strictAntiOn_of_deriv_neg (convex_Ioi 0) continuousOn_zetaLaplaceSq fun δ hδ ↦ ?_
+  rw [interior_Ioi] at hδ
+  rw [(hasDerivAt_zetaLaplaceSq hδ).deriv, neg_lt_zero, zetaLaplaceMoment_def]
+  have hpos_int := intervalIntegral_id_mul_norm_zeta_sq_mul_exp_pos (δ := δ) one_pos
+  rw [intervalIntegral.integral_of_le zero_le_one] at hpos_int
+  exact hpos_int.trans_le (setIntegral_mono_set (integrableOn_id_mul_norm_riemannZeta_sq_mul_exp hδ)
+    (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht ↦
+      mul_nonneg (mul_nonneg ht.le (sq_nonneg _)) (Real.exp_pos _).le)
+    (ae_of_all _ Set.Ioc_subset_Ioi_self))
+
+/-- Antitonicity of `zetaLaplaceMoment` on `(0, ∞)`. -/
+theorem antitoneOn_zetaLaplaceMoment : AntitoneOn zetaLaplaceMoment (Set.Ioi 0) := by
+  intro δ₁ h₁ δ₂ h₂ h₁₂
+  rw [zetaLaplaceMoment_def, zetaLaplaceMoment_def]
+  refine setIntegral_mono_on (integrableOn_id_mul_norm_riemannZeta_sq_mul_exp h₂)
+    (integrableOn_id_mul_norm_riemannZeta_sq_mul_exp h₁) measurableSet_Ioi fun t ht ↦ ?_
+  have hexp : Real.exp (-δ₂ * t) ≤ Real.exp (-δ₁ * t) :=
+    Real.exp_le_exp.mpr (by nlinarith [ht.le])
+  exact mul_le_mul_of_nonneg_left hexp (mul_nonneg ht.le (sq_nonneg _))
+
+/-- Monotonicity of `δ ↦ -zetaLaplaceMoment δ` (the derivative of `zetaLaplaceSq`) on `(0, ∞)`. -/
+theorem monotoneOn_neg_zetaLaplaceMoment :
+    MonotoneOn (fun δ : ℝ ↦ -zetaLaplaceMoment δ) (Set.Ioi 0) :=
+  fun _ h₁ _ h₂ h₁₂ ↦ neg_le_neg (antitoneOn_zetaLaplaceMoment h₁ h₂ h₁₂)
+
+/-- Left-secant lower bound for the derivative of `zetaLaplaceSq`: for `0 < δ₁ < δ`,
+`(zetaLaplaceSq δ - zetaLaplaceSq δ₁) / (δ - δ₁) ≤ -zetaLaplaceMoment δ`. -/
+theorem zetaLaplaceSq_secant_le_deriv {δ₁ δ : ℝ} (hδ₁ : 0 < δ₁) (h₁ : δ₁ < δ) :
+    (zetaLaplaceSq δ - zetaLaplaceSq δ₁) / (δ - δ₁) ≤ -zetaLaplaceMoment δ := by
+  have hcont : ContinuousOn zetaLaplaceSq (Set.Icc δ₁ δ) :=
+    continuousOn_zetaLaplaceSq.mono fun x hx ↦ lt_of_lt_of_le hδ₁ hx.1
+  have hderiv : ∀ x ∈ Set.Ioo δ₁ δ, HasDerivAt zetaLaplaceSq (-zetaLaplaceMoment x) x :=
+    fun x hx ↦ hasDerivAt_zetaLaplaceSq (hδ₁.trans hx.1)
+  obtain ⟨ξ, hξ, hslope⟩ := exists_hasDerivAt_eq_slope zetaLaplaceSq (fun x ↦ -zetaLaplaceMoment x)
+    h₁ hcont hderiv
+  rw [← hslope]
+  exact monotoneOn_neg_zetaLaplaceMoment (hδ₁.trans hξ.1) (hδ₁.trans h₁) hξ.2.le
+
+/-- Right-secant upper bound for the derivative of `zetaLaplaceSq`: for `0 < δ < δ₂`,
+`-zetaLaplaceMoment δ ≤ (zetaLaplaceSq δ₂ - zetaLaplaceSq δ) / (δ₂ - δ)`. -/
+theorem deriv_le_zetaLaplaceSq_secant {δ δ₂ : ℝ} (hδ : 0 < δ) (h₂ : δ < δ₂) :
+    -zetaLaplaceMoment δ ≤ (zetaLaplaceSq δ₂ - zetaLaplaceSq δ) / (δ₂ - δ) := by
+  have hcont : ContinuousOn zetaLaplaceSq (Set.Icc δ δ₂) :=
+    continuousOn_zetaLaplaceSq.mono fun x hx ↦ lt_of_lt_of_le hδ hx.1
+  have hderiv : ∀ x ∈ Set.Ioo δ δ₂, HasDerivAt zetaLaplaceSq (-zetaLaplaceMoment x) x :=
+    fun x hx ↦ hasDerivAt_zetaLaplaceSq (hδ.trans hx.1)
+  obtain ⟨ξ, hξ, hslope⟩ := exists_hasDerivAt_eq_slope zetaLaplaceSq (fun x ↦ -zetaLaplaceMoment x)
+    h₂ hcont hderiv
+  rw [← hslope]
+  exact monotoneOn_neg_zetaLaplaceMoment hδ (hδ.trans hξ.1) hξ.1.le
+
+/-! ### 4. Admissible Cutoff Functions and Concrete Witnesses -/
+
+private lemma hasDerivAt_const_mul_id_mul_log {c y : ℝ} (hy : 0 < y) :
+    HasDerivAt (fun x : ℝ ↦ c * x * Real.log x) (c * (Real.log y + 1)) y := by
+  have h1 : HasDerivAt (fun x : ℝ ↦ c * x) c y := by simpa using (hasDerivAt_id y).const_mul c
+  have h2 : HasDerivAt (fun x : ℝ ↦ c * x * Real.log x) (c * Real.log y + c * y * y⁻¹) y :=
+    h1.mul (Real.hasDerivAt_log hy.ne')
+  refine h2.congr_deriv ?_
+  field_simp [hy.ne']
+
+/-- Every linear-logarithmic cutoff `y ↦ c * y * Real.log y` with `7 < c` is admissible. -/
+theorem isAdmissibleLadderCutoff_mul_log {c : ℝ} (hc : 7 < c) :
+    IsAdmissibleLadderCutoff (fun y : ℝ ↦ c * y * Real.log y) := by
+  refine ⟨Real.exp 1, by linarith [Real.add_one_le_exp (1 : ℝ)], ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine (continuousOn_const.mul continuousOn_id).mul ?_
+    exact continuousOn_id.log fun y hy ↦ (lt_of_lt_of_le (Real.exp_pos 1) hy).ne'
+  · intro y hy
+    have hy0 : 0 < y := (Real.exp_pos 1).trans hy
+    exact ((differentiableAt_const c).mul differentiableAt_id |>.mul
+      (differentiableAt_log hy0.ne')).differentiableWithinAt
+  · have heq : Set.EqOn (deriv fun y : ℝ ↦ c * y * Real.log y)
+        (fun y : ℝ ↦ c * (Real.log y + 1)) (Set.Ioi (Real.exp 1)) := fun y hy ↦
+      (hasDerivAt_const_mul_id_mul_log ((Real.exp_pos 1).trans hy)).deriv
+    refine ContinuousOn.congr ?_ heq
+    exact continuousOn_const.mul ((continuousOn_id.log fun y hy ↦
+      (Real.exp_pos 1 |>.trans hy).ne').add continuousOn_const)
+  · intro x hx y hy hxy
+    have hx0 : 0 < x := lt_of_lt_of_le (Real.exp_pos 1) hx
+    have hlogx : 1 ≤ Real.log x := by
+      rw [← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) hx
+    have hlogy : Real.log x < Real.log y := Real.log_lt_log hx0 hxy
+    have hc0 : 0 < c := by linarith
+    have h1 : c * x * Real.log x < c * y * Real.log x :=
+      mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hxy hc0) (by linarith)
+    have h2 : c * y * Real.log x < c * y * Real.log y :=
+      mul_lt_mul_of_pos_left hlogy (mul_pos hc0 (hx0.trans hxy))
+    exact h1.trans h2
+  · intro y hy
+    have hy0 : 0 < y := lt_of_lt_of_le (Real.exp_pos 1) hy
+    have hlog1 : 1 ≤ Real.log y := by
+      rw [← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) hy
+    have hpos : 0 < y * Real.log y := mul_pos hy0 (by linarith)
+    nlinarith
+  · have hc0 : 0 < c := by linarith
+    have h_upper : Tendsto (fun y : ℝ ↦ (c * (1 + 1 / y) * (1 / y ^ 2 + c) ^ 2) * y ^ (5 - 2 * c))
+        atTop (𝓝 0) := by
+      have hinv1 : Tendsto (fun y : ℝ ↦ 1 / y) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop tendsto_id
+      have hinv2 : Tendsto (fun y : ℝ ↦ 1 / y ^ 2) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop (tendsto_pow_atTop (by norm_num))
+      have hcoef : Tendsto (fun y : ℝ ↦ c * (1 + 1 / y) * (1 / y ^ 2 + c) ^ 2) atTop
+          (𝓝 (c * (1 + 0) * (0 + c) ^ 2)) :=
+        (tendsto_const_nhds.mul (tendsto_const_nhds.add hinv1)).mul
+          ((hinv2.add tendsto_const_nhds).pow 2)
+      have hrpow : Tendsto (fun y : ℝ ↦ y ^ (5 - 2 * c)) atTop (𝓝 0) :=
+        (tendsto_rpow_neg_atTop (by linarith : 0 < 2 * c - 5)).congr fun y ↦ by
+          rw [show -(2 * c - 5) = 5 - 2 * c by ring]
+      simpa using hcoef.mul hrpow
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_upper ?_ ?_
+    · filter_upwards [eventually_gt_atTop (Real.exp 1)] with y hy
+      have hy0 : 0 < y := (Real.exp_pos 1).trans hy
+      have hlog1 : 1 ≤ Real.log y := by
+        rw [← Real.log_exp 1]; exact Real.log_le_log (Real.exp_pos 1) hy.le
+      rw [(hasDerivAt_const_mul_id_mul_log hy0).deriv]
+      positivity
+    · filter_upwards [eventually_gt_atTop (Real.exp 1)] with y hy
+      have hy0 : 0 < y := (Real.exp_pos 1).trans hy
+      have hlog_le : Real.log y ≤ y := (Real.log_le_sub_one_of_pos hy0).trans (by linarith)
+      have hlog_nn : 0 ≤ Real.log y := (Real.log_pos (by linarith [Real.add_one_le_exp (1 : ℝ)])).le
+      have hexp : Real.exp (-(2 / y) * (c * y * Real.log y)) = y ^ (-(2 * c)) := by
+        have harg : -(2 / y) * (c * y * Real.log y) = -(2 * c) * Real.log y := by
+          field_simp [hy0.ne']
+        rw [harg, Real.rpow_def_of_pos hy0, mul_comm]
+      rw [(hasDerivAt_const_mul_id_mul_log hy0).deriv, hexp]
+      have hcy : c * y * Real.log y ≤ c * y ^ 2 := by
+        calc
+          c * y * Real.log y ≤ c * y * y := by gcongr
+          _ = c * y ^ 2 := by ring
+      have hprod : c * (Real.log y + 1) * (1 + c * y * Real.log y) ^ 2 ≤
+          c * (y + 1) * (1 + c * y ^ 2) ^ 2 := by
+        gcongr
+      calc
+        c * (Real.log y + 1) * (1 + c * y * Real.log y) ^ 2 * y ^ (-(2 * c))
+            ≤ c * (y + 1) * (1 + c * y ^ 2) ^ 2 * y ^ (-(2 * c)) :=
+            mul_le_mul_of_nonneg_right hprod (Real.rpow_nonneg hy0.le _)
+        _ = (c * (1 + 1 / y) * (1 / y ^ 2 + c) ^ 2) * y ^ (5 - 2 * c) := by
+            have h5 : (5 - 2 * c : ℝ) = ((5 : ℕ) : ℝ) + (-(2 * c)) := by norm_num; ring
+            rw [h5, Real.rpow_add hy0, Real.rpow_natCast]
+            field_simp [hy0.ne']
+
+/-- The canonical cutoff `standardLadderCutoff` ($8 y \log y$) is admissible. -/
+theorem isAdmissibleLadderCutoff_standard : IsAdmissibleLadderCutoff standardLadderCutoff :=
+  isAdmissibleLadderCutoff_mul_log (by norm_num)
+
+/-- Sharpness witness: no constant function is an admissible Jacob's ladder cutoff. -/
+theorem not_isAdmissibleLadderCutoff_const (C : ℝ) :
+    ¬ IsAdmissibleLadderCutoff (fun _ : ℝ ↦ C) := by
+  rintro ⟨y₀, _, _, _, _, hstrict, _, _⟩
+  have hlt := hstrict (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (by linarith))
+    (by linarith : y₀ < y₀ + 1)
+  exact lt_irrefl C hlt
+
+/-! ### 5. Properties of `zetaCutoffLaplace` for Admissible Cutoffs -/
+
+/-- Strict monotonicity of `zetaCutoffLaplace μ` on `[y₀, ∞)` whenever `μ` satisfies the
+threshold conditions of `IsAdmissibleLadderCutoff` on `[y₀, ∞)`. -/
+theorem strictMonoOn_zetaCutoffLaplace_of_threshold {μ : ℝ → ℝ} {y₀ : ℝ} (hy₀ : 2 ≤ y₀)
+    (hstrict : StrictMonoOn μ (Set.Ici y₀))
+    (hlow : ∀ y : ℝ, y₀ ≤ y → 7 * y * Real.log y < μ y) :
+    StrictMonoOn (zetaCutoffLaplace μ) (Set.Ici y₀) := by
+  intro x₁ hx₁ x₂ hx₂ h₁₂
+  have hx₁_pos : 0 < x₁ := by linarith [Set.mem_Ici.mp hx₁]
+  have hx₂_pos : 0 < x₂ := hx₁_pos.trans h₁₂
+  have hlog_ge : 0 < Real.log x₁ := Real.log_pos (by linarith [Set.mem_Ici.mp hx₁])
+  have hμ₁_pos : 0 < μ x₁ := by
+    have h7 : 0 < 7 * x₁ * Real.log x₁ := by positivity
+    exact h7.trans (hlow x₁ hx₁)
+  have hμ₁₂ : μ x₁ < μ x₂ := hstrict hx₁ hx₂ h₁₂
+  let g₁ : ℝ → ℝ := fun t ↦
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(2 / x₁) * t)
+  let g₂ : ℝ → ℝ := fun t ↦
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(2 / x₂) * t)
+  have hg₁_cont : Continuous g₁ :=
+    continuous_norm_riemannZeta_half_add_mul_I_sq.mul (by fun_prop)
+  have hg₂_cont : Continuous g₂ :=
+    continuous_norm_riemannZeta_half_add_mul_I_sq.mul (by fun_prop)
+  have hsplit : zetaCutoffLaplace μ x₂ =
+      (∫ t in (0 : ℝ)..(μ x₁), g₂ t) + ∫ t in (μ x₁)..(μ x₂), g₂ t := by
+    rw [zetaCutoffLaplace_def]
+    exact (intervalIntegral.integral_add_adjacent_intervals
+      (hg₂_cont.intervalIntegrable 0 (μ x₁))
+      (hg₂_cont.intervalIntegrable (μ x₁) (μ x₂))).symm
+  have htail_nn : 0 ≤ ∫ t in (μ x₁)..(μ x₂), g₂ t :=
+    intervalIntegral.integral_nonneg hμ₁₂.le fun _ _ ↦ mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
+  have hk0 : 0 < ‖riemannZeta ((1 / 2 : ℂ) + (0 : ℂ) * Complex.I)‖ ^ 2 := by
+    simpa using sq_pos_iff.mpr (norm_ne_zero_iff.mpr riemannZeta_half_ne_zero)
+  have hlt_main : zetaCutoffLaplace μ x₁ < ∫ t in (0 : ℝ)..(μ x₁), g₂ t := by
+    rw [zetaCutoffLaplace_def]
+    refine intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hμ₁_pos
+      hg₁_cont.continuousOn hg₂_cont.continuousOn (fun t ht ↦ ?_) ?_
+    · have hexp : Real.exp (-(2 / x₁) * t) ≤ Real.exp (-(2 / x₂) * t) := by
+        apply Real.exp_le_exp.mpr
+        have h2x : 2 / x₂ < 2 / x₁ := div_lt_div_of_pos_left two_pos hx₁_pos h₁₂
+        nlinarith [ht.1]
+      exact mul_le_mul_of_nonneg_left hexp (sq_nonneg _)
+    · let k : ℝ → ℝ := fun t ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2
+      have hk_nhds : k ⁻¹' Set.Ioi (k 0 / 2) ∈ 𝓝 0 :=
+        continuous_norm_riemannZeta_half_add_mul_I_sq.continuousAt.preimage_mem_nhds
+          (isOpen_Ioi.mem_nhds (half_lt_self hk0))
+      rw [Metric.mem_nhds_iff] at hk_nhds
+      obtain ⟨r, hr, hball⟩ := hk_nhds
+      let t₀ := min (r / 2) (μ x₁ / 2)
+      have ht₀_pos : 0 < t₀ := lt_min (half_pos hr) (half_pos hμ₁_pos)
+      have ht₀_Icc : t₀ ∈ Set.Icc (0 : ℝ) (μ x₁) :=
+        ⟨ht₀_pos.le, (min_le_right _ _).trans (half_lt_self hμ₁_pos).le⟩
+      have ht₀_ball : t₀ ∈ Metric.ball 0 r := by
+        rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht₀_pos]
+        exact (min_le_left _ _).trans_lt (half_lt_self hr)
+      have hkt₀ : 0 < k t₀ := lt_trans (half_pos hk0) (hball ht₀_ball)
+      have h2x : 2 / x₂ < 2 / x₁ := div_lt_div_of_pos_left two_pos hx₁_pos h₁₂
+      have hexp_lt : Real.exp (-(2 / x₁) * t₀) < Real.exp (-(2 / x₂) * t₀) :=
+        Real.exp_lt_exp.mpr (by nlinarith)
+      exact ⟨t₀, ht₀_Icc, mul_lt_mul_of_pos_left hexp_lt hkt₀⟩
+  linarith
+
+/-- Derivative formula for `zetaCutoffLaplace μ` at `x₀ > y₀`:
+`d/dx (zetaCutoffLaplace μ x) = deriv μ x₀ * ‖ζ(1/2 + i μ x₀)‖^2 * exp(-(2/x₀) μ x₀)
+  + (2 / x₀^2) * ∫_0^{μ x₀} t * ‖ζ(1/2 + it)‖^2 * exp(-(2/x₀) t) dt`. -/
+theorem hasDerivAt_zetaCutoffLaplace {μ : ℝ → ℝ} {y₀ : ℝ} (hy₀ : 2 ≤ y₀)
+    (hdiff : DifferentiableOn ℝ μ (Set.Ioi y₀))
+    {x₀ : ℝ} (hx₀ : y₀ < x₀) :
+    HasDerivAt (zetaCutoffLaplace μ)
+      (deriv μ x₀ * ‖riemannZeta ((1 / 2 : ℂ) + (μ x₀ : ℂ) * Complex.I)‖ ^ 2 *
+          Real.exp (-(2 / x₀) * μ x₀) +
+        (2 / x₀ ^ 2) * ∫ t in (0 : ℝ)..(μ x₀),
+          t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 *
+            Real.exp (-(2 / x₀) * t)) x₀ := by
+  have hx₀_pos : 0 < x₀ := by linarith
+  let b₀ : ℝ := μ x₀
+  let g : ℝ → ℝ → ℝ := fun x t ↦
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(2 / x) * t)
+  let g' : ℝ → ℝ → ℝ := fun x t ↦
+    (2 / x ^ 2) * t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 *
+      Real.exp (-(2 / x) * t)
+  let h₁ : ℝ → ℝ := fun x ↦ ∫ t in (0 : ℝ)..b₀, g x t
+  let h₂ : ℝ → ℝ := fun x ↦ ∫ t in b₀..(μ x), g x₀ t
+  let h₃ : ℝ → ℝ := fun x ↦ ∫ t in b₀..(μ x), (g x t - g x₀ t)
+  have hg_cont : ∀ x, Continuous (g x) := fun _ ↦
+    continuous_norm_riemannZeta_half_add_mul_I_sq.mul (by fun_prop)
+  -- Step 1: Differentiate `h₁` at `x₀` via parametric interval integral.
+  let bound : ℝ → ℝ := fun t ↦
+    (2 / (x₀ / 2) ^ 2) * |t| * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 *
+      Real.exp ((2 / (x₀ / 2)) * |t|)
+  have hbound_cont : Continuous bound := by
+    refine (((continuous_const.mul continuous_abs).mul
+      continuous_norm_riemannZeta_half_add_mul_I_sq).mul ?_)
+    fun_prop
+  have hball : Metric.ball x₀ (x₀ / 2) ∈ 𝓝 x₀ := Metric.ball_mem_nhds x₀ (half_pos hx₀_pos)
+  have h1_res := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume) (a := (0 : ℝ)) (b := b₀) (F := g) (F' := g') (bound := bound) hball
+    (Eventually.of_forall fun x ↦ (hg_cont x).aestronglyMeasurable.restrict)
+    ((hg_cont x₀).intervalIntegrable 0 b₀)
+    ((((continuous_const.mul continuous_id).mul continuous_norm_riemannZeta_half_add_mul_I_sq).mul
+      (by fun_prop)).aestronglyMeasurable.restrict)
+    (by
+      refine Eventually.of_forall fun t _ x hx ↦ ?_
+      have hdist : |x - x₀| < x₀ / 2 := by simpa [Metric.mem_ball, Real.dist_eq] using hx
+      have hx_lo : x₀ / 2 < x := (abs_lt.mp hdist).1 |> fun h ↦ by linarith
+      dsimp only [g', bound]
+      rw [norm_mul, norm_mul, norm_mul, Real.norm_of_nonneg (by positivity),
+        Real.norm_eq_abs, Real.norm_of_nonneg (sq_nonneg _),
+        Real.norm_of_nonneg (Real.exp_pos _).le]
+      have hinv_sq : 2 / x ^ 2 ≤ 2 / (x₀ / 2) ^ 2 := by gcongr
+      have hexp_le : Real.exp (-(2 / x) * t) ≤ Real.exp ((2 / (x₀ / 2)) * |t|) := by
+        apply Real.exp_le_exp.mpr
+        calc
+          -(2 / x) * t ≤ |-(2 / x) * t| := le_abs_self _
+          _ = (2 / x) * |t| := by
+              rw [abs_mul, abs_neg, abs_of_pos (div_pos two_pos ((half_pos hx₀_pos).trans hx_lo))]
+          _ ≤ (2 / (x₀ / 2)) * |t| :=
+              mul_le_mul_of_nonneg_right
+                (div_le_div_of_nonneg_left two_pos.le (half_pos hx₀_pos) hx_lo.le)
+                (abs_nonneg t)
+      have h1 : 2 / x ^ 2 * |t| * ‖riemannZeta (1 / 2 + ↑t * Complex.I)‖ ^ 2 ≤
+          2 / (x₀ / 2) ^ 2 * |t| * ‖riemannZeta (1 / 2 + ↑t * Complex.I)‖ ^ 2 := by
+        gcongr
+      exact mul_le_mul h1 hexp_le (Real.exp_pos _).le (by positivity))
+    (hbound_cont.intervalIntegrable 0 b₀)
+    (by
+      refine Eventually.of_forall fun t _ x hx ↦ ?_
+      have hdist : |x - x₀| < x₀ / 2 := by simpa [Metric.mem_ball, Real.dist_eq] using hx
+      have hx_lo : x₀ / 2 < x := (abs_lt.mp hdist).1 |> fun h ↦ by linarith
+      have hx_ne : x ≠ 0 := (lt_trans (half_pos hx₀_pos) hx_lo).ne'
+      have hexp_d : HasDerivAt (fun u : ℝ ↦ Real.exp (-(2 / u) * t))
+          ((2 / x ^ 2 * t) * Real.exp (-(2 / x) * t)) x := by
+        have hlin : HasDerivAt (fun u : ℝ ↦ -(2 / u) * t) (2 / x ^ 2 * t) x := by
+          have hdiv : HasDerivAt (fun u : ℝ ↦ 2 / u) (-2 / x ^ 2) x := by
+            simpa [div_eq_mul_inv] using ((hasDerivAt_inv hx_ne).const_mul (2 : ℝ)).congr_deriv
+              (by ring)
+          simpa using (hdiv.neg.mul_const t).congr_deriv (by ring)
+        simpa [mul_comm] using hlin.exp
+      exact (hexp_d.const_mul (‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2)).congr_deriv
+        (by dsimp only [g']; ring))
+  have hh₁_deriv : HasDerivAt h₁
+      ((2 / x₀ ^ 2) * ∫ t in (0 : ℝ)..b₀,
+        t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 *
+          Real.exp (-(2 / x₀) * t)) x₀ := by
+    have h1d := h1_res.2
+    have hrew : (∫ t in (0 : ℝ)..b₀, g' x₀ t) =
+        (2 / x₀ ^ 2) * ∫ t in (0 : ℝ)..b₀,
+          t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 *
+            Real.exp (-(2 / x₀) * t) := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun t _ ↦ ?_
+      dsimp only [g']
+      ring
+    rwa [hrew] at h1d
+  -- Step 2: Differentiate `h₂` at `x₀` via FTC + chain rule.
+  have hμ_at : DifferentiableAt ℝ μ x₀ :=
+    (hdiff x₀ hx₀).differentiableAt (isOpen_Ioi.mem_nhds hx₀)
+  have hh₂_deriv : HasDerivAt h₂ (g x₀ b₀ * deriv μ x₀) x₀ := by
+    have hftc : HasDerivAt (fun b : ℝ ↦ ∫ t in b₀..b, g x₀ t) (g x₀ b₀) b₀ :=
+      intervalIntegral.integral_hasDerivAt_right ((hg_cont x₀).intervalIntegrable b₀ b₀)
+        (hg_cont x₀).aestronglyMeasurable.stronglyMeasurableAtFilter (hg_cont x₀).continuousAt
+    exact hftc.comp x₀ hμ_at.hasDerivAt
+  -- Step 3: Show `HasDerivAt h₃ 0 x₀` using MVT quadratic bound on `g x t - g x₀ t` and `μ`.
+  have hh₃_deriv : HasDerivAt h₃ 0 x₀ := by
+    rw [hasDerivAt_iff_isLittleO]
+    have hμ_lip : ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ᶠ x in 𝓝 x₀, |μ x - b₀| ≤ C₁ * |x - x₀| := by
+      have hO : (fun x ↦ μ x - μ x₀) =O[𝓝 x₀] (fun x ↦ x - x₀) := hμ_at.hasFDerivAt.isBigO_sub
+      obtain ⟨C, hC⟩ := hO.bound
+      refine ⟨max C 1, lt_of_lt_of_le zero_lt_one (le_max_right _ _), ?_⟩
+      filter_upwards [hC] with x hx
+      simpa [b₀, Real.norm_eq_abs] using hx.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+        (abs_nonneg _))
+    obtain ⟨C₁, hC₁, hμ_ev⟩ := hμ_lip
+    have hμ_cont : ContinuousAt μ x₀ := hμ_at.continuousAt
+    have hμ_bd : ∀ᶠ x in 𝓝 x₀, |μ x - b₀| ≤ 1 :=
+      hμ_cont.eventually (Metric.ball_mem_nhds b₀ one_pos) |> fun h ↦
+        h.mono fun x hx ↦ (by simpa [Metric.mem_ball, Real.dist_eq] using hx.le)
+    let C₂ : ℝ := (72 * (1 + (|b₀| + 1) ^ 2)) * (2 / (x₀ / 2) ^ 2) * (|b₀| + 1) *
+      Real.exp ((2 / (x₀ / 2)) * (|b₀| + 1))
+    have hC₂_nn : 0 ≤ C₂ := by positivity
+    have hg_diff_bd : ∀ᶠ x in 𝓝 x₀, ∀ t ∈ Set.uIcc b₀ (μ x),
+        |g x t - g x₀ t| ≤ C₂ * |x - x₀| := by
+      filter_upwards [hball, hμ_bd] with x hx hx_b t ht
+      have ht_abs : |t| ≤ |b₀| + 1 := by
+        rcases Set.mem_uIcc.mp ht with ⟨ht1, ht2⟩ | ⟨ht1, ht2⟩
+        · rw [abs_le]; constructor <;> linarith [neg_abs_le b₀, le_abs_self b₀, abs_le.mp hx_b]
+        · rw [abs_le]; constructor <;> linarith [neg_abs_le b₀, le_abs_self b₀, abs_le.mp hx_b]
+      have hζ_le : ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 ≤
+          72 * (1 + (|b₀| + 1) ^ 2) := by
+        have h1 : ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ≤ 6 * (1 + |t|) :=
+          norm_riemannZeta_half_add_mul_I_le t
+        have h2 : ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 ≤ (6 * (1 + |t|)) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) h1 2
+        have h3 : (6 * (1 + |t|)) ^ 2 ≤ 72 * (1 + |t| ^ 2) := by
+          nlinarith [sq_nonneg (|t| - 1)]
+        have h4 : 72 * (1 + |t| ^ 2) ≤ 72 * (1 + (|b₀| + 1) ^ 2) := by
+          gcongr
+        exact h2.trans (h3.trans h4)
+      let φ : ℝ → ℝ := fun u ↦ Real.exp (-(2 / u) * t)
+      have hφ_mvt : |φ x - φ x₀| ≤
+          ((2 / (x₀ / 2) ^ 2) * (|b₀| + 1) * Real.exp ((2 / (x₀ / 2)) * (|b₀| + 1))) *
+            |x - x₀| := by
+        let s_ball := Metric.ball x₀ (x₀ / 2)
+        have hconv : Convex ℝ s_ball := convex_ball x₀ (x₀ / 2)
+        have hx_mem : x ∈ s_ball := hx
+        have hx₀_mem : x₀ ∈ s_ball := Metric.mem_ball_self (half_pos hx₀_pos)
+        have hderiv_s : ∀ u ∈ s_ball,
+            HasDerivWithinAt φ ((2 / u ^ 2 * t) * Real.exp (-(2 / u) * t)) s_ball u := by
+          intro u hu
+          have hdu : |u - x₀| < x₀ / 2 := by simpa [s_ball, Metric.mem_ball, Real.dist_eq] using hu
+          have hu_pos : x₀ / 2 < u := (abs_lt.mp hdu).1 |> fun h ↦ by linarith
+          have hdiv : HasDerivAt (fun v : ℝ ↦ 2 / v) (-2 / u ^ 2) u := by
+            simpa [div_eq_mul_inv] using
+              ((hasDerivAt_inv (lt_trans (half_pos hx₀_pos) hu_pos).ne').const_mul
+                (2 : ℝ)).congr_deriv (by ring)
+          have hneg : HasDerivAt (fun v : ℝ ↦ -(2 / v) * t) (2 / u ^ 2 * t) u :=
+            (hdiv.fun_neg.mul_const t).congr_deriv (by ring)
+          exact (hneg.exp.congr_deriv (by ring)).hasDerivWithinAt
+        have hbd_s : ∀ u ∈ s_ball,
+            ‖(2 / u ^ 2 * t) * Real.exp (-(2 / u) * t)‖ ≤
+              (2 / (x₀ / 2) ^ 2) * (|b₀| + 1) * Real.exp ((2 / (x₀ / 2)) * (|b₀| + 1)) := by
+          intro u hu
+          have hdu : |u - x₀| < x₀ / 2 := by simpa [s_ball, Metric.mem_ball, Real.dist_eq] using hu
+          have hu_pos : x₀ / 2 < u := (abs_lt.mp hdu).1 |> fun h ↦ by linarith
+          rw [norm_mul, norm_mul, Real.norm_of_nonneg (by positivity), Real.norm_eq_abs,
+            Real.norm_of_nonneg (Real.exp_pos _).le]
+          have hinv : 2 / u ^ 2 ≤ 2 / (x₀ / 2) ^ 2 := by gcongr
+          have hexp : Real.exp (-(2 / u) * t) ≤ Real.exp ((2 / (x₀ / 2)) * (|b₀| + 1)) := by
+            apply Real.exp_le_exp.mpr
+            calc
+              -(2 / u) * t ≤ |-(2 / u) * t| := le_abs_self _
+              _ = (2 / u) * |t| := by
+                  rw [abs_mul, abs_neg,
+                    abs_of_pos (div_pos two_pos (lt_trans (half_pos hx₀_pos) hu_pos))]
+              _ ≤ (2 / (x₀ / 2)) * (|b₀| + 1) := by
+                  gcongr
+          have hmul1 : 2 / u ^ 2 * |t| ≤ 2 / (x₀ / 2) ^ 2 * (|b₀| + 1) := by gcongr
+          exact mul_le_mul hmul1 hexp (Real.exp_pos _).le (by positivity)
+        have hmvt := hconv.norm_image_sub_le_of_norm_hasDerivWithin_le hderiv_s hbd_s hx₀_mem hx_mem
+        simpa [φ, Real.norm_eq_abs] using hmvt
+      have hsub_eq : g x t - g x₀ t =
+          ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * (φ x - φ x₀) := by
+        dsimp [g, φ]; ring
+      rw [hsub_eq, abs_mul, abs_of_nonneg (sq_nonneg _)]
+      calc
+        ‖riemannZeta (1 / 2 + ↑t * Complex.I)‖ ^ 2 * |φ x - φ x₀|
+            ≤ (72 * (1 + (|b₀| + 1) ^ 2)) *
+                ((2 / (x₀ / 2) ^ 2) * (|b₀| + 1) * Real.exp ((2 / (x₀ / 2)) * (|b₀| + 1)) *
+                  |x - x₀|) := mul_le_mul hζ_le hφ_mvt (abs_nonneg _) (by positivity)
+        _ = C₂ * |x - x₀| := by dsimp [C₂]; ring
+    rw [Asymptotics.isLittleO_iff]
+    intro ε hε
+    have hball_ε : ∀ᶠ x in 𝓝 x₀, |x - x₀| ≤ ε / (C₁ * (C₂ + 1)) := by
+      have hpos_r : 0 < ε / (C₁ * (C₂ + 1)) := div_pos hε (by positivity)
+      filter_upwards [Metric.ball_mem_nhds x₀ hpos_r] with x hx
+      simpa [Metric.mem_ball, Real.dist_eq] using (hx.le : |x - x₀| ≤ ε / (C₁ * (C₂ + 1)))
+    filter_upwards [hμ_ev, hg_diff_bd, hball_ε] with x hx_μ hx_g hx_ε
+    have hh30 : h₃ x₀ = 0 := by simp [h₃, b₀]
+    rw [hh30]
+    simp only [smul_zero, sub_zero, Real.norm_eq_abs]
+    have h_int_bd : |h₃ x| ≤ (C₂ * |x - x₀|) * |μ x - b₀| := by
+      dsimp only [h₃]
+      have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const
+        (a := b₀) (b := μ x) (C := C₂ * |x - x₀|)
+        (f := fun t ↦ g x t - g x₀ t)
+        (fun t ht ↦ by rw [Real.norm_eq_abs]; exact hx_g t (Set.uIoc_subset_uIcc ht))
+      simpa only [Real.norm_eq_abs] using hnorm
+    calc
+      |h₃ x| ≤ (C₂ * |x - x₀|) * |μ x - b₀| := h_int_bd
+      _ ≤ ((C₂ + 1) * |x - x₀|) * (C₁ * |x - x₀|) := by
+          gcongr
+          linarith
+      _ = C₁ * (C₂ + 1) * |x - x₀| * |x - x₀| := by ring
+      _ ≤ C₁ * (C₂ + 1) * (ε / (C₁ * (C₂ + 1))) * |x - x₀| := by
+          gcongr
+      _ = ε * |x - x₀| := by
+          have hne : C₁ * (C₂ + 1) ≠ 0 := by positivity
+          field_simp [hne]
+  have hsum_eq : zetaCutoffLaplace μ = fun x ↦ h₁ x + h₂ x + h₃ x := by
+    ext x
+    rw [zetaCutoffLaplace_def]
+    have h23 : h₂ x + h₃ x = ∫ t in b₀..(μ x), g x t := by
+      have hsub : h₃ x = (∫ t in b₀..(μ x), g x t) - ∫ t in b₀..(μ x), g x₀ t :=
+        intervalIntegral.integral_sub ((hg_cont x).intervalIntegrable _ _)
+          ((hg_cont x₀).intervalIntegrable _ _)
+      change h₂ x + h₃ x = ∫ t in b₀..(μ x), g x t
+      dsimp only [h₂] at *
+      linarith
+    rw [add_assoc, h23]
+    exact (intervalIntegral.integral_add_adjacent_intervals
+      ((hg_cont x).intervalIntegrable 0 b₀) ((hg_cont x).intervalIntegrable b₀ (μ x))).symm
+  rw [hsum_eq]
+  have hcomb := (hh₁_deriv.add hh₂_deriv).add hh₃_deriv
+  refine hcomb.congr_deriv ?_
+  dsimp only [g, b₀]
+  ring
+
+/-- Positivity of `deriv (zetaCutoffLaplace μ) x` for `y₀ < x` when `μ` satisfies the
+admissibility threshold conditions on `[y₀, ∞)`. -/
+theorem deriv_zetaCutoffLaplace_pos {μ : ℝ → ℝ} {y₀ : ℝ} (hy₀ : 2 ≤ y₀)
+    (hdiff : DifferentiableOn ℝ μ (Set.Ioi y₀))
+    (hstrict : StrictMonoOn μ (Set.Ici y₀))
+    (hlow : ∀ y : ℝ, y₀ ≤ y → 7 * y * Real.log y < μ y)
+    {x : ℝ} (hx : y₀ < x) :
+    0 < deriv (zetaCutoffLaplace μ) x := by
+  have hx_pos : 0 < x := by linarith
+  have hlog_pos : 0 < Real.log x := Real.log_pos (by linarith)
+  have hμ_pos : 0 < μ x := (by positivity : 0 < 7 * x * Real.log x).trans (hlow x hx.le)
+  have hderiv_nn : 0 ≤ deriv μ x := by
+    have hmono : MonotoneOn μ (Set.Ici y₀) := hstrict.monotoneOn
+    rw [← derivWithin_of_isOpen isOpen_Ioi hx]
+    exact (hmono.mono Ioi_subset_Ici_self).derivWithin_nonneg
+  have hd := (hasDerivAt_zetaCutoffLaplace hy₀ hdiff hx).deriv
+  rw [hd]
+  have hterm1 : 0 ≤ deriv μ x * ‖riemannZeta ((1 / 2 : ℂ) + (μ x : ℂ) * Complex.I)‖ ^ 2 *
+      Real.exp (-(2 / x) * μ x) := by positivity
+  have hterm2_int := intervalIntegral_id_mul_norm_zeta_sq_mul_exp_pos (δ := 2 / x) hμ_pos
+  have hterm2 : 0 < (2 / x ^ 2) * ∫ t in (0 : ℝ)..(μ x),
+      t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(2 / x) * t) :=
+    mul_pos (by positivity) hterm2_int
+  linarith
+
+/-! ### 6. Cutoff Tail Error Estimates (under standard Lean axioms) -/
+
+private lemma quadratic_tail_antideriv_hasDerivAt {δ : ℝ} (hδ : 0 < δ) (t : ℝ) :
+    HasDerivAt
+      (fun u : ℝ ↦ -(u ^ 2 / δ + 2 * u / δ ^ 2 + 2 / δ ^ 3) * Real.exp (-δ * u))
+      (t ^ 2 * Real.exp (-δ * t)) t := by
+  have ha : HasDerivAt (fun u : ℝ ↦ u ^ 2 / δ) (2 * t / δ) t := by
+    simpa using ((hasDerivAt_pow 2 t).div_const δ)
+  have hb : HasDerivAt (fun u : ℝ ↦ 2 * u / δ ^ 2) (2 / δ ^ 2) t := by
+    simpa using (((hasDerivAt_id t).const_mul (2 : ℝ)).div_const (δ ^ 2))
+  have hc : HasDerivAt (fun _ : ℝ ↦ (2 / δ ^ 3 : ℝ)) 0 t := hasDerivAt_const t (2 / δ ^ 3)
+  have h1 : HasDerivAt (fun u : ℝ ↦ -(u ^ 2 / δ + 2 * u / δ ^ 2 + 2 / δ ^ 3))
+      (-(2 * t / δ + 2 / δ ^ 2)) t := by
+    simpa only [add_zero] using ((ha.fun_add hb).fun_add hc).fun_neg
+  have h2 : HasDerivAt (fun u : ℝ ↦ Real.exp (-δ * u)) (-δ * Real.exp (-δ * t)) t := by
+    simpa [mul_comm] using ((hasDerivAt_id t).const_mul (-δ)).exp
+  refine (h1.mul h2).congr_deriv ?_
+  field_simp [hδ.ne']
+  ring
+
+private lemma quadratic_tail_envelope_antitone {δ : ℝ} (hδ : 0 < δ) :
+    AntitoneOn (fun M : ℝ ↦ (M ^ 2 + 2 * M / δ + 2 / δ ^ 2) * Real.exp (-δ * M))
+      (Set.Ici 0) := by
+  refine antitoneOn_of_deriv_nonpos (convex_Ici 0) (by fun_prop) (by fun_prop) fun M _ ↦ ?_
+  have hd : HasDerivAt (fun u : ℝ ↦ (u ^ 2 + 2 * u / δ + 2 / δ ^ 2) * Real.exp (-δ * u))
+      (-δ * M ^ 2 * Real.exp (-δ * M)) M := by
+    have ha : HasDerivAt (fun u : ℝ ↦ u ^ 2) (2 * M) M := by simpa using hasDerivAt_pow 2 M
+    have hb : HasDerivAt (fun u : ℝ ↦ 2 * u / δ) (2 / δ) M := by
+      simpa using (((hasDerivAt_id M).const_mul (2 : ℝ)).div_const δ)
+    have hc : HasDerivAt (fun _ : ℝ ↦ (2 / δ ^ 2 : ℝ)) 0 M := hasDerivAt_const M (2 / δ ^ 2)
+    have h1 : HasDerivAt (fun u : ℝ ↦ u ^ 2 + 2 * u / δ + 2 / δ ^ 2) (2 * M + 2 / δ) M := by
+      simpa only [add_zero] using (ha.fun_add hb).fun_add hc
+    have h2 : HasDerivAt (fun u : ℝ ↦ Real.exp (-δ * u)) (-δ * Real.exp (-δ * M)) M := by
+      simpa [mul_comm] using ((hasDerivAt_id M).const_mul (-δ)).exp
+    refine (h1.mul h2).congr_deriv ?_
+    field_simp [hδ.ne']
+    ring
+  rw [hd.deriv]
+  exact mul_nonpos_of_nonpos_of_nonneg
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hδ.le) (sq_nonneg M)) (Real.exp_pos _).le
+
+/-- Quantitative tail bound for `∫_{Ioi M} ‖ζ(1/2 + it)‖^2 * exp(-δ * t) dt` assuming an
+`O(T^2)` bound on `zetaMeanSq T`. -/
+private lemma integral_Ioi_norm_zeta_sq_mul_exp_le {C_M T_M M δ : ℝ}
+    (hCM : 0 ≤ C_M) (hTM : 1 ≤ T_M) (hM : T_M ≤ M) (hδ : 0 < δ)
+    (hbound : ∀ T : ℝ, T_M ≤ T → zetaMeanSq T ≤ C_M * T ^ 2) :
+    ∫ t in Set.Ioi M,
+      ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t) ≤
+      C_M * (M ^ 2 + 2 * M / δ + 2 / δ ^ 2) * Real.exp (-δ * M) := by
+  have hM_pos : 0 < M := lt_of_lt_of_le zero_lt_one (hTM.trans hM)
+  have hint_M : IntegrableOn
+      (fun t : ℝ ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t))
+      (Set.Ioi M) :=
+    (integrableOn_norm_riemannZeta_sq_mul_exp hδ).mono_set (Set.Ioi_subset_Ioi hM_pos.le)
+  have htend_int : Tendsto (fun N : ℝ ↦
+      ∫ t in M..N, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t))
+      atTop
+      (𝓝 (∫ t in Set.Ioi M,
+        ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-δ * t))) :=
+    intervalIntegral_tendsto_integral_Ioi M hint_M tendsto_id
+  have htend_N : Tendsto (fun N : ℝ ↦
+      C_M * N ^ 2 * Real.exp (-δ * N) +
+        C_M * (M ^ 2 + 2 * M / δ + 2 / δ ^ 2) * Real.exp (-δ * M))
+      atTop (𝓝 (0 + C_M * (M ^ 2 + 2 * M / δ + 2 / δ ^ 2) * Real.exp (-δ * M))) := by
+    refine Tendsto.add ?_ tendsto_const_nhds
+    have hpow : Tendsto (fun N : ℝ ↦ N ^ (2 : ℝ) * Real.exp (-δ * N)) atTop (𝓝 0) :=
+      tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 2 δ hδ
+    have hpow' : Tendsto (fun N : ℝ ↦ C_M * (N ^ 2 * Real.exp (-δ * N))) atTop (𝓝 (C_M * 0)) :=
+      (hpow.congr' (Eventually.of_forall fun N ↦ by rw [Real.rpow_two])).const_mul C_M
+    simpa [mul_assoc] using hpow'
+  rw [zero_add] at htend_N
+  refine le_of_tendsto_of_tendsto htend_int htend_N ?_
+  filter_upwards [eventually_ge_atTop M] with N hMN
+  let ζsq : ℝ → ℝ := fun t ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2
+  have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul
+    (u := zetaMeanSq) (u' := ζsq)
+    (v := fun t : ℝ ↦ Real.exp (-δ * t))
+    (v' := fun t : ℝ ↦ -δ * Real.exp (-δ * t))
+    (fun t _ ↦ hasDerivAt_zetaMeanSq t)
+    (fun t _ ↦ by simpa [mul_comm] using ((hasDerivAt_id t).const_mul (-δ)).exp)
+    (continuous_norm_riemannZeta_half_add_mul_I_sq.intervalIntegrable M N)
+    (Continuous.intervalIntegrable (by fun_prop) M N)
+  have hsub_ibp : (∫ t in M..N, ζsq t * Real.exp (-δ * t)) =
+      zetaMeanSq N * Real.exp (-δ * N) - zetaMeanSq M * Real.exp (-δ * M) +
+        δ * ∫ t in M..N, zetaMeanSq t * Real.exp (-δ * t) := by
+    have hneg_int : (∫ t in M..N, zetaMeanSq t * (-δ * Real.exp (-δ * t))) =
+        (-δ) * ∫ t in M..N, zetaMeanSq t * Real.exp (-δ * t) := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun t _ ↦ by ring
+    linarith [hibp, hneg_int]
+  have h1 : zetaMeanSq N * Real.exp (-δ * N) ≤ C_M * N ^ 2 * Real.exp (-δ * N) :=
+    mul_le_mul_of_nonneg_right (hbound N (hM.trans hMN)) (Real.exp_pos _).le
+  have h2 : 0 ≤ zetaMeanSq M * Real.exp (-δ * M) :=
+    mul_nonneg (zetaMeanSq_nonneg hM_pos.le) (Real.exp_pos _).le
+  have h3 : ∫ t in M..N, zetaMeanSq t * Real.exp (-δ * t) ≤
+      ∫ t in M..N, (C_M * t ^ 2) * Real.exp (-δ * t) := by
+    refine intervalIntegral.integral_mono_on hMN
+      ((continuous_zetaMeanSq.mul (by fun_prop)).intervalIntegrable _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _) fun t ht ↦ ?_
+    exact mul_le_mul_of_nonneg_right (hbound t (hM.trans ht.1)) (Real.exp_pos _).le
+  have h4 : (∫ t in M..N, (C_M * t ^ 2) * Real.exp (-δ * t)) =
+      C_M * ∫ t in M..N, t ^ 2 * Real.exp (-δ * t) := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun t _ ↦ by ring
+  let G : ℝ → ℝ := fun u ↦ -(u ^ 2 / δ + 2 * u / δ ^ 2 + 2 / δ ^ 3) * Real.exp (-δ * u)
+  have h5 : (∫ t in M..N, t ^ 2 * Real.exp (-δ * t)) = G N - G M :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t _ ↦ quadratic_tail_antideriv_hasDerivAt hδ t)
+      (Continuous.intervalIntegrable (by fun_prop) _ _)
+  have hGN : G N ≤ 0 := by
+    dsimp only [G]
+    have hN_nn : 0 ≤ N := hM_pos.le.trans hMN
+    exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (by positivity)) (Real.exp_pos _).le
+  have hGM : δ * (C_M * (-G M)) = C_M * (M ^ 2 + 2 * M / δ + 2 / δ ^ 2) * Real.exp (-δ * M) := by
+    dsimp only [G]
+    field_simp [hδ.ne']
+  calc
+    ∫ t in M..N, ζsq t * Real.exp (-δ * t)
+        = zetaMeanSq N * Real.exp (-δ * N) - zetaMeanSq M * Real.exp (-δ * M) +
+            δ * ∫ t in M..N, zetaMeanSq t * Real.exp (-δ * t) := hsub_ibp
+    _ ≤ C_M * N ^ 2 * Real.exp (-δ * N) + δ * (C_M * (G N - G M)) := by
+        have h6 : δ * ∫ t in M..N, zetaMeanSq t * Real.exp (-δ * t) ≤ δ * (C_M * (G N - G M)) :=
+          mul_le_mul_of_nonneg_left (by rw [← h5, ← h4]; exact h3) hδ.le
+        linarith [h1, h2, h6]
+    _ ≤ C_M * N ^ 2 * Real.exp (-δ * N) + δ * (C_M * (-G M)) := by
+        have h7 : δ * (C_M * (G N - G M)) ≤ δ * (C_M * (-G M)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (by linarith [hGN]) hCM) hδ.le
+        linarith
+    _ = C_M * N ^ 2 * Real.exp (-δ * N) +
+          C_M * (M ^ 2 + 2 * M / δ + 2 / δ ^ 2) * Real.exp (-δ * M) := by
+        rw [hGM]
+
+private lemma exists_quadratic_bound_of_zetaMeanSq_isBigO
+    (hMean : zetaMeanSq =O[atTop] fun T : ℝ ↦ T * Real.log T) :
+    ∃ C_M T_M : ℝ, 0 < C_M ∧ 2 ≤ T_M ∧ ∀ T : ℝ, T_M ≤ T → zetaMeanSq T ≤ C_M * T ^ 2 := by
+  obtain ⟨C₀, hC₀⟩ := hMean.bound
+  rw [eventually_atTop] at hC₀
+  obtain ⟨T₁, hT₁⟩ := hC₀
+  refine ⟨max C₀ 1, max T₁ 2, lt_of_lt_of_le zero_lt_one (le_max_right _ _), le_max_right _ _,
+    fun T hT ↦ ?_⟩
+  have hT2 : 2 ≤ T := (le_max_right _ _).trans hT
+  have hT1 : T₁ ≤ T := (le_max_left _ _).trans hT
+  have hlog_nn : 0 ≤ Real.log T := Real.log_nonneg (by linarith)
+  have hlog_le : Real.log T ≤ T := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
+  have hbd := hT₁ T hT1
+  rw [Real.norm_of_nonneg (zetaMeanSq_nonneg (by linarith)),
+    Real.norm_of_nonneg (mul_nonneg (by linarith) hlog_nn)] at hbd
+  calc
+    zetaMeanSq T ≤ C₀ * (T * Real.log T) := hbd
+    _ ≤ (max C₀ 1) * (T * Real.log T) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) (mul_nonneg (by linarith) hlog_nn)
+    _ ≤ (max C₀ 1) * (T * T) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlog_le (by linarith)) (by positivity)
+    _ = max C₀ 1 * T ^ 2 := by ring
+
+private lemma integral_Ioi_cutoff_tail_exp_div_le {μ : ℝ → ℝ} {C_M T_M a x : ℝ}
+    (hCM : 0 ≤ C_M) (hTM : 2 ≤ T_M) (ha : 1 ≤ a) (hx2 : 2 ≤ x)
+    (hlow : 7 * x * Real.log x ≤ μ x) (hxM₀ : T_M ≤ 7 * x * Real.log x)
+    (hbound : ∀ T : ℝ, T_M ≤ T → zetaMeanSq T ≤ C_M * T ^ 2) :
+    ∫ t in Set.Ioi (μ x),
+      ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(a / x) * t) ≤
+      (250 * C_M) * x ^ (3 : ℝ) * x ^ (-(7 * a)) := by
+  have hx0 : 0 < x := by linarith
+  have hδ : 0 < a / x := div_pos (by positivity) hx0
+  let M₀ : ℝ := 7 * x * Real.log x
+  have hlog_nn : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+  have hM₀_nn : 0 ≤ M₀ := by positivity
+  have hμ_pos : 0 < μ x := (lt_of_lt_of_le (by linarith : 0 < T_M) hxM₀).trans_le hlow
+  have h1 := integral_Ioi_norm_zeta_sq_mul_exp_le hCM (by linarith : 1 ≤ T_M)
+    (hxM₀.trans hlow) hδ hbound
+  have h2 := quadratic_tail_envelope_antitone hδ (Set.mem_Ici.mpr hM₀_nn)
+    (Set.mem_Ici.mpr hμ_pos.le) hlow
+  have hexp_eq : Real.exp (-(a / x) * M₀) = x ^ (-(7 * a)) := by
+    have harg : -(a / x) * M₀ = (-(7 * a)) * Real.log x := by
+      dsimp only [M₀]; field_simp [hx0.ne']
+    rw [harg, Real.rpow_def_of_pos hx0, mul_comm]
+  have hlog_bd : Real.log x ≤ 2 * x ^ (1 / 2 : ℝ) := by
+    have h := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hx0 (1 / 2 : ℝ))
+    rw [Real.log_rpow hx0] at h
+    linarith
+  have hsqrt_le : x ^ (1 / 2 : ℝ) ≤ x := by
+    calc
+      x ^ (1 / 2 : ℝ) ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+      _ = x := Real.rpow_one x
+  have hlog2 : Real.log x ^ 2 ≤ 4 * x := by
+    calc
+      Real.log x ^ 2 ≤ (2 * x ^ (1 / 2 : ℝ)) ^ 2 := pow_le_pow_left₀ hlog_nn hlog_bd 2
+      _ = 4 * (x ^ (1 / 2 : ℝ)) ^ 2 := by ring
+      _ = 4 * x := by
+          rw [← Real.rpow_natCast, ← Real.rpow_mul hx0.le]
+          norm_num
+  have hM0_sq : M₀ ^ 2 ≤ 196 * x ^ 3 := by
+    calc
+      M₀ ^ 2 = 49 * x ^ 2 * Real.log x ^ 2 := by dsimp only [M₀]; ring
+      _ ≤ 49 * x ^ 2 * (4 * x) := mul_le_mul_of_nonneg_left hlog2 (by positivity)
+      _ = 196 * x ^ 3 := by ring
+  have hM0_lin : 2 * M₀ / (a / x) ≤ 28 * x ^ 3 := by
+    have hdiv_eq : 2 * M₀ / (a / x) = (14 / a) * x ^ 2 * Real.log x := by
+      dsimp only [M₀]; field_simp [hx0.ne']; ring
+    rw [hdiv_eq]
+    have h14a : 14 / a ≤ 14 := div_le_self (by norm_num) ha
+    calc
+      (14 / a) * x ^ 2 * Real.log x ≤ 14 * x ^ 2 * (2 * x ^ (1 / 2 : ℝ)) := by
+          gcongr
+      _ ≤ 14 * x ^ 2 * (2 * x) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsqrt_le two_pos.le) (by positivity)
+      _ = 28 * x ^ 3 := by ring
+  have hconst_sq : 2 / (a / x) ^ 2 ≤ 2 * x ^ 3 := by
+    have hdiv_eq : 2 / (a / x) ^ 2 = (2 / a ^ 2) * x ^ 2 := by
+      field_simp [hx0.ne']
+    rw [hdiv_eq]
+    have ha_sq : 1 ≤ a ^ 2 := by nlinarith
+    have h2a : 2 / a ^ 2 ≤ 2 := div_le_self (by norm_num) ha_sq
+    have hx2_le : 2 * x ^ 2 ≤ 2 * x ^ 3 := by nlinarith [sq_nonneg x]
+    have hmul : (2 / a ^ 2) * x ^ 2 ≤ 2 * x ^ 2 := mul_le_mul_of_nonneg_right h2a (sq_nonneg x)
+    linarith
+  have hsum_poly : M₀ ^ 2 + 2 * M₀ / (a / x) + 2 / (a / x) ^ 2 ≤ 250 * x ^ 3 := by
+    have hx3_nn : 0 ≤ x ^ 3 := by positivity
+    linarith
+  have hx3 : x ^ (3 : ℕ) = x ^ (3 : ℝ) := by rw [← Real.rpow_natCast]; norm_num
+  calc
+    ∫ t in Set.Ioi (μ x),
+        ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(a / x) * t)
+        ≤ C_M * ((μ x) ^ 2 + 2 * μ x / (a / x) + 2 / (a / x) ^ 2) *
+            Real.exp (-(a / x) * μ x) := h1
+    _ = C_M * (((μ x) ^ 2 + 2 * μ x / (a / x) + 2 / (a / x) ^ 2) *
+          Real.exp (-(a / x) * μ x)) := by ring
+    _ ≤ C_M * ((M₀ ^ 2 + 2 * M₀ / (a / x) + 2 / (a / x) ^ 2) * Real.exp (-(a / x) * M₀)) :=
+        mul_le_mul_of_nonneg_left h2 hCM
+    _ ≤ C_M * ((250 * x ^ 3) * x ^ (-(7 * a))) := by
+        rw [hexp_eq]
+        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hsum_poly
+          (Real.rpow_nonneg hx0.le _)) hCM
+    _ = (250 * C_M) * x ^ (3 : ℝ) * x ^ (-(7 * a)) := by rw [← hx3]; ring
+
+private lemma eventually_seven_mul_log_ge (T_M : ℝ) :
+    ∀ᶠ x : ℝ in atTop, T_M ≤ 7 * x * Real.log x := by
+  filter_upwards [eventually_ge_atTop (max (T_M / 7) (Real.exp 1))] with x hx
+  have hlog1 : 1 ≤ Real.log x := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) ((le_max_right _ _).trans hx)
+  have hx0 : 0 ≤ x := (Real.exp_pos 1).le.trans ((le_max_right _ _).trans hx)
+  calc
+    T_M ≤ 7 * x := by linarith [(le_max_left _ _).trans hx]
+    _ = 7 * x * 1 := by ring
+    _ ≤ 7 * x * Real.log x := mul_le_mul_of_nonneg_left hlog1 (by positivity)
+
+/-- Unconditional cutoff tail error: if `zetaMeanSq T = O(T * log T)` and `μ` is an admissible
+ladder cutoff, then `zetaLaplaceSq (2 / x) - zetaCutoffLaplace μ x = O(x ^ (-10 : ℝ))` as
+`x → ∞`. -/
+theorem zetaLaplaceSq_sub_zetaCutoffLaplace_isBigO {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ)
+    (hMean : zetaMeanSq =O[atTop] fun T : ℝ ↦ T * Real.log T) :
+    (fun x : ℝ ↦ zetaLaplaceSq (2 / x) - zetaCutoffLaplace μ x) =O[atTop]
+      fun x : ℝ ↦ x ^ (-10 : ℝ) := by
+  obtain ⟨y₀, hy₀, _, _, _, _, hlow, _⟩ := hμ
+  obtain ⟨C_M, T_M, hCM, hTM, hbound⟩ := exists_quadratic_bound_of_zetaMeanSq_isBigO hMean
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨250 * C_M, ?_⟩
+  filter_upwards [eventually_ge_atTop (max y₀ 2), eventually_seven_mul_log_ge T_M] with x hx hxM₀
+  have hxy₀ : y₀ ≤ x := (le_max_left _ _).trans hx
+  have hx2 : 2 ≤ x := (le_max_right _ _).trans hx
+  have hx0 : 0 < x := by linarith
+  have hδ : 0 < 2 / x := div_pos two_pos hx0
+  have hM₀_le : 7 * x * Real.log x ≤ μ x := (hlow x hxy₀).le
+  have hμ_pos : 0 < μ x := (lt_of_lt_of_le (by linarith : 0 < T_M) hxM₀).trans_le hM₀_le
+  let g : ℝ → ℝ := fun t ↦
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(2 / x) * t)
+  have hint : IntegrableOn g (Set.Ioi 0) := integrableOn_norm_riemannZeta_sq_mul_exp hδ
+  have hsplit : zetaLaplaceSq (2 / x) =
+      (∫ t in Set.Ioc 0 (μ x), g t) + ∫ t in Set.Ioi (μ x), g t := by
+    rw [zetaLaplaceSq_def, ← Set.Ioc_union_Ioi_eq_Ioi hμ_pos.le]
+    exact setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
+      (hint.mono_set Set.Ioc_subset_Ioi_self)
+      (hint.mono_set (Set.Ioi_subset_Ioi hμ_pos.le))
+  have hdiff : zetaLaplaceSq (2 / x) - zetaCutoffLaplace μ x = ∫ t in Set.Ioi (μ x), g t := by
+    rw [hsplit, zetaCutoffLaplace_def, intervalIntegral.integral_of_le hμ_pos.le]
+    ring
+  have htail_nn : 0 ≤ ∫ t in Set.Ioi (μ x), g t :=
+    setIntegral_nonneg measurableSet_Ioi fun _ _ ↦ mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
+  have htail := integral_Ioi_cutoff_tail_exp_div_le hCM.le hTM one_le_two hx2
+    hM₀_le hxM₀ hbound
+  have hpow_le : x ^ (3 : ℝ) * x ^ (-(7 * (2 : ℝ))) ≤ x ^ (-10 : ℝ) := by
+    rw [← Real.rpow_add hx0]
+    exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+  rw [hdiff, Real.norm_of_nonneg htail_nn, Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
+  calc
+    ∫ t in Set.Ioi (μ x), g t
+        ≤ (250 * C_M) * x ^ (3 : ℝ) * x ^ (-(7 * (2 : ℝ))) := htail
+    _ = (250 * C_M) * (x ^ (3 : ℝ) * x ^ (-(7 * (2 : ℝ)))) := by ring
+    _ ≤ (250 * C_M) * x ^ (-10 : ℝ) := mul_le_mul_of_nonneg_left hpow_le (by positivity)
+
+/-- Unconditional moment tail error: if `zetaMeanSq T = O(T * log T)` and `μ` is an admissible
+ladder cutoff, then `zetaLaplaceMoment (2 / x) - ∫_0^{μ x} t * ‖ζ(1/2 + it)‖^2 * exp(-(2/x)*t) dt =
+O(x ^ (-9 : ℝ))` as `x → ∞`. -/
+theorem zetaLaplaceMoment_sub_cutoff_isBigO {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ)
+    (hMean : zetaMeanSq =O[atTop] fun T : ℝ ↦ T * Real.log T) :
+    (fun x : ℝ ↦
+      zetaLaplaceMoment (2 / x) -
+        ∫ t in (0 : ℝ)..(μ x),
+          t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 *
+            Real.exp (-(2 / x) * t)) =O[atTop] fun x : ℝ ↦ x ^ (-9 : ℝ) := by
+  obtain ⟨y₀, hy₀, _, _, _, _, hlow, _⟩ := hμ
+  obtain ⟨C_M, T_M, hCM, hTM, hbound⟩ := exists_quadratic_bound_of_zetaMeanSq_isBigO hMean
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨1750 * C_M, ?_⟩
+  filter_upwards [eventually_ge_atTop (max y₀ 2), eventually_seven_mul_log_ge T_M] with x hx hxM₀
+  have hxy₀ : y₀ ≤ x := (le_max_left _ _).trans hx
+  have hx2 : 2 ≤ x := (le_max_right _ _).trans hx
+  have hx0 : 0 < x := by linarith
+  have hδ : 0 < 2 / x := div_pos two_pos hx0
+  have hδ' : 0 < (13 / 7 : ℝ) / x := by positivity
+  have hM₀_le : 7 * x * Real.log x ≤ μ x := (hlow x hxy₀).le
+  have hμ_pos : 0 < μ x := (lt_of_lt_of_le (by linarith : 0 < T_M) hxM₀).trans_le hM₀_le
+  let g : ℝ → ℝ := fun t ↦
+    t * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-(2 / x) * t)
+  let h_dom : ℝ → ℝ := fun t ↦
+    ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2 * Real.exp (-((13 / 7 : ℝ) / x) * t)
+  have hint : IntegrableOn g (Set.Ioi 0) := integrableOn_id_mul_norm_riemannZeta_sq_mul_exp hδ
+  have hsplit : zetaLaplaceMoment (2 / x) =
+      (∫ t in Set.Ioc 0 (μ x), g t) + ∫ t in Set.Ioi (μ x), g t := by
+    rw [zetaLaplaceMoment_def, ← Set.Ioc_union_Ioi_eq_Ioi hμ_pos.le]
+    exact setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
+      (hint.mono_set Set.Ioc_subset_Ioi_self)
+      (hint.mono_set (Set.Ioi_subset_Ioi hμ_pos.le))
+  have hdiff : zetaLaplaceMoment (2 / x) - ∫ t in (0 : ℝ)..(μ x), g t =
+      ∫ t in Set.Ioi (μ x), g t := by
+    rw [hsplit, intervalIntegral.integral_of_le hμ_pos.le]
+    ring
+  have htail_nn : 0 ≤ ∫ t in Set.Ioi (μ x), g t :=
+    setIntegral_nonneg measurableSet_Ioi fun t ht ↦
+      mul_nonneg (mul_nonneg (hμ_pos.le.trans ht.le) (sq_nonneg _)) (Real.exp_pos _).le
+  have hpt_le : ∫ t in Set.Ioi (μ x), g t ≤ (7 * x) * ∫ t in Set.Ioi (μ x), h_dom t := by
+    rw [← integral_const_mul]
+    refine setIntegral_mono_on (hint.mono_set (Set.Ioi_subset_Ioi hμ_pos.le))
+      ((integrableOn_norm_riemannZeta_sq_mul_exp hδ').mono_set
+        (Set.Ioi_subset_Ioi hμ_pos.le) |>.const_mul (7 * x))
+      measurableSet_Ioi fun t ht ↦ ?_
+    have ht_nn : 0 ≤ t := hμ_pos.le.trans ht.le
+    let u : ℝ := t / (7 * x)
+    have hu_exp : u * Real.exp (-u) ≤ 1 := by
+      have h1 : u ≤ Real.exp u := by linarith [Real.add_one_le_exp u]
+      rw [Real.exp_neg, ← div_eq_mul_inv]
+      exact (div_le_one (Real.exp_pos u)).mpr h1
+    have hsplit_exp : t * Real.exp (-(2 / x) * t) =
+        (7 * x) * (u * Real.exp (-u)) * Real.exp (-((13 / 7 : ℝ) / x) * t) := by
+      have hsum : -u + -((13 / 7 : ℝ) / x) * t = -(2 / x) * t := by
+        dsimp only [u]; field_simp [hx0.ne']; ring
+      calc
+        t * Real.exp (-(2 / x) * t) = (7 * x * u) * Real.exp (-u + -((13 / 7 : ℝ) / x) * t) := by
+            rw [hsum]; dsimp only [u]; field_simp [hx0.ne']
+        _ = (7 * x) * (u * Real.exp (-u)) * Real.exp (-((13 / 7 : ℝ) / x) * t) := by
+            rw [Real.exp_add]; ring
+    have h_t_bd : t * Real.exp (-(2 / x) * t) ≤
+        (7 * x) * Real.exp (-((13 / 7 : ℝ) / x) * t) := by
+      rw [hsplit_exp]
+      have hnonneg : 0 ≤ (7 * x) * Real.exp (-((13 / 7 : ℝ) / x) * t) := by positivity
+      calc
+        (7 * x) * (u * Real.exp (-u)) * Real.exp (-((13 / 7 : ℝ) / x) * t)
+            = (u * Real.exp (-u)) * ((7 * x) * Real.exp (-((13 / 7 : ℝ) / x) * t)) := by ring
+        _ ≤ 1 * ((7 * x) * Real.exp (-((13 / 7 : ℝ) / x) * t)) :=
+            mul_le_mul_of_nonneg_right hu_exp hnonneg
+        _ = (7 * x) * Real.exp (-((13 / 7 : ℝ) / x) * t) := one_mul _
+    dsimp only [g, h_dom]
+    calc
+      t * ‖riemannZeta (1 / 2 + ↑t * Complex.I)‖ ^ 2 * Real.exp (-(2 / x) * t)
+          = ‖riemannZeta (1 / 2 + ↑t * Complex.I)‖ ^ 2 * (t * Real.exp (-(2 / x) * t)) := by ring
+      _ ≤ ‖riemannZeta (1 / 2 + ↑t * Complex.I)‖ ^ 2 *
+            ((7 * x) * Real.exp (-((13 / 7 : ℝ) / x) * t)) :=
+          mul_le_mul_of_nonneg_left h_t_bd (sq_nonneg _)
+      _ = 7 * x * (‖riemannZeta (1 / 2 + ↑t * Complex.I)‖ ^ 2 *
+            Real.exp (-((13 / 7 : ℝ) / x) * t)) := by ring
+  have htail := integral_Ioi_cutoff_tail_exp_div_le hCM.le hTM
+    (by norm_num : (1 : ℝ) ≤ 13 / 7) hx2 hM₀_le hxM₀ hbound
+  have hpow_eq : x * (x ^ (3 : ℝ) * x ^ (-(7 * (13 / 7 : ℝ)))) = x ^ (-9 : ℝ) := by
+    rw [show (7 * (13 / 7 : ℝ)) = 13 by norm_num, ← Real.rpow_add hx0,
+      show x * x ^ ((3 : ℝ) + -13) = x ^ (1 : ℝ) * x ^ (-10 : ℝ) by rw [Real.rpow_one]; norm_num,
+      ← Real.rpow_add hx0]
+    norm_num
+  rw [hdiff, Real.norm_of_nonneg htail_nn, Real.norm_of_nonneg (Real.rpow_nonneg hx0.le _)]
+  calc
+    ∫ t in Set.Ioi (μ x), g t
+        ≤ (7 * x) * ∫ t in Set.Ioi (μ x), h_dom t := hpt_le
+    _ ≤ (7 * x) * ((250 * C_M) * x ^ (3 : ℝ) * x ^ (-(7 * (13 / 7 : ℝ)))) :=
+        mul_le_mul_of_nonneg_left htail (by positivity)
+    _ = (1750 * C_M) * (x * (x ^ (3 : ℝ) * x ^ (-(7 * (13 / 7 : ℝ))))) := by ring
+    _ = (1750 * C_M) * x ^ (-9 : ℝ) := by rw [hpow_eq]
+
+end RiemannZeta
+

@@ -1,0 +1,927 @@
+module
+
+public import PaperLib.Dynamics.LinearDynamics.Defs
+public import Mathlib.Dynamics.OmegaLimit
+
+import TauCeti.Topology.Homeomorph.FixedPoint
+import TauCeti.Topology.Homeomorph.Semiconj
+
+/-!
+# Topological Semiconjugacy, Conjugacy, and Dynamical Invariants
+
+This module develops topological semiconjugacies, topological conjugacies by homeomorphisms,
+discrete $\omega$-limit sets, and the topological fixed-point property, culminating in factor
+descent laws, complete dynamical invariance under topological conjugacy, and pairwise non-conjugate
+self-homeomorphism witnesses on $\mathbb{R}$.
+
+## Main declarations
+
+- `Dynamics.IsTopologicalSemiconj`, `Dynamics.IsTopologicalFactor`,
+  `Homeomorph.IsTopologicalConjugacy`, `Dynamics.IsTopologicallyConjugate`: topological
+  semiconjugacies, factor relations, and topological conjugacies.
+- `Dynamics.discreteOmegaLimit`, `Dynamics.mem_discreteOmegaLimit_iff_mapClusterPt`,
+  `Dynamics.discreteOmegaLimit_eq_iInter_closure`: discrete $\omega$-limit set $\omega_f(x)$ and
+  its cluster-point and tail-closure intersection characterizations.
+- `TopologicalSpace.HasFixedPointProperty`, `Homeomorph.hasFixedPointProperty_iff`,
+  `TopologicalSpace.HasFixedPointProperty.of_retract`: topological fixed-point property,
+  homeomorphism invariance, and retract permanence.
+- `Dynamics.IsTopologicalSemiconj.homeomorph_zpow`,
+  `Dynamics.IsTopologicalSemiconj.homeomorphOfInjective`,
+  `Dynamics.IsTopologicalSemiconj.minimalPeriod_dvd`,
+  `Dynamics.IsTopologicalSemiconj.image_discreteOmegaLimit_eq`: integer-power semiconjugacy,
+  compact-Hausdorff upgrade to conjugacy, minimal-period divisibility, and compact-Hausdorff
+  $\omega$-limit preservation.
+- `Homeomorph.IsTopologicalConjugacy.minimalPeriod_eq`,
+  `Homeomorph.IsTopologicalConjugacy.fixedPointsHomeomorph`,
+  `Homeomorph.IsTopologicalConjugacy.ptsOfPeriodHomeomorph`,
+  `Homeomorph.IsTopologicalConjugacy.image_discreteOmegaLimit`: unconditional minimal-period
+  invariance, restricted subspace homeomorphisms, and unconditional $\omega$-limit invariance.
+- `Dynamics.isTopologicallyConjugate_addRight_real`,
+  `Homeomorph.not_isTopologicalConjugacy_refl_add_one_add_two`, `Homeomorph.realTranslationOne`,
+  `Homeomorph.realMulTwo`, `Homeomorph.realNegation`, `Homeomorph.realPiecewiseAffine`,
+  `Homeomorph.realConjugacyClassWitness`,
+  `Dynamics.pairwise_not_isTopologicallyConjugate_realConjugacyClassWitness`: conjugacy of nonzero
+  real translations, a direct non-conjugacy witness, and four pairwise non-conjugate
+  self-homeomorphisms of $\mathbb{R}$.
+-/
+
+@[expose] public section
+
+open Filter Function Set
+
+section SemiconjugacyAndConjugacyDefs
+
+namespace Dynamics
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- A map $\pi : X \to Y$ is a topological semiconjugacy (factor map) from $(X, f)$ to $(Y, g)$ if
+$\pi$ is continuous, surjective, and intertwines $f$ with $g$ (`π (f x) = g (π x)` for all `x`). -/
+def IsTopologicalSemiconj (π : X → Y) (f : X → X) (g : Y → Y) : Prop :=
+  Continuous π ∧ Surjective π ∧ Semiconj π f g
+
+/-- Unfolding characterization of `Dynamics.IsTopologicalSemiconj`. -/
+@[simp, grind =] lemma isTopologicalSemiconj_iff {π : X → Y} {f : X → X} {g : Y → Y} :
+    IsTopologicalSemiconj π f g ↔ Continuous π ∧ Surjective π ∧ Semiconj π f g := Iff.rfl
+
+/-- Continuity of a topological semiconjugacy. -/
+lemma IsTopologicalSemiconj.continuous {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) : Continuous π := hπ.1
+
+/-- Surjectivity of a topological semiconjugacy. -/
+lemma IsTopologicalSemiconj.surjective {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) : Surjective π := hπ.2.1
+
+/-- Pointwise intertwining relation `Function.Semiconj π f g` of a topological semiconjugacy. -/
+lemma IsTopologicalSemiconj.semiconj {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) : Semiconj π f g := hπ.2.2
+
+/-- Pointwise intertwining equation `π (f x) = g (π x)` of a topological semiconjugacy. -/
+lemma IsTopologicalSemiconj.eq {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (x : X) : π (f x) = g (π x) := hπ.semiconj.eq x
+
+/-- A discrete dynamical system $(Y, g)$ is a topological factor of $(X, f)$ if there exists a
+topological semiconjugacy from $(X, f)$ to $(Y, g)$. -/
+def IsTopologicalFactor (g : Y → Y) (f : X → X) : Prop :=
+  ∃ π : X → Y, IsTopologicalSemiconj π f g
+
+/-- Existential characterization of `Dynamics.IsTopologicalFactor`. -/
+@[grind =] lemma isTopologicalFactor_iff {g : Y → Y} {f : X → X} :
+    IsTopologicalFactor g f ↔ ∃ π : X → Y, IsTopologicalSemiconj π f g := Iff.rfl
+
+/-- The discrete $\omega$-limit set $\omega_f(x)$ of $x \in X$ under $f : X \to X$, defined via
+`omegaLimit Filter.atTop` along forward iterates of $\{x\}$. -/
+def discreteOmegaLimit (f : X → X) (x : X) : Set X :=
+  omegaLimit Filter.atTop (fun n y ↦ f^[n] y) {x}
+
+/-- Definitional unfolding of `Dynamics.discreteOmegaLimit`. -/
+lemma discreteOmegaLimit_def (f : X → X) (x : X) :
+    discreteOmegaLimit f x = omegaLimit Filter.atTop (fun n y ↦ f^[n] y) {x} := rfl
+
+/-- Cluster-point characterization of `Dynamics.discreteOmegaLimit`. -/
+@[simp, grind =] lemma mem_discreteOmegaLimit_iff_mapClusterPt {f : X → X} {x y : X} :
+    y ∈ discreteOmegaLimit f x ↔ MapClusterPt y Filter.atTop (fun n : ℕ ↦ f^[n] x) :=
+  mem_omegaLimit_singleton_iff_mapClusterPt Filter.atTop (fun n z ↦ f^[n] z) x y
+
+/-- Tail-closure intersection formula $\omega_f(x) = \bigcap_{N \in \mathbb{N}}
+\overline{\{f^{[n]}(x) \mid n \ge N\}}$. -/
+theorem discreteOmegaLimit_eq_iInter_closure (f : X → X) (x : X) :
+    discreteOmegaLimit f x = ⋂ N : ℕ, closure ((fun n : ℕ ↦ f^[n] x) '' Set.Ici N) := by
+  ext z; simp only [discreteOmegaLimit_def, omegaLimit_def, mem_iInter]
+  refine ⟨fun hz N ↦ ?_, fun hz u hu ↦ ?_⟩
+  · simpa [image2_singleton_right] using hz (Set.Ici N) (Filter.mem_atTop N)
+  · obtain ⟨N, hN⟩ := Filter.mem_atTop_sets.mp hu
+    refine closure_mono ?_ (hz N)
+    rintro _ ⟨n, hn, rfl⟩
+    exact mem_image2_of_mem (hN n hn) (mem_singleton x)
+
+/-- Every discrete $\omega$-limit set $\omega_f(x)$ is closed in $X$. -/
+lemma isClosed_discreteOmegaLimit (f : X → X) (x : X) : IsClosed (discreteOmegaLimit f x) :=
+  isClosed_omegaLimit Filter.atTop (fun n y ↦ f^[n] y) {x}
+
+end Dynamics
+
+namespace Homeomorph
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- A homeomorphism $h : X \simeq_t Y$ is a topological conjugacy from $(X, f)$ to $(Y, g)$ if
+$h(f(x)) = g(h(x))$ for every $x \in X$. -/
+def IsTopologicalConjugacy (h : X ≃ₜ Y) (f : X → X) (g : Y → Y) : Prop := Semiconj h f g
+
+/-- Characterization of `Homeomorph.IsTopologicalConjugacy` via `Function.Semiconj`. -/
+@[simp, grind =] lemma isTopologicalConjugacy_iff {h : X ≃ₜ Y} {f : X → X} {g : Y → Y} :
+    h.IsTopologicalConjugacy f g ↔ Semiconj h f g := Iff.rfl
+
+/-- Pointwise intertwining equation $h(f(x)) = g(h(x))$ of a topological conjugacy. -/
+lemma IsTopologicalConjugacy.eq {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (x : X) : h (f x) = g (h x) := hh x
+
+/-- Characterization of `Homeomorph.IsTopologicalConjugacy` as `g = ⇑h ∘ f ∘ ⇑h.symm`. -/
+lemma isTopologicalConjugacy_iff_comp_symm {h : X ≃ₜ Y} {f : X → X} {g : Y → Y} :
+    h.IsTopologicalConjugacy f g ↔ g = ⇑h ∘ f ∘ ⇑h.symm := by
+  rw [isTopologicalConjugacy_iff]
+  refine ⟨fun hh ↦ funext fun y ↦ ?_, fun hg x ↦ ?_⟩
+  · simpa [Function.comp_apply] using (hh (h.symm y)).symm
+  · rw [hg, Function.comp_apply, Function.comp_apply, h.symm_apply_apply]
+
+end Homeomorph
+
+namespace Dynamics
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- Two discrete dynamical systems $(X, f)$ and $(Y, g)$ are topologically conjugate if there
+exists a homeomorphism $h : X \simeq_t Y$ that conjugates $f$ to $g$. -/
+def IsTopologicallyConjugate (f : X → X) (g : Y → Y) : Prop :=
+  ∃ h : X ≃ₜ Y, h.IsTopologicalConjugacy f g
+
+/-- Existential characterization of `Dynamics.IsTopologicallyConjugate`. -/
+@[grind =] lemma isTopologicallyConjugate_iff {f : X → X} {g : Y → Y} :
+    IsTopologicallyConjugate f g ↔ ∃ h : X ≃ₜ Y, h.IsTopologicalConjugacy f g := Iff.rfl
+
+end Dynamics
+
+namespace TopologicalSpace
+
+/-- A topological space $X$ has the fixed-point property if every continuous self-map
+$f \in C(X, X)$ admits a fixed point $x \in X$ with $f(x) = x$. -/
+class HasFixedPointProperty (X : Type*) [TopologicalSpace X] : Prop where
+  /-- Every continuous self-map of $X$ admits at least one fixed point. -/
+  exists_isFixedPt : ∀ f : C(X, X), ∃ x : X, IsFixedPt f x
+
+/-- Logical characterization of `TopologicalSpace.HasFixedPointProperty`. -/
+@[grind =] lemma hasFixedPointProperty_iff {X : Type*} [TopologicalSpace X] :
+    HasFixedPointProperty X ↔ ∀ f : C(X, X), ∃ x : X, IsFixedPt f x :=
+  ⟨fun h ↦ h.exists_isFixedPt, fun h ↦ ⟨h⟩⟩
+
+end TopologicalSpace
+
+end SemiconjugacyAndConjugacyDefs
+
+section EquivalenceAndFactorDescent
+
+namespace Homeomorph
+
+variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+
+/-- The identity homeomorphism `Homeomorph.refl X` is a topological conjugacy from $f$ to $f$. -/
+lemma IsTopologicalConjugacy.refl (f : X → X) :
+    (Homeomorph.refl X).IsTopologicalConjugacy f f := Semiconj.id_left
+
+/-- Every topological conjugacy $h : X \simeq_t Y$ is a topological semiconjugacy. -/
+lemma IsTopologicalConjugacy.isTopologicalSemiconj {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) :
+    Dynamics.IsTopologicalSemiconj h f g := ⟨h.continuous, h.surjective, hh⟩
+
+/-- Symmetry of topological conjugacy: if $h : X \simeq_t Y$ conjugates $f$ to $g$, then
+$h^{-1} : Y \simeq_t X$ conjugates $g$ to $f$. -/
+lemma IsTopologicalConjugacy.symm {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) :
+    h.symm.IsTopologicalConjugacy g f := hh.inverse_left h.left_inv h.right_inv
+
+/-- Composition of topological conjugacies: if $h_1 : X \simeq_t Y$ conjugates $f$ to $g$ and
+$h_2 : Y \simeq_t Z$ conjugates $g$ to $k$, then `h₁.trans h₂` conjugates $f$ to $k$. -/
+lemma IsTopologicalConjugacy.trans {h₁ : X ≃ₜ Y} {h₂ : Y ≃ₜ Z}
+    {f : X → X} {g : Y → Y} {k : Z → Z}
+    (hh₁ : h₁.IsTopologicalConjugacy f g) (hh₂ : h₂.IsTopologicalConjugacy g k) :
+    (h₁.trans h₂).IsTopologicalConjugacy f k := hh₂.comp_left hh₁
+
+/-- Homeomorphic topological spaces have the fixed-point property simultaneously, bridging
+`TauCeti`'s `Homeomorph.forall_exists_isFixedPt_iff`. -/
+theorem hasFixedPointProperty_iff (h : X ≃ₜ Y) :
+    TopologicalSpace.HasFixedPointProperty X ↔ TopologicalSpace.HasFixedPointProperty Y := by
+  rw [TopologicalSpace.hasFixedPointProperty_iff, TopologicalSpace.hasFixedPointProperty_iff]
+  exact h.forall_exists_isFixedPt_iff
+
+end Homeomorph
+
+namespace Dynamics
+
+variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+
+/-- The identity map is a topological semiconjugacy from $(X, f)$ to $(X, f)$. -/
+lemma IsTopologicalSemiconj.id (f : X → X) : IsTopologicalSemiconj id f f :=
+  ⟨continuous_id, surjective_id, Semiconj.id_left⟩
+
+/-- Reflexivity of `Dynamics.IsTopologicalFactor`. -/
+@[refl] lemma IsTopologicalFactor.refl (f : X → X) : IsTopologicalFactor f f :=
+  ⟨id, IsTopologicalSemiconj.id f⟩
+
+/-- Topological semiconjugacies compose. -/
+lemma IsTopologicalSemiconj.comp {π₁ : X → Y} {π₂ : Y → Z} {f : X → X} {g : Y → Y} {k : Z → Z}
+    (hπ₂ : IsTopologicalSemiconj π₂ g k) (hπ₁ : IsTopologicalSemiconj π₁ f g) :
+    IsTopologicalSemiconj (π₂ ∘ π₁) f k :=
+  ⟨hπ₂.continuous.comp hπ₁.continuous, hπ₂.surjective.comp hπ₁.surjective,
+    hπ₂.semiconj.comp_left hπ₁.semiconj⟩
+
+/-- Transitivity of `Dynamics.IsTopologicalFactor`. -/
+lemma IsTopologicalFactor.trans {f : X → X} {g : Y → Y} {k : Z → Z}
+    (hkg : IsTopologicalFactor k g) (hgf : IsTopologicalFactor g f) :
+    IsTopologicalFactor k f := by
+  rcases hkg with ⟨π₂, hπ₂⟩; rcases hgf with ⟨π₁, hπ₁⟩; exact ⟨π₂ ∘ π₁, hπ₂.comp hπ₁⟩
+
+/-- Iterating a topological semiconjugacy $\pi$ from $f$ to $g$ yields a topological semiconjugacy
+from $f^{[n]}$ to $g^{[n]}$. -/
+lemma IsTopologicalSemiconj.iterate {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (n : ℕ) : IsTopologicalSemiconj π (f^[n]) (g^[n]) :=
+  ⟨hπ.continuous, hπ.surjective, hπ.semiconj.iterate_right n⟩
+
+/-- If $\pi : X \to Y$ topologically semiconjugates self-homeomorphisms $f : X \simeq_t X$ and
+$g : Y \simeq_t Y$, then $\pi$ semiconjugates $f^k$ to $g^k$ for every $k \in \mathbb{Z}$. -/
+theorem IsTopologicalSemiconj.homeomorph_zpow {π : X → Y} {f : X ≃ₜ X} {g : Y ≃ₜ Y}
+    (hπ : IsTopologicalSemiconj π f g) (k : ℤ) : IsTopologicalSemiconj π ⇑(f ^ k) ⇑(g ^ k) :=
+  ⟨hπ.continuous, hπ.surjective, hπ.semiconj.homeomorph_zpow_right k⟩
+
+/-- Upgrading an injective topological semiconjugacy $\pi : X \to Y$ from a compact space $X$ to a
+Hausdorff space $Y$ into a bundled homeomorphism $X \simeq_t Y$. -/
+noncomputable def IsTopologicalSemiconj.homeomorphOfInjective [CompactSpace X] [T2Space Y]
+    {π : X → Y} {f : X → X} {g : Y → Y} (hπ : IsTopologicalSemiconj π f g)
+    (hinj : Injective π) : X ≃ₜ Y :=
+  Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective π ⟨hinj, hπ.surjective⟩) hπ.continuous
+
+/-- The underlying function of `hπ.homeomorphOfInjective hinj` is `π`. -/
+@[simp] lemma IsTopologicalSemiconj.coe_homeomorphOfInjective [CompactSpace X] [T2Space Y]
+    {π : X → Y} {f : X → X} {g : Y → Y} (hπ : IsTopologicalSemiconj π f g)
+    (hinj : Injective π) : ⇑(hπ.homeomorphOfInjective hinj) = π := rfl
+
+/-- Evaluating `hπ.homeomorphOfInjective hinj` at `x` returns `π x`. -/
+@[simp] lemma IsTopologicalSemiconj.homeomorphOfInjective_apply [CompactSpace X] [T2Space Y]
+    {π : X → Y} {f : X → X} {g : Y → Y} (hπ : IsTopologicalSemiconj π f g)
+    (hinj : Injective π) (x : X) : hπ.homeomorphOfInjective hinj x = π x := rfl
+
+/-- On compact-to-Hausdorff spaces, an injective topological semiconjugacy upgrades to a
+topological conjugacy `hπ.homeomorphOfInjective hinj` from $f$ to $g$. -/
+theorem IsTopologicalSemiconj.isTopologicalConjugacy_homeomorphOfInjective
+    [CompactSpace X] [T2Space Y] {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (hinj : Injective π) :
+    (hπ.homeomorphOfInjective hinj).IsTopologicalConjugacy f g := hπ.semiconj
+
+/-- On compact-to-Hausdorff spaces, an injective topological semiconjugacy implies that $f$ and $g$
+are topologically conjugate. -/
+theorem IsTopologicalSemiconj.isTopologicallyConjugate_of_injective
+    [CompactSpace X] [T2Space Y] {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (hinj : Injective π) : IsTopologicallyConjugate f g :=
+  ⟨hπ.homeomorphOfInjective hinj, hπ.isTopologicalConjugacy_homeomorphOfInjective hinj⟩
+
+/-- Reflexivity of `Dynamics.IsTopologicallyConjugate`. -/
+@[refl] lemma IsTopologicallyConjugate.refl (f : X → X) : IsTopologicallyConjugate f f :=
+  ⟨Homeomorph.refl X, Homeomorph.IsTopologicalConjugacy.refl f⟩
+
+/-- Symmetry of `Dynamics.IsTopologicallyConjugate`. -/
+@[symm] lemma IsTopologicallyConjugate.symm {f : X → X} {g : Y → Y}
+    (hfg : IsTopologicallyConjugate f g) : IsTopologicallyConjugate g f := by
+  rcases hfg with ⟨h, hh⟩; exact ⟨h.symm, hh.symm⟩
+
+/-- Transitivity of `Dynamics.IsTopologicallyConjugate`. -/
+lemma IsTopologicallyConjugate.trans {f : X → X} {g : Y → Y} {k : Z → Z}
+    (hfg : IsTopologicallyConjugate f g) (hgk : IsTopologicallyConjugate g k) :
+    IsTopologicallyConjugate f k := by
+  rcases hfg with ⟨h₁, hh₁⟩; rcases hgk with ⟨h₂, hh₂⟩; exact ⟨h₁.trans h₂, hh₁.trans hh₂⟩
+
+variable (X) in
+/-- Topological conjugacy on $X$ is an `Equivalence` relation on self-maps $X \to X$. -/
+theorem equivalence_isTopologicallyConjugate : Equivalence (@IsTopologicallyConjugate X X _ _) :=
+  ⟨IsTopologicallyConjugate.refl, IsTopologicallyConjugate.symm, IsTopologicallyConjugate.trans⟩
+
+/-- Every topologically conjugate pair yields a topological factor relation. -/
+lemma IsTopologicallyConjugate.isTopologicalFactor {f : X → X} {g : Y → Y}
+    (hfg : IsTopologicallyConjugate f g) : IsTopologicalFactor g f := by
+  rcases hfg with ⟨h, hh⟩; exact ⟨h, hh.isTopologicalSemiconj⟩
+
+/-- Factor descent of fixed points: $\pi(\mathrm{Fix}(f)) \subseteq \mathrm{Fix}(g)$. -/
+lemma IsTopologicalSemiconj.image_fixedPoints_subset {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) : π '' fixedPoints f ⊆ fixedPoints g :=
+  hπ.semiconj.mapsTo_fixedPoints.image_subset
+
+/-- Factor descent of period-$n$ points: $\pi(\mathrm{Per}_n(f)) \subseteq \mathrm{Per}_n(g)$. -/
+lemma IsTopologicalSemiconj.image_ptsOfPeriod_subset {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (n : ℕ) : π '' ptsOfPeriod f n ⊆ ptsOfPeriod g n :=
+  (hπ.semiconj.mapsTo_ptsOfPeriod n).image_subset
+
+/-- Factor descent of periodic points: $\pi(\mathrm{Per}(f)) \subseteq \mathrm{Per}(g)$. -/
+lemma IsTopologicalSemiconj.image_periodicPts_subset {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) : π '' periodicPts f ⊆ periodicPts g :=
+  hπ.semiconj.mapsTo_periodicPts.image_subset
+
+/-- Minimal-period divisibility $\mathrm{per}_g(\pi(x)) \mid \mathrm{per}_f(x)$ under a topological
+semiconjugacy $\pi$ from $f$ to $g$, for every $x \in X$. -/
+theorem IsTopologicalSemiconj.minimalPeriod_dvd {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (x : X) : minimalPeriod g (π x) ∣ minimalPeriod f x :=
+  ((isPeriodicPt_minimalPeriod f x).map hπ.semiconj).minimalPeriod_dvd
+
+/-- Minimal-period divisibility and positivity for an $f$-periodic point $x \in \mathrm{Per}(f)$. -/
+theorem IsTopologicalSemiconj.minimalPeriod_dvd_of_mem_periodicPts
+    {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) {x : X} (hx : x ∈ periodicPts f) :
+    0 < minimalPeriod g (π x) ∧ minimalPeriod g (π x) ∣ minimalPeriod f x :=
+  ⟨minimalPeriod_pos_of_mem_periodicPts (hπ.semiconj.mapsTo_periodicPts hx),
+    hπ.minimalPeriod_dvd x⟩
+
+/-- Factor descent of dense forward orbits along a topological semiconjugacy. -/
+theorem IsTopologicalSemiconj.isTransitivePoint {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) {x₀ : X} (hx₀ : IsTransitivePoint f x₀) :
+    IsTransitivePoint g (π x₀) := by
+  rw [isTransitivePoint_iff] at hx₀ ⊢
+  have horb : (Set.range fun n : ℕ ↦ g^[n] (π x₀)) = π '' Set.range fun n : ℕ ↦ f^[n] x₀ := by
+    ext y; simp only [mem_range, mem_image, exists_exists_eq_and]
+    exact exists_congr fun n ↦ by rw [(hπ.semiconj.iterate_right n).eq x₀]
+  rw [horb]; exact hπ.surjective.denseRange.dense_image hπ.continuous hx₀
+
+/-- Factor descent of point-transitivity along a topological semiconjugacy. -/
+theorem IsTopologicalSemiconj.isPointTransitive {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (hf : IsPointTransitive f) : IsPointTransitive g := by
+  rcases isPointTransitive_iff.mp hf with ⟨x₀, hx₀⟩
+  exact isPointTransitive_iff.mpr ⟨π x₀, hπ.isTransitivePoint hx₀⟩
+
+/-- Factor descent of topological transitivity along a topological semiconjugacy. -/
+theorem IsTopologicalSemiconj.isTopologicallyTransitive {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (hf : IsTopologicallyTransitive f) :
+    IsTopologicallyTransitive g := by
+  rw [isTopologicallyTransitive_iff] at hf ⊢
+  intro U V hU hUne hV hVne
+  obtain ⟨n, _, ⟨x, hxU, rfl⟩, hxV⟩ :=
+    hf (π ⁻¹' U) (π ⁻¹' V) (hU.preimage hπ.continuous) (hUne.preimage hπ.surjective)
+      (hV.preimage hπ.continuous) (hVne.preimage hπ.surjective)
+  exact ⟨n, g^[n] (π x), ⟨π x, hxU, rfl⟩,
+    by simpa only [mem_preimage, (hπ.semiconj.iterate_right n).eq x] using hxV⟩
+
+/-- Factor descent of topological mixing along a topological semiconjugacy. -/
+theorem IsTopologicalSemiconj.isTopologicallyMixing {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (hf : IsTopologicallyMixing f) :
+    IsTopologicallyMixing g := by
+  rw [isTopologicallyMixing_iff] at hf ⊢
+  intro U V hU hUne hV hVne
+  obtain ⟨N, hN⟩ :=
+    hf (π ⁻¹' U) (π ⁻¹' V) (hU.preimage hπ.continuous) (hUne.preimage hπ.surjective)
+      (hV.preimage hπ.continuous) (hVne.preimage hπ.surjective)
+  refine ⟨N, fun n hn ↦ ?_⟩
+  obtain ⟨_, ⟨x, hxU, rfl⟩, hxV⟩ := hN n hn
+  exact ⟨g^[n] (π x), ⟨π x, hxU, rfl⟩,
+    by simpa only [mem_preimage, (hπ.semiconj.iterate_right n).eq x] using hxV⟩
+
+/-- Unconditional factor inclusion $\pi(\omega_f(x)) \subseteq \omega_g(\pi(x))$ for discrete
+$\omega$-limit sets. -/
+theorem IsTopologicalSemiconj.image_discreteOmegaLimit_subset
+    {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (x : X) :
+    π '' discreteOmegaLimit f x ⊆ discreteOmegaLimit g (π x) := by
+  rw [discreteOmegaLimit_def, discreteOmegaLimit_def, image_subset_iff]
+  exact mapsTo_omegaLimit {x} (mapsTo_singleton.mpr rfl)
+    (fun n w ↦ (hπ.semiconj.iterate_right n).eq w) hπ.continuous
+
+/-- Exact equality $\pi(\omega_f(x)) = \omega_g(\pi(x))$ for discrete $\omega$-limit sets along any
+topological semiconjugacy from a compact space $X$ to a Hausdorff space $Y$. -/
+theorem IsTopologicalSemiconj.image_discreteOmegaLimit_eq
+    [CompactSpace X] [T2Space Y] {π : X → Y} {f : X → X} {g : Y → Y}
+    (hπ : IsTopologicalSemiconj π f g) (x : X) :
+    π '' discreteOmegaLimit f x = discreteOmegaLimit g (π x) := by
+  refine Subset.antisymm (hπ.image_discreteOmegaLimit_subset x) ?_
+  rw [discreteOmegaLimit_eq_iInter_closure, discreteOmegaLimit_eq_iInter_closure]
+  intro y hy; rw [mem_iInter] at hy
+  let K : ℕ → Set X := fun N ↦ closure ((fun n : ℕ ↦ f^[n] x) '' Set.Ici N) ∩ π ⁻¹' {y}
+  have hK_closed : ∀ N, IsClosed (K N) :=
+    fun N ↦ isClosed_closure.inter (isClosed_singleton.preimage hπ.continuous)
+  have hK_nonempty : ∀ N, (K N).Nonempty := fun N ↦ by
+    have himg_closed : IsClosed (π '' closure ((fun n : ℕ ↦ f^[n] x) '' Set.Ici N)) :=
+      (isClosed_closure.isCompact.image hπ.continuous).isClosed
+    have hsub_img : (fun n : ℕ ↦ g^[n] (π x)) '' Set.Ici N ⊆
+        π '' closure ((fun n : ℕ ↦ f^[n] x) '' Set.Ici N) := by
+      rintro _ ⟨n, hn, rfl⟩
+      exact ⟨f^[n] x, subset_closure ⟨n, hn, rfl⟩, (hπ.semiconj.iterate_right n).eq x⟩
+    obtain ⟨z, hz_cl, hzy⟩ := closure_minimal hsub_img himg_closed (hy N)
+    exact ⟨z, hz_cl, hzy⟩
+  have hK_dir : Directed (· ⊇ ·) K := fun N₁ N₂ ↦
+    ⟨max N₁ N₂,
+      inter_subset_inter_left _ (closure_mono (image_mono (Ici_subset_Ici.mpr (le_max_left _ _)))),
+      inter_subset_inter_left _ (closure_mono (image_mono (Ici_subset_Ici.mpr (le_max_right _ _))))⟩
+  obtain ⟨z, hz⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed K
+    hK_dir hK_nonempty (fun N ↦ (hK_closed N).isCompact) hK_closed
+  rw [mem_iInter] at hz
+  exact ⟨z, mem_iInter.mpr fun N ↦ (hz N).1, (hz 0).2⟩
+
+end Dynamics
+
+namespace TopologicalSpace
+
+/-- Transport of `TopologicalSpace.HasFixedPointProperty` along $h : X \simeq_t Y$. -/
+theorem HasFixedPointProperty.of_homeomorph {X Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] [HasFixedPointProperty X] (h : X ≃ₜ Y) :
+    HasFixedPointProperty Y := (h.hasFixedPointProperty_iff).mp inferInstance
+
+/-- Retract permanence of the fixed-point property: if $X$ has the fixed-point property and
+$r : X \to A$, $i : A \to X$ are continuous maps with $r \circ i = \mathrm{id}_A$, then $A$ has the
+fixed-point property. -/
+theorem HasFixedPointProperty.of_retract {X A : Type*}
+    [TopologicalSpace X] [TopologicalSpace A] [HasFixedPointProperty X]
+    {r : X → A} {i : A → X} (hr : Continuous r) (hi : Continuous i)
+    (hri : LeftInverse r i) : HasFixedPointProperty A where
+  exists_isFixedPt g := by
+    let F : C(X, X) := ⟨i ∘ g ∘ r, hi.comp (g.continuous.comp hr)⟩
+    obtain ⟨x, hx⟩ := HasFixedPointProperty.exists_isFixedPt F
+    exact ⟨r x, (hri (g (r x))).symm.trans (congrArg r hx)⟩
+
+end TopologicalSpace
+
+namespace unitInterval
+
+/-- The compact unit interval $[0, 1]$ (`unitInterval`) has the fixed-point property. -/
+instance instHasFixedPointProperty : TopologicalSpace.HasFixedPointProperty unitInterval where
+  exists_isFixedPt g := by
+    obtain ⟨x, -, hx⟩ := exists_mem_Icc_isFixedPt (a := (0 : unitInterval))
+      (b := (1 : unitInterval)) g.continuous.continuousOn bot_le bot_le le_top
+    exact ⟨x, hx⟩
+
+end unitInterval
+
+/-- The real line $\mathbb{R}$ lacks the fixed-point property (witnessed by $x \mapsto x + 1$). -/
+theorem Real.not_hasFixedPointProperty : ¬ TopologicalSpace.HasFixedPointProperty ℝ := by
+  rw [TopologicalSpace.hasFixedPointProperty_iff]; intro h
+  obtain ⟨x, hx⟩ := h ⟨fun t : ℝ ↦ t + 1, by fun_prop⟩
+  change x + 1 = x at hx; linarith
+
+/-- The discrete two-point space `Bool` lacks the fixed-point property (witnessed by `Bool.not`). -/
+theorem Bool.not_hasFixedPointProperty : ¬ TopologicalSpace.HasFixedPointProperty Bool := by
+  rw [TopologicalSpace.hasFixedPointProperty_iff]; intro h
+  obtain ⟨b, hb⟩ := h ⟨Bool.not, continuous_of_discreteTopology⟩
+  cases b <;> cases hb
+
+end EquivalenceAndFactorDescent
+
+section TopologicalConjugacyInvariants
+
+namespace Homeomorph
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- A topological conjugacy $h : X \simeq_t Y$ from $f$ to $g$ conjugates every forward iterate
+$f^{[n]}$ to $g^{[n]}$. -/
+lemma IsTopologicalConjugacy.iterate {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (n : ℕ) :
+    h.IsTopologicalConjugacy (f^[n]) (g^[n]) := hh.iterate_right n
+
+/-- Equivalence of fixed points $x \in X$ under $f$ and $h(x) \in Y$ under $g$ along a
+topological conjugacy `h`. -/
+lemma IsTopologicalConjugacy.isFixedPt_iff {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) {x : X} : IsFixedPt f x ↔ IsFixedPt g (h x) :=
+  ⟨fun hx ↦ hx.map hh, fun hx ↦ by simpa only [h.symm_apply_apply] using hx.map hh.symm⟩
+
+/-- Equivalence of period-$n$ points under a topological conjugacy `h`. -/
+lemma IsTopologicalConjugacy.isPeriodicPt_iff {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) {n : ℕ} {x : X} :
+    IsPeriodicPt f n x ↔ IsPeriodicPt g n (h x) := (hh.iterate n).isFixedPt_iff
+
+/-- Exact preservation $h(\mathrm{Fix}(f)) = \mathrm{Fix}(g)$ under a topological conjugacy. -/
+theorem IsTopologicalConjugacy.image_fixedPoints {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) : h '' fixedPoints f = fixedPoints g :=
+  Subset.antisymm hh.isTopologicalSemiconj.image_fixedPoints_subset fun y hy ↦
+    ⟨h.symm y, hh.symm.isTopologicalSemiconj.image_fixedPoints_subset ⟨y, hy, rfl⟩,
+      h.apply_symm_apply y⟩
+
+/-- Exact preservation $h(\mathrm{Per}_n(f)) = \mathrm{Per}_n(g)$ under a topological conjugacy. -/
+theorem IsTopologicalConjugacy.image_ptsOfPeriod {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (n : ℕ) :
+    h '' ptsOfPeriod f n = ptsOfPeriod g n := (hh.iterate n).image_fixedPoints
+
+/-- Exact preservation $h(\mathrm{Per}(f)) = \mathrm{Per}(g)$ under a topological conjugacy. -/
+theorem IsTopologicalConjugacy.image_periodicPts {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) : h '' periodicPts f = periodicPts g :=
+  Subset.antisymm hh.isTopologicalSemiconj.image_periodicPts_subset fun y hy ↦
+    ⟨h.symm y, hh.symm.isTopologicalSemiconj.image_periodicPts_subset ⟨y, hy, rfl⟩,
+      h.apply_symm_apply y⟩
+
+/-- Membership equivalence `x ∈ periodicPts f ↔ h x ∈ periodicPts g` under a topological conjugacy.
+-/
+lemma IsTopologicalConjugacy.mem_periodicPts_iff {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) {x : X} : x ∈ periodicPts f ↔ h x ∈ periodicPts g :=
+  exists_congr fun _ ↦ and_congr_right fun _ ↦ hh.isPeriodicPt_iff
+
+/-- Unconditional minimal-period invariance $\mathrm{per}_g(h(x)) = \mathrm{per}_f(x)$ for every
+$x \in X$ (covering both periodic and nonperiodic points). -/
+theorem IsTopologicalConjugacy.minimalPeriod_eq {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (x : X) : minimalPeriod g (h x) = minimalPeriod f x := by
+  refine Nat.dvd_antisymm (hh.isTopologicalSemiconj.minimalPeriod_dvd x) ?_
+  simpa only [h.symm_apply_apply] using hh.symm.isTopologicalSemiconj.minimalPeriod_dvd (h x)
+
+/-- Restricted subspace homeomorphism $\mathrm{Fix}(f) \simeq_t \mathrm{Fix}(g)$ induced by a
+topological conjugacy $h : X \simeq_t Y$ from $f$ to $g$. -/
+def IsTopologicalConjugacy.fixedPointsHomeomorph {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) : fixedPoints f ≃ₜ fixedPoints g :=
+  h.subtype fun _ ↦ hh.isFixedPt_iff
+
+/-- Underlying value of `hh.fixedPointsHomeomorph x` in `Y`. -/
+@[simp]
+lemma IsTopologicalConjugacy.coe_fixedPointsHomeomorph_apply {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (x : fixedPoints f) :
+    (hh.fixedPointsHomeomorph x : Y) = h x := rfl
+
+/-- Underlying value of `hh.fixedPointsHomeomorph.symm y` in `X`. -/
+@[simp] lemma IsTopologicalConjugacy.coe_fixedPointsHomeomorph_symm_apply
+    {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (y : fixedPoints g) :
+    (hh.fixedPointsHomeomorph.symm y : X) = h.symm y := rfl
+
+/-- Restricted subspace homeomorphism $\mathrm{Per}_n(f) \simeq_t \mathrm{Per}_n(g)$ on
+`Function.ptsOfPeriod` induced by a topological conjugacy. -/
+def IsTopologicalConjugacy.ptsOfPeriodHomeomorph {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (n : ℕ) : ptsOfPeriod f n ≃ₜ ptsOfPeriod g n :=
+  h.subtype fun _ ↦ hh.isPeriodicPt_iff
+
+/-- Underlying value of `hh.ptsOfPeriodHomeomorph n x` in `Y`. -/
+@[simp]
+lemma IsTopologicalConjugacy.coe_ptsOfPeriodHomeomorph_apply {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (n : ℕ) (x : ptsOfPeriod f n) :
+    (hh.ptsOfPeriodHomeomorph n x : Y) = h x := rfl
+
+/-- Underlying value of `(hh.ptsOfPeriodHomeomorph n).symm y` in `X`. -/
+@[simp] lemma IsTopologicalConjugacy.coe_ptsOfPeriodHomeomorph_symm_apply
+    {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (n : ℕ) (y : ptsOfPeriod g n) :
+    ((hh.ptsOfPeriodHomeomorph n).symm y : X) = h.symm y := rfl
+
+/-- Two-way invariance of dense forward orbits under a topological conjugacy. -/
+theorem IsTopologicalConjugacy.isTransitivePoint_iff {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (x : X) :
+    Dynamics.IsTransitivePoint f x ↔ Dynamics.IsTransitivePoint g (h x) :=
+  ⟨hh.isTopologicalSemiconj.isTransitivePoint, fun hx ↦ by
+    simpa only [h.symm_apply_apply] using hh.symm.isTopologicalSemiconj.isTransitivePoint hx⟩
+
+/-- Two-way invariance of point-transitivity under a topological conjugacy. -/
+theorem IsTopologicalConjugacy.isPointTransitive_iff {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) :
+    Dynamics.IsPointTransitive f ↔ Dynamics.IsPointTransitive g :=
+  ⟨hh.isTopologicalSemiconj.isPointTransitive, hh.symm.isTopologicalSemiconj.isPointTransitive⟩
+
+/-- Two-way invariance of topological transitivity under a topological conjugacy. -/
+theorem IsTopologicalConjugacy.isTopologicallyTransitive_iff {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) :
+    Dynamics.IsTopologicallyTransitive f ↔ Dynamics.IsTopologicallyTransitive g :=
+  ⟨hh.isTopologicalSemiconj.isTopologicallyTransitive,
+    hh.symm.isTopologicalSemiconj.isTopologicallyTransitive⟩
+
+/-- Two-way invariance of topological mixing under a topological conjugacy. -/
+theorem IsTopologicalConjugacy.isTopologicallyMixing_iff {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) :
+    Dynamics.IsTopologicallyMixing f ↔ Dynamics.IsTopologicallyMixing g :=
+  ⟨hh.isTopologicalSemiconj.isTopologicallyMixing,
+    hh.symm.isTopologicalSemiconj.isTopologicallyMixing⟩
+
+/-- Exact preservation $h(\omega_f(x)) = \omega_g(h(x))$ of discrete $\omega$-limit sets under any
+topological conjugacy, with zero compactness or separation hypotheses on $X$ or $Y$. -/
+theorem IsTopologicalConjugacy.image_discreteOmegaLimit {h : X ≃ₜ Y} {f : X → X} {g : Y → Y}
+    (hh : h.IsTopologicalConjugacy f g) (x : X) :
+    h '' Dynamics.discreteOmegaLimit f x = Dynamics.discreteOmegaLimit g (h x) := by
+  refine Subset.antisymm (hh.isTopologicalSemiconj.image_discreteOmegaLimit_subset x) fun y hy ↦ ?_
+  refine ⟨h.symm y, ?_, h.apply_symm_apply y⟩
+  have hmem := hh.symm.isTopologicalSemiconj.image_discreteOmegaLimit_subset (h x) ⟨y, hy, rfl⟩
+  simpa only [h.symm_apply_apply] using hmem
+
+end Homeomorph
+
+namespace Dynamics
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- Two-way invariance of point-transitivity across `Dynamics.IsTopologicallyConjugate`. -/
+theorem IsTopologicallyConjugate.isPointTransitive_iff {f : X → X} {g : Y → Y}
+    (hfg : IsTopologicallyConjugate f g) : IsPointTransitive f ↔ IsPointTransitive g := by
+  rcases hfg with ⟨h, hh⟩; exact hh.isPointTransitive_iff
+
+/-- Two-way invariance of topological transitivity across `Dynamics.IsTopologicallyConjugate`. -/
+theorem IsTopologicallyConjugate.isTopologicallyTransitive_iff {f : X → X} {g : Y → Y}
+    (hfg : IsTopologicallyConjugate f g) :
+    IsTopologicallyTransitive f ↔ IsTopologicallyTransitive g := by
+  rcases hfg with ⟨h, hh⟩; exact hh.isTopologicallyTransitive_iff
+
+/-- Two-way invariance of topological mixing across `Dynamics.IsTopologicallyConjugate`. -/
+theorem IsTopologicallyConjugate.isTopologicallyMixing_iff {f : X → X} {g : Y → Y}
+    (hfg : IsTopologicallyConjugate f g) : IsTopologicallyMixing f ↔ IsTopologicallyMixing g := by
+  rcases hfg with ⟨h, hh⟩; exact hh.isTopologicallyMixing_iff
+
+end Dynamics
+
+end TopologicalConjugacyInvariants
+
+section RealConjugacyWitnesses
+
+namespace Homeomorph
+
+/-- First conjugacy-class witness on $\mathbb{R}$: unit translation $f_1(x) = x + 1$. -/
+def realTranslationOne : ℝ ≃ₜ ℝ := Homeomorph.addRight (1 : ℝ)
+
+/-- Pointwise evaluation of `Homeomorph.realTranslationOne`. -/
+@[simp, grind =] lemma realTranslationOne_apply (x : ℝ) : realTranslationOne x = x + 1 := rfl
+
+/-- Pointwise inverse evaluation of `Homeomorph.realTranslationOne`. -/
+@[simp] lemma realTranslationOne_symm_apply (y : ℝ) : realTranslationOne.symm y = y - 1 :=
+  (sub_eq_add_neg y 1).symm
+
+/-- Second conjugacy-class witness on $\mathbb{R}$: linear dilation $f_2(x) = 2x$. -/
+noncomputable def realMulTwo : ℝ ≃ₜ ℝ := Homeomorph.mulLeft₀ (2 : ℝ) two_ne_zero
+
+/-- Pointwise evaluation of `Homeomorph.realMulTwo`. -/
+@[simp, grind =] lemma realMulTwo_apply (x : ℝ) : realMulTwo x = 2 * x := rfl
+
+/-- Pointwise inverse evaluation of `Homeomorph.realMulTwo`. -/
+@[simp] lemma realMulTwo_symm_apply (y : ℝ) : realMulTwo.symm y = 2⁻¹ * y := rfl
+
+/-- Third conjugacy-class witness on $\mathbb{R}$: reflection $f_3(x) = -x$. -/
+def realNegation : ℝ ≃ₜ ℝ := Homeomorph.neg ℝ
+
+/-- Pointwise evaluation of `Homeomorph.realNegation`. -/
+@[simp, grind =] lemma realNegation_apply (x : ℝ) : realNegation x = -x := rfl
+
+/-- Pointwise inverse evaluation of `Homeomorph.realNegation`. -/
+@[simp] lemma realNegation_symm_apply (y : ℝ) : realNegation.symm y = -y := rfl
+
+/-- Fourth conjugacy-class witness on $\mathbb{R}$: the piecewise affine homeomorphism
+$f_4(x) = 2x + 1$ for $x < -1$, $f_4(x) = x$ for $-1 \le x \le 1$, and $f_4(x) = 2x - 1$ for
+$x > 1$. -/
+noncomputable def realPiecewiseAffine : ℝ ≃ₜ ℝ where
+  toFun x := if x < -1 then 2 * x + 1 else if x ≤ 1 then x else 2 * x - 1
+  invFun y := if y < -1 then (y - 1) / 2 else if y ≤ 1 then y else (y + 1) / 2
+  left_inv x := by dsimp only; split_ifs <;> linarith
+  right_inv y := by dsimp only; split_ifs <;> linarith
+  continuous_toFun := by
+    have h_eq : (fun x : ℝ ↦ if x < -1 then 2 * x + 1 else if x ≤ 1 then x else 2 * x - 1) =
+        fun x : ℝ ↦ min (2 * x + 1) (max (2 * x - 1) x) := by
+      ext x; simp only [min_def, max_def]; split_ifs <;> linarith
+    rw [h_eq]; fun_prop
+  continuous_invFun := by
+    have h_eq : (fun y : ℝ ↦ if y < -1 then (y - 1) / 2 else if y ≤ 1 then y else (y + 1) / 2) =
+        fun y : ℝ ↦ min ((y + 1) / 2) (max ((y - 1) / 2) y) := by
+      ext y; simp only [min_def, max_def]; split_ifs <;> linarith
+    rw [h_eq]; fun_prop
+
+/-- Pointwise formula for `Homeomorph.realPiecewiseAffine`. -/
+lemma realPiecewiseAffine_apply (x : ℝ) :
+    realPiecewiseAffine x =
+      if x < -1 then 2 * x + 1 else if x ≤ 1 then x else 2 * x - 1 := rfl
+
+/-- Pointwise formula for `Homeomorph.realPiecewiseAffine.symm`. -/
+lemma realPiecewiseAffine_symm_apply (y : ℝ) :
+    realPiecewiseAffine.symm y =
+      if y < -1 then (y - 1) / 2 else if y ≤ 1 then y else (y + 1) / 2 := rfl
+
+/-- Evaluation of `Homeomorph.realPiecewiseAffine` for `x < -1`. -/
+@[simp] lemma realPiecewiseAffine_apply_of_lt_neg_one {x : ℝ} (hx : x < -1) :
+    realPiecewiseAffine x = 2 * x + 1 := by
+  rw [realPiecewiseAffine_apply, ite_eq_left hx]
+
+/-- `Homeomorph.realPiecewiseAffine` fixes every `x ∈ [-1, 1]`. -/
+@[simp] lemma realPiecewiseAffine_apply_of_mem_Icc {x : ℝ} (hx : x ∈ _root_.Set.Icc (-1 : ℝ) 1) :
+    realPiecewiseAffine x = x := by
+  rw [realPiecewiseAffine_apply, ite_eq_right (not_lt.mpr hx.1), ite_eq_left hx.2]
+
+/-- Evaluation of `Homeomorph.realPiecewiseAffine` for `1 < x`. -/
+@[simp] lemma realPiecewiseAffine_apply_of_one_lt {x : ℝ} (hx : 1 < x) :
+    realPiecewiseAffine x = 2 * x - 1 := by
+  have h1 : ¬ x < -1 := by linarith
+  rw [realPiecewiseAffine_apply, ite_eq_right h1, ite_eq_right (not_le.mpr hx)]
+
+/-- `Homeomorph.realTranslationOne` has no fixed points. -/
+@[simp] lemma fixedPoints_realTranslationOne : fixedPoints (⇑realTranslationOne) = ∅ := by
+  ext x
+  simp only [mem_fixedPoints, IsFixedPt, realTranslationOne_apply, mem_empty_iff_false, iff_false]
+  linarith
+
+/-- The unique fixed point of `Homeomorph.realMulTwo` is `0`. -/
+@[simp] lemma fixedPoints_realMulTwo : fixedPoints (⇑realMulTwo) = {0} := by
+  ext x; simp only [mem_fixedPoints, IsFixedPt, realMulTwo_apply, mem_singleton_iff]
+  exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
+/-- The unique period-`2` point of `Homeomorph.realMulTwo` is `0`. -/
+@[simp] lemma ptsOfPeriod_two_realMulTwo : ptsOfPeriod (⇑realMulTwo) 2 = {0} := by
+  ext x
+  simp only [mem_ptsOfPeriod, IsPeriodicPt, IsFixedPt, Function.iterate_succ, Function.iterate_zero,
+    Function.comp_apply, id_eq, realMulTwo_apply, mem_singleton_iff]
+  exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
+/-- The unique fixed point of `Homeomorph.realNegation` is `0`. -/
+@[simp] lemma fixedPoints_realNegation : fixedPoints (⇑realNegation) = {0} := by
+  ext x; simp only [mem_fixedPoints, IsFixedPt, realNegation_apply, mem_singleton_iff]
+  exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
+/-- Every real number has period `2` under `Homeomorph.realNegation`. -/
+@[simp] lemma ptsOfPeriod_two_realNegation : ptsOfPeriod (⇑realNegation) 2 = _root_.Set.univ := by
+  ext x; simp [IsPeriodicPt, IsFixedPt]
+
+/-- The fixed-point set of `Homeomorph.realPiecewiseAffine` is `[-1, 1]`. -/
+@[simp] lemma fixedPoints_realPiecewiseAffine :
+    fixedPoints (⇑realPiecewiseAffine) = _root_.Set.Icc (-1 : ℝ) 1 := by
+  ext x; simp only [mem_fixedPoints, IsFixedPt, realPiecewiseAffine_apply, mem_Icc]
+  split_ifs with h1 h2
+  · exact ⟨fun h ↦ by linarith, fun ⟨hlo, _⟩ ↦ by linarith⟩
+  · exact ⟨fun _ ↦ ⟨not_lt.mp h1, h2⟩, fun _ ↦ rfl⟩
+  · exact ⟨fun h ↦ by linarith, fun ⟨_, hhi⟩ ↦ by linarith⟩
+
+/-- The period-`2` point set of `Homeomorph.realPiecewiseAffine` is `[-1, 1]`. -/
+@[simp] lemma ptsOfPeriod_two_realPiecewiseAffine :
+    ptsOfPeriod (⇑realPiecewiseAffine) 2 = _root_.Set.Icc (-1 : ℝ) 1 := by
+  ext x
+  simp only [mem_ptsOfPeriod, IsPeriodicPt, IsFixedPt, Function.iterate_succ, Function.iterate_zero,
+    Function.comp_apply, id_eq, mem_Icc]
+  rcases lt_trichotomy x (-1) with hx | rfl | hx
+  · have hfx : realPiecewiseAffine x < -1 := by
+      rw [realPiecewiseAffine_apply_of_lt_neg_one hx]; linarith
+    rw [realPiecewiseAffine_apply_of_lt_neg_one hfx, realPiecewiseAffine_apply_of_lt_neg_one hx]
+    exact ⟨fun h ↦ by linarith, fun ⟨hlo, _⟩ ↦ by linarith⟩
+  · have hmem : (-1 : ℝ) ∈ _root_.Set.Icc (-1 : ℝ) 1 := by norm_num
+    simp [realPiecewiseAffine_apply_of_mem_Icc hmem]
+  · rcases le_or_gt x 1 with hx1 | hx1
+    · have hmem : x ∈ _root_.Set.Icc (-1 : ℝ) 1 := ⟨hx.le, hx1⟩
+      simp [realPiecewiseAffine_apply_of_mem_Icc hmem, hx.le, hx1]
+    · have hfx : 1 < realPiecewiseAffine x := by
+        rw [realPiecewiseAffine_apply_of_one_lt hx1]; linarith
+      rw [realPiecewiseAffine_apply_of_one_lt hfx, realPiecewiseAffine_apply_of_one_lt hx1]
+      exact ⟨fun h ↦ by linarith, fun ⟨_, hhi⟩ ↦ by linarith⟩
+
+/-- Indexed family $(f_1, f_2, f_3, f_4)$ of the four canonical self-homeomorphisms of $\mathbb{R}$
+representing four distinct topological conjugacy classes in $\mathrm{Homeo}(\mathbb{R})$. -/
+noncomputable def realConjugacyClassWitness : Fin 4 → (ℝ ≃ₜ ℝ)
+  | 0 => realTranslationOne
+  | 1 => realMulTwo
+  | 2 => realNegation
+  | 3 => realPiecewiseAffine
+
+/-- The `0`-th witness of `realConjugacyClassWitness` is `realTranslationOne`. -/
+@[simp]
+lemma realConjugacyClassWitness_zero : realConjugacyClassWitness 0 = realTranslationOne := rfl
+
+/-- The `1`-st witness of `realConjugacyClassWitness` is `realMulTwo`. -/
+@[simp] lemma realConjugacyClassWitness_one : realConjugacyClassWitness 1 = realMulTwo := rfl
+
+/-- The `2`-nd witness of `realConjugacyClassWitness` is `realNegation`. -/
+@[simp] lemma realConjugacyClassWitness_two : realConjugacyClassWitness 2 = realNegation := rfl
+
+/-- The `3`-rd witness of `realConjugacyClassWitness` is `realPiecewiseAffine`. -/
+@[simp]
+lemma realConjugacyClassWitness_three : realConjugacyClassWitness 3 = realPiecewiseAffine := rfl
+
+/-- Direct negative `[Nontrivial]` witness for `Homeomorph.IsTopologicalConjugacy`: the identity
+homeomorphism `Homeomorph.refl ℝ` does not conjugate `x ↦ x + 1` to `x ↦ x + 2` (even though the
+two translations are topologically conjugate via `Homeomorph.mulLeft₀ 2`). -/
+theorem not_isTopologicalConjugacy_refl_add_one_add_two :
+    ¬ (Homeomorph.refl ℝ).IsTopologicalConjugacy (· + 1) (· + 2) := by
+  intro h
+  have h0 := h.eq 0
+  simp at h0
+
+end Homeomorph
+
+namespace Dynamics
+
+/-- For nonzero real numbers $a, b \ne 0$, multiplication by $b / a$ (`Homeomorph.mulLeft₀`) is an
+explicit topological conjugacy from the translation $x \mapsto x + a$ to $x \mapsto x + b$. -/
+theorem isTopologicalConjugacy_mulLeft_addRight_real {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    (Homeomorph.mulLeft₀ (b / a) (div_ne_zero hb ha)).IsTopologicalConjugacy
+      (· + a) (· + b) := fun x ↦ by
+  simp only [Homeomorph.coe_mulLeft₀]; rw [mul_add, div_mul_cancel₀ b ha]
+
+/-- Any two nonzero translations $x \mapsto x + a$ and $x \mapsto x + b$ ($a, b \ne 0$) on
+$\mathbb{R}$ are topologically conjugate. -/
+theorem isTopologicallyConjugate_addRight_real {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    IsTopologicallyConjugate (· + a : ℝ → ℝ) (· + b : ℝ → ℝ) :=
+  ⟨Homeomorph.mulLeft₀ (b / a) (div_ne_zero hb ha),
+    isTopologicalConjugacy_mulLeft_addRight_real ha hb⟩
+
+private lemma not_conj_of_fixed_empty_nonempty {f g : ℝ → ℝ}
+    (hf : fixedPoints f = ∅) (hg : (fixedPoints g).Nonempty) :
+    ¬ IsTopologicallyConjugate f g := by
+  rintro ⟨h, hh⟩; obtain ⟨y, hy⟩ := hg
+  rw [← hh.image_fixedPoints, hf, image_empty] at hy; exact hy
+
+private lemma not_conj_of_ptsOfPeriod_two_ne_univ {f g : ℝ → ℝ}
+    (hf : ptsOfPeriod f 2 = _root_.Set.univ) {y₀ : ℝ} (hg : y₀ ∉ ptsOfPeriod g 2) :
+    ¬ IsTopologicallyConjugate f g := by
+  rintro ⟨h, hh⟩; apply hg
+  rw [← hh.image_ptsOfPeriod 2, hf, image_univ]; exact h.surjective y₀
+
+private lemma not_conj_of_fixed_subsingleton_nontrivial {f g : ℝ → ℝ}
+    (hf : (fixedPoints f).Subsingleton) {y₁ y₂ : ℝ}
+    (hy₁ : y₁ ∈ fixedPoints g) (hy₂ : y₂ ∈ fixedPoints g) (hne : y₁ ≠ y₂) :
+    ¬ IsTopologicallyConjugate f g := by
+  rintro ⟨h, hh⟩
+  rw [← hh.image_fixedPoints] at hy₁ hy₂
+  rcases hy₁ with ⟨x₁, hx₁, rfl⟩; rcases hy₂ with ⟨x₂, hx₂, rfl⟩
+  exact hne (congrArg h (hf hx₁ hx₂))
+
+/-- The four self-homeomorphisms $f_1(x) = x + 1$, $f_2(x) = 2x$, $f_3(x) = -x$, and the piecewise
+affine map $f_4$ represent four pairwise distinct topological conjugacy classes on $\mathbb{R}$. -/
+theorem pairwise_not_isTopologicallyConjugate_realConjugacyClassWitness :
+    Pairwise fun i j : Fin 4 ↦
+      ¬ IsTopologicallyConjugate
+        ⇑(Homeomorph.realConjugacyClassWitness i)
+        ⇑(Homeomorph.realConjugacyClassWitness j) := by
+  have h01 : ¬ IsTopologicallyConjugate
+      ⇑Homeomorph.realTranslationOne ⇑Homeomorph.realMulTwo :=
+    not_conj_of_fixed_empty_nonempty Homeomorph.fixedPoints_realTranslationOne ⟨0, by simp⟩
+  have h02 : ¬ IsTopologicallyConjugate
+      ⇑Homeomorph.realTranslationOne ⇑Homeomorph.realNegation :=
+    not_conj_of_fixed_empty_nonempty Homeomorph.fixedPoints_realTranslationOne ⟨0, by simp⟩
+  have h03 : ¬ IsTopologicallyConjugate
+      ⇑Homeomorph.realTranslationOne ⇑Homeomorph.realPiecewiseAffine :=
+    not_conj_of_fixed_empty_nonempty Homeomorph.fixedPoints_realTranslationOne ⟨0, by simp⟩
+  have h12 : ¬ IsTopologicallyConjugate
+      ⇑Homeomorph.realMulTwo ⇑Homeomorph.realNegation := fun h ↦
+    not_conj_of_ptsOfPeriod_two_ne_univ Homeomorph.ptsOfPeriod_two_realNegation
+      (y₀ := 1) (by simp) h.symm
+  have h13 : ¬ IsTopologicallyConjugate
+      ⇑Homeomorph.realMulTwo ⇑Homeomorph.realPiecewiseAffine :=
+    not_conj_of_fixed_subsingleton_nontrivial
+      (by rw [Homeomorph.fixedPoints_realMulTwo]; exact subsingleton_singleton)
+      (y₁ := 0) (y₂ := 1) (by simp) (by simp) zero_ne_one
+  have h23 : ¬ IsTopologicallyConjugate
+      ⇑Homeomorph.realNegation ⇑Homeomorph.realPiecewiseAffine :=
+    not_conj_of_ptsOfPeriod_two_ne_univ Homeomorph.ptsOfPeriod_two_realNegation
+      (y₀ := 2) (by norm_num [Homeomorph.ptsOfPeriod_two_realPiecewiseAffine])
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> simp only [ne_eq, not_true_eq_false] at hij
+  exacts [h01, h02, h03, fun h ↦ h01 h.symm, h12, h13, fun h ↦ h02 h.symm,
+    fun h ↦ h12 h.symm, h23, fun h ↦ h03 h.symm, fun h ↦ h13 h.symm, fun h ↦ h23 h.symm]
+
+/-- Positive and negative `[Nontrivial]` witnesses for `Dynamics.IsTopologicalSemiconj` and
+`Dynamics.IsTopologicalFactor`. -/
+theorem exists_nontrivial_isTopologicalSemiconj_and_not_factor :
+    (∃ (X Y : Type) (_ : Nontrivial X) (_ : Nontrivial Y)
+      (_ : TopologicalSpace X) (_ : TopologicalSpace Y) (π : X → Y) (f : X → X) (g : Y → Y),
+      ¬ Injective π ∧ IsTopologicalSemiconj π f g) ∧
+    (∃ (X Y : Type) (_ : Nontrivial X) (_ : Nontrivial Y)
+      (_ : TopologicalSpace X) (_ : TopologicalSpace Y) (f : X → X) (g : Y → Y),
+      ¬ IsTopologicalFactor g f) := by
+  refine ⟨⟨ℝ, Set.Ici (0 : ℝ), inferInstance, ⟨⟨0, le_rfl⟩, ⟨1, zero_le_one⟩,
+      fun h ↦ zero_ne_one (congrArg Subtype.val h)⟩,
+    inferInstance, inferInstance, fun x : ℝ ↦ ⟨|x|, abs_nonneg x⟩, fun x : ℝ ↦ 2 * x,
+    fun y : Set.Ici (0 : ℝ) ↦ ⟨2 * (y : ℝ), mul_nonneg zero_le_two y.2⟩, ?_, ?_⟩,
+    ⟨ℝ, ℝ, inferInstance, inferInstance, inferInstance, inferInstance,
+      ⇑Homeomorph.realMulTwo, ⇑Homeomorph.realTranslationOne, ?_⟩⟩
+  · intro hinj
+    have h1 : (⟨|(-1 : ℝ)|, abs_nonneg (-1)⟩ : Set.Ici (0 : ℝ)) = ⟨|1|, abs_nonneg 1⟩ := by
+      ext; norm_num
+    have h2 := hinj h1; linarith
+  · refine ⟨Continuous.subtype_mk continuous_abs _,
+      fun ⟨y, hy⟩ ↦ ⟨y, Subtype.ext (abs_of_nonneg hy)⟩, fun x ↦ ?_⟩
+    ext; simp [abs_mul]
+  · rintro ⟨π, hπ⟩
+    have hmem := hπ.image_fixedPoints_subset ⟨0, by simp, rfl⟩
+    simp at hmem
+
+/-- Positive and negative `[Nontrivial]` witnesses for `Dynamics.IsTopologicallyConjugate`. -/
+theorem exists_nontrivial_isTopologicallyConjugate_and_not :
+    (∃ (X : Type) (_ : Nontrivial X) (_ : TopologicalSpace X) (f g : X → X),
+      f ≠ g ∧ IsTopologicallyConjugate f g) ∧
+    (∃ (X : Type) (_ : Nontrivial X) (_ : TopologicalSpace X) (f g : X → X),
+      ¬ IsTopologicallyConjugate f g) := by
+  refine ⟨⟨ℝ, inferInstance, inferInstance, (· + (1 : ℝ)), (· + (2 : ℝ)), ?_,
+    isTopologicallyConjugate_addRight_real one_ne_zero two_ne_zero⟩,
+    ⟨ℝ, inferInstance, inferInstance, ⇑Homeomorph.realTranslationOne, ⇑Homeomorph.realMulTwo,
+      pairwise_not_isTopologicallyConjugate_realConjugacyClassWitness (i := 0) (j := 1)
+        (by decide)⟩⟩
+  intro hfg; have h0 := congrFun hfg 0; norm_num at h0
+
+/-- Positive and negative `[Nontrivial]` membership witnesses for `Dynamics.discreteOmegaLimit`. -/
+theorem exists_nontrivial_discreteOmegaLimit_mem_and_notMem :
+    ∃ (X : Type) (_ : Nontrivial X) (_ : TopologicalSpace X) (f : X → X) (x y z : X),
+      y ∈ discreteOmegaLimit f x ∧ z ∉ discreteOmegaLimit f x := by
+  refine ⟨ℝ, inferInstance, inferInstance, id, 0, 0, 1, ?_, ?_⟩
+  · rw [discreteOmegaLimit_eq_iInter_closure, mem_iInter]
+    exact fun N ↦ subset_closure ⟨N, mem_Ici.mpr le_rfl, by simp⟩
+  · rw [discreteOmegaLimit_eq_iInter_closure, mem_iInter]
+    intro h
+    have hsub : ((fun n : ℕ ↦ (id : ℝ → ℝ)^[n] 0) '' Set.Ici 0) ⊆ {(0 : ℝ)} := by
+      rintro _ ⟨_, -, rfl⟩; simp
+    have hmem : (1 : ℝ) ∈ ({(0 : ℝ)} : Set ℝ) := closure_minimal hsub isClosed_singleton (h 0)
+    norm_num at hmem
+
+/-- Positive and negative `[Nontrivial]` witnesses for `TopologicalSpace.HasFixedPointProperty`. -/
+theorem exists_nontrivial_hasFixedPointProperty_and_not :
+    (∃ (X : Type) (_ : Nontrivial X) (_ : TopologicalSpace X),
+      TopologicalSpace.HasFixedPointProperty X) ∧
+    (∃ (Y : Type) (_ : Nontrivial Y) (_ : TopologicalSpace Y),
+      ¬ TopologicalSpace.HasFixedPointProperty Y) :=
+  ⟨⟨unitInterval, inferInstance, inferInstance, inferInstance⟩,
+    ⟨ℝ, inferInstance, inferInstance, Real.not_hasFixedPointProperty⟩⟩
+
+end Dynamics
+
+end RealConjugacyWitnesses

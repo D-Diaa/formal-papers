@@ -1,0 +1,918 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Algebra.Semimodule.Boolean
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RingTheory.Idempotents
+public import Mathlib.RingTheory.Nilpotent.Basic
+
+/-!
+# Boolean Semirings, Idempotent Lifting, and Semiring Peirce Decomposition
+
+Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), this module develops
+reusable unital semiring infrastructure building on the canonical binary Boolean semifield
+`BoolSemifield` ($\mathbb{B} = \{0, 1\}$ with $1 + 1 = 1$), covering Boolean semirings and the
+two-element unital semiring dichotomy ($\mathbb{B}$ vs $\mathbb{Z}/2\mathbb{Z}$),
+additive-invertible nilpotents and quadratic Newton idempotent lifting in general semirings,
+orthogonal complements and central corner semiring Peirce decompositions on Mathlib's
+`IsIdempotentElem.Corner`, and finite commutative Boolean semiring classification.
+
+## Main definitions
+
+* `Semiring.IsBoolean`: predicate asserting that every element of a semiring is multiplicatively
+  idempotent (`∀ x : S, IsIdempotentElem x`).
+* `Semiring.ringEquivBoolSemifieldOfTwoElems`, `Semiring.ringEquivZModTwoOfTwoElems`: canonical
+  semiring isomorphisms from nontrivial two-element unital semirings to `BoolSemifield` or
+  `ZMod 2`.
+* `Semiring.HasOrthogonalComplement`: existence of an orthogonal idempotent complement `f` with
+  `e + f = 1` and `e * f = f * e = 0`.
+* `Semiring.peirceProdRingEquiv`: canonical Peirce product isomorphism
+  `S ≃+* he.Corner × hf.Corner` associated with central orthogonal complementary idempotents.
+
+## Main results
+
+* `BoolSemifield.mul_self`, `BoolSemifield.isIdempotentElem`, `BoolSemifield.one_add`,
+  `BoolSemifield.add_one`, `BoolSemifield.isNilpotent_iff`, `BoolSemifield.isAddUnit_iff`:
+  idempotence, nilpotence, and additive-unit characterizations in `BoolSemifield`.
+* `Semiring.eq_zero_of_isAddUnit_of_isZeroSumFree`, `Semiring.eq_zero_of_isAddUnit_of_add_self`,
+  `Semiring.eq_zero_of_isAddUnit_of_one_add_one`: collapse of additive units in zero-sum-free and
+  additively idempotent semirings.
+* `Semiring.nonempty_ringEquiv_boolSemifield_or_zmodTwo`,
+  `Semiring.nonempty_ringEquiv_boolSemifield_or_zmodTwo_of_isBoolean`: two-element unital
+  semiring dichotomy ($\mathbb{B}$ vs $\mathbb{Z}/2\mathbb{Z}$).
+* `Semiring.isUnit_one_add_of_isNilpotent`, `IsIdempotentElem.eq_one_of_isUnit`,
+  `IsIdempotentElem.exists_lift_of_sq_eq_add_nilpotent`: additive-invertible nilpotent units and
+  quadratic Newton idempotent lifting in general semirings.
+* `Semiring.mem_center_of_orthogonal_complement`, `Semiring.hasOrthogonalComplement_corner`,
+  `Semiring.exists_ringEquiv_pi_indecomposable_of_finite`,
+  `Semiring.exists_ringEquiv_pi_boolSemifield_or_zmodTwo`: central corner heredity, finite
+  commutative semiring Peirce decomposition, and finite Boolean semiring classification.
+
+## References
+
+* Jonathan S. Golan, *Semirings and their Applications*, Kluwer Academic Publishers, 1999,
+  ISBN 978-0-7923-5786-5, doi:10.1007/978-94-015-9333-5.
+* T. Y. Lam, *Lectures on Modules and Rings*, Springer, New York, 1999,
+  doi:10.1007/978-1-4612-0525-8.
+* Nathan Jacobson, *Structure of Rings*, AMS Colloquium Publications Vol. 37, 1956.
+
+## Tags
+
+semiring, Boolean semiring, idempotent lifting, Peirce decomposition, orthogonal complement,
+nilpotent
+-/
+
+public section
+
+universe u
+
+/-! ### Part 1: Multiplicative Idempotence and Nilpotents in `BoolSemifield` -/
+
+namespace BoolSemifield
+
+/-- Every element of `BoolSemifield` satisfies `a * a = a`. -/
+@[simp, grind =]
+theorem mul_self (a : BoolSemifield) : a * a = a := by
+  rcases a with ⟨_ | _⟩ <;> rfl
+
+/-- Every element of `BoolSemifield` is multiplicatively idempotent. -/
+theorem isIdempotentElem (a : BoolSemifield) : IsIdempotentElem a := mul_self a
+
+/-- Adding `1` on the left in `BoolSemifield` absorbs every element. -/
+@[simp, grind =]
+theorem one_add (a : BoolSemifield) : (1 : BoolSemifield) + a = 1 := by
+  rcases a with ⟨_ | _⟩ <;> rfl
+
+/-- Adding `1` on the right in `BoolSemifield` absorbs every element. -/
+@[simp, grind =]
+theorem add_one (a : BoolSemifield) : a + (1 : BoolSemifield) = 1 := by
+  rcases a with ⟨_ | _⟩ <;> rfl
+
+/-- An element of `BoolSemifield` is nilpotent if and only if it is `0`. -/
+@[grind =]
+theorem isNilpotent_iff {a : BoolSemifield} : IsNilpotent a ↔ a = 0 :=
+  isNilpotent_iff_eq_zero
+
+/-- An element of `BoolSemifield` is an additive unit if and only if it is `0`. -/
+@[grind =]
+theorem isAddUnit_iff {a : BoolSemifield} : IsAddUnit a ↔ a = 0 :=
+  isAddUnit_iff_eq_zero
+
+end BoolSemifield
+
+/-! ### Part 2: Boolean Semirings, Additive Idempotence Collapse, and Two-Element Dichotomy -/
+
+namespace Semiring
+
+/-- A unital semiring `S` is Boolean if every element is multiplicatively idempotent. -/
+@[expose]
+def IsBoolean (S : Type*) [Semiring S] : Prop :=
+  ∀ x : S, IsIdempotentElem x
+
+/-- Definitional equality for `Semiring.IsBoolean`. -/
+theorem isBoolean_def (S : Type*) [Semiring S] :
+    IsBoolean S = ∀ x : S, IsIdempotentElem x := rfl
+
+/-- Characterization of `Semiring.IsBoolean` in terms of `x * x = x`. -/
+@[simp, grind =]
+theorem isBoolean_iff {S : Type*} [Semiring S] :
+    IsBoolean S ↔ ∀ x : S, x * x = x := Iff.rfl
+
+/-- In a Boolean semiring, every element satisfies `x * x = x`. -/
+theorem IsBoolean.mul_self {S : Type*} [Semiring S] (hS : IsBoolean S) (x : S) : x * x = x :=
+  hS x
+
+/-- A surjective semiring homomorphic image of a Boolean semiring is Boolean. -/
+theorem IsBoolean.of_surjective {R S : Type*} [Semiring R] [Semiring S]
+    (hR : IsBoolean R) {f : R →+* S} (hf : Function.Surjective f) : IsBoolean S := fun y ↦ by
+  obtain ⟨x, rfl⟩ := hf y
+  change f x * f x = f x
+  rw [← map_mul, hR.mul_self]
+
+/-- Being a Boolean semiring is preserved along a ring equivalence. -/
+theorem IsBoolean.of_ringEquiv {R S : Type*} [Semiring R] [Semiring S]
+    (hR : IsBoolean R) (e : R ≃+* S) : IsBoolean S :=
+  hR.of_surjective (f := e.toRingHom) e.surjective
+
+/-- The binary Boolean semifield `BoolSemifield` is a Boolean semiring. -/
+theorem isBoolean_boolSemifield : IsBoolean BoolSemifield := BoolSemifield.isIdempotentElem
+
+/-- The two-element field `ZMod 2` is a Boolean semiring. -/
+theorem isBoolean_zmod_two : IsBoolean (ZMod 2) := fun x ↦ by fin_cases x <;> rfl
+
+/-- The natural numbers `ℕ` do not form a Boolean semiring. -/
+theorem not_isBoolean_nat : ¬ IsBoolean ℕ := fun h ↦ by
+  have h2 : (2 : ℕ) * 2 = 2 := h.mul_self 2
+  norm_num at h2
+
+/-- In a zero-sum-free additive monoid, the only additive unit is `0`. -/
+theorem eq_zero_of_isAddUnit_of_isZeroSumFree {M : Type*} [AddMonoid M] [IsZeroSumFree M]
+    {x : M} (hx : IsAddUnit x) : x = 0 := by
+  obtain ⟨y, hxy⟩ := hx.exists_neg
+  exact (IsZeroSumFree.eq_zero_of_add_eq_zero hxy).1
+
+/-- In an additively idempotent semiring, the only additive unit is `0`. -/
+theorem eq_zero_of_isAddUnit_of_add_self {S : Type*} [Semiring S]
+    (hadd : ∀ a : S, a + a = a) {x : S} (hx : IsAddUnit x) : x = 0 :=
+  have := IsZeroSumFree.of_add_idem hadd
+  eq_zero_of_isAddUnit_of_isZeroSumFree hx
+
+/-- If `1 + 1 = 1` in a unital semiring `S`, then every additive unit of `S` is `0`. -/
+theorem eq_zero_of_isAddUnit_of_one_add_one {S : Type*} [Semiring S]
+    (h : (1 : S) + 1 = 1) {x : S} (hx : IsAddUnit x) : x = 0 :=
+  have := IsZeroSumFree.of_one_add_one h
+  eq_zero_of_isAddUnit_of_isZeroSumFree hx
+
+section TwoElementSemiring
+
+variable {S : Type*} [Semiring S] [Nontrivial S]
+
+/-- A nontrivial two-element unital semiring with `1 + 1 = 1` is isomorphic to `BoolSemifield`. -/
+@[expose]
+noncomputable def ringEquivBoolSemifieldOfTwoElems (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 1) : S ≃+* BoolSemifield := by
+  classical
+  exact
+    { toFun := fun x ↦ if x = 0 then 0 else 1
+      invFun := BoolSemifield.castRingHom h11
+      left_inv := fun x ↦ by rcases h2 x with rfl | rfl <;> simp [one_ne_zero]
+      right_inv := fun b ↦ by
+        rcases BoolSemifield.eq_zero_or_eq_one b with rfl | rfl <;> simp [one_ne_zero]
+      map_mul' := fun x y ↦ by
+        rcases h2 x with rfl | rfl <;> rcases h2 y with rfl | rfl <;> simp [one_ne_zero]
+      map_add' := fun x y ↦ by
+        rcases h2 x with rfl | rfl <;> rcases h2 y with rfl | rfl <;>
+          simp [one_ne_zero, h11] }
+
+/-- `ringEquivBoolSemifieldOfTwoElems` maps `0` to `0`. -/
+@[simp, grind =] theorem ringEquivBoolSemifieldOfTwoElems_zero (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 1) : ringEquivBoolSemifieldOfTwoElems h2 h11 0 = 0 := map_zero _
+
+/-- `ringEquivBoolSemifieldOfTwoElems` maps `1` to `1`. -/
+@[simp, grind =] theorem ringEquivBoolSemifieldOfTwoElems_one (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 1) : ringEquivBoolSemifieldOfTwoElems h2 h11 1 = 1 := map_one _
+
+/-- The inverse of `ringEquivBoolSemifieldOfTwoElems` maps `0` to `0`. -/
+@[simp, grind =] theorem ringEquivBoolSemifieldOfTwoElems_symm_zero (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 1) : (ringEquivBoolSemifieldOfTwoElems h2 h11).symm 0 = 0 := map_zero _
+
+/-- The inverse of `ringEquivBoolSemifieldOfTwoElems` maps `1` to `1`. -/
+@[simp, grind =] theorem ringEquivBoolSemifieldOfTwoElems_symm_one (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 1) : (ringEquivBoolSemifieldOfTwoElems h2 h11).symm 1 = 1 := map_one _
+
+/-- A nontrivial two-element unital semiring with `1 + 1 = 0` is isomorphic to `ZMod 2`. -/
+@[expose]
+noncomputable def ringEquivZModTwoOfTwoElems (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 0) : S ≃+* ZMod 2 := by
+  classical
+  have h11_zmod : (1 : ZMod 2) + 1 = 0 := by decide
+  exact
+    { toFun := fun x ↦ if x = 0 then 0 else 1
+      invFun := fun z ↦ if z = 0 then 0 else 1
+      left_inv := fun x ↦ by rcases h2 x with rfl | rfl <;> simp [one_ne_zero]
+      right_inv := fun z ↦ by
+        fin_cases z
+        · change (if (if (0 : ZMod 2) = 0 then (0 : S) else 1) = 0 then (0 : ZMod 2) else 1) = 0
+          simp
+        · change (if (if (1 : ZMod 2) = 0 then (0 : S) else 1) = 0 then (0 : ZMod 2) else 1) = 1
+          simp [one_ne_zero]
+      map_mul' := fun x y ↦ by
+        rcases h2 x with rfl | rfl <;> rcases h2 y with rfl | rfl <;> simp [one_ne_zero]
+      map_add' := fun x y ↦ by
+        rcases h2 x with rfl | rfl <;> rcases h2 y with rfl | rfl <;>
+          simp [one_ne_zero, h11, h11_zmod] }
+
+/-- `ringEquivZModTwoOfTwoElems` maps `0` to `0`. -/
+@[simp, grind =] theorem ringEquivZModTwoOfTwoElems_zero (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 0) : ringEquivZModTwoOfTwoElems h2 h11 0 = 0 := map_zero _
+
+/-- `ringEquivZModTwoOfTwoElems` maps `1` to `1`. -/
+@[simp, grind =] theorem ringEquivZModTwoOfTwoElems_one (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 0) : ringEquivZModTwoOfTwoElems h2 h11 1 = 1 := map_one _
+
+/-- The inverse of `ringEquivZModTwoOfTwoElems` maps `0` to `0`. -/
+@[simp, grind =] theorem ringEquivZModTwoOfTwoElems_symm_zero (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 0) : (ringEquivZModTwoOfTwoElems h2 h11).symm 0 = 0 := map_zero _
+
+/-- The inverse of `ringEquivZModTwoOfTwoElems` maps `1` to `1`. -/
+@[simp, grind =] theorem ringEquivZModTwoOfTwoElems_symm_one (h2 : ∀ x : S, x = 0 ∨ x = 1)
+    (h11 : (1 : S) + 1 = 0) : (ringEquivZModTwoOfTwoElems h2 h11).symm 1 = 1 := map_one _
+
+/-- Every nontrivial unital semiring whose only elements are `0` and `1` is isomorphic either to
+`BoolSemifield` or to `ZMod 2`. -/
+theorem nonempty_ringEquiv_boolSemifield_or_zmodTwo (h2 : ∀ x : S, x = 0 ∨ x = 1) :
+    Nonempty (S ≃+* BoolSemifield) ∨ Nonempty (S ≃+* ZMod 2) := by
+  rcases h2 ((1 : S) + 1) with h0 | h1
+  · exact Or.inr ⟨ringEquivZModTwoOfTwoElems h2 h0⟩
+  · exact Or.inl ⟨ringEquivBoolSemifieldOfTwoElems h2 h1⟩
+
+/-- Every nontrivial Boolean semiring whose only idempotents are `0` and `1` is isomorphic either to
+`BoolSemifield` or to `ZMod 2`. -/
+theorem nonempty_ringEquiv_boolSemifield_or_zmodTwo_of_isBoolean (hbool : IsBoolean S)
+    (hidem : ∀ e : S, IsIdempotentElem e → e = 0 ∨ e = 1) :
+    Nonempty (S ≃+* BoolSemifield) ∨ Nonempty (S ≃+* ZMod 2) :=
+  nonempty_ringEquiv_boolSemifield_or_zmodTwo (fun x ↦ hidem x (hbool x))
+
+end TwoElementSemiring
+
+/-! ### Part 3: Additive-Invertible Nilpotents and Semiring Newton Idempotent Lifting -/
+
+section AddUnitNilpotent
+
+variable {S : Type*} [Semiring S]
+
+/-- An element of a semiring is an additive unit if and only if it has a right additive inverse. -/
+theorem isAddUnit_iff_exists_add_eq_zero {x : S} : IsAddUnit x ↔ ∃ y : S, x + y = 0 :=
+  ⟨fun hx ↦ hx.exists_neg, fun ⟨y, hxy⟩ ↦ ⟨⟨x, y, hxy, by rwa [add_comm]⟩, rfl⟩⟩
+
+/-- Left additive cancellation by an element possessing an additive inverse. -/
+theorem add_cancel_of_add_eq_zero {x y a b : S} (hxy : x + y = 0) (hab : x + a = x + b) :
+    a = b := by
+  calc a = (x + y) + a := by rw [hxy, zero_add]
+    _ = y + (x + a) := by abel
+    _ = y + (x + b) := by rw [hab]
+    _ = (x + y) + b := by abel
+    _ = b := by rw [hxy, zero_add]
+
+/-- If `x + y = 0` and `r` commutes with `x`, then `r` also commutes with `y`. -/
+theorem commute_of_add_eq_zero {x y r : S} (hxy : x + y = 0) (hr : Commute r x) :
+    Commute r y := by
+  have hrx : r * x + r * y = 0 := by rw [← mul_add, hxy, mul_zero]
+  have h1 : r * x + r * y = r * x + y * r := by
+    calc r * x + r * y = (x + y) * r := by rw [hrx, hxy, zero_mul]
+      _ = r * x + y * r := by rw [add_mul, hr.eq]
+  exact add_cancel_of_add_eq_zero hrx h1
+
+/-- If `x + y = 0` and `x` lies in the center of `S`, then `y` also lies in the center of `S`. -/
+theorem mem_center_of_add_eq_zero {x y : S} (hxy : x + y = 0) (hx : x ∈ Subsemiring.center S) :
+    y ∈ Subsemiring.center S := by
+  rw [Subsemiring.mem_center_iff] at hx ⊢
+  exact fun r ↦ (commute_of_add_eq_zero hxy (hx r)).eq
+
+/-- If `x + y = 0` in a semiring, then `x` and `y` commute. -/
+theorem commute_self_of_add_eq_zero {x y : S} (hxy : x + y = 0) : Commute x y :=
+  commute_of_add_eq_zero hxy (Commute.refl x)
+
+/-- If `x + y = 0` in a semiring, then `y * y = x * x`. -/
+theorem sq_eq_of_add_eq_zero {x y : S} (hxy : x + y = 0) : y * y = x * x := by
+  have h1 : x * y + x * x = 0 := by rw [add_comm, ← mul_add, hxy, mul_zero]
+  have h2 : x * y + y * y = 0 := by rw [← add_mul, hxy, zero_mul]
+  exact add_cancel_of_add_eq_zero h1 (h2.trans h1.symm)
+
+/-- If `x + y = 0` and `x` is nilpotent, then `y` is also nilpotent. -/
+theorem isNilpotent_of_add_eq_zero {x y : S} (hxy : x + y = 0) (hx : IsNilpotent x) :
+    IsNilpotent y := by
+  obtain ⟨m, hm⟩ := hx
+  refine ⟨2 * m, ?_⟩
+  rw [pow_mul, pow_two, sq_eq_of_add_eq_zero hxy, ← pow_two, ← pow_mul, mul_comm 2 m, pow_mul,
+    hm, zero_pow two_ne_zero]
+
+/-- In any unital semiring, if `x` is nilpotent and additively invertible, then `1 + x` is a
+multiplicative unit. -/
+theorem isUnit_one_add_of_isNilpotent {x : S} (hn : IsNilpotent x) (hu : IsAddUnit x) :
+    IsUnit (1 + x) := by
+  obtain ⟨y, hxy⟩ := isAddUnit_iff_exists_add_eq_zero.mp hu
+  obtain ⟨m, hm⟩ := isNilpotent_of_add_eq_zero hxy hn
+  let s : S := ∑ i ∈ Finset.range m, y ^ i
+  have hleft : (1 + x) * s = 1 := by
+    have hsum : y * s + 1 = s + y ^ m := by
+      rw [show y * s = ∑ i ∈ Finset.range m, y ^ (i + 1) by
+        simp only [s, Finset.mul_sum, pow_succ']]
+      rw [show (∑ i ∈ Finset.range m, y ^ (i + 1)) + 1 = ∑ i ∈ Finset.range (m + 1), y ^ i by
+        simpa [pow_zero] using (Finset.sum_range_succ' (fun i ↦ y ^ i) m).symm]
+      exact Finset.sum_range_succ (fun i ↦ y ^ i) m
+    have hzero : x * s + y * s = 0 := by rw [← add_mul, hxy, zero_mul]
+    have hadd_eq : y * s + (1 + x) * s = y * s + 1 := by
+      calc y * s + (1 + x) * s = s + (x * s + y * s) := by rw [add_mul, one_mul]; abel
+        _ = s + y ^ m := by rw [hzero, hm]
+        _ = y * s + 1 := hsum.symm
+    exact add_cancel_of_add_eq_zero (by rw [add_comm, hzero]) hadd_eq
+  have hcomm_s : Commute (1 + x) s := Commute.sum_right _ _ _ fun i _ ↦
+    (Commute.one_left _).add_left ((commute_self_of_add_eq_zero hxy).pow_right i)
+  exact ⟨⟨1 + x, s, hleft, hcomm_s.eq.symm.trans hleft⟩, rfl⟩
+
+end AddUnitNilpotent
+
+end Semiring
+
+namespace IsAddUnit
+
+variable {S : Type*} [Semiring S]
+
+/-- An additive unit in a semiring admits an additive inverse `y` with `x + y = 0`. -/
+theorem exists_add_eq_zero {x : S} (hx : IsAddUnit x) : ∃ y : S, x + y = 0 := hx.exists_neg
+
+end IsAddUnit
+
+namespace IsIdempotentElem
+
+section SemiringIdempotent
+
+variable {S : Type*} [Semiring S]
+
+/-- An idempotent element that is a multiplicative unit must equal `1`. -/
+theorem eq_one_of_isUnit {e : S} (he : IsIdempotentElem e) (hu : IsUnit e) : e = 1 :=
+  (IsIdempotentElem.iff_eq_one_of_isUnit hu).mp he
+
+/-- Helper showing `(4 * z ^ 3 + 3 * (z * z_neg)) ^ k = 0` whenever `z ^ (2 * k) = 0` and
+`z + z_neg = 0`. -/
+private lemma newton_err_pow_eq_zero {z z_neg : S} (hzn : z + z_neg = 0) {k : ℕ}
+    (hk : z ^ (2 * k) = 0) :
+    (4 * (z * (z * z)) + 3 * (z * z_neg)) ^ k = 0 := by
+  have hzzn : Commute z z_neg := Semiring.commute_self_of_add_eq_zero hzn
+  have hzn_sq : z_neg * z_neg = z * z := Semiring.sq_eq_of_add_eq_zero hzn
+  have hcomm_ab : Commute (4 * (z * (z * z))) (3 * (z * z_neg)) := by
+    have h1 : Commute z (3 * (z * z_neg)) :=
+      Commute.mul_right (Commute.ofNat_right z 3) ((Commute.refl z).mul_right hzzn)
+    exact (Commute.ofNat_left 4 _).mul_left (h1.mul_left (h1.mul_left h1))
+  have hmul_zn_zero : ∀ r : ℕ, z ^ (r + 1) = 0 → z ^ r * z_neg = 0 := fun r hr ↦ by
+    have h0 : z ^ (r + 1) + z ^ r * z_neg = 0 := by rw [pow_succ, ← mul_add, hzn, mul_zero]
+    rwa [hr, zero_add] at h0
+  rw [hcomm_ab.add_pow']
+  refine Finset.sum_eq_zero fun p hp ↦ ?_
+  rw [Finset.mem_antidiagonal] at hp
+  have hterm : (4 * (z * (z * z))) ^ p.1 * (3 * (z * z_neg)) ^ p.2 = 0 := by
+    have h4pow : (4 * (z * (z * z))) ^ p.1 = 4 ^ p.1 * (z * (z * z)) ^ p.1 :=
+      (Commute.ofNat_left 4 (z * (z * z))).mul_pow p.1
+    have h3pow : (3 * (z * z_neg)) ^ p.2 = 3 ^ p.2 * (z * z_neg) ^ p.2 :=
+      (Commute.ofNat_left 3 (z * z_neg)).mul_pow p.2
+    rw [h4pow, h3pow, show z * (z * z) = z ^ 3 by rw [pow_succ, pow_two, mul_assoc], ← pow_mul,
+      hzzn.mul_pow]
+    have hcomm3 : Commute (z ^ (3 * p.1)) ((3 : S) ^ p.2) :=
+      (Commute.ofNat_right (z ^ (3 * p.1)) 3).pow_right p.2
+    rw [mul_assoc ((4 : S) ^ p.1), ← mul_assoc (z ^ (3 * p.1)), hcomm3.eq, mul_assoc, ← mul_assoc]
+    suffices hcore : z ^ (3 * p.1) * (z ^ p.2 * z_neg ^ p.2) = 0 by rw [hcore, mul_zero]
+    rcases Nat.even_or_odd p.2 with ⟨q, hq⟩ | ⟨q, hq⟩
+    · have hzn_even : z_neg ^ p.2 = z ^ p.2 := by
+        rw [hq, ← two_mul, pow_mul, pow_two, hzn_sq, ← pow_two, ← pow_mul]
+      rw [hzn_even, ← mul_assoc, ← pow_add, ← pow_add]
+      exact pow_eq_zero_of_le (by omega) hk
+    · have hzn_odd : z_neg ^ p.2 = z ^ (2 * q) * z_neg := by
+        rw [hq, pow_succ, pow_mul, pow_two, hzn_sq, ← pow_two, ← pow_mul]
+      rw [hzn_odd, ← mul_assoc, ← mul_assoc, ← pow_add, ← pow_add]
+      exact hmul_zn_zero _ (pow_eq_zero_of_le (by omega) hk)
+  rw [hterm, nsmul_zero]
+
+/-- One quadratic Newton lifting step in a general semiring: given `e * e = e + z` with `e`
+commuting with `z` and `z + z_neg = 0`, produces `e' = e + w` satisfying `e' * e' = e' + z'` where
+`z' = 4 * z ^ 3 + 3 * (z * z_neg)` and `w = z + 2 * (e * z_neg)`. -/
+private lemma newton_step {e z z_neg : S} (hez : e * e = e + z) (hzn : z + z_neg = 0)
+    (hcomm : Commute e z) :
+    ∃ (e' w z' : S), e' = e + w ∧ e' * e' = e' + z' ∧ IsAddUnit w ∧ IsAddUnit z' ∧
+      (∀ r : S, Commute r e → Commute r z → Commute r w ∧ Commute r e' ∧ Commute r z') ∧
+      (∀ k : ℕ, z ^ (2 * k) = 0 → z' ^ k = 0) ∧ (IsNilpotent z → IsNilpotent w) := by
+  -- Step 1: Set up `w`, `e'`, `z'` and verify centralizer preservation.
+  have hczn : Commute e z_neg := Semiring.commute_of_add_eq_zero hzn hcomm
+  have hzzn : Commute z z_neg := Semiring.commute_self_of_add_eq_zero hzn
+  have hz_au : IsAddUnit z := Semiring.isAddUnit_iff_exists_add_eq_zero.mpr ⟨z_neg, hzn⟩
+  have hzn_au : IsAddUnit z_neg :=
+    Semiring.isAddUnit_iff_exists_add_eq_zero.mpr ⟨z, by rwa [add_comm]⟩
+  let w : S := z + 2 * (e * z_neg)
+  let e' : S := e + w
+  let z' : S := 4 * (z * (z * z)) + 3 * (z * z_neg)
+  have hcent : ∀ r : S, Commute r e → Commute r z →
+      Commute r w ∧ Commute r e' ∧ Commute r z' := fun r hre hrz ↦ by
+    have hrzn : Commute r z_neg := Semiring.commute_of_add_eq_zero hzn hrz
+    have hrw : Commute r w :=
+      hrz.add_right (Commute.mul_right (Commute.ofNat_right r 2) (hre.mul_right hrzn))
+    exact ⟨hrw, hre.add_right hrw,
+      (Commute.mul_right (Commute.ofNat_right r 4) (hrz.mul_right (hrz.mul_right hrz))).add_right
+        (Commute.mul_right (Commute.ofNat_right r 3) (hrz.mul_right hrzn))⟩
+  -- Step 2: Expand `e * w` and `w * w` using `e * e = e + z` and `z + z_neg = 0`.
+  have hcw_e : Commute e w := (hcent e (Commute.refl e) hcomm).1
+  have hzn_sq : z_neg * z_neg = z * z := Semiring.sq_eq_of_add_eq_zero hzn
+  have h_e_zn : e * z + e * z_neg = 0 := by rw [← mul_add, hzn, mul_zero]
+  have h_ez_zn : e * (z * z) + e * (z * z_neg) = 0 := by
+    rw [← mul_add, ← mul_add, hzn, mul_zero, mul_zero]
+  have h_z_zn : z * z + z * z_neg = 0 := by rw [← mul_add, hzn, mul_zero]
+  have h22 : (2 : S) + 2 = 4 := by norm_num
+  have h_e_mul_w : e * w = e * z + 2 * (e * z_neg) + 2 * (z * z_neg) := by
+    calc e * w = e * z + e * (2 * (e * z_neg)) := mul_add e z _
+      _ = e * z + 2 * ((e * e) * z_neg) := by
+        rw [← mul_assoc, (Commute.ofNat_left 2 e).eq.symm, mul_assoc, mul_assoc]
+      _ = e * z + 2 * (e * z_neg) + 2 * (z * z_neg) := by rw [hez, add_mul, mul_add, add_assoc]
+  have h_w_sq : w * w = z * z + 4 * (z * (z * z)) := by
+    have h_e2_zn : (e * z_neg) * (e * z_neg) = e * (z * z) + z * (z * z) := by
+      calc (e * z_neg) * (e * z_neg) = e * ((z_neg * e) * z_neg) := by rw [mul_assoc, mul_assoc]
+        _ = (e * e) * (z_neg * z_neg) := by rw [hczn.symm.eq, mul_assoc, mul_assoc]
+        _ = e * (z * z) + z * (z * z) := by rw [hez, hzn_sq, add_mul]
+    have hcross : z * (2 * (e * z_neg)) = 2 * (e * (z * z_neg)) := by
+      rw [← mul_assoc, (Commute.ofNat_left 2 z).eq.symm, mul_assoc, ← mul_assoc z e z_neg,
+        hcomm.symm.eq, mul_assoc]
+    have hcross' : (2 * (e * z_neg)) * z = 2 * (e * (z * z_neg)) := by
+      rw [mul_assoc, mul_assoc, hzzn.symm.eq]
+    have h4 : (2 * (e * z_neg)) * (2 * (e * z_neg)) = 4 * (e * (z * z)) + 4 * (z * (z * z)) := by
+      calc (2 * (e * z_neg)) * (2 * (e * z_neg)) = (2 * 2 : S) * ((e * z_neg) * (e * z_neg)) := by
+            rw [mul_assoc, ← mul_assoc (e * z_neg) 2, (Commute.ofNat_left 2 (e * z_neg)).eq.symm,
+              mul_assoc, ← mul_assoc 2 2]
+        _ = 4 * (e * (z * z)) + 4 * (z * (z * z)) := by
+            rw [h_e2_zn, show (2 : S) * 2 = 4 by norm_num, mul_add]
+    have h_cancel_ez : 4 * (e * (z * z_neg)) + 4 * (e * (z * z)) = 0 := by
+      rw [← mul_add, add_comm, h_ez_zn, mul_zero]
+    calc w * w = z * z + z * (2 * (e * z_neg)) + ((2 * (e * z_neg)) * z +
+            (2 * (e * z_neg)) * (2 * (e * z_neg))) := by simp only [w, add_mul, mul_add]; abel
+      _ = z * z + (2 + 2 : S) * (e * (z * z_neg)) + 4 * (e * (z * z)) + 4 * (z * (z * z)) := by
+          rw [hcross, hcross', h4, add_mul]; abel
+      _ = z * z + 4 * (z * (z * z)) := by rw [h22, add_assoc (z * z), h_cancel_ez, add_zero]
+  -- Step 3: Verify the quadratic Newton error identity `e' * e' = e' + z'`.
+  have he'_sq : e' * e' = e' + z' := by
+    have h2ew : e * w + w * e = 2 * (e * z) + 4 * (e * z_neg) + 4 * (z * z_neg) := by
+      rw [← hcw_e.eq, h_e_mul_w]
+      calc e * z + 2 * (e * z_neg) + 2 * (z * z_neg) +
+              (e * z + 2 * (e * z_neg) + 2 * (z * z_neg)) =
+              (1 + 1 : S) * (e * z) + (2 + 2 : S) * (e * z_neg) + (2 + 2 : S) * (z * z_neg) := by
+            simp only [add_mul, one_mul]; abel
+        _ = 2 * (e * z) + 4 * (e * z_neg) + 4 * (z * z_neg) := by rw [one_add_one_eq_two, h22]
+    have h4ez : 2 * (e * z) + 4 * (e * z_neg) = 2 * (e * z_neg) := by
+      rw [show (4 : S) * (e * z_neg) = 2 * (e * z_neg) + 2 * (e * z_neg) by rw [← h22, add_mul],
+        ← add_assoc, ← mul_add, h_e_zn, mul_zero, zero_add]
+    have h4zz : z * z + 4 * (z * z_neg) = 3 * (z * z_neg) := by
+      rw [show (4 : S) * (z * z_neg) = z * z_neg + 3 * (z * z_neg) by
+        rw [show (4 : S) = 1 + 3 by norm_num, add_mul, one_mul], ← add_assoc, h_z_zn, zero_add]
+    calc e' * e' = e * e + (e * w + w * e) + w * w := by simp only [e', add_mul, mul_add]; abel
+      _ = (e + z) + (2 * (e * z_neg) + 4 * (z * z_neg)) + (z * z + 4 * (z * (z * z))) := by
+          rw [hez, h2ew, h4ez, h_w_sq]
+      _ = (e + (z + 2 * (e * z_neg))) + (4 * (z * (z * z)) + (z * z + 4 * (z * z_neg))) := by abel
+      _ = e' + z' := by rw [h4zz]
+  -- Step 4: Verify nilpotency of `w`, additive invertibility, and error exponent halving.
+  have hw_nil : IsNilpotent z → IsNilpotent w := fun hnil ↦
+    (Commute.mul_right (Commute.ofNat_right z 2) (hcomm.symm.mul_right hzzn)).isNilpotent_add hnil
+      ((Commute.ofNat_left 2 _).isNilpotent_mul_left
+        (hczn.isNilpotent_mul_left (Semiring.isNilpotent_of_add_eq_zero hzn hnil)))
+  have hmul_au : ∀ {a : S}, IsAddUnit a → ∀ r : S, IsAddUnit (r * a) := fun ha r ↦ by
+    obtain ⟨b, hab⟩ := ha.exists_add_eq_zero
+    exact Semiring.isAddUnit_iff_exists_add_eq_zero.mpr ⟨r * b, by rw [← mul_add, hab, mul_zero]⟩
+  exact ⟨e', w, z', rfl, he'_sq, hz_au.add (hmul_au (hmul_au hzn_au e) 2),
+    (hmul_au (hmul_au (hmul_au hz_au z) z) 4).add (hmul_au (hmul_au hzn_au z) 3),
+    hcent, fun _ hk ↦ newton_err_pow_eq_zero hzn hk, hw_nil⟩
+
+/-- Iterative quadratic Newton lifting indexed by `k` with `z ^ (2 ^ k) = 0`, preserving the
+centralizer of `{e, z}`. -/
+private lemma exists_lift_of_pow_two_pow_eq_zero :
+    ∀ (k : ℕ) {e z : S},
+      e * e = e + z →
+      z ^ (2 ^ k) = 0 →
+      IsAddUnit z →
+      Commute e z →
+      ∃ f n : S, IsIdempotentElem f ∧ IsNilpotent n ∧ IsAddUnit n ∧ f = e + n ∧
+        (∀ r : S, Commute r e → Commute r z → Commute r n)
+  | 0, e, z, hez, hz1, _, _ => by
+    rw [pow_zero, pow_one] at hz1
+    rw [hz1, add_zero] at hez
+    exact ⟨e, 0, hez, IsNilpotent.zero, isAddUnit_zero, (add_zero e).symm,
+      fun r _ _ ↦ Commute.zero_right r⟩
+  | k + 1, e, z, hez, hzpow, hzu, hcomm => by
+    obtain ⟨z_neg, hzn⟩ := hzu.exists_add_eq_zero
+    obtain ⟨e', w, z', he', he'_sq, hw_au, hz'_au, hcent, hz'_pow, hw_nil⟩ :=
+      newton_step hez hzn hcomm
+    have hz'_pow_k : z' ^ (2 ^ k) = 0 := hz'_pow (2 ^ k) (by rwa [← pow_succ'])
+    have hce'_z' : Commute e' z' :=
+      (hcent e' (hcent e (Commute.refl e) hcomm).2.1.symm
+        (hcent z hcomm.symm (Commute.refl z)).2.1.symm).2.2
+    obtain ⟨f, n', hf_idem, hn'_nil, hn'_au, hf_eq, hcent'⟩ :=
+      exists_lift_of_pow_two_pow_eq_zero k he'_sq hz'_pow_k hz'_au hce'_z'
+    have hcw_n' : Commute w n' := by
+      obtain ⟨_, hwe', hwz'⟩ := hcent w (hcent e (Commute.refl e) hcomm).1.symm
+        (hcent z hcomm.symm (Commute.refl z)).1.symm
+      exact hcent' w hwe' hwz'
+    refine ⟨f, w + n', hf_idem, hcw_n'.isNilpotent_add (hw_nil ⟨2 ^ (k + 1), hzpow⟩) hn'_nil,
+      hw_au.add hn'_au, by rw [hf_eq, he', add_assoc], fun r hre hrz ↦ ?_⟩
+    obtain ⟨hrw, hre', hrz'⟩ := hcent r hre hrz
+    exact hrw.add_right (hcent' r hre' hrz')
+
+/-- **Semiring Newton idempotent lifting**: in any unital semiring `S`, if `e * e = e + z` where `z`
+is nilpotent, additively invertible, and commutes with `e`, then there exist an idempotent `f` and
+an additively invertible nilpotent `n` commuting with `e` such that `f = e + n`. -/
+theorem exists_lift_of_sq_eq_add_nilpotent {e z : S} (hez : e * e = e + z)
+    (hz : IsNilpotent z) (hzu : IsAddUnit z) (hcomm : Commute e z) :
+    ∃ f n : S, IsIdempotentElem f ∧ IsNilpotent n ∧ IsAddUnit n ∧ f = e + n ∧ Commute e n := by
+  obtain ⟨m, hm⟩ := hz
+  have hzpow : z ^ (2 ^ m) = 0 := pow_eq_zero_of_le (Nat.le_of_lt Nat.lt_two_pow_self) hm
+  obtain ⟨f, n, hf, hn_nil, hn_au, hfeq, hcent⟩ :=
+    exists_lift_of_pow_two_pow_eq_zero m hez hzpow hzu hcomm
+  exact ⟨f, n, hf, hn_nil, hn_au, hfeq, hcent e (Commute.refl e) hcomm⟩
+
+end SemiringIdempotent
+
+end IsIdempotentElem
+
+/-! ### Part 4: Orthogonal Complements and Central Corner Semiring Peirce Decomposition -/
+
+namespace Semiring
+
+section OrthogonalComplement
+
+/-- An element `e` of a unital semiring `S` has an orthogonal complement if there exists an
+idempotent `f : S` with `e + f = 1`, `e * f = 0`, and `f * e = 0`. -/
+@[expose]
+def HasOrthogonalComplement {S : Type*} [Semiring S] (e : S) : Prop :=
+  ∃ f : S, IsIdempotentElem f ∧ e + f = 1 ∧ e * f = 0 ∧ f * e = 0
+
+/-- Definitional equality for `Semiring.HasOrthogonalComplement`. -/
+theorem hasOrthogonalComplement_def {S : Type*} [Semiring S] (e : S) :
+    HasOrthogonalComplement e =
+      ∃ f : S, IsIdempotentElem f ∧ e + f = 1 ∧ e * f = 0 ∧ f * e = 0 := rfl
+
+/-- Characterization of `Semiring.HasOrthogonalComplement`. -/
+@[simp, grind =]
+theorem hasOrthogonalComplement_iff {S : Type*} [Semiring S] {e : S} :
+    HasOrthogonalComplement e ↔
+      ∃ f : S, IsIdempotentElem f ∧ e + f = 1 ∧ e * f = 0 ∧ f * e = 0 := Iff.rfl
+
+/-- `0` always has orthogonal complement `1`. -/
+theorem hasOrthogonalComplement_zero {S : Type*} [Semiring S] :
+    HasOrthogonalComplement (0 : S) :=
+  ⟨1, IsIdempotentElem.one, zero_add 1, zero_mul 1, mul_zero 1⟩
+
+/-- `1` always has orthogonal complement `0`. -/
+theorem hasOrthogonalComplement_one {S : Type*} [Semiring S] :
+    HasOrthogonalComplement (1 : S) :=
+  ⟨0, IsIdempotentElem.zero, add_zero 1, mul_zero 1, zero_mul 1⟩
+
+/-- In a ring `R`, every idempotent `e` has orthogonal complement `1 - e`. -/
+theorem hasOrthogonalComplement_of_ring {R : Type*} [Ring R] {e : R} (he : IsIdempotentElem e) :
+    HasOrthogonalComplement e :=
+  ⟨1 - e, he.one_sub, add_sub_cancel e 1, he.mul_one_sub_self, he.one_sub_mul_self⟩
+
+/-- Having an orthogonal complement is preserved by unital semiring homomorphisms. -/
+theorem HasOrthogonalComplement.map {R S : Type*} [Semiring R] [Semiring S]
+    {e : R} (he : HasOrthogonalComplement e) (φ : R →+* S) :
+    HasOrthogonalComplement (φ e) := by
+  obtain ⟨f, hf, hadd, hef, hfe⟩ := he
+  refine ⟨φ f, ?_, by rw [← map_add, hadd, map_one], by rw [← map_mul, hef, map_zero],
+    by rw [← map_mul, hfe, map_zero]⟩
+  change φ f * φ f = φ f
+  rw [← map_mul, hf.eq]
+
+/-- Having an orthogonal complement is preserved by passing to the multiplicative opposite. -/
+theorem HasOrthogonalComplement.op {S : Type*} [Semiring S] {e : S}
+    (he : HasOrthogonalComplement e) :
+    HasOrthogonalComplement (MulOpposite.op e) := by
+  obtain ⟨f, hf, hadd, hef, hfe⟩ := he
+  refine ⟨MulOpposite.op f, ?_, by rw [← MulOpposite.op_add, hadd, MulOpposite.op_one],
+    by rw [← MulOpposite.op_mul, hfe, MulOpposite.op_zero],
+    by rw [← MulOpposite.op_mul, hef, MulOpposite.op_zero]⟩
+  change MulOpposite.op f * MulOpposite.op f = MulOpposite.op f
+  rw [← MulOpposite.op_mul, hf.eq]
+
+/-- Any orthogonal complement of a central element is itself central. -/
+theorem mem_center_of_orthogonal_complement {S : Type*} [Semiring S] {e f : S}
+    (hce : e ∈ Subsemiring.center S) (hadd : e + f = 1) (hef : e * f = 0) (hfe : f * e = 0) :
+    f ∈ Subsemiring.center S := by
+  rw [Subsemiring.mem_center_iff] at hce ⊢
+  intro r
+  have hf : f * f = f := by
+    calc f * f = e * f + f * f := by rw [hef, zero_add]
+      _ = (e + f) * f := (add_mul e f f).symm
+      _ = f := by rw [hadd, one_mul]
+  have hfre : f * r * e = 0 := by rw [mul_assoc, hce r, ← mul_assoc, hfe, zero_mul]
+  calc r * f = (r * (e + f)) * f := by rw [hadd, mul_one]
+    _ = r * (e * f) + r * f * f := by rw [mul_add, add_mul, mul_assoc r e f]
+    _ = (e + f) * (r * f) * f := by rw [hef, mul_zero, zero_add, hadd, one_mul]
+    _ = (r * (e * f) + f * r * f) * f := by
+      rw [add_mul, ← mul_assoc e r f, ← mul_assoc f r f, ← hce r, mul_assoc r e f]
+    _ = f * r * f := by rw [hef, mul_zero, zero_add, mul_assoc (f * r) f f, hf]
+    _ = f * r * (f + e) := by rw [mul_add, hfre, add_zero]
+    _ = f * r := by rw [add_comm f e, hadd, mul_one]
+
+end OrthogonalComplement
+
+section CornerPeirce
+
+/-- The corner semiring `he.Corner` of a nonzero idempotent `e` is nontrivial. -/
+theorem nontrivial_corner_of_ne_zero {S : Type*} [Semiring S] {e : S}
+    (he : IsIdempotentElem e) (hne : e ≠ 0) : Nontrivial he.Corner :=
+  ⟨⟨1, 0, fun h ↦ hne (congrArg Subtype.val h)⟩⟩
+
+/-- Orthogonal complements inherit to central corners: if `e ∈ Subsemiring.center S` is
+idempotent and an element `a : he.Corner` has an orthogonal complement in `S`, then `a` has an
+orthogonal complement in `he.Corner`. -/
+theorem hasOrthogonalComplement_corner {S : Type*} [Semiring S] {e : S} {he : IsIdempotentElem e}
+    (hc : e ∈ Subsemiring.center S) {a : he.Corner} (hcomp : HasOrthogonalComplement a.1) :
+    HasOrthogonalComplement a := by
+  obtain ⟨v, hv_idem, hadd, hav, hva⟩ := hcomp
+  have ha_left : e * a.1 = a.1 := ((Subsemigroup.mem_corner_iff he).mp a.2).1
+  have ha_right : a.1 * e = a.1 := ((Subsemigroup.mem_corner_iff he).mp a.2).2
+  have hce_v : v * e = e * v := Subsemiring.mem_center_iff.mp hc v
+  have hev_mem : e * v ∈ Subsemigroup.corner e :=
+    (Subsemigroup.mem_corner_iff he).mpr
+      ⟨by rw [← mul_assoc, he.eq], by rw [mul_assoc, hce_v, ← mul_assoc, he.eq]⟩
+  let f : he.Corner := ⟨e * v, hev_mem⟩
+  refine ⟨f, ?_, ?_, ?_, ?_⟩
+  · apply Subtype.ext
+    change (e * v) * (e * v) = e * v
+    calc
+      (e * v) * (e * v) = e * (v * e) * v := by rw [mul_assoc, mul_assoc, ← mul_assoc v e v]
+      _ = (e * e) * (v * v) := by rw [hce_v, ← mul_assoc, mul_assoc]
+      _ = e * v := by rw [he.eq, hv_idem.eq]
+  · apply Subtype.ext
+    change a.1 + e * v = e
+    rw [← ha_left, ← mul_add, hadd, mul_one]
+  · apply Subtype.ext
+    change a.1 * (e * v) = 0
+    rw [← mul_assoc, ha_right, hav]
+  · apply Subtype.ext
+    change (e * v) * a.1 = 0
+    rw [mul_assoc, hva, mul_zero]
+
+/-- **Semiring Peirce product decomposition**: given central orthogonal idempotents `e, f` in a
+unital semiring `S` with `e + f = 1` and `e * f = 0`, `S` is canonically isomorphic to the product
+`he.Corner × hf.Corner` of Mathlib corner semirings. -/
+@[expose]
+def peirceProdRingEquiv {S : Type u} [Semiring S] {e f : S}
+    (he : IsIdempotentElem e) (hce : e ∈ Subsemiring.center S)
+    (hf : IsIdempotentElem f) (hcf : f ∈ Subsemiring.center S)
+    (hadd : e + f = 1) (hmul : e * f = 0) :
+    S ≃+* he.Corner × hf.Corner where
+  toFun s :=
+    (⟨e * s, (Subsemigroup.mem_corner_iff he).mpr
+        ⟨by rw [← mul_assoc, he.eq],
+          by rw [mul_assoc, Subsemiring.mem_center_iff.mp hce s, ← mul_assoc, he.eq]⟩⟩,
+      ⟨f * s, (Subsemigroup.mem_corner_iff hf).mpr
+        ⟨by rw [← mul_assoc, hf.eq],
+          by rw [mul_assoc, Subsemiring.mem_center_iff.mp hcf s, ← mul_assoc, hf.eq]⟩⟩)
+  invFun p := p.1.1 + p.2.1
+  left_inv s := by change e * s + f * s = s; rw [← add_mul, hadd, one_mul]
+  right_inv p := by
+    have hfe : f * e = 0 := by rw [Subsemiring.mem_center_iff.mp hce f, hmul]
+    have hp1 : e * p.1.1 = p.1.1 := ((Subsemigroup.mem_corner_iff he).mp p.1.2).1
+    have hp2 : f * p.2.1 = p.2.1 := ((Subsemigroup.mem_corner_iff hf).mp p.2.2).1
+    apply Prod.ext <;> apply Subtype.ext
+    · change e * (p.1.1 + p.2.1) = p.1.1
+      rw [mul_add, hp1, ← hp2, ← mul_assoc, hmul, zero_mul, add_zero]
+    · change f * (p.1.1 + p.2.1) = p.2.1
+      rw [mul_add, hp2, ← hp1, ← mul_assoc, hfe, zero_mul, zero_add]
+  map_mul' r s := by
+    apply Prod.ext <;> apply Subtype.ext
+    · change e * (r * s) = (e * r) * (e * s)
+      calc e * (r * s) = (e * e) * (r * s) := by rw [he.eq]
+        _ = e * ((e * r) * s) := by rw [mul_assoc, mul_assoc]
+        _ = e * ((r * e) * s) := by rw [Subsemiring.mem_center_iff.mp hce r]
+        _ = (e * r) * (e * s) := by rw [mul_assoc, ← mul_assoc e r (e * s)]
+    · change f * (r * s) = (f * r) * (f * s)
+      calc f * (r * s) = (f * f) * (r * s) := by rw [hf.eq]
+        _ = f * ((f * r) * s) := by rw [mul_assoc, mul_assoc]
+        _ = f * ((r * f) * s) := by rw [Subsemiring.mem_center_iff.mp hcf r]
+        _ = (f * r) * (f * s) := by rw [mul_assoc, ← mul_assoc f r (f * s)]
+  map_add' r s := by
+    apply Prod.ext <;> apply Subtype.ext
+    · exact mul_add e r s
+    · exact mul_add f r s
+
+/-- Definitional formula for `peirceProdRingEquiv`. -/
+theorem peirceProdRingEquiv_def {S : Type u} [Semiring S] {e f : S}
+    (he : IsIdempotentElem e) (hce : e ∈ Subsemiring.center S)
+    (hf : IsIdempotentElem f) (hcf : f ∈ Subsemiring.center S)
+    (hadd : e + f = 1) (hmul : e * f = 0) (s : S) :
+    peirceProdRingEquiv he hce hf hcf hadd hmul s =
+      (⟨e * s, (Subsemigroup.mem_corner_iff he).mpr
+          ⟨by rw [← mul_assoc, he.eq],
+            by rw [mul_assoc, Subsemiring.mem_center_iff.mp hce s, ← mul_assoc, he.eq]⟩⟩,
+        ⟨f * s, (Subsemigroup.mem_corner_iff hf).mpr
+          ⟨by rw [← mul_assoc, hf.eq],
+            by rw [mul_assoc, Subsemiring.mem_center_iff.mp hcf s, ← mul_assoc, hf.eq]⟩⟩) := rfl
+
+/-- First corner component of `peirceProdRingEquiv`. -/
+@[simp, grind =] theorem fst_val_peirceProdRingEquiv {S : Type u} [Semiring S] {e f : S}
+    (he : IsIdempotentElem e) (hce : e ∈ Subsemiring.center S)
+    (hf : IsIdempotentElem f) (hcf : f ∈ Subsemiring.center S)
+    (hadd : e + f = 1) (hmul : e * f = 0) (s : S) :
+    (peirceProdRingEquiv he hce hf hcf hadd hmul s).1.1 = e * s := rfl
+
+/-- Second corner component of `peirceProdRingEquiv`. -/
+@[simp, grind =] theorem snd_val_peirceProdRingEquiv {S : Type u} [Semiring S] {e f : S}
+    (he : IsIdempotentElem e) (hce : e ∈ Subsemiring.center S)
+    (hf : IsIdempotentElem f) (hcf : f ∈ Subsemiring.center S)
+    (hadd : e + f = 1) (hmul : e * f = 0) (s : S) :
+    (peirceProdRingEquiv he hce hf hcf hadd hmul s).2.1 = f * s := rfl
+
+/-- Inverse formula for `peirceProdRingEquiv`. -/
+@[simp, grind =] theorem peirceProdRingEquiv_symm_apply {S : Type u} [Semiring S] {e f : S}
+    (he : IsIdempotentElem e) (hce : e ∈ Subsemiring.center S)
+    (hf : IsIdempotentElem f) (hcf : f ∈ Subsemiring.center S)
+    (hadd : e + f = 1) (hmul : e * f = 0) (p : he.Corner × hf.Corner) :
+    (peirceProdRingEquiv he hce hf hcf hadd hmul).symm p = p.1.1 + p.2.1 := rfl
+
+end CornerPeirce
+
+section FinitePeirceDecomposition
+
+/-- Strong induction helper decomposing a finite commutative semiring of cardinality `n` with
+orthogonal complements for all idempotents into a finite product of nontrivial indecomposable
+commutative semirings. -/
+private lemma exists_ringEquiv_pi_indecomposable_of_card :
+    ∀ (n : ℕ) (S : Type u) [CommSemiring S] [Fintype S],
+      Fintype.card S = n →
+      (∀ e : S, IsIdempotentElem e → HasOrthogonalComplement e) →
+      ∃ (k : ℕ) (T : Fin k → Type u) (_ : ∀ i, CommSemiring (T i)) (_ : ∀ i, Fintype (T i)),
+        (∀ i, Nontrivial (T i)) ∧
+        (∀ i (e : T i), IsIdempotentElem e → e = 0 ∨ e = 1) ∧
+        Nonempty (S ≃+* ∀ i : Fin k, T i) := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro S _ _ hcard hcomp
+    by_cases hnt : Nontrivial S
+    · by_cases hsplit : ∃ e : S, IsIdempotentElem e ∧ e ≠ 0 ∧ e ≠ 1
+      · -- Step 1: Split `S` via Peirce decomposition along a nontrivial idempotent `e`.
+        obtain ⟨e, he, he0, he1⟩ := hsplit
+        obtain ⟨f, hf, hadd, hef, _⟩ := hcomp e he
+        have hce : e ∈ Subsemiring.center S := Subsemiring.mem_center_iff.mpr fun r ↦ mul_comm r e
+        have hcf : f ∈ Subsemiring.center S := Subsemiring.mem_center_iff.mpr fun r ↦ mul_comm r f
+        have hf0 : f ≠ 0 := fun hfz ↦ he1 (by rwa [hfz, add_zero] at hadd)
+        let equivProd := peirceProdRingEquiv he hce hf hcf hadd hef
+        let _ : Finite he.Corner := Finite.of_injective Subtype.val Subtype.val_injective
+        let _ : Finite hf.Corner := Finite.of_injective Subtype.val Subtype.val_injective
+        let _ : Fintype he.Corner := Fintype.ofFinite he.Corner
+        let _ : Fintype hf.Corner := Fintype.ofFinite hf.Corner
+        have hnt₁ : Nontrivial he.Corner := nontrivial_corner_of_ne_zero he he0
+        have hnt₂ : Nontrivial hf.Corner := nontrivial_corner_of_ne_zero hf hf0
+        have hcard_prod : Fintype.card S =
+            Fintype.card he.Corner * Fintype.card hf.Corner := by
+          rw [Fintype.card_congr equivProd.toEquiv, Fintype.card_prod]
+        have h1_gt : 1 < Fintype.card he.Corner := Fintype.one_lt_card
+        have h2_gt : 1 < Fintype.card hf.Corner := Fintype.one_lt_card
+        have hlt₁ : Fintype.card he.Corner < n := by
+          rw [← hcard, hcard_prod]; exact lt_mul_of_one_lt_right (Nat.zero_lt_of_lt h1_gt) h2_gt
+        have hlt₂ : Fintype.card hf.Corner < n := by
+          rw [← hcard, hcard_prod]; exact lt_mul_of_one_lt_left (Nat.zero_lt_of_lt h2_gt) h1_gt
+        -- Step 2: Apply the induction hypothesis to both corners and concatenate the families.
+        obtain ⟨k₁, T₁, instCR₁, instFT₁, hntT₁, hindT₁, ⟨e₁⟩⟩ :=
+          ih _ hlt₁ he.Corner rfl (fun a ha ↦ hasOrthogonalComplement_corner hce
+            (hcomp a.1 (congrArg Subtype.val ha.eq)))
+        obtain ⟨k₂, T₂, instCR₂, instFT₂, hntT₂, hindT₂, ⟨e₂⟩⟩ :=
+          ih _ hlt₂ hf.Corner rfl (fun b hb ↦ hasOrthogonalComplement_corner hcf
+            (hcomp b.1 (congrArg Subtype.val hb.eq)))
+        let U : Fin k₁ ⊕ Fin k₂ → Type u := Sum.elim T₁ T₂
+        let instCRU : ∀ s, CommSemiring (U s) := fun s ↦ match s with
+          | .inl i => instCR₁ i | .inr j => instCR₂ j
+        let instFTU : ∀ s, Fintype (U s) := fun s ↦ match s with
+          | .inl i => instFT₁ i | .inr j => instFT₂ j
+        let T : Fin (k₁ + k₂) → Type u := fun t ↦ U (finSumFinEquiv.symm t)
+        let instCR : ∀ t, CommSemiring (T t) := fun t ↦ instCRU (finSumFinEquiv.symm t)
+        let instFT : ∀ t, Fintype (T t) := fun t ↦ instFTU (finSumFinEquiv.symm t)
+        let eSum : (∀ i, T₁ i) × (∀ j, T₂ j) ≃+* ∀ s, U s :=
+          { toFun := fun p s ↦ match s with | .inl i => p.1 i | .inr j => p.2 j
+            invFun := fun g ↦ (fun i ↦ g (.inl i), fun j ↦ g (.inr j))
+            left_inv := fun _ ↦ rfl
+            right_inv := fun g ↦ funext fun s ↦ by cases s <;> rfl
+            map_mul' := fun _ _ ↦ funext fun s ↦ by cases s <;> rfl
+            map_add' := fun _ _ ↦ funext fun s ↦ by cases s <;> rfl }
+        refine ⟨k₁ + k₂, T, instCR, instFT, ?_, ?_,
+          ⟨equivProd.trans ((RingEquiv.prodCongr e₁ e₂).trans (eSum.trans
+            (RingEquiv.piCongrLeft' U finSumFinEquiv)))⟩⟩
+        · intro t
+          have hntU : ∀ s, Nontrivial (U s) := fun s ↦ match s with
+            | .inl i => hntT₁ i | .inr j => hntT₂ j
+          exact hntU (finSumFinEquiv.symm t)
+        · intro t
+          have hU : ∀ s (x : U s), IsIdempotentElem x → x = 0 ∨ x = 1 := fun s ↦ match s with
+            | .inl i => hindT₁ i | .inr j => hindT₂ j
+          exact hU (finSumFinEquiv.symm t)
+      · -- Step 3: Base case for a nontrivial indecomposable semiring (`k = 1`).
+        push Not at hsplit
+        refine ⟨1, fun _ ↦ S, fun _ ↦ inferInstance, fun _ ↦ inferInstance, fun _ ↦ hnt,
+          fun _ e he ↦ by_cases (fun h0 : e = 0 ↦ Or.inl h0) (fun h0 ↦ Or.inr (hsplit e he h0)),
+          ⟨{ toFun := fun s _ ↦ s
+             invFun := fun g ↦ g 0
+             left_inv := fun _ ↦ rfl
+             right_inv := fun g ↦ funext fun i ↦ congrArg g (Subsingleton.elim 0 i)
+             map_mul' := fun _ _ ↦ rfl
+             map_add' := fun _ _ ↦ rfl }⟩⟩
+    · -- Step 4: Base case for a subsingleton semiring (`k = 0`).
+      rw [not_nontrivial_iff_subsingleton] at hnt
+      let T0 : Fin 0 → Type u := fun i ↦ Fin.elim0 i
+      let _ : ∀ i, CommSemiring (T0 i) := fun i ↦ Fin.elim0 i
+      let _ : ∀ i, Fintype (T0 i) := fun i ↦ Fin.elim0 i
+      refine ⟨0, T0, inferInstance, inferInstance, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i,
+        ⟨{ toFun := fun _ i ↦ Fin.elim0 i
+           invFun := fun _ ↦ 0
+           left_inv := fun _ ↦ Subsingleton.elim _ _
+           right_inv := fun _ ↦ funext fun i ↦ Fin.elim0 i
+           map_mul' := fun _ _ ↦ funext fun i ↦ Fin.elim0 i
+           map_add' := fun _ _ ↦ funext fun i ↦ Fin.elim0 i }⟩⟩
+
+/-- **Finite commutative semiring Peirce decomposition**: every finite commutative semiring `S`
+in which every idempotent admits an orthogonal complement is isomorphic to a finite product of
+nontrivial finite commutative semirings whose only idempotents are `0` and `1`. -/
+theorem exists_ringEquiv_pi_indecomposable_of_finite {S : Type u} [CommSemiring S] [Finite S]
+    (hcomp : ∀ e : S, IsIdempotentElem e → HasOrthogonalComplement e) :
+    ∃ (k : ℕ) (T : Fin k → Type u) (_ : ∀ i, CommSemiring (T i)) (_ : ∀ i, Fintype (T i)),
+      (∀ i, Nontrivial (T i)) ∧
+      (∀ i (e : T i), IsIdempotentElem e → e = 0 ∨ e = 1) ∧
+      Nonempty (S ≃+* ∀ i : Fin k, T i) := by
+  let _ : Fintype S := Fintype.ofFinite S
+  exact exists_ringEquiv_pi_indecomposable_of_card (Fintype.card S) S rfl hcomp
+
+/-- **Finite commutative Boolean semiring Peirce decomposition**: every finite commutative Boolean
+semiring `S` in which every idempotent has an orthogonal complement decomposes as a finite product
+of nontrivial factors each isomorphic either to `BoolSemifield` or to `ZMod 2`. -/
+theorem exists_ringEquiv_pi_boolSemifield_or_zmodTwo {S : Type u} [CommSemiring S] [Finite S]
+    (hbool : IsBoolean S) (hcomp : ∀ e : S, IsIdempotentElem e → HasOrthogonalComplement e) :
+    ∃ (k : ℕ) (T : Fin k → Type u) (_ : ∀ i, CommSemiring (T i)) (_ : ∀ i, Fintype (T i)),
+      (∀ i, Nontrivial (T i)) ∧
+      (∀ i (e : T i), IsIdempotentElem e → e = 0 ∨ e = 1) ∧
+      (∀ i, Nonempty (T i ≃+* BoolSemifield) ∨ Nonempty (T i ≃+* ZMod 2)) ∧
+      Nonempty (S ≃+* ∀ i : Fin k, T i) := by
+  obtain ⟨k, T, instCR, instFT, hnt, hind, ⟨e⟩⟩ :=
+    exists_ringEquiv_pi_indecomposable_of_finite hcomp
+  refine ⟨k, T, instCR, instFT, hnt, hind, ?_, ⟨e⟩⟩
+  intro i
+  have hbool_pi : IsBoolean (∀ j : Fin k, T j) := hbool.of_ringEquiv e
+  have hbool_i : IsBoolean (T i) := hbool_pi.of_surjective (f := Pi.evalRingHom T i) fun y ↦ by
+    classical
+    exact ⟨Function.update (0 : ∀ j : Fin k, T j) i y, by simp⟩
+  exact nonempty_ringEquiv_boolSemifield_or_zmodTwo_of_isBoolean hbool_i (hind i)
+
+end FinitePeirceDecomposition
+
+/-! ### Part 5: Concrete Nontrivial Positive and Negative Witnesses -/
+
+section Witnesses
+
+/-- `BoolSemifield` is not a ring because `1` has no additive inverse. -/
+theorem exists_not_isAddUnit_boolSemifield : ∃ x : BoolSemifield, ¬ IsAddUnit x := ⟨1, by simp⟩
+
+/-- Concrete mixed-type finite commutative Boolean semiring witness `BoolSemifield × ZMod 2`:
+it is Boolean, every idempotent has an orthogonal complement, it has nontrivial complementary
+idempotents `(1, 0)` and `(0, 1)`, yet it is neither a ring (`¬ IsAddUnit (1, 0)`) nor additively
+idempotent (`(0, 1) + (0, 1) ≠ (0, 1)`). -/
+theorem boolSemifield_prod_zmodTwo_witness :
+    IsBoolean (BoolSemifield × ZMod 2) ∧
+    (∀ e : BoolSemifield × ZMod 2, IsIdempotentElem e → HasOrthogonalComplement e) ∧
+    IsIdempotentElem ((1 : BoolSemifield), (0 : ZMod 2)) ∧
+    ((1 : BoolSemifield), (0 : ZMod 2)) ≠ 0 ∧
+    ((1 : BoolSemifield), (0 : ZMod 2)) ≠ 1 ∧
+    IsIdempotentElem ((0 : BoolSemifield), (1 : ZMod 2)) ∧
+    ((0 : BoolSemifield), (1 : ZMod 2)) ≠ 0 ∧
+    ((0 : BoolSemifield), (1 : ZMod 2)) ≠ 1 ∧
+    (∃ x : BoolSemifield × ZMod 2, ¬ IsAddUnit x) ∧
+    (∃ x : BoolSemifield × ZMod 2, x + x ≠ x) := by
+  refine ⟨?_, ?_, Prod.ext (BoolSemifield.mul_self 1) (mul_zero 0),
+    fun h ↦ one_ne_zero (congrArg Prod.fst h), fun h ↦ zero_ne_one (congrArg Prod.snd h),
+    Prod.ext (mul_zero 0) (mul_one 1), fun h ↦ one_ne_zero (congrArg Prod.snd h),
+    fun h ↦ zero_ne_one (congrArg Prod.fst h), ?_, ?_⟩
+  · rintro ⟨a, b⟩; exact Prod.ext (BoolSemifield.mul_self a) (isBoolean_zmod_two b)
+  · rintro ⟨a, b⟩ _
+    have ha : HasOrthogonalComplement a := by
+      rcases BoolSemifield.eq_zero_or_eq_one a with rfl | rfl
+      · exact hasOrthogonalComplement_zero
+      · exact hasOrthogonalComplement_one
+    obtain ⟨a', ha₁, ha₂, ha₃, ha₄⟩ := ha
+    obtain ⟨b', hb₁, hb₂, hb₃, hb₄⟩ := hasOrthogonalComplement_of_ring (isBoolean_zmod_two b)
+    exact ⟨(a', b'), Prod.ext ha₁.eq hb₁.eq, Prod.ext ha₂ hb₂, Prod.ext ha₃ hb₃, Prod.ext ha₄ hb₄⟩
+  · refine ⟨(1, 0), fun h ↦ ?_⟩
+    obtain ⟨y, hy⟩ := h.exists_neg
+    have h1 : (1 : BoolSemifield) + y.1 = 0 := congrArg Prod.fst hy
+    rw [BoolSemifield.one_add] at h1; exact one_ne_zero h1
+  · refine ⟨(0, 1), fun h ↦ ?_⟩
+    have h2 : (1 : ZMod 2) + 1 = 1 := congrArg Prod.snd h
+    rw [show (1 : ZMod 2) + 1 = 0 by decide] at h2; exact zero_ne_one h2
+
+end Witnesses
+
+end Semiring

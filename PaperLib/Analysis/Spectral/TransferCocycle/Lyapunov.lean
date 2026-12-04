@@ -1,0 +1,503 @@
+module
+
+public import PaperLib.Analysis.Spectral.TransferCocycle.Defs
+public import Mathlib.Analysis.Subadditive
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import TauCeti.Analysis.Complex.Sqrt
+import TauCeti.Analysis.Matrix.EuclideanLin
+
+/-!
+# Spectral Radius Criterion, Subadditive Lyapunov Convergence, and Complexified Iterates
+
+This module proves the eigenvalue-modulus spectral radius trace criterion on
+$\mathrm{SL}(2, \mathbb{C})$, establishes subadditive Fekete convergence and nonnegativity for
+both ergodic and quasiperiodic Lyapunov exponents (including positivity under uniform
+hyperbolicity), and develops complexified cocycle iterates together with holomorphic matrix
+helpers on horizontal strips.
+
+## Main declarations
+
+- `TransferCocycle.sl2SpectralRadius`, `TransferCocycle.nonempty_charpoly_roots`,
+  `TransferCocycle.bddAbove_norm_image_charpoly_roots`, `TransferCocycle.exists_sl2_eigenvalues`,
+  `TransferCocycle.one_le_sl2SpectralRadius`, `TransferCocycle.sl2SpectralRadius_eq_one_iff`,
+  `TransferCocycle.one_lt_sl2SpectralRadius_iff`: spectral radius and trace criterion on
+  $\mathrm{SL}(2, \mathbb{C})$.
+- `TransferCocycle.integrable_log_norm_ergodicIterate`,
+  `TransferCocycle.subadditive_integral_log_norm_ergodicIterate`,
+  `TransferCocycle.ergodicLyapunov_nonneg`, `TransferCocycle.tendsto_ergodicLyapunov`:
+  subadditive Fekete convergence for ergodic cocycles.
+- `TransferCocycle.continuous_log_norm_qpIterate`,
+  `TransferCocycle.subadditive_integral_log_norm_qpIterate`, `TransferCocycle.qpLyapunov_nonneg`,
+  `TransferCocycle.tendsto_qpLyapunov`, `TransferCocycle.le_qpLyapunov_of_exp_growth`,
+  `TransferCocycle.IsUniformlyHyperbolic.qpLyapunov_pos`: subadditive Fekete convergence and
+  hyperbolic positivity for quasiperiodic cocycles.
+- `TransferCocycle.complexIterate`, `TransferCocycle.complexIterate_add`,
+  `TransferCocycle.qpIterate_complexifiedSlice_natCast`,
+  `TransferCocycle.add_ofReal_mem_horizontalStrip`, `TransferCocycle.conj_mem_horizontalStrip`,
+  `TransferCocycle.slice_mem_horizontalStrip`, `TransferCocycle.differentiableOn_matrix_entry`,
+  `TransferCocycle.differentiableOn_matrix_of_entry`, `TransferCocycle.differentiableOn_matrix_mul`,
+  `TransferCocycle.differentiableOn_matrix_adjugate`,
+  `TransferCocycle.differentiableOn_complexIterate`, `TransferCocycle.periodic_complexIterate`,
+  `TransferCocycle.IsAnalyticCocycle.continuous_complexifiedSlice`,
+  `TransferCocycle.IsAnalyticCocycle.periodic_complexifiedSlice`: complexified iterates, strip
+  invariance, and holomorphic matrix API.
+-/
+
+@[expose] public section
+
+open Filter MeasureTheory
+open scoped Topology Matrix.Norms.L2Operator
+
+local notation "SL2ℂ" => Matrix.SpecialLinearGroup (Fin 2) ℂ
+local notation "Mat2ℂ" => Matrix (Fin 2) (Fin 2) ℂ
+
+namespace TransferCocycle
+
+/-! ### Spectral Radius Criterion and Subadditive Lyapunov Convergence -/
+
+section SpectralRadiusAndSubadditive
+
+/-- Eigenvalue modulus spectral radius $\rho(M) = \sup\{|\mu| : \det(\mu I_2 - M) = 0\}$. -/
+noncomputable def sl2SpectralRadius (M : SL2ℂ) : ℝ :=
+  sSup ((‖·‖) '' {μ : ℂ | ((μ • (1 : Mat2ℂ)) - (M : Mat2ℂ)).det = 0})
+
+/-- Definitional equality for `sl2SpectralRadius`. -/
+lemma sl2SpectralRadius_def (M : SL2ℂ) :
+    sl2SpectralRadius M = sSup ((‖·‖) '' {μ : ℂ | ((μ • (1 : Mat2ℂ)) - (M : Mat2ℂ)).det = 0}) :=
+  rfl
+
+private lemma det_smul_one_sub_eq_quad (M : SL2ℂ) (μ : ℂ) :
+    ((μ • (1 : Mat2ℂ)) - (M : Mat2ℂ)).det = μ ^ 2 - (M : Mat2ℂ).trace * μ + 1 := by
+  have hdet : (M : Mat2ℂ).det = 1 := M.2
+  rw [Matrix.det_fin_two] at hdet ⊢; rw [Matrix.trace_fin_two]
+  simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
+    Fin.isValue, ne_eq, zero_ne_one, not_false_eq_true, Matrix.one_apply_ne, mul_zero, zero_sub,
+    one_ne_zero]
+  linear_combination hdet
+
+private noncomputable def sl2RootPos (M : SL2ℂ) : ℂ :=
+  ((M : Mat2ℂ).trace + Complex.sqrt ((M : Mat2ℂ).trace ^ 2 - 4)) / 2
+private noncomputable def sl2RootNeg (M : SL2ℂ) : ℂ :=
+  ((M : Mat2ℂ).trace - Complex.sqrt ((M : Mat2ℂ).trace ^ 2 - 4)) / 2
+
+private lemma sl2RootPos_add_sl2RootNeg (M : SL2ℂ) :
+    sl2RootPos M + sl2RootNeg M = (M : Mat2ℂ).trace := by dsimp [sl2RootPos, sl2RootNeg]; ring
+
+private lemma sl2RootPos_mul_sl2RootNeg (M : SL2ℂ) : sl2RootPos M * sl2RootNeg M = 1 := by
+  dsimp [sl2RootPos, sl2RootNeg]
+  have hsq := Complex.sq_sqrt ((M : Mat2ℂ).trace ^ 2 - 4)
+  calc (((M : Mat2ℂ).trace + Complex.sqrt ((M : Mat2ℂ).trace ^ 2 - 4)) / 2) *
+        (((M : Mat2ℂ).trace - Complex.sqrt ((M : Mat2ℂ).trace ^ 2 - 4)) / 2)
+      = ((M : Mat2ℂ).trace ^ 2 - Complex.sqrt ((M : Mat2ℂ).trace ^ 2 - 4) ^ 2) / 4 := by ring
+    _ = 1 := by rw [hsq]; ring
+
+private lemma charpoly_roots_eq_pair (M : SL2ℂ) :
+    {μ : ℂ | ((μ • (1 : Mat2ℂ)) - (M : Mat2ℂ)).det = 0} = {sl2RootPos M, sl2RootNeg M} := by
+  ext μ; simp only [Set.mem_ofPred_eq, det_smul_one_sub_eq_quad, Set.mem_insert_iff,
+    Set.mem_singleton_iff]
+  rw [show μ ^ 2 - (M : Mat2ℂ).trace * μ + 1 = (μ - sl2RootPos M) * (μ - sl2RootNeg M) by
+    rw [← sl2RootPos_add_sl2RootNeg M, ← sl2RootPos_mul_sl2RootNeg M]; ring,
+    mul_eq_zero, sub_eq_zero, sub_eq_zero]
+
+/-- The characteristic root set $\{\mu \in \mathbb{C} : \det(\mu I_2 - M) = 0\}$ is nonempty. -/
+theorem nonempty_charpoly_roots (M : SL2ℂ) :
+    {μ : ℂ | ((μ • (1 : Mat2ℂ)) - (M : Mat2ℂ)).det = 0}.Nonempty := by
+  rw [charpoly_roots_eq_pair]; exact ⟨sl2RootPos M, Set.mem_insert _ _⟩
+
+/-- The modulus set $\{|\mu| : \det(\mu I_2 - M) = 0\}$ is bounded above. -/
+theorem bddAbove_norm_image_charpoly_roots (M : SL2ℂ) :
+    BddAbove ((‖·‖) '' {μ : ℂ | ((μ • (1 : Mat2ℂ)) - (M : Mat2ℂ)).det = 0}) := by
+  rw [charpoly_roots_eq_pair]; exact ((Set.finite_singleton _).insert _).image _ |>.bddAbove
+
+private lemma sl2SpectralRadius_eq_max (M : SL2ℂ) :
+    sl2SpectralRadius M = max ‖sl2RootPos M‖ ‖sl2RootNeg M‖ := by
+  rw [sl2SpectralRadius_def, charpoly_roots_eq_pair, Set.image_pair, csSup_pair]
+
+/-- Characteristic root decomposition of $M \in \mathrm{SL}(2, \mathbb{C})$: there exist
+$\mu_1, \mu_2 \in \mathbb{C}$ with $\mu_1 + \mu_2 = \mathrm{tr}(M)$, $\mu_1 \mu_2 = 1$, and
+$\rho(M) = \max\{|\mu_1|, |\mu_2|\}$. -/
+theorem exists_sl2_eigenvalues (M : SL2ℂ) :
+    ∃ μ₁ μ₂ : ℂ, μ₁ + μ₂ = (M : Mat2ℂ).trace ∧ μ₁ * μ₂ = 1 ∧
+      sl2SpectralRadius M = max ‖μ₁‖ ‖μ₂‖ :=
+  ⟨sl2RootPos M, sl2RootNeg M, sl2RootPos_add_sl2RootNeg M, sl2RootPos_mul_sl2RootNeg M,
+    sl2SpectralRadius_eq_max M⟩
+
+/-- Every $M \in \mathrm{SL}(2, \mathbb{C})$ satisfies $\rho(M) \ge 1$. -/
+theorem one_le_sl2SpectralRadius (M : SL2ℂ) : 1 ≤ sl2SpectralRadius M := by
+  rw [sl2SpectralRadius_eq_max]
+  have hmul : ‖sl2RootPos M‖ * ‖sl2RootNeg M‖ = 1 := by
+    rw [← norm_mul, sl2RootPos_mul_sl2RootNeg, norm_one]
+  by_contra! hlt; rcases max_lt_iff.mp hlt with ⟨h1, h2⟩
+  nlinarith [norm_nonneg (sl2RootPos M), norm_nonneg (sl2RootNeg M)]
+
+/-- Spectral radius criterion on $\mathrm{SL}(2, \mathbb{C})$: $\rho(M) = 1$ iff
+$\mathrm{tr}(M)$ is real and lies in $[-2, 2]$. -/
+theorem sl2SpectralRadius_eq_one_iff (M : SL2ℂ) :
+    sl2SpectralRadius M = 1 ↔
+      ((M : Mat2ℂ).trace.im = 0 ∧ (M : Mat2ℂ).trace.re ∈ Set.Icc (-2) 2) := by
+  rw [sl2SpectralRadius_eq_max]
+  have hprod := sl2RootPos_mul_sl2RootNeg M
+  have hsum := sl2RootPos_add_sl2RootNeg M
+  have hnorm_prod : ‖sl2RootPos M‖ * ‖sl2RootNeg M‖ = 1 := by rw [← norm_mul, hprod, norm_one]
+  refine ⟨fun hmax ↦ ?_, fun ⟨him, hre_lo, hre_hi⟩ ↦ ?_⟩
+  · have hn1 : ‖sl2RootPos M‖ = 1 := by
+      nlinarith [(le_max_left ‖sl2RootPos M‖ ‖sl2RootNeg M‖).trans_eq hmax,
+        (le_max_right ‖sl2RootPos M‖ ‖sl2RootNeg M‖).trans_eq hmax, norm_nonneg (sl2RootPos M)]
+    have hconj_mul : sl2RootPos M * starRingEnd ℂ (sl2RootPos M) = 1 := by
+      rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hn1, one_pow, Complex.ofReal_one]
+    rw [← hsum, mul_left_cancel₀ (norm_pos_iff.mp (by linarith)) (hprod.trans hconj_mul.symm)]
+    have habs := abs_le.mp (by simpa [hn1] using Complex.abs_re_le_norm (sl2RootPos M))
+    exact ⟨by simp, by simp; linarith, by simp; linarith⟩
+  · set t : ℝ := (M : Mat2ℂ).trace.re
+    have htr : (M : Mat2ℂ).trace = (t : ℂ) := by apply Complex.ext <;> simp [t, him]
+    have h4t : 0 ≤ 4 - t ^ 2 := by nlinarith
+    set s : ℝ := Real.sqrt (4 - t ^ 2)
+    let μ₁ : ℂ := ((t / 2 : ℝ) : ℂ) + ((s / 2 : ℝ) : ℂ) * Complex.I
+    have hμ_norm1 : ‖μ₁‖ = 1 := by
+      rw [Complex.norm_def, show Complex.normSq μ₁ = 1 by
+        rw [Complex.normSq_apply, show μ₁.re = t / 2 by simp [μ₁], show μ₁.im = s / 2 by simp [μ₁]]
+        nlinarith [Real.mul_self_sqrt h4t], Real.sqrt_one]
+    have hquad1 : μ₁ ^ 2 - (M : Mat2ℂ).trace * μ₁ + 1 = 0 := by
+      rw [htr]
+      have hsq : (s : ℂ) ^ 2 = 4 - (t : ℂ) ^ 2 := by exact_mod_cast Real.sq_sqrt h4t
+      calc μ₁ ^ 2 - (t : ℂ) * μ₁ + 1
+          = ((4 - (t : ℂ) ^ 2 - (s : ℂ) ^ 2) / 4 : ℂ) := by
+              dsimp [μ₁]; push_cast; ring_nf; rw [Complex.I_sq]; ring
+        _ = 0 := by rw [hsq]; ring
+    have hmem : μ₁ ∈ ({sl2RootPos M, sl2RootNeg M} : Set ℂ) := by
+      rw [← charpoly_roots_eq_pair]; simp [det_smul_one_sub_eq_quad, hquad1]
+    rcases hmem with h1 | h2
+    · rw [h1] at hμ_norm1; simp [hμ_norm1, show ‖sl2RootNeg M‖ = 1 by nlinarith [hμ_norm1]]
+    · rw [Set.mem_singleton_iff] at h2
+      rw [h2] at hμ_norm1; simp [show ‖sl2RootPos M‖ = 1 by nlinarith [hμ_norm1], hμ_norm1]
+
+/-- Strict spectral radius criterion: $\rho(M) > 1$ iff $\mathrm{tr}(M) \notin [-2, 2]$. -/
+theorem one_lt_sl2SpectralRadius_iff (M : SL2ℂ) :
+    1 < sl2SpectralRadius M ↔
+      ¬ ((M : Mat2ℂ).trace.im = 0 ∧ (M : Mat2ℂ).trace.re ∈ Set.Icc (-2) 2) := by
+  rw [← sl2SpectralRadius_eq_one_iff]
+  exact ⟨fun h heq ↦ h.ne' heq, fun hne ↦ lt_of_le_of_ne (one_le_sl2SpectralRadius M) (Ne.symm hne)⟩
+
+private lemma measurable_ergodicIterate_coe {Ω : Type*} [MeasurableSpace Ω] {T : Ω → Ω}
+    (hT : Measurable T) {A : Ω → SL2ℂ} (hA : Measurable A) :
+    ∀ n : ℕ, Measurable fun ω ↦ (ergodicIterate T A n ω : Mat2ℂ)
+  | 0 => measurable_const
+  | n + 1 => ((measurable_subtype_coe.comp hA).comp (hT.iterate n)).mul
+      (measurable_ergodicIterate_coe hT hA n)
+
+private lemma log_norm_ergodicIterate_nonneg {Ω : Type*} (T : Ω → Ω) (A : Ω → SL2ℂ) (n : ℕ)
+    (ω : Ω) : 0 ≤ Real.log ‖(ergodicIterate T A n ω : Mat2ℂ)‖ :=
+  Real.log_nonneg (Matrix.SpecialLinearGroup.one_le_l2_opNorm_coe _)
+
+private lemma log_norm_ergodicIterate_add_le {Ω : Type*} (T : Ω → Ω) (A : Ω → SL2ℂ) (m n : ℕ)
+    (ω : Ω) : Real.log ‖(ergodicIterate T A (m + n) ω : Mat2ℂ)‖ ≤
+      Real.log ‖(ergodicIterate T A m (T^[n] ω) : Mat2ℂ)‖ +
+        Real.log ‖(ergodicIterate T A n ω : Mat2ℂ)‖ := by
+  have hm1 := Matrix.SpecialLinearGroup.one_le_l2_opNorm_coe (ergodicIterate T A m (T^[n] ω))
+  have hn1 := Matrix.SpecialLinearGroup.one_le_l2_opNorm_coe (ergodicIterate T A n ω)
+  have hmn1 := Matrix.SpecialLinearGroup.one_le_l2_opNorm_coe (ergodicIterate T A (m + n) ω)
+  rw [← Real.log_mul (by linarith) (by linarith)]
+  exact Real.log_le_log (by linarith)
+    (by rw [ergodicIterate_add, Matrix.SpecialLinearGroup.coe_mul]; exact Matrix.l2_opNorm_mul _ _)
+
+/-- Integrability of $\omega \mapsto \log \|A^{(n)}(\omega)\|$ under $T$-invariance when
+$\log \|A(\cdot)\| \in L^1(\mu)$. -/
+theorem integrable_log_norm_ergodicIterate {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {T : Ω → Ω} (hT : MeasurePreserving T μ μ) {A : Ω → SL2ℂ} (hA : Measurable A)
+    (hint : Integrable (fun ω ↦ Real.log ‖(A ω : Mat2ℂ)‖) μ) :
+    ∀ n : ℕ, Integrable (fun ω ↦ Real.log ‖(ergodicIterate T A n ω : Mat2ℂ)‖) μ
+  | 0 => by
+    simp [show ‖(1 : Mat2ℂ)‖ = 1 by rw [← Matrix.l2_opNorm_toEuclideanCLM, map_one, norm_one]]
+  | n + 1 => by
+    have hmeas : Measurable (fun ω ↦ Real.log ‖(ergodicIterate T A (n + 1) ω : Mat2ℂ)‖) :=
+      Real.measurable_log.comp
+        (continuous_norm.measurable.comp (measurable_ergodicIterate_coe hT.measurable hA (n + 1)))
+    refine (((hT.iterate n).integrable_comp_of_integrable hint).add
+      (integrable_log_norm_ergodicIterate hT hA hint n)).mono' hmeas.aestronglyMeasurable
+      (Eventually.of_forall fun ω ↦ ?_)
+    rw [Real.norm_of_nonneg (log_norm_ergodicIterate_nonneg T A (n + 1) ω)]
+    simpa [add_comm 1 n] using log_norm_ergodicIterate_add_le T A 1 n ω
+
+/-- Subadditivity of $I_n = \int_\Omega \log \|A^{(n)}(\omega)\|\, d\mu(\omega)$. -/
+theorem subadditive_integral_log_norm_ergodicIterate {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} {T : Ω → Ω} (hT : MeasurePreserving T μ μ) {A : Ω → SL2ℂ} (hA : Measurable A)
+    (hint : Integrable (fun ω ↦ Real.log ‖(A ω : Mat2ℂ)‖) μ) :
+    Subadditive (fun n : ℕ ↦ ∫ ω, Real.log ‖(ergodicIterate T A n ω : Mat2ℂ)‖ ∂μ) := by
+  intro m n
+  have hm := integrable_log_norm_ergodicIterate hT hA hint m
+  have hn := integrable_log_norm_ergodicIterate hT hA hint n
+  have hmn := integrable_log_norm_ergodicIterate hT hA hint (m + n)
+  have hm_comp : Integrable (fun ω ↦ Real.log ‖(ergodicIterate T A m (T^[n] ω) : Mat2ℂ)‖) μ :=
+    (hT.iterate n).integrable_comp_of_integrable hm
+  have hmeas_m : Measurable (fun ω ↦ Real.log ‖(ergodicIterate T A m ω : Mat2ℂ)‖) :=
+    Real.measurable_log.comp
+      (continuous_norm.measurable.comp (measurable_ergodicIterate_coe hT.measurable hA m))
+  have hint_eq : ∫ ω, Real.log ‖(ergodicIterate T A m (T^[n] ω) : Mat2ℂ)‖ ∂μ =
+      ∫ ω, Real.log ‖(ergodicIterate T A m ω : Mat2ℂ)‖ ∂μ := by
+    conv_rhs => rw [← (hT.iterate n).map_eq]
+    exact (integral_map (hT.iterate n).measurable.aemeasurable hmeas_m.aestronglyMeasurable).symm
+  refine (integral_mono hmn (hm_comp.add hn) (log_norm_ergodicIterate_add_le T A m n)).trans_eq ?_
+  exact (integral_add hm_comp hn).trans (by rw [hint_eq])
+
+/-- Nonnegativity $L(T, A) \ge 0$ of the ergodic Lyapunov exponent. -/
+theorem ergodicLyapunov_nonneg {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (T : Ω → Ω)
+    (A : Ω → SL2ℂ) : 0 ≤ ergodicLyapunov μ T A := by
+  rw [ergodicLyapunov_def]; refine le_csInf (Set.Nonempty.image _ ⟨1, Set.mem_Ici.mpr le_rfl⟩) ?_
+  rintro _ ⟨n, _, rfl⟩
+  exact div_nonneg (integral_nonneg (log_norm_ergodicIterate_nonneg T A n)) (Nat.cast_nonneg n)
+
+/-- Fekete convergence
+$\lim_{n \to \infty} \frac{1}{n} \int_\Omega \log \|A^{(n)}\|\, d\mu = L(T, A)$. -/
+theorem tendsto_ergodicLyapunov {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {T : Ω → Ω} (hT : MeasurePreserving T μ μ) {A : Ω → SL2ℂ} (hA : Measurable A)
+    (hint : Integrable (fun ω ↦ Real.log ‖(A ω : Mat2ℂ)‖) μ) :
+    Tendsto (fun n : ℕ ↦ (∫ ω, Real.log ‖(ergodicIterate T A n ω : Mat2ℂ)‖ ∂μ) / (n : ℝ))
+      atTop (𝓝 (ergodicLyapunov μ T A)) := by
+  have hsub := subadditive_integral_log_norm_ergodicIterate hT hA hint
+  have hbdd : BddBelow (Set.range fun n : ℕ ↦
+      (∫ ω, Real.log ‖(ergodicIterate T A n ω : Mat2ℂ)‖ ∂μ) / (n : ℝ)) := by
+    refine ⟨0, ?_⟩; rintro _ ⟨n, rfl⟩
+    exact div_nonneg (integral_nonneg (log_norm_ergodicIterate_nonneg T A n)) (Nat.cast_nonneg n)
+  simpa [Subadditive.lim, ergodicLyapunov_def] using hsub.tendsto_lim hbdd
+
+private lemma real_iterate_add (α : ℝ) (n : ℕ) (x : ℝ) :
+    (fun y : ℝ ↦ y + α)^[n] x = x + (n : ℝ) * α := by
+  induction n generalizing x with
+  | zero => simp
+  | succ n ih => rw [Function.iterate_succ_apply', ih]; push_cast; ring
+
+private lemma continuous_qpIterate_natCast (α : ℝ) {A : ℝ → SL2ℂ} (hA : Continuous A) :
+    ∀ n : ℕ, Continuous fun x : ℝ ↦ (qpIterate α A (n : ℤ) x : Mat2ℂ)
+  | 0 => continuous_const
+  | n + 1 => by
+    simp only [qpIterate_succ_natCast, Matrix.SpecialLinearGroup.coe_mul]
+    exact ((continuous_subtype_val.comp hA).comp (continuous_id.add continuous_const)).mul
+      (continuous_qpIterate_natCast α hA n)
+
+private lemma periodic_qpIterate_natCast (α : ℝ) {A : ℝ → SL2ℂ} (hper : Function.Periodic A 1) :
+    ∀ n : ℕ, Function.Periodic (qpIterate α A (n : ℤ)) 1
+  | 0 => fun _ ↦ rfl
+  | n + 1 => fun x ↦ by
+    rw [qpIterate_succ_natCast, qpIterate_succ_natCast, periodic_qpIterate_natCast α hper n x,
+      show x + 1 + (n : ℝ) * α = (x + (n : ℝ) * α) + 1 by ring, hper]
+
+/-- Continuity of $x \mapsto \log \|A_n(\alpha, x)\|$ for continuous $A$. -/
+lemma continuous_log_norm_qpIterate (α : ℝ) {A : ℝ → SL2ℂ} (hA : Continuous A) (n : ℕ) :
+    Continuous (fun x : ℝ ↦ Real.log ‖(qpIterate α A (n : ℤ) x : Mat2ℂ)‖) :=
+  Continuous.log (continuous_norm.comp (continuous_qpIterate_natCast α hA n)) fun x ↦
+    ne_of_gt (lt_of_lt_of_le zero_lt_one
+      (Matrix.SpecialLinearGroup.one_le_l2_opNorm_coe (qpIterate α A (n : ℤ) x)))
+
+/-- Subadditivity of $n \mapsto \int_0^1 \log \|A_n(\alpha, x)\|\, dx$ for continuous $1$-periodic
+$(\alpha, A)$. -/
+theorem subadditive_integral_log_norm_qpIterate (α : ℝ) {A : ℝ → SL2ℂ} (hA : Continuous A)
+    (hper : Function.Periodic A 1) :
+    Subadditive (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, Real.log ‖(qpIterate α A (n : ℤ) x : Mat2ℂ)‖) := by
+  intro m n
+  let g : ℕ → ℝ → ℝ := fun k x ↦ Real.log ‖(qpIterate α A (k : ℤ) x : Mat2ℂ)‖
+  have hg_cont : ∀ k, Continuous (g k) := continuous_log_norm_qpIterate α hA
+  have hg_per : ∀ k, Function.Periodic (g k) 1 := fun k x ↦ by
+    simp only [g, periodic_qpIterate_natCast α hper k x]
+  have hint_m : IntervalIntegrable (fun x ↦ g m (x + (n : ℝ) * α)) volume 0 1 :=
+    ((hg_cont m).comp (continuous_id.add continuous_const)).intervalIntegrable 0 1
+  have hshift : (∫ x in (0 : ℝ)..1, g m (x + (n : ℝ) * α)) = ∫ x in (0 : ℝ)..1, g m x := by
+    rw [intervalIntegral.integral_comp_add_right]
+    simpa [zero_add, add_comm] using (hg_per m).intervalIntegral_add_eq ((n : ℝ) * α) 0
+  refine (intervalIntegral.integral_mono_on zero_le_one ((hg_cont (m + n)).intervalIntegrable 0 1)
+    (hint_m.add ((hg_cont n).intervalIntegrable 0 1)) fun x _ ↦ by
+      simpa [g, real_iterate_add] using log_norm_ergodicIterate_add_le (fun y ↦ y + α) A m n x
+    ).trans_eq ?_
+  exact (intervalIntegral.integral_add hint_m ((hg_cont n).intervalIntegrable 0 1)).trans
+    (by rw [hshift])
+
+/-- Nonnegativity $L(\alpha, A) \ge 0$ of the quasiperiodic Lyapunov exponent. -/
+theorem qpLyapunov_nonneg (α : ℝ) (A : ℝ → SL2ℂ) : 0 ≤ qpLyapunov α A := by
+  rw [qpLyapunov_def]; refine le_csInf (Set.Nonempty.image _ ⟨1, Set.mem_Ici.mpr le_rfl⟩) ?_
+  rintro _ ⟨n, _, rfl⟩
+  exact div_nonneg (intervalIntegral.integral_nonneg zero_le_one fun _ _ ↦
+    Real.log_nonneg (Matrix.SpecialLinearGroup.one_le_l2_opNorm_coe _)) (Nat.cast_nonneg n)
+
+/-- Fekete convergence
+$\lim_{n \to \infty} \frac{1}{n} \int_0^1 \log \|A_n(\alpha, x)\|\, dx = L(\alpha, A)$. -/
+theorem tendsto_qpLyapunov (α : ℝ) {A : ℝ → SL2ℂ} (hA : Continuous A)
+    (hper : Function.Periodic A 1) : Tendsto (fun n : ℕ ↦
+      (∫ x in (0 : ℝ)..1, Real.log ‖(qpIterate α A (n : ℤ) x : Mat2ℂ)‖) / (n : ℝ))
+      atTop (𝓝 (qpLyapunov α A)) := by
+  have hsub := subadditive_integral_log_norm_qpIterate α hA hper
+  have hbdd : BddBelow (Set.range fun n : ℕ ↦
+      (∫ x in (0 : ℝ)..1, Real.log ‖(qpIterate α A (n : ℤ) x : Mat2ℂ)‖) / (n : ℝ)) := by
+    refine ⟨0, ?_⟩; rintro _ ⟨n, rfl⟩
+    exact div_nonneg (intervalIntegral.integral_nonneg zero_le_one fun _ _ ↦
+      Real.log_nonneg (Matrix.SpecialLinearGroup.one_le_l2_opNorm_coe _)) (Nat.cast_nonneg n)
+  simpa [Subadditive.lim, qpLyapunov_def] using hsub.tendsto_lim hbdd
+
+/-- Exponential norm growth $\|A_n(\alpha, x)\| \ge C e^{\gamma n}$ ($C > 0$) forces
+$L(\alpha, A) \ge \gamma$ for any continuous $1$-periodic cocycle $(\alpha, A)$. -/
+theorem le_qpLyapunov_of_exp_growth {α : ℝ} {A : ℝ → SL2ℂ} (hA : Continuous A)
+    (hper : Function.Periodic A 1) {C γ : ℝ} (hC : 0 < C)
+    (hgrowth : ∀ x : ℝ, ∀ n : ℕ, 1 ≤ n →
+      C * Real.exp (γ * (n : ℝ)) ≤ ‖(qpIterate α A (n : ℤ) x : Mat2ℂ)‖) :
+    γ ≤ qpLyapunov α A := by
+  have hlow : Tendsto (fun n : ℕ ↦ Real.log C / (n : ℝ) + γ) atTop (𝓝 (0 + γ)) :=
+    (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).add tendsto_const_nhds
+  rw [zero_add] at hlow
+  refine le_of_tendsto_of_tendsto hlow (tendsto_qpLyapunov α hA hper) ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hint_ge : Real.log C + γ * (n : ℝ) ≤
+      ∫ x in (0 : ℝ)..1, Real.log ‖(qpIterate α A (n : ℤ) x : Mat2ℂ)‖ := by
+    rw [← (by simp : (∫ x in (0 : ℝ)..1, Function.const ℝ (Real.log C + γ * (n : ℝ)) x) =
+      Real.log C + γ * (n : ℝ))]
+    refine intervalIntegral.integral_mono_on zero_le_one intervalIntegrable_const
+      ((continuous_log_norm_qpIterate α hA n).intervalIntegrable 0 1) fun x _ ↦ ?_
+    simpa [Real.log_mul hC.ne' (Real.exp_ne_zero _), Real.log_exp] using
+      Real.log_le_log (mul_pos hC (Real.exp_pos _)) (hgrowth x n hn)
+  exact (by field_simp : Real.log C / (n : ℝ) + γ = (Real.log C + γ * (n : ℝ)) / (n : ℝ)).trans_le
+    (div_le_div_of_nonneg_right hint_ge hn_pos.le)
+
+/-- Every uniformly hyperbolic continuous $1$-periodic cocycle has $L(\alpha, A) > 0$. -/
+theorem IsUniformlyHyperbolic.qpLyapunov_pos {α : ℝ} {A : ℝ → SL2ℂ}
+    (huh : IsUniformlyHyperbolic α A) (hA : Continuous A) (hper : Function.Periodic A 1) :
+    0 < qpLyapunov α A := by
+  obtain ⟨C, hC, γ, hγ, hgrowth⟩ := huh
+  exact hγ.trans_le (le_qpLyapunov_of_exp_growth hA hper hC hgrowth)
+
+end SpectralRadiusAndSubadditive
+
+/-! ### Complexified Iterates and Holomorphic Matrix Helpers -/
+
+section Helpers
+
+/-- Complexified cocycle iterate $A_n(\alpha, z) = A(z + (n-1)\alpha)\cdots A(z)$. -/
+def complexIterate (α : ℝ) (A : ℂ → SL2ℂ) (n : ℕ) (z : ℂ) : SL2ℂ :=
+  ergodicIterate (fun w : ℂ ↦ w + (α : ℂ)) A n z
+
+/-- Definitional equality for `complexIterate`. -/
+lemma complexIterate_def (α : ℝ) (A : ℂ → SL2ℂ) (n : ℕ) (z : ℂ) :
+    complexIterate α A n z = ergodicIterate (fun w : ℂ ↦ w + (α : ℂ)) A n z := rfl
+
+private lemma complex_iterate_add_ofReal (α : ℝ) (n : ℕ) (z : ℂ) :
+    (fun w : ℂ ↦ w + (α : ℂ))^[n] z = z + (n : ℂ) * (α : ℂ) := by
+  induction n generalizing z with
+  | zero => simp
+  | succ n ih => rw [Function.iterate_succ_apply', ih]; push_cast; ring
+
+/-- Base case `complexIterate α A 0 z = 1`. -/
+@[simp, grind =] lemma complexIterate_zero (α : ℝ) (A : ℂ → SL2ℂ) (z : ℂ) :
+    complexIterate α A 0 z = 1 := rfl
+
+/-- One-step recursion `complexIterate α A (n + 1) z = A (z + n * α) * complexIterate α A n z`. -/
+@[simp, grind =] lemma complexIterate_succ (α : ℝ) (A : ℂ → SL2ℂ) (n : ℕ) (z : ℂ) :
+    complexIterate α A (n + 1) z = A (z + (n : ℂ) * (α : ℂ)) * complexIterate α A n z := by
+  rw [complexIterate_def, ergodicIterate_succ, complex_iterate_add_ofReal, ← complexIterate_def]
+
+/-- Step-one evaluation `complexIterate α A 1 z = A z`. -/
+@[grind =] lemma complexIterate_one (α : ℝ) (A : ℂ → SL2ℂ) (z : ℂ) :
+    complexIterate α A 1 z = A z := by simp [complexIterate_succ]
+
+/-- Additive cocycle law $A_{m+n}(\alpha, z) = A_m(\alpha, z + n\alpha)\,A_n(\alpha, z)$. -/
+theorem complexIterate_add (α : ℝ) (A : ℂ → SL2ℂ) (m n : ℕ) (z : ℂ) :
+    complexIterate α A (m + n) z =
+      complexIterate α A m (z + (n : ℂ) * (α : ℂ)) * complexIterate α A n z := by
+  rw [complexIterate_def, ergodicIterate_add, complex_iterate_add_ofReal, ← complexIterate_def,
+    ← complexIterate_def]
+
+/-- Agreement between quasiperiodic slice iterates and complexified iterates along
+$z = x + i\varepsilon$. -/
+theorem qpIterate_complexifiedSlice_natCast (α : ℝ) (A : ℂ → SL2ℂ) (ε : ℝ) (n : ℕ) (x : ℝ) :
+    qpIterate α (complexifiedSlice A ε) (n : ℤ) x =
+      complexIterate α A n ((x : ℂ) + (ε : ℂ) * Complex.I) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [qpIterate_succ_natCast, complexIterate_succ, ih, complexifiedSlice_apply,
+      show (((x + (n : ℝ) * α : ℝ) : ℂ) + (ε : ℂ) * Complex.I) =
+        ((x : ℂ) + (ε : ℂ) * Complex.I) + (n : ℂ) * (α : ℂ) by push_cast; ring]
+
+/-- Real translation preserves membership in `horizontalStrip δ`. -/
+lemma add_ofReal_mem_horizontalStrip {δ : ℝ} {z : ℂ} (hz : z ∈ horizontalStrip δ) (t : ℝ) :
+    z + (t : ℂ) ∈ horizontalStrip δ := by simpa [mem_horizontalStrip] using hz
+
+/-- Complex conjugation preserves membership in `horizontalStrip δ`. -/
+lemma conj_mem_horizontalStrip {δ : ℝ} {z : ℂ} (hz : z ∈ horizontalStrip δ) :
+    starRingEnd ℂ z ∈ horizontalStrip δ := by simpa [mem_horizontalStrip] using hz
+
+/-- Points $x + i\varepsilon$ with $\varepsilon \in (-\delta, \delta)$ belong to
+`horizontalStrip δ`. -/
+lemma slice_mem_horizontalStrip {δ ε : ℝ} (hε : ε ∈ Set.Ioo (-δ) δ) (x : ℝ) :
+    (x : ℂ) + (ε : ℂ) * Complex.I ∈ horizontalStrip δ := by
+  rw [mem_horizontalStrip]; simpa using abs_lt.mpr ⟨hε.1, hε.2⟩
+
+/-- Entrywise holomorphy of a $2 \times 2$ matrix-valued map. -/
+lemma differentiableOn_matrix_entry {s : Set ℂ} {F : ℂ → Mat2ℂ}
+    (hF : DifferentiableOn ℂ F s) (i j : Fin 2) : DifferentiableOn ℂ (fun z ↦ F z i j) s :=
+  (differentiableOn_pi.mp (differentiableOn_pi.mp hF i)) j
+
+/-- Matrix holomorphy from entrywise holomorphy on $2 \times 2$ complex matrices. -/
+lemma differentiableOn_matrix_of_entry {s : Set ℂ} {F : ℂ → Mat2ℂ}
+    (h : ∀ i j : Fin 2, DifferentiableOn ℂ (fun z ↦ F z i j) s) : DifferentiableOn ℂ F s :=
+  differentiableOn_pi.mpr fun i ↦ differentiableOn_pi.mpr fun j ↦ h i j
+
+/-- Product of holomorphic $2 \times 2$ matrix-valued maps is holomorphic. -/
+lemma differentiableOn_matrix_mul {s : Set ℂ} {F G : ℂ → Mat2ℂ}
+    (hF : DifferentiableOn ℂ F s) (hG : DifferentiableOn ℂ G s) :
+    DifferentiableOn ℂ (fun z ↦ F z * G z) s := by
+  refine differentiableOn_matrix_of_entry fun i j ↦ ?_
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
+  exact ((differentiableOn_matrix_entry hF i 0).mul (differentiableOn_matrix_entry hG 0 j)).add
+    ((differentiableOn_matrix_entry hF i 1).mul (differentiableOn_matrix_entry hG 1 j))
+
+/-- Adjugate of a holomorphic $2 \times 2$ matrix-valued map is holomorphic. -/
+lemma differentiableOn_matrix_adjugate {s : Set ℂ} {F : ℂ → Mat2ℂ}
+    (hF : DifferentiableOn ℂ F s) : DifferentiableOn ℂ (fun z ↦ Matrix.adjugate (F z)) s := by
+  refine differentiableOn_matrix_of_entry fun i j ↦ ?_
+  fin_cases i <;> fin_cases j <;> simp only [Matrix.adjugate_fin_two, Fin.isValue, Matrix.of_apply]
+  · exact differentiableOn_matrix_entry hF 1 1
+  · exact (differentiableOn_matrix_entry hF 0 1).neg
+  · exact (differentiableOn_matrix_entry hF 1 0).neg
+  · exact differentiableOn_matrix_entry hF 0 0
+
+/-- Holomorphy of complexified cocycle iterates $z \mapsto A_n(\alpha, z)$ on $S_{\delta_0}$. -/
+theorem differentiableOn_complexIterate {δ₀ α : ℝ} {A : ℂ → SL2ℂ} (hA : IsAnalyticCocycle δ₀ A) :
+    ∀ n : ℕ, DifferentiableOn ℂ (fun z ↦ (complexIterate α A n z : Mat2ℂ)) (horizontalStrip δ₀)
+  | 0 => by
+    rw [show (fun z : ℂ ↦ (complexIterate α A 0 z : Mat2ℂ)) = fun _ ↦ 1 by ext; simp]
+    exact differentiableOn_const 1
+  | n + 1 => by
+    have hshift : DifferentiableOn ℂ (fun z ↦ (A (z + (n : ℂ) * (α : ℂ)) : Mat2ℂ))
+        (horizontalStrip δ₀) :=
+      hA.2.1.comp (differentiableOn_id.add (differentiableOn_const _)) fun _ hz ↦ by
+        simpa [mem_horizontalStrip] using hz
+    simpa only [complexIterate_succ, Matrix.SpecialLinearGroup.coe_mul] using
+      differentiableOn_matrix_mul hshift (differentiableOn_complexIterate hA n)
+
+/-- $1$-periodicity of complexified cocycle iterates $z \mapsto A_n(\alpha, z)$ on
+$S_{\delta_0}$. -/
+theorem periodic_complexIterate {δ₀ α : ℝ} {A : ℂ → SL2ℂ} (hA : IsAnalyticCocycle δ₀ A) :
+    ∀ n : ℕ, ∀ z ∈ horizontalStrip δ₀, complexIterate α A n (z + 1) = complexIterate α A n z
+  | 0 => fun _ _ ↦ by simp
+  | n + 1 => fun z hz ↦ by
+    rw [complexIterate_succ, complexIterate_succ, periodic_complexIterate hA n z hz,
+      show z + 1 + (n : ℂ) * (α : ℂ) = (z + (n : ℂ) * (α : ℂ)) + 1 by ring,
+      hA.2.2 _ (by simpa [mem_horizontalStrip] using hz)]
+
+/-- Continuity of the horizontal slice $x \mapsto A(x + i\varepsilon)$ for
+$\varepsilon \in (-\delta_0, \delta_0)$. -/
+theorem IsAnalyticCocycle.continuous_complexifiedSlice {δ₀ : ℝ} {A : ℂ → SL2ℂ}
+    (hA : IsAnalyticCocycle δ₀ A) {ε : ℝ} (hε : ε ∈ Set.Ioo (-δ₀) δ₀) :
+    Continuous (complexifiedSlice A ε) :=
+  continuous_induced_rng.mpr <| hA.2.1.continuousOn.comp_continuous
+    (Complex.continuous_ofReal.add continuous_const) (slice_mem_horizontalStrip hε)
+
+/-- $1$-periodicity of $x \mapsto A(x + i\varepsilon)$ on $(-\delta_0, \delta_0)$. -/
+theorem IsAnalyticCocycle.periodic_complexifiedSlice {δ₀ : ℝ} {A : ℂ → SL2ℂ}
+    (hA : IsAnalyticCocycle δ₀ A) {ε : ℝ} (hε : ε ∈ Set.Ioo (-δ₀) δ₀) :
+    Function.Periodic (complexifiedSlice A ε) 1 := fun x ↦ by
+  rw [complexifiedSlice_apply, complexifiedSlice_apply,
+    show (((x + 1 : ℝ) : ℂ) + (ε : ℂ) * Complex.I) = ((x : ℂ) + (ε : ℂ) * Complex.I) + 1 by
+      push_cast; ring]
+  exact hA.2.2 _ (slice_mem_horizontalStrip hε x)
+
+end Helpers
+
+end TransferCocycle

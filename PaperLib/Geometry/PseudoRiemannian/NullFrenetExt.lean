@@ -1,0 +1,972 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Geometry.PseudoRiemannian.MinkowskiSpace
+
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+
+/-!
+# Null-Pair Frames, Null Cone, and Null/Pseudo-Null/Partially-Null Frenet Systems in $E_1^4$
+
+This module develops reusable pseudo-Riemannian geometry infrastructure for Witt-type null-pair
+frames `IsNullPairFrame`, the Minkowski null cone `nullCone`, and the three degenerate/null
+Frenet–Serret moving-frame systems in four-dimensional Minkowski spacetime
+$E_1^4 = (\mathbb{R}^4, \langle \cdot, \cdot \rangle_{E_1^4})$. All results are proved under
+standard Lean axioms.
+
+## Main definitions
+
+- `PseudoEuclidean.nullPairPartner`, `PseudoEuclidean.nullPairGram`,
+  `PseudoEuclidean.IsNullPairFrame`: the transposition pairing two null frame indices `(p, q)`,
+  the corresponding Witt-type Gram matrix, and the null-pair frame predicate in $E_1^4$.
+- `PseudoEuclidean.nullCone`: the Minkowski null hypercone
+  $Q_1^3(p) = \{x \in \mathbb{R}^4 \mid \langle x - p, x - p \rangle_{E_1^4} = 0\}$.
+- `PseudoEuclidean.HasPseudoNullFrenetAt`, `PseudoEuclidean.HasPseudoNullFrenetOn`,
+  `PseudoEuclidean.HasPseudoNullFrenet`: pointwise, subset, and global pseudo-null Frenet systems
+  with null pair `(1, 3)`.
+- `PseudoEuclidean.HasPartiallyNullFrenetAt`, `PseudoEuclidean.HasPartiallyNullFrenetOn`,
+  `PseudoEuclidean.HasPartiallyNullFrenet`: pointwise, subset, and global partially null Frenet
+  systems with null pair `(2, 3)`.
+- `PseudoEuclidean.HasNullFrenetAt`, `PseudoEuclidean.HasNullFrenetOn`,
+  `PseudoEuclidean.HasNullFrenet`: pointwise, subset, and global Cartan null Frenet systems with
+  null pair `(0, 2)`.
+
+## Main results
+
+- `PseudoEuclidean.isSymm_nullPairGram`, `PseudoEuclidean.nullPairGram_mul_self`,
+  `PseudoEuclidean.det_nullPairGram`: symmetry, involutivity, and determinant `-1` of the
+  null-pair Gram matrix.
+- `PseudoEuclidean.IsNullPairFrame.linearIndependent`, `PseudoEuclidean.IsNullPairFrame.eq_sum`,
+  `PseudoEuclidean.IsNullPairFrame.det_sq_eq_one`,
+  `PseudoEuclidean.IsNullPairFrame.minkowskiInner_linComb`: linear independence, unique coordinate
+  expansion, unimodularity, and inner-product pairing in a null-pair frame.
+- `PseudoEuclidean.lorentzCross4_nullPair_linearCombo`: frame transformation formula for the
+  ternary Lorentzian cross product in a null-pair frame.
+- `PseudoEuclidean.image_add_nullCone`: translation equivariance of the Minkowski null hypercone.
+- `PseudoEuclidean.HasPseudoNullFrenetAt.hasDerivAt_linComb`,
+  `PseudoEuclidean.HasPartiallyNullFrenetAt.hasDerivAt_linComb`,
+  `PseudoEuclidean.HasNullFrenetAt.hasDerivAt_linComb`: linear-combination differentiation
+  formulas along each degenerate Frenet system.
+- `PseudoEuclidean.exists_isNullPairFrame_and_not`,
+  `PseudoEuclidean.exists_mem_and_not_mem_nullCone`,
+  `PseudoEuclidean.exists_hasPseudoNullFrenet`,
+  `PseudoEuclidean.exists_hasPartiallyNullFrenet`,
+  `PseudoEuclidean.exists_hasNullFrenet`: explicit global curved and separation witnesses.
+
+## References
+
+- K. L. Duggal and A. Bejancu, *Lightlike Submanifolds of Semi-Riemannian Manifolds and
+  Applications*, Kluwer Academic Publishers, 1996. `doi:10.1007/978-94-017-2089-2`.
+- K. L. Duggal and B. Şahin, *Differential Geometry of Lightlike Submanifolds*, Frontiers in
+  Mathematics, Birkhäuser, 2010. `doi:10.1007/978-3-0346-0251-8`.
+
+## Tags
+
+Minkowski spacetime, null-pair frame, Witt frame, null cone, Frenet frame, pseudo-Riemannian
+geometry
+-/
+
+public section
+
+open scoped BigOperators Matrix
+
+namespace PseudoEuclidean
+
+/-! ### 1. Null-Pair Gram Matrices and Witt-Type Frames in `E_1^4` -/
+
+section NullPairFrame
+
+/-- Partner involution `Equiv.swap p q` on `Fin 4` exchanging the two paired null indices `p` and
+`q` while fixing the remaining two spacelike indices. -/
+@[expose] def nullPairPartner (p q : Fin 4) : Fin 4 → Fin 4 := Equiv.swap p q
+
+lemma nullPairPartner_def (p q : Fin 4) : nullPairPartner p q = Equiv.swap p q := rfl
+
+@[simp, grind =] lemma nullPairPartner_apply (p q i : Fin 4) :
+    nullPairPartner p q i = Equiv.swap p q i := rfl
+
+lemma nullPairPartner_left (p q : Fin 4) : nullPairPartner p q p = q :=
+  Equiv.swap_apply_left p q
+
+lemma nullPairPartner_right (p q : Fin 4) : nullPairPartner p q q = p :=
+  Equiv.swap_apply_right p q
+
+lemma nullPairPartner_of_ne {p q i : Fin 4} (hp : i ≠ p) (hq : i ≠ q) :
+    nullPairPartner p q i = i := Equiv.swap_apply_of_ne_of_ne hp hq
+
+lemma nullPairPartner_involutive (p q i : Fin 4) :
+    nullPairPartner p q (nullPairPartner p q i) = i := Equiv.swap_apply_self p q i
+
+lemma nullPairPartner_injective (p q : Fin 4) : Function.Injective (nullPairPartner p q) :=
+  (Equiv.swap p q).injective
+
+lemma nullPairPartner_comm (p q : Fin 4) : nullPairPartner p q = nullPairPartner q p := by
+  ext i; simp [Equiv.swap_comm]
+
+/-- Witt-type Gram matrix `G_{ij} = 1` iff `j = nullPairPartner p q i`, encoding two paired null
+vectors `(p, q)` with `⟨F_p, F_q⟩ = 1` and two orthonormal spacelike vectors. -/
+@[expose] def nullPairGram (p q : Fin 4) : Matrix (Fin 4) (Fin 4) ℝ :=
+  Matrix.of fun i j ↦ if j = nullPairPartner p q i then 1 else 0
+
+lemma nullPairGram_def (p q : Fin 4) :
+    nullPairGram p q = Matrix.of fun i j ↦ if j = nullPairPartner p q i then 1 else 0 := rfl
+
+@[simp, grind =] lemma nullPairGram_apply (p q i j : Fin 4) :
+    nullPairGram p q i j = if j = nullPairPartner p q i then 1 else 0 := rfl
+
+/-- Symmetry of `nullPairGram`. -/
+theorem isSymm_nullPairGram (p q : Fin 4) : (nullPairGram p q).IsSymm := by
+  ext i j
+  simp only [Matrix.transpose_apply, nullPairGram_apply]
+  split_ifs with h₁ h₂ h₂
+  · rfl
+  · exact absurd (by rw [h₁, nullPairPartner_involutive]) h₂
+  · exact absurd (by rw [h₂, nullPairPartner_involutive]) h₁
+  · rfl
+
+/-- Involutive identity `(nullPairGram p q) * (nullPairGram p q) = 1`. -/
+theorem nullPairGram_mul_self (p q : Fin 4) : nullPairGram p q * nullPairGram p q = 1 := by
+  ext i j
+  rw [Matrix.mul_apply, Matrix.one_apply, Finset.sum_eq_single (nullPairPartner p q i)]
+  · simp only [nullPairGram_apply, ↓reduceIte, nullPairPartner_involutive, one_mul]
+    split_ifs with h₁ h₂ h₂
+    · rfl
+    · exact absurd h₁.symm h₂
+    · exact absurd h₂.symm h₁
+    · rfl
+  · intro k _ hk; simp only [nullPairGram_apply, hk, ↓reduceIte, zero_mul]
+  · intro hi; exact absurd (Finset.mem_univ _) hi
+
+/-- Determinant `(nullPairGram p q).det = -1` whenever `p ≠ q`. -/
+theorem det_nullPairGram {p q : Fin 4} (hpq : p ≠ q) : (nullPairGram p q).det = -1 := by
+  have hperm :
+      nullPairGram p q = (1 : Matrix (Fin 4) (Fin 4) ℝ).submatrix (Equiv.swap p q) id := by
+    ext i j
+    simp only [nullPairGram_apply, nullPairPartner_apply, Matrix.submatrix_apply, id_eq,
+      Matrix.one_apply]
+    exact if_congr eq_comm rfl rfl
+  rw [hperm, Matrix.det_permute, Matrix.det_one, Equiv.Perm.sign_swap hpq]
+  norm_num
+
+/-- A four-vector frame `F : Fin 4 → Fin 4 → ℝ` in `E_1^4` is a **null-pair frame** for distinct
+indices `p ≠ q` if its Minkowski Gram matrix equals `nullPairGram p q`. -/
+@[expose] def IsNullPairFrame (p q : Fin 4) (F : Fin 4 → Fin 4 → ℝ) : Prop :=
+  p ≠ q ∧ ∀ i j : Fin 4, minkowskiInner (F i) (F j) = nullPairGram p q i j
+
+lemma isNullPairFrame_def (p q : Fin 4) (F : Fin 4 → Fin 4 → ℝ) :
+    IsNullPairFrame p q F =
+      (p ≠ q ∧ ∀ i j : Fin 4, minkowskiInner (F i) (F j) = nullPairGram p q i j) := rfl
+
+@[simp, grind =] theorem isNullPairFrame_iff {p q : Fin 4} {F : Fin 4 → Fin 4 → ℝ} :
+    IsNullPairFrame p q F ↔
+      p ≠ q ∧ ∀ i j : Fin 4, minkowskiInner (F i) (F j) = nullPairGram p q i j := Iff.rfl
+
+namespace IsNullPairFrame
+variable {p q : Fin 4} {F : Fin 4 → Fin 4 → ℝ} (hF : IsNullPairFrame p q F)
+include hF
+
+/-- The paired null indices of a null-pair frame are distinct. -/
+theorem ne : p ≠ q := hF.1
+
+/-- Gram-matrix pairing identity for a null-pair frame. -/
+theorem minkowskiInner_eq (i j : Fin 4) :
+    minkowskiInner (F i) (F j) = nullPairGram p q i j := hF.2 i j
+
+/-- Each frame vector pairs to `1` with its `nullPairPartner`. -/
+theorem minkowskiInner_partner (i : Fin 4) :
+    minkowskiInner (F i) (F (nullPairPartner p q i)) = 1 := by
+  rw [hF.minkowskiInner_eq, nullPairGram_apply]; simp only [↓reduceIte]
+
+/-- Distinct non-partner frame vectors are Minkowski-orthogonal. -/
+theorem minkowskiInner_eq_zero_of_ne {i j : Fin 4} (hij : j ≠ nullPairPartner p q i) :
+    minkowskiInner (F i) (F j) = 0 := by
+  rw [hF.minkowskiInner_eq, nullPairGram_apply]; simp only [hij, ↓reduceIte]
+
+/-- The first paired frame vector `F p` is null. -/
+theorem minkowskiInner_self_left : minkowskiInner (F p) (F p) = 0 :=
+  hF.minkowskiInner_eq_zero_of_ne (by simp [hF.ne])
+
+/-- The second paired frame vector `F q` is null. -/
+theorem minkowskiInner_self_right : minkowskiInner (F q) (F q) = 0 :=
+  hF.minkowskiInner_eq_zero_of_ne (by simp [hF.ne.symm])
+
+/-- The paired null frame vectors satisfy `⟨F p, F q⟩ = 1`. -/
+theorem minkowskiInner_pair : minkowskiInner (F p) (F q) = 1 := by
+  simpa using hF.minkowskiInner_partner p
+
+/-- The two unpaired frame vectors are unit spacelike vectors (`⟨F i, F i⟩ = 1`). -/
+theorem minkowskiInner_self_of_ne {i : Fin 4} (hp : i ≠ p) (hq : i ≠ q) :
+    minkowskiInner (F i) (F i) = 1 := by
+  rw [hF.minkowskiInner_eq, nullPairGram_apply, nullPairPartner_of_ne hp hq]; simp only [↓reduceIte]
+
+/-- Every null-pair frame in `E_1^4` is linearly independent over `ℝ`. -/
+theorem linearIndependent : LinearIndependent ℝ F := by
+  rw [Fintype.linearIndependent_iff]; intro g hg k
+  have h0 : minkowskiInner (∑ i : Fin 4, g i • F i) (F (nullPairPartner p q k)) = 0 := by
+    rw [hg, minkowskiInner_def, signedInner_zero_left]
+  rw [minkowskiInner_def, signedInner_sum_left, Finset.sum_eq_single k] at h0
+  · rw [signedInner_smul_left, ← minkowskiInner_def, hF.minkowskiInner_partner, mul_one] at h0
+    exact h0
+  · intro i _ hik
+    rw [signedInner_smul_left, ← minkowskiInner_def, hF.minkowskiInner_eq_zero_of_ne
+      (fun h ↦ hik ((nullPairPartner_injective p q) h.symm)), mul_zero]
+  · intro hk; exact absurd (Finset.mem_univ k) hk
+
+/-- Unique coordinate expansion of any `v : Fin 4 → ℝ` in a null-pair frame `F`. -/
+theorem eq_sum (v : Fin 4 → ℝ) :
+    v = ∑ i : Fin 4, minkowskiInner v (F (nullPairPartner p q i)) • F i := by
+  -- Step 1: The frame spans `ℝ^4` by linear independence.
+  have htop : Submodule.span ℝ (Set.range F) = ⊤ :=
+    hF.linearIndependent.span_eq_top_of_card_eq_finrank (by simp)
+  -- Step 2: The residual `v - w` is orthogonal to every partner frame vector.
+  let w : Fin 4 → ℝ := ∑ i : Fin 4, minkowskiInner v (F (nullPairPartner p q i)) • F i
+  have horth : ∀ k : Fin 4, minkowskiInner (v - w) (F (nullPairPartner p q k)) = 0 := fun k ↦ by
+    rw [minkowskiInner_def, signedInner_sub_left, signedInner_sum_left, Finset.sum_eq_single k]
+    · rw [signedInner_smul_left, ← minkowskiInner_def, ← minkowskiInner_def,
+        hF.minkowskiInner_partner, mul_one, sub_self]
+    · intro i _ hik
+      rw [signedInner_smul_left, ← minkowskiInner_def,
+        hF.minkowskiInner_eq_zero_of_ne (fun h ↦ hik ((nullPairPartner_injective p q) h.symm)),
+        mul_zero]
+    · intro hk; exact absurd (Finset.mem_univ k) hk
+  -- Step 3: Conclude `v = w` by nondegeneracy of the Minkowski inner product.
+  refine sub_eq_zero.mp (eq_zero_of_forall_signedInner isCausalSignVec_minkowski13Sign fun u ↦ ?_)
+  have hu : u ∈ Submodule.span ℝ (Set.range F) := by rw [htop]; trivial
+  refine Submodule.span_induction ?_ (signedInner_zero_right _ _) ?_ ?_ hu
+  · rintro _ ⟨j, rfl⟩
+    have h1 := horth (nullPairPartner p q j)
+    rwa [nullPairPartner_involutive, minkowskiInner_def] at h1
+  · intro x y _ _ hx hy; rw [signedInner_add_right, hx, hy, add_zero]
+  · intro c x _ hx; rw [signedInner_smul_right, hx, mul_zero]
+
+/-- Squared determinant `(Matrix.of F).det ^ 2 = 1` of a null-pair frame. -/
+theorem det_sq_eq_one : (Matrix.of F).det ^ 2 = 1 := by
+  have hgram : Matrix.of F * Matrix.diagonal minkowski13Sign * (Matrix.of F).transpose =
+      nullPairGram p q := by
+    ext i j
+    rw [Matrix.mul_assoc, Matrix.mul_apply, Fin.sum_univ_four]
+    simp only [Matrix.of_apply, Matrix.diagonal_mul, Matrix.transpose_apply,
+      ← hF.minkowskiInner_eq i j, minkowskiInner_apply, minkowski13Sign_zero, minkowski13Sign_one,
+      minkowski13Sign_two, minkowski13Sign_three]
+    ring
+  have hdet := congr_arg Matrix.det hgram
+  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, Matrix.det_diagonal,
+    prod_minkowski13Sign, det_nullPairGram hF.ne] at hdet
+  linarith
+
+/-- Non-vanishing determinant `(Matrix.of F).det ≠ 0` of a null-pair frame. -/
+theorem det_ne_zero : (Matrix.of F).det ≠ 0 := fun h0 ↦ by
+  have h1 := hF.det_sq_eq_one; rw [h0] at h1; norm_num at h1
+
+/-- Linear-combination pairing identity in a null-pair frame `F`. -/
+theorem minkowskiInner_linComb (a b : Fin 4 → ℝ) :
+    minkowskiInner (∑ i : Fin 4, a i • F i) (∑ i : Fin 4, b i • F i) =
+      ∑ i : Fin 4, a i * b (nullPairPartner p q i) := by
+  rw [minkowskiInner_def, signedInner_sum_left]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [signedInner_sum_right, Finset.sum_eq_single (nullPairPartner p q i)]
+  · rw [signedInner_smul_left, signedInner_smul_right, ← minkowskiInner_def,
+      hF.minkowskiInner_partner, mul_one]
+  · intro j _ hj
+    rw [signedInner_smul_left, signedInner_smul_right, ← minkowskiInner_def,
+      hF.minkowskiInner_eq_zero_of_ne hj, mul_zero, mul_zero]
+  · intro hi; exact absurd (Finset.mem_univ _) hi
+
+end IsNullPairFrame
+
+/-- **Null-pair frame transformation formula for `lorentzCross4`**: the ternary Lorentzian cross
+product of three linear combinations in a null-pair frame `F` with paired indices `(p, q)` equals
+`(Matrix.of F).det` times the swapped-coordinate cross-product expansion in `F`. -/
+theorem lorentzCross4_nullPair_linearCombo {p q : Fin 4} {F : Fin 4 → Fin 4 → ℝ}
+    (hF : IsNullPairFrame p q F) (a b c : Fin 4 → ℝ) :
+    lorentzCross4 (∑ i : Fin 4, a i • F i) (∑ i : Fin 4, b i • F i) (∑ i : Fin 4, c i • F i) =
+      (Matrix.of F).det • ∑ k : Fin 4,
+        ((-1 : ℝ) ^ (nullPairPartner p q k : ℕ) *
+          Matrix.det (Matrix.submatrix ![a, b, c] id (Fin.succAbove (nullPairPartner p q k)))) •
+        F k := by
+  set lhs := lorentzCross4 (∑ i, a i • F i) (∑ i, b i • F i) (∑ i, c i • F i)
+  set rhs := (Matrix.of F).det • ∑ k : Fin 4,
+    ((-1 : ℝ) ^ (nullPairPartner p q k : ℕ) *
+      Matrix.det (Matrix.submatrix ![a, b, c] id (Fin.succAbove (nullPairPartner p q k)))) • F k
+  -- Step 1: Compare inner products of both sides against every partner frame vector `F (σ j)`.
+  have hpair : ∀ j : Fin 4,
+      minkowskiInner lhs (F (nullPairPartner p q j)) =
+        minkowskiInner rhs (F (nullPairPartner p q j)) := fun j ↦ by
+    set pj := nullPairPartner p q j
+    have hprod : Matrix.of ![F pj, ∑ i, a i • F i, ∑ i, b i • F i, ∑ i, c i • F i] =
+        Matrix.of ![Pi.single pj (1 : ℝ), a, b, c] * Matrix.of F := by
+      ext r l; fin_cases r <;>
+        simp [Matrix.mul_apply, Finset.sum_apply, Pi.single_apply, smul_eq_mul]
+    set d := Matrix.det (Matrix.submatrix ![a, b, c] id (Fin.succAbove pj))
+    have hlhs : minkowskiInner lhs (F pj) = (-1 : ℝ) ^ (pj : ℕ) * d * (Matrix.of F).det := by
+      dsimp only [lhs]
+      rw [minkowskiInner_def, lorentzCross4_def,
+        signedInner_signedCross4 isCausalSignVec_minkowski13Sign]
+      change Matrix.det (Matrix.of ![F pj, _, _, _]) = _
+      rw [hprod, Matrix.det_mul]; congr 1
+      rw [Matrix.det_succ_row_zero, Finset.sum_eq_single pj
+        (fun k _ hkj ↦ by simp [Pi.single_eq_of_ne hkj]) (fun hj ↦ absurd (Finset.mem_univ pj) hj)]
+      have hsub : Matrix.submatrix (Matrix.of ![Pi.single pj (1 : ℝ), a, b, c])
+          Fin.succ (Fin.succAbove pj) = Matrix.submatrix ![a, b, c] id (Fin.succAbove pj) := by
+        ext r l; fin_cases r <;> rfl
+      simp [hsub, d]
+    have hrhs : minkowskiInner rhs (F pj) = (Matrix.of F).det * ((-1 : ℝ) ^ (pj : ℕ) * d) := by
+      rw [minkowskiInner_def, signedInner_smul_left, signedInner_sum_left, Finset.sum_eq_single j]
+      · rw [signedInner_smul_left, ← minkowskiInner_def, hF.minkowskiInner_partner, mul_one]
+      · intro k _ hkj
+        rw [signedInner_smul_left, ← minkowskiInner_def, hF.minkowskiInner_eq_zero_of_ne
+          (fun h ↦ hkj ((nullPairPartner_injective p q) h.symm)), mul_zero]
+      · intro hj; exact absurd (Finset.mem_univ j) hj
+    rw [hlhs, hrhs, mul_comm]
+  -- Step 2: Expand both sides in the null-pair frame `F`.
+  rw [hF.eq_sum lhs, hF.eq_sum rhs]
+  exact Finset.sum_congr rfl fun j _ ↦ by rw [hpair j]
+
+end NullPairFrame
+
+/-! ### 2. Minkowski Null Cone `Q_1^3` -/
+
+section NullCone
+
+/-- Minkowski null hypercone `Q_1^3(p) = {x | ⟨x - p, x - p⟩ = 0}` centered at `p : Fin 4 → ℝ`. -/
+@[expose] def nullCone (p : Fin 4 → ℝ) : Set (Fin 4 → ℝ) :=
+  {x | minkowskiInner (x - p) (x - p) = 0}
+
+lemma nullCone_def (p : Fin 4 → ℝ) : nullCone p = {x | minkowskiInner (x - p) (x - p) = 0} := rfl
+
+@[simp, grind =] lemma mem_nullCone_iff {p x : Fin 4 → ℝ} :
+    x ∈ nullCone p ↔ minkowskiInner (x - p) (x - p) = 0 := Iff.rfl
+
+lemma mem_nullCone_iff_isNullVec {p x : Fin 4 → ℝ} :
+    x ∈ nullCone p ↔ TauCeti.Manifold.IsNullVec minkowskiBilin (x - p) :=
+  (isNullVec_minkowskiBilin_iff (x - p)).symm
+
+lemma mem_nullCone_iff_sub_mem_zero {p x : Fin 4 → ℝ} : x ∈ nullCone p ↔ x - p ∈ nullCone 0 := by
+  simp only [mem_nullCone_iff, sub_zero]
+
+lemma add_mem_nullCone_iff {p x : Fin 4 → ℝ} : x + p ∈ nullCone p ↔ x ∈ nullCone 0 := by
+  simp only [mem_nullCone_iff, add_sub_cancel_right, sub_zero]
+
+/-- Translation invariance `(· + p) '' nullCone 0 = nullCone p`. -/
+theorem image_add_nullCone (p : Fin 4 → ℝ) : (· + p) '' nullCone 0 = nullCone p :=
+  Set.ext fun y ↦ ⟨fun ⟨_, hx, hxy⟩ ↦ hxy ▸ add_mem_nullCone_iff.mpr hx,
+    fun hy ↦ ⟨y - p, mem_nullCone_iff_sub_mem_zero.mp hy, sub_add_cancel y p⟩⟩
+
+end NullCone
+
+/-! ### 3. Pseudo-Null, Partially Null, and Null Frenet Systems in `E_1^4` -/
+
+section FrenetSystems
+
+private lemma hasDerivAt_linComb4 {F : ℝ → Fin 4 → Fin 4 → ℝ} {s : ℝ}
+    {f₀' f₁' f₂' f₃' : Fin 4 → ℝ}
+    (hf₀ : HasDerivAt (fun t ↦ F t 0) f₀' s) (hf₁ : HasDerivAt (fun t ↦ F t 1) f₁' s)
+    (hf₂ : HasDerivAt (fun t ↦ F t 2) f₂' s) (hf₃ : HasDerivAt (fun t ↦ F t 3) f₃' s)
+    {c₀ c₁ c₂ c₃ : ℝ → ℝ} {d₀ d₁ d₂ d₃ : ℝ}
+    (h₀ : HasDerivAt c₀ d₀ s) (h₁ : HasDerivAt c₁ d₁ s)
+    (h₂ : HasDerivAt c₂ d₂ s) (h₃ : HasDerivAt c₃ d₃ s)
+    {w : Fin 4 → ℝ}
+    (hw : c₀ s • f₀' + d₀ • F s 0 + (c₁ s • f₁' + d₁ • F s 1) +
+      (c₂ s • f₂' + d₂ • F s 2) + (c₃ s • f₃' + d₃ • F s 3) = w) :
+    HasDerivAt (fun t ↦ c₀ t • F t 0 + c₁ t • F t 1 + c₂ t • F t 2 + c₃ t • F t 3) w s :=
+  hw ▸ (((h₀.smul hf₀).add (h₁.smul hf₁)).add (h₂.smul hf₂)).add (h₃.smul hf₃)
+
+section PseudoNullFrenet
+section Defs
+variable (γ : ℝ → Fin 4 → ℝ) (F : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ)
+
+/-- A moving frame `F` with curvatures `k` is a **pseudo-null Frenet frame** at `s` along `γ` in
+`E_1^4` if `F s` is a null-pair frame for `(1, 3)` (`⟨F₁, F₁⟩ = ⟨F₃, F₃⟩ = 1`,
+`⟨F₂, F₂⟩ = ⟨F₄, F₄⟩ = 0`, `⟨F₂, F₄⟩ = 1` in 1-based labels) satisfying `γ' = F₀`,
+`F₀' = k₀ F₁`, `F₁' = k₁ F₂`, `F₂' = k₂ F₁ - k₁ F₃`, and `F₃' = -k₀ F₀ - k₂ F₂`. -/
+@[expose] def HasPseudoNullFrenetAt (s : ℝ) : Prop :=
+  IsNullPairFrame 1 3 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+    HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+    HasDerivAt (fun t ↦ F t 1) (k 1 s • F s 2) s ∧
+    HasDerivAt (fun t ↦ F t 2) (k 2 s • F s 1 - k 1 s • F s 3) s ∧
+    HasDerivAt (fun t ↦ F t 3) (-(k 0 s) • F s 0 - k 2 s • F s 2) s
+
+/-- `F` is a pseudo-null Frenet frame along `γ` on `I ⊆ ℝ`. -/
+@[expose] def HasPseudoNullFrenetOn (I : Set ℝ) : Prop :=
+  ∀ s ∈ I, HasPseudoNullFrenetAt γ F k s
+
+/-- `F` is a global pseudo-null Frenet frame along `γ` on `ℝ`. -/
+@[expose] def HasPseudoNullFrenet : Prop := ∀ s : ℝ, HasPseudoNullFrenetAt γ F k s
+
+lemma hasPseudoNullFrenetAt_def (s : ℝ) :
+    HasPseudoNullFrenetAt γ F k s =
+      (IsNullPairFrame 1 3 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+        HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+        HasDerivAt (fun t ↦ F t 1) (k 1 s • F s 2) s ∧
+        HasDerivAt (fun t ↦ F t 2) (k 2 s • F s 1 - k 1 s • F s 3) s ∧
+        HasDerivAt (fun t ↦ F t 3) (-(k 0 s) • F s 0 - k 2 s • F s 2) s) := rfl
+
+lemma hasPseudoNullFrenetOn_def (I : Set ℝ) :
+    HasPseudoNullFrenetOn γ F k I = ∀ s ∈ I, HasPseudoNullFrenetAt γ F k s := rfl
+
+lemma hasPseudoNullFrenet_def :
+    HasPseudoNullFrenet γ F k = ∀ s : ℝ, HasPseudoNullFrenetAt γ F k s := rfl
+
+end Defs
+
+section API
+variable {γ : ℝ → Fin 4 → ℝ} {F : ℝ → Fin 4 → Fin 4 → ℝ} {k : Fin 3 → ℝ → ℝ} {s : ℝ}
+  {I J : Set ℝ}
+
+@[simp, grind =] theorem hasPseudoNullFrenetAt_iff :
+    HasPseudoNullFrenetAt γ F k s ↔
+      IsNullPairFrame 1 3 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+        HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+        HasDerivAt (fun t ↦ F t 1) (k 1 s • F s 2) s ∧
+        HasDerivAt (fun t ↦ F t 2) (k 2 s • F s 1 - k 1 s • F s 3) s ∧
+        HasDerivAt (fun t ↦ F t 3) (-(k 0 s) • F s 0 - k 2 s • F s 2) s := Iff.rfl
+
+@[simp, grind =] theorem hasPseudoNullFrenetOn_iff :
+    HasPseudoNullFrenetOn γ F k I ↔ ∀ s ∈ I, HasPseudoNullFrenetAt γ F k s := Iff.rfl
+
+@[simp, grind =] theorem hasPseudoNullFrenet_iff :
+    HasPseudoNullFrenet γ F k ↔ ∀ s : ℝ, HasPseudoNullFrenetAt γ F k s := Iff.rfl
+
+/-- A pseudo-null Frenet frame on `Set.univ` is equivalent to a global pseudo-null Frenet frame. -/
+theorem hasPseudoNullFrenetOn_univ :
+    HasPseudoNullFrenetOn γ F k Set.univ ↔ HasPseudoNullFrenet γ F k := by simp
+
+/-- Restricting a pseudo-null Frenet frame from `I` to a subset `J ⊆ I`. -/
+theorem HasPseudoNullFrenetOn.mono (h : HasPseudoNullFrenetOn γ F k I) (hJI : J ⊆ I) :
+    HasPseudoNullFrenetOn γ F k J := fun t ht ↦ h t (hJI ht)
+
+/-- Pointwise evaluation of a pseudo-null Frenet frame on `I`. -/
+theorem HasPseudoNullFrenetOn.at (h : HasPseudoNullFrenetOn γ F k I) (hs : s ∈ I) :
+    HasPseudoNullFrenetAt γ F k s := h s hs
+
+/-- Restricting a global pseudo-null Frenet frame to any subset `I ⊆ ℝ`. -/
+theorem HasPseudoNullFrenet.hasPseudoNullFrenetOn (h : HasPseudoNullFrenet γ F k) (I : Set ℝ) :
+    HasPseudoNullFrenetOn γ F k I := fun t _ ↦ h t
+
+/-- Pointwise evaluation of a global pseudo-null Frenet frame. -/
+theorem HasPseudoNullFrenet.at (h : HasPseudoNullFrenet γ F k) (t : ℝ) :
+    HasPseudoNullFrenetAt γ F k t := h t
+
+namespace HasPseudoNullFrenetAt
+variable (h : HasPseudoNullFrenetAt γ F k s)
+include h
+
+/-- Underlying `(1, 3)` null-pair frame condition at `s`. -/
+theorem isNullPairFrame : IsNullPairFrame 1 3 (F s) := h.1
+
+/-- Tangent derivative `γ'(s) = F s 0`. -/
+theorem hasDerivAt_curve : HasDerivAt γ (F s 0) s := h.2.1
+
+/-- First Frenet equation `F₀'(s) = k₀(s) • F₁(s)`. -/
+theorem hasDerivAt_f0 : HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s := h.2.2.1
+
+/-- Second Frenet equation `F₁'(s) = k₁(s) • F₂(s)`. -/
+theorem hasDerivAt_f1 : HasDerivAt (fun t ↦ F t 1) (k 1 s • F s 2) s := h.2.2.2.1
+
+/-- Third Frenet equation `F₂'(s) = k₂(s) • F₁(s) - k₁(s) • F₃(s)`. -/
+theorem hasDerivAt_f2 : HasDerivAt (fun t ↦ F t 2) (k 2 s • F s 1 - k 1 s • F s 3) s :=
+  h.2.2.2.2.1
+
+/-- Fourth Frenet equation `F₃'(s) = -k₀(s) • F₀(s) - k₂(s) • F₂(s)`. -/
+theorem hasDerivAt_f3 : HasDerivAt (fun t ↦ F t 3) (-(k 0 s) • F s 0 - k 2 s • F s 2) s :=
+  h.2.2.2.2.2
+
+/-- Explicit formula `deriv γ s = F s 0` for the velocity vector. -/
+theorem deriv_curve : deriv γ s = F s 0 := h.hasDerivAt_curve.deriv
+
+/-- The velocity vector of a pseudo-null Frenet curve is spacelike. -/
+theorem isSpacelikeVec_deriv_curve :
+    TauCeti.Manifold.IsSpacelikeVec minkowskiBilin (deriv γ s) := by
+  rw [isSpacelikeVec_minkowskiBilin_iff, h.deriv_curve,
+    h.isNullPairFrame.minkowskiInner_self_of_ne (by decide) (by decide)]
+  norm_num
+
+/-- Differentiation formula for a linear combination along a pseudo-null Frenet frame. -/
+theorem hasDerivAt_linComb {c₀ c₁ c₂ c₃ : ℝ → ℝ} {d₀ d₁ d₂ d₃ : ℝ}
+    (h₀ : HasDerivAt c₀ d₀ s) (h₁ : HasDerivAt c₁ d₁ s)
+    (h₂ : HasDerivAt c₂ d₂ s) (h₃ : HasDerivAt c₃ d₃ s) :
+    HasDerivAt (fun t ↦ c₀ t • F t 0 + c₁ t • F t 1 + c₂ t • F t 2 + c₃ t • F t 3)
+      ((d₀ - c₃ s * k 0 s) • F s 0 + (d₁ + c₀ s * k 0 s + c₂ s * k 2 s) • F s 1 +
+        (d₂ + c₁ s * k 1 s - c₃ s * k 2 s) • F s 2 + (d₃ - c₂ s * k 1 s) • F s 3) s :=
+  hasDerivAt_linComb4 h.hasDerivAt_f0 h.hasDerivAt_f1 h.hasDerivAt_f2 h.hasDerivAt_f3
+    h₀ h₁ h₂ h₃ (by ext a; simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
+      smul_eq_mul]; ring)
+
+end HasPseudoNullFrenetAt
+end API
+end PseudoNullFrenet
+
+section PartiallyNullFrenet
+section Defs
+variable (γ : ℝ → Fin 4 → ℝ) (F : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ)
+
+/-- A moving frame `F` with curvatures `k` is a **partially null Frenet frame** at `s` along `γ`
+in `E_1^4` if `F s` is a null-pair frame for `(2, 3)` (`⟨F₁, F₁⟩ = ⟨F₂, F₂⟩ = 1`,
+`⟨F₃, F₃⟩ = ⟨F₄, F₄⟩ = 0`, `⟨F₃, F₄⟩ = 1` in 1-based labels) satisfying `γ' = F₀`,
+`F₀' = k₀ F₁`, `F₁' = -k₀ F₀ + k₁ F₂`, `F₂' = k₂ F₂`, and `F₃' = -k₁ F₁ - k₂ F₃`. -/
+@[expose] def HasPartiallyNullFrenetAt (s : ℝ) : Prop :=
+  IsNullPairFrame 2 3 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+    HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+    HasDerivAt (fun t ↦ F t 1) (-(k 0 s) • F s 0 + k 1 s • F s 2) s ∧
+    HasDerivAt (fun t ↦ F t 2) (k 2 s • F s 2) s ∧
+    HasDerivAt (fun t ↦ F t 3) (-(k 1 s) • F s 1 - k 2 s • F s 3) s
+
+/-- `F` is a partially null Frenet frame along `γ` on `I ⊆ ℝ`. -/
+@[expose] def HasPartiallyNullFrenetOn (I : Set ℝ) : Prop :=
+  ∀ s ∈ I, HasPartiallyNullFrenetAt γ F k s
+
+/-- `F` is a global partially null Frenet frame along `γ` on `ℝ`. -/
+@[expose] def HasPartiallyNullFrenet : Prop := ∀ s : ℝ, HasPartiallyNullFrenetAt γ F k s
+
+lemma hasPartiallyNullFrenetAt_def (s : ℝ) :
+    HasPartiallyNullFrenetAt γ F k s =
+      (IsNullPairFrame 2 3 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+        HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+        HasDerivAt (fun t ↦ F t 1) (-(k 0 s) • F s 0 + k 1 s • F s 2) s ∧
+        HasDerivAt (fun t ↦ F t 2) (k 2 s • F s 2) s ∧
+        HasDerivAt (fun t ↦ F t 3) (-(k 1 s) • F s 1 - k 2 s • F s 3) s) := rfl
+
+lemma hasPartiallyNullFrenetOn_def (I : Set ℝ) :
+    HasPartiallyNullFrenetOn γ F k I = ∀ s ∈ I, HasPartiallyNullFrenetAt γ F k s := rfl
+
+lemma hasPartiallyNullFrenet_def :
+    HasPartiallyNullFrenet γ F k = ∀ s : ℝ, HasPartiallyNullFrenetAt γ F k s := rfl
+
+end Defs
+
+section API
+variable {γ : ℝ → Fin 4 → ℝ} {F : ℝ → Fin 4 → Fin 4 → ℝ} {k : Fin 3 → ℝ → ℝ} {s : ℝ}
+  {I J : Set ℝ}
+
+@[simp, grind =] theorem hasPartiallyNullFrenetAt_iff :
+    HasPartiallyNullFrenetAt γ F k s ↔
+      IsNullPairFrame 2 3 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+        HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+        HasDerivAt (fun t ↦ F t 1) (-(k 0 s) • F s 0 + k 1 s • F s 2) s ∧
+        HasDerivAt (fun t ↦ F t 2) (k 2 s • F s 2) s ∧
+        HasDerivAt (fun t ↦ F t 3) (-(k 1 s) • F s 1 - k 2 s • F s 3) s := Iff.rfl
+
+@[simp, grind =] theorem hasPartiallyNullFrenetOn_iff :
+    HasPartiallyNullFrenetOn γ F k I ↔ ∀ s ∈ I, HasPartiallyNullFrenetAt γ F k s := Iff.rfl
+
+@[simp, grind =] theorem hasPartiallyNullFrenet_iff :
+    HasPartiallyNullFrenet γ F k ↔ ∀ s : ℝ, HasPartiallyNullFrenetAt γ F k s := Iff.rfl
+
+/-- A partially null Frenet frame on `Set.univ` is equivalent to a global one. -/
+theorem hasPartiallyNullFrenetOn_univ :
+    HasPartiallyNullFrenetOn γ F k Set.univ ↔ HasPartiallyNullFrenet γ F k := by simp
+
+/-- Restricting a partially null Frenet frame from `I` to a subset `J ⊆ I`. -/
+theorem HasPartiallyNullFrenetOn.mono (h : HasPartiallyNullFrenetOn γ F k I) (hJI : J ⊆ I) :
+    HasPartiallyNullFrenetOn γ F k J := fun t ht ↦ h t (hJI ht)
+
+/-- Pointwise evaluation of a partially null Frenet frame on `I`. -/
+theorem HasPartiallyNullFrenetOn.at (h : HasPartiallyNullFrenetOn γ F k I) (hs : s ∈ I) :
+    HasPartiallyNullFrenetAt γ F k s := h s hs
+
+/-- Restricting a global partially null Frenet frame to any subset `I ⊆ ℝ`. -/
+theorem HasPartiallyNullFrenet.hasPartiallyNullFrenetOn (h : HasPartiallyNullFrenet γ F k)
+    (I : Set ℝ) : HasPartiallyNullFrenetOn γ F k I := fun t _ ↦ h t
+
+/-- Pointwise evaluation of a global partially null Frenet frame. -/
+theorem HasPartiallyNullFrenet.at (h : HasPartiallyNullFrenet γ F k) (t : ℝ) :
+    HasPartiallyNullFrenetAt γ F k t := h t
+
+namespace HasPartiallyNullFrenetAt
+variable (h : HasPartiallyNullFrenetAt γ F k s)
+include h
+
+/-- Underlying `(2, 3)` null-pair frame condition at `s`. -/
+theorem isNullPairFrame : IsNullPairFrame 2 3 (F s) := h.1
+
+/-- Tangent derivative `γ'(s) = F s 0`. -/
+theorem hasDerivAt_curve : HasDerivAt γ (F s 0) s := h.2.1
+
+/-- First Frenet equation `F₀'(s) = k₀(s) • F₁(s)`. -/
+theorem hasDerivAt_f0 : HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s := h.2.2.1
+
+/-- Second Frenet equation `F₁'(s) = -k₀(s) • F₀(s) + k₁(s) • F₂(s)`. -/
+theorem hasDerivAt_f1 : HasDerivAt (fun t ↦ F t 1) (-(k 0 s) • F s 0 + k 1 s • F s 2) s :=
+  h.2.2.2.1
+
+/-- Third Frenet equation `F₂'(s) = k₂(s) • F₂(s)`. -/
+theorem hasDerivAt_f2 : HasDerivAt (fun t ↦ F t 2) (k 2 s • F s 2) s := h.2.2.2.2.1
+
+/-- Fourth Frenet equation `F₃'(s) = -k₁(s) • F₁(s) - k₂(s) • F₃(s)`. -/
+theorem hasDerivAt_f3 : HasDerivAt (fun t ↦ F t 3) (-(k 1 s) • F s 1 - k 2 s • F s 3) s :=
+  h.2.2.2.2.2
+
+/-- Explicit formula `deriv γ s = F s 0` for the velocity vector. -/
+theorem deriv_curve : deriv γ s = F s 0 := h.hasDerivAt_curve.deriv
+
+/-- The velocity vector of a partially null Frenet curve is spacelike. -/
+theorem isSpacelikeVec_deriv_curve :
+    TauCeti.Manifold.IsSpacelikeVec minkowskiBilin (deriv γ s) := by
+  rw [isSpacelikeVec_minkowskiBilin_iff, h.deriv_curve,
+    h.isNullPairFrame.minkowskiInner_self_of_ne (by decide) (by decide)]
+  norm_num
+
+/-- Differentiation formula for a linear combination along a partially null Frenet frame. -/
+theorem hasDerivAt_linComb {c₀ c₁ c₂ c₃ : ℝ → ℝ} {d₀ d₁ d₂ d₃ : ℝ}
+    (h₀ : HasDerivAt c₀ d₀ s) (h₁ : HasDerivAt c₁ d₁ s)
+    (h₂ : HasDerivAt c₂ d₂ s) (h₃ : HasDerivAt c₃ d₃ s) :
+    HasDerivAt (fun t ↦ c₀ t • F t 0 + c₁ t • F t 1 + c₂ t • F t 2 + c₃ t • F t 3)
+      ((d₀ - c₁ s * k 0 s) • F s 0 + (d₁ + c₀ s * k 0 s - c₃ s * k 1 s) • F s 1 +
+        (d₂ + c₁ s * k 1 s + c₂ s * k 2 s) • F s 2 + (d₃ - c₃ s * k 2 s) • F s 3) s :=
+  hasDerivAt_linComb4 h.hasDerivAt_f0 h.hasDerivAt_f1 h.hasDerivAt_f2 h.hasDerivAt_f3
+    h₀ h₁ h₂ h₃ (by ext a; simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
+      smul_eq_mul]; ring)
+
+end HasPartiallyNullFrenetAt
+end API
+end PartiallyNullFrenet
+
+section NullFrenet
+section Defs
+variable (γ : ℝ → Fin 4 → ℝ) (F : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ)
+
+/-- A moving frame `F` with curvatures `k` is a **null Frenet frame** at `s` along `γ` in `E_1^4`
+if `F s` is a null-pair frame for `(0, 2)` (`⟨F₁, F₁⟩ = ⟨F₃, F₃⟩ = 0`,
+`⟨F₂, F₂⟩ = ⟨F₄, F₄⟩ = 1`, `⟨F₁, F₃⟩ = 1` in 1-based labels) satisfying `γ' = F₀`,
+`F₀' = k₀ F₁`, `F₁' = k₁ F₀ - k₀ F₂`, `F₂' = -k₁ F₁ + k₂ F₃`, and `F₃' = -k₂ F₀`. -/
+@[expose] def HasNullFrenetAt (s : ℝ) : Prop :=
+  IsNullPairFrame 0 2 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+    HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+    HasDerivAt (fun t ↦ F t 1) (k 1 s • F s 0 - k 0 s • F s 2) s ∧
+    HasDerivAt (fun t ↦ F t 2) (-(k 1 s) • F s 1 + k 2 s • F s 3) s ∧
+    HasDerivAt (fun t ↦ F t 3) (-(k 2 s) • F s 0) s
+
+/-- `F` is a null Frenet frame along `γ` on `I ⊆ ℝ`. -/
+@[expose] def HasNullFrenetOn (I : Set ℝ) : Prop := ∀ s ∈ I, HasNullFrenetAt γ F k s
+
+/-- `F` is a global null Frenet frame along `γ` on `ℝ`. -/
+@[expose] def HasNullFrenet : Prop := ∀ s : ℝ, HasNullFrenetAt γ F k s
+
+lemma hasNullFrenetAt_def (s : ℝ) :
+    HasNullFrenetAt γ F k s =
+      (IsNullPairFrame 0 2 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+        HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+        HasDerivAt (fun t ↦ F t 1) (k 1 s • F s 0 - k 0 s • F s 2) s ∧
+        HasDerivAt (fun t ↦ F t 2) (-(k 1 s) • F s 1 + k 2 s • F s 3) s ∧
+        HasDerivAt (fun t ↦ F t 3) (-(k 2 s) • F s 0) s) := rfl
+
+lemma hasNullFrenetOn_def (I : Set ℝ) :
+    HasNullFrenetOn γ F k I = ∀ s ∈ I, HasNullFrenetAt γ F k s := rfl
+
+lemma hasNullFrenet_def :
+    HasNullFrenet γ F k = ∀ s : ℝ, HasNullFrenetAt γ F k s := rfl
+
+end Defs
+
+section API
+variable {γ : ℝ → Fin 4 → ℝ} {F : ℝ → Fin 4 → Fin 4 → ℝ} {k : Fin 3 → ℝ → ℝ} {s : ℝ}
+  {I J : Set ℝ}
+
+@[simp, grind =] theorem hasNullFrenetAt_iff :
+    HasNullFrenetAt γ F k s ↔
+      IsNullPairFrame 0 2 (F s) ∧ HasDerivAt γ (F s 0) s ∧
+        HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s ∧
+        HasDerivAt (fun t ↦ F t 1) (k 1 s • F s 0 - k 0 s • F s 2) s ∧
+        HasDerivAt (fun t ↦ F t 2) (-(k 1 s) • F s 1 + k 2 s • F s 3) s ∧
+        HasDerivAt (fun t ↦ F t 3) (-(k 2 s) • F s 0) s := Iff.rfl
+
+@[simp, grind =] theorem hasNullFrenetOn_iff :
+    HasNullFrenetOn γ F k I ↔ ∀ s ∈ I, HasNullFrenetAt γ F k s := Iff.rfl
+
+@[simp, grind =] theorem hasNullFrenet_iff :
+    HasNullFrenet γ F k ↔ ∀ s : ℝ, HasNullFrenetAt γ F k s := Iff.rfl
+
+/-- A null Frenet frame on `Set.univ` is equivalent to a global null Frenet frame. -/
+theorem hasNullFrenetOn_univ : HasNullFrenetOn γ F k Set.univ ↔ HasNullFrenet γ F k := by simp
+
+/-- Restricting a null Frenet frame from `I` to a subset `J ⊆ I`. -/
+theorem HasNullFrenetOn.mono (h : HasNullFrenetOn γ F k I) (hJI : J ⊆ I) :
+    HasNullFrenetOn γ F k J := fun t ht ↦ h t (hJI ht)
+
+/-- Pointwise evaluation of a null Frenet frame on `I`. -/
+theorem HasNullFrenetOn.at (h : HasNullFrenetOn γ F k I) (hs : s ∈ I) :
+    HasNullFrenetAt γ F k s := h s hs
+
+/-- Restricting a global null Frenet frame to any subset `I ⊆ ℝ`. -/
+theorem HasNullFrenet.hasNullFrenetOn (h : HasNullFrenet γ F k) (I : Set ℝ) :
+    HasNullFrenetOn γ F k I := fun t _ ↦ h t
+
+/-- Pointwise evaluation of a global null Frenet frame. -/
+theorem HasNullFrenet.at (h : HasNullFrenet γ F k) (t : ℝ) : HasNullFrenetAt γ F k t := h t
+
+namespace HasNullFrenetAt
+variable (h : HasNullFrenetAt γ F k s)
+include h
+
+/-- Underlying `(0, 2)` null-pair frame condition at `s`. -/
+theorem isNullPairFrame : IsNullPairFrame 0 2 (F s) := h.1
+
+/-- Tangent derivative `γ'(s) = F s 0`. -/
+theorem hasDerivAt_curve : HasDerivAt γ (F s 0) s := h.2.1
+
+/-- First Frenet equation `F₀'(s) = k₀(s) • F₁(s)`. -/
+theorem hasDerivAt_f0 : HasDerivAt (fun t ↦ F t 0) (k 0 s • F s 1) s := h.2.2.1
+
+/-- Second Frenet equation `F₁'(s) = k₁(s) • F₀(s) - k₀(s) • F₂(s)`. -/
+theorem hasDerivAt_f1 : HasDerivAt (fun t ↦ F t 1) (k 1 s • F s 0 - k 0 s • F s 2) s := h.2.2.2.1
+
+/-- Third Frenet equation `F₂'(s) = -k₁(s) • F₁(s) + k₂(s) • F₃(s)`. -/
+theorem hasDerivAt_f2 : HasDerivAt (fun t ↦ F t 2) (-(k 1 s) • F s 1 + k 2 s • F s 3) s :=
+  h.2.2.2.2.1
+
+/-- Fourth Frenet equation `F₃'(s) = -k₂(s) • F₀(s)`. -/
+theorem hasDerivAt_f3 : HasDerivAt (fun t ↦ F t 3) (-(k 2 s) • F s 0) s := h.2.2.2.2.2
+
+/-- Explicit formula `deriv γ s = F s 0` for the velocity vector. -/
+theorem deriv_curve : deriv γ s = F s 0 := h.hasDerivAt_curve.deriv
+
+/-- The velocity vector of a null Frenet curve is null. -/
+theorem isNullVec_deriv_curve : TauCeti.Manifold.IsNullVec minkowskiBilin (deriv γ s) := by
+  rw [isNullVec_minkowskiBilin_iff, h.deriv_curve, h.isNullPairFrame.minkowskiInner_self_left]
+
+/-- Differentiation formula for a linear combination along a null Frenet frame. -/
+theorem hasDerivAt_linComb {c₀ c₁ c₂ c₃ : ℝ → ℝ} {d₀ d₁ d₂ d₃ : ℝ}
+    (h₀ : HasDerivAt c₀ d₀ s) (h₁ : HasDerivAt c₁ d₁ s)
+    (h₂ : HasDerivAt c₂ d₂ s) (h₃ : HasDerivAt c₃ d₃ s) :
+    HasDerivAt (fun t ↦ c₀ t • F t 0 + c₁ t • F t 1 + c₂ t • F t 2 + c₃ t • F t 3)
+      ((d₀ + c₁ s * k 1 s - c₃ s * k 2 s) • F s 0 + (d₁ + c₀ s * k 0 s - c₂ s * k 1 s) • F s 1 +
+        (d₂ - c₁ s * k 0 s) • F s 2 + (d₃ + c₂ s * k 2 s) • F s 3) s :=
+  hasDerivAt_linComb4 h.hasDerivAt_f0 h.hasDerivAt_f1 h.hasDerivAt_f2 h.hasDerivAt_f3
+    h₀ h₁ h₂ h₃ (by ext a; simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
+      smul_eq_mul]; ring)
+
+end HasNullFrenetAt
+end API
+end NullFrenet
+
+end FrenetSystems
+
+/-! ### 4. Non-Vacuity and Separation Witnesses -/
+
+section Witnesses
+
+private noncomputable def canonicalNullFrame13 : Fin 4 → Fin 4 → ℝ :=
+  ![![0, 1, 0, 0], ![(1 : ℝ) / √2, 0, (1 : ℝ) / √2, 0], ![0, 0, 0, 1],
+    ![-((1 : ℝ) / √2), 0, (1 : ℝ) / √2, 0]]
+
+private lemma isNullPairFrame_canonical13 : IsNullPairFrame 1 3 canonicalNullFrame13 := by
+  refine ⟨by decide, fun i j ↦ ?_⟩
+  have hsq2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  fin_cases i <;> fin_cases j <;>
+    simp [canonicalNullFrame13, minkowskiInner_apply, nullPairGram_apply, nullPairPartner_apply,
+      Equiv.swap_apply_def] <;>
+    field_simp <;> norm_num [hsq2]
+
+/-- Positive and negative non-vacuity witnesses for `PseudoEuclidean.IsNullPairFrame`. -/
+theorem exists_isNullPairFrame_and_not :
+    (∃ F : Fin 4 → Fin 4 → ℝ, IsNullPairFrame 1 3 F) ∧
+      (∃ F : Fin 4 → Fin 4 → ℝ, ¬ IsNullPairFrame 1 3 F) :=
+  ⟨⟨canonicalNullFrame13, isNullPairFrame_canonical13⟩,
+    ⟨0, fun h ↦ by have h13 := h.minkowskiInner_pair; simp [minkowskiInner_apply] at h13⟩⟩
+
+/-- Positive and negative membership witnesses for `PseudoEuclidean.nullCone 0`. -/
+theorem exists_mem_and_not_mem_nullCone :
+    (∃ x : Fin 4 → ℝ, x ∈ nullCone 0 ∧ x ≠ 0) ∧ (∃ x : Fin 4 → ℝ, x ∉ nullCone 0) :=
+  ⟨⟨![1, 1, 0, 0], by simp [minkowskiInner_apply],
+      fun h ↦ by have h0 := congrFun h 0; norm_num at h0⟩,
+    ⟨![1, 0, 0, 0], by simp [minkowskiInner_apply]⟩⟩
+
+private noncomputable def curvedPseudoNullCurve (s : ℝ) : Fin 4 → ℝ :=
+  (1 / (2 * √2)) • ![Real.cosh (2 * s), Real.sinh (2 * s), Real.sin (2 * s), -Real.cos (2 * s)]
+
+private noncomputable def curvedPseudoNullFrame (s : ℝ) : Fin 4 → Fin 4 → ℝ :=
+  ![(1 / √2) • ![Real.sinh (2 * s), Real.cosh (2 * s), Real.cos (2 * s), Real.sin (2 * s)],
+    √2 • ![Real.cosh (2 * s), Real.sinh (2 * s), -Real.sin (2 * s), Real.cos (2 * s)],
+    (1 / √2) • ![Real.sinh (2 * s), Real.cosh (2 * s), -Real.cos (2 * s), -Real.sin (2 * s)],
+    (1 / (2 * √2)) •
+      ![-Real.cosh (2 * s), -Real.sinh (2 * s), -Real.sin (2 * s), Real.cos (2 * s)]]
+
+private lemma hasDerivAt_vec4 {f₀ f₁ f₂ f₃ : ℝ → ℝ} {d₀ d₁ d₂ d₃ s : ℝ} {v : Fin 4 → ℝ}
+    (h₀ : HasDerivAt f₀ d₀ s) (h₁ : HasDerivAt f₁ d₁ s)
+    (h₂ : HasDerivAt f₂ d₂ s) (h₃ : HasDerivAt f₃ d₃ s)
+    (hv : ![d₀, d₁, d₂, d₃] = v) :
+    HasDerivAt (fun t ↦ ![f₀ t, f₁ t, f₂ t, f₃ t]) v s :=
+  hv ▸ hasDerivAt_pi.mpr fun a ↦ by fin_cases a <;> assumption
+
+private lemma hasDerivAt_const_smul_vec4 (c : ℝ) {f₀ f₁ f₂ f₃ : ℝ → ℝ} {d₀ d₁ d₂ d₃ s : ℝ}
+    {v : Fin 4 → ℝ}
+    (h₀ : HasDerivAt f₀ d₀ s) (h₁ : HasDerivAt f₁ d₁ s)
+    (h₂ : HasDerivAt f₂ d₂ s) (h₃ : HasDerivAt f₃ d₃ s)
+    (hv : c • ![d₀, d₁, d₂, d₃] = v) :
+    HasDerivAt (fun t ↦ c • ![f₀ t, f₁ t, f₂ t, f₃ t]) v s :=
+  hv ▸ (hasDerivAt_vec4 h₀ h₁ h₂ h₃ rfl).const_smul c
+
+private lemma hasDerivAt_mul2_cosh (s : ℝ) :
+    HasDerivAt (fun t ↦ Real.cosh (2 * t)) (2 * Real.sinh (2 * s)) s :=
+  ((Real.hasDerivAt_cosh (2 * s)).comp s ((hasDerivAt_id' s).const_mul 2)).congr_deriv (by ring)
+
+private lemma hasDerivAt_mul2_sinh (s : ℝ) :
+    HasDerivAt (fun t ↦ Real.sinh (2 * t)) (2 * Real.cosh (2 * s)) s :=
+  ((Real.hasDerivAt_sinh (2 * s)).comp s ((hasDerivAt_id' s).const_mul 2)).congr_deriv (by ring)
+
+private lemma hasDerivAt_mul2_cos (s : ℝ) :
+    HasDerivAt (fun t ↦ Real.cos (2 * t)) (-2 * Real.sin (2 * s)) s :=
+  ((Real.hasDerivAt_cos (2 * s)).comp s ((hasDerivAt_id' s).const_mul 2)).congr_deriv (by ring)
+
+private lemma hasDerivAt_mul2_sin (s : ℝ) :
+    HasDerivAt (fun t ↦ Real.sin (2 * t)) (2 * Real.cos (2 * s)) s :=
+  ((Real.hasDerivAt_sin (2 * s)).comp s ((hasDerivAt_id' s).const_mul 2)).congr_deriv (by ring)
+
+private lemma curvedPseudoNullFrame_isNullPair (s : ℝ) :
+    IsNullPairFrame 1 3 (curvedPseudoNullFrame s) := by
+  refine ⟨by decide, fun i j ↦ ?_⟩
+  have hsq2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hch : Real.cosh (2 * s) ^ 2 = Real.sinh (2 * s) ^ 2 + 1 := Real.cosh_sq (2 * s)
+  have hcs : Real.cos (2 * s) ^ 2 = 1 - Real.sin (2 * s) ^ 2 := Real.cos_sq' (2 * s)
+  have h2ne : (√2 : ℝ) ≠ 0 := by positivity
+  fin_cases i <;> fin_cases j <;>
+    (rw [nullPairGram_apply, nullPairPartner_apply, Equiv.swap_apply_def];
+     dsimp only [curvedPseudoNullFrame, Fin.isValue];
+     rw [minkowskiInner_apply];
+     simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val_zero,
+       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
+       Matrix.tail_cons, Pi.smul_apply, smul_eq_mul, Fin.reduceEq, ↓reduceIte];
+     field_simp [h2ne];
+     try rw [hsq2]
+     try rw [hch]
+     try rw [hcs]
+     ring)
+
+/-- Positive global non-vacuity witness for `HasPseudoNullFrenet`: the curved pseudo-null helix
+with `k₀ = 1`, `k₁ = 4`, `k₂ = 0`. -/
+theorem exists_hasPseudoNullFrenet :
+    ∃ (γ : ℝ → Fin 4 → ℝ) (F : ℝ → Fin 4 → Fin 4 → ℝ),
+      HasPseudoNullFrenet γ F ![fun _ ↦ 1, fun _ ↦ 4, fun _ ↦ 0] := by
+  refine ⟨curvedPseudoNullCurve, curvedPseudoNullFrame, fun s ↦ ?_⟩
+  have hsq2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  refine ⟨curvedPseudoNullFrame_isNullPair s, ?_, ?_, ?_, ?_, ?_⟩
+  · exact hasDerivAt_const_smul_vec4 (1 / (2 * √2)) (hasDerivAt_mul2_cosh s)
+      (hasDerivAt_mul2_sinh s) (hasDerivAt_mul2_sin s) (hasDerivAt_mul2_cos s).neg
+      (by ext a; fin_cases a <;> simp [curvedPseudoNullFrame] <;> ring)
+  · exact hasDerivAt_const_smul_vec4 (1 / √2) (hasDerivAt_mul2_sinh s)
+      (hasDerivAt_mul2_cosh s) (hasDerivAt_mul2_cos s) (hasDerivAt_mul2_sin s)
+      (by ext a; fin_cases a <;> simp [curvedPseudoNullFrame] <;> field_simp <;> rw [hsq2])
+  · exact hasDerivAt_const_smul_vec4 √2 (hasDerivAt_mul2_cosh s)
+      (hasDerivAt_mul2_sinh s) (hasDerivAt_mul2_sin s).neg (hasDerivAt_mul2_cos s)
+      (by ext a; fin_cases a <;> simp [curvedPseudoNullFrame] <;> field_simp <;> rw [hsq2] <;> ring)
+  · exact hasDerivAt_const_smul_vec4 (1 / √2) (hasDerivAt_mul2_sinh s)
+      (hasDerivAt_mul2_cosh s) (hasDerivAt_mul2_cos s).neg (hasDerivAt_mul2_sin s).neg
+      (by ext a; fin_cases a <;> simp [curvedPseudoNullFrame] <;> field_simp <;> ring)
+  · exact hasDerivAt_const_smul_vec4 (1 / (2 * √2)) (hasDerivAt_mul2_cosh s).neg
+      (hasDerivAt_mul2_sinh s).neg (hasDerivAt_mul2_sin s).neg (hasDerivAt_mul2_cos s)
+      (by ext a; fin_cases a <;> simp [curvedPseudoNullFrame] <;> ring)
+
+private noncomputable def curvedPartiallyNullCurve (s : ℝ) : Fin 4 → ℝ :=
+  (1 / 2 : ℝ) • ![2 * Real.exp s, 2 * Real.exp s, Real.cos (2 * s), Real.sin (2 * s)]
+
+private noncomputable def curvedPartiallyNullFrame (s : ℝ) : Fin 4 → Fin 4 → ℝ :=
+  ![![Real.exp s, Real.exp s, -Real.sin (2 * s), Real.cos (2 * s)],
+    (1 / 2 : ℝ) • ![Real.exp s, Real.exp s, -2 * Real.cos (2 * s), -2 * Real.sin (2 * s)],
+    (5 / 2 : ℝ) • ![1, 1, 0, 0],
+    ![-(Real.exp (2 * s) / 4) - 1 / 5, -(Real.exp (2 * s) / 4) + 1 / 5,
+      Real.exp s / 5 * (Real.cos (2 * s) + 2 * Real.sin (2 * s)),
+      Real.exp s / 5 * (Real.sin (2 * s) - 2 * Real.cos (2 * s))]]
+
+private lemma curvedPartiallyNullFrame_isNullPair (s : ℝ) :
+    IsNullPairFrame 2 3 (curvedPartiallyNullFrame s) := by
+  refine ⟨by decide, fun i j ↦ ?_⟩
+  have hexp2 : Real.exp (2 * s) = Real.exp s ^ 2 := by rw [two_mul, Real.exp_add, sq]
+  have hcs' : Real.cos (s * 2) ^ 2 = 1 - Real.sin (s * 2) ^ 2 := Real.cos_sq' (s * 2)
+  fin_cases i <;> fin_cases j <;>
+    (rw [nullPairGram_apply, nullPairPartner_apply, Equiv.swap_apply_def];
+     dsimp only [curvedPartiallyNullFrame, Fin.isValue];
+     rw [minkowskiInner_apply];
+     simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val_zero,
+       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
+       Matrix.tail_cons, Pi.smul_apply, smul_eq_mul, Fin.reduceEq, ↓reduceIte];
+     try rw [hexp2]
+     first | (ring; done) | (ring_nf; rw [hcs']; ring))
+
+/-- Positive global non-vacuity witness for `HasPartiallyNullFrenet`: the curved partially null
+curve with `k₀ = 2`, `k₁ = exp`, `k₂ = 0`. -/
+theorem exists_hasPartiallyNullFrenet :
+    ∃ (γ : ℝ → Fin 4 → ℝ) (F : ℝ → Fin 4 → Fin 4 → ℝ),
+      HasPartiallyNullFrenet γ F ![fun _ ↦ 2, Real.exp, fun _ ↦ 0] := by
+  refine ⟨curvedPartiallyNullCurve, curvedPartiallyNullFrame, fun s ↦ ?_⟩
+  have hexp2 : Real.exp (2 * s) = Real.exp s ^ 2 := by rw [two_mul, Real.exp_add, sq]
+  have hd_exp2 : HasDerivAt (fun t ↦ Real.exp (2 * t)) (2 * Real.exp (2 * s)) s :=
+    ((Real.hasDerivAt_exp (2 * s)).comp s ((hasDerivAt_id' s).const_mul 2)).congr_deriv (by ring)
+  refine ⟨curvedPartiallyNullFrame_isNullPair s, ?_, ?_, ?_, ?_, ?_⟩
+  · exact hasDerivAt_const_smul_vec4 (1 / 2 : ℝ) ((Real.hasDerivAt_exp s).const_mul 2)
+      ((Real.hasDerivAt_exp s).const_mul 2) (hasDerivAt_mul2_cos s) (hasDerivAt_mul2_sin s)
+      (by ext a; fin_cases a <;> simp [curvedPartiallyNullFrame])
+  · exact hasDerivAt_vec4 (Real.hasDerivAt_exp s) (Real.hasDerivAt_exp s)
+      (hasDerivAt_mul2_sin s).neg (hasDerivAt_mul2_cos s)
+      (by ext a; fin_cases a <;> simp [curvedPartiallyNullFrame])
+  · exact hasDerivAt_const_smul_vec4 (1 / 2 : ℝ) (Real.hasDerivAt_exp s) (Real.hasDerivAt_exp s)
+      ((hasDerivAt_mul2_cos s).const_mul (-2)) ((hasDerivAt_mul2_sin s).const_mul (-2))
+      (by ext a; fin_cases a <;> simp [curvedPartiallyNullFrame] <;> ring)
+  · simp [curvedPartiallyNullFrame, hasDerivAt_const]
+  · exact hasDerivAt_vec4 ((hd_exp2.div_const 4).neg.sub_const (1 / 5 : ℝ))
+      ((hd_exp2.div_const 4).neg.add_const (1 / 5 : ℝ))
+      (((Real.hasDerivAt_exp s).div_const 5).mul
+        ((hasDerivAt_mul2_cos s).add ((hasDerivAt_mul2_sin s).const_mul 2)))
+      (((Real.hasDerivAt_exp s).div_const 5).mul
+        ((hasDerivAt_mul2_sin s).sub ((hasDerivAt_mul2_cos s).const_mul 2)))
+      (by ext a; fin_cases a <;> simp [curvedPartiallyNullFrame, hexp2] <;> ring)
+
+private noncomputable def curvedNullCurve (s : ℝ) : Fin 4 → ℝ :=
+  (1 / √2) • ![Real.sinh s, Real.cosh s, Real.sin s, Real.cos s]
+
+private noncomputable def curvedNullFrame (s : ℝ) : Fin 4 → Fin 4 → ℝ :=
+  ![(1 / √2) • ![Real.cosh s, Real.sinh s, Real.cos s, -Real.sin s],
+    (1 / √2) • ![Real.sinh s, Real.cosh s, -Real.sin s, -Real.cos s],
+    (1 / √2) • ![-Real.cosh s, -Real.sinh s, Real.cos s, -Real.sin s],
+    (1 / √2) • ![Real.sinh s, Real.cosh s, Real.sin s, Real.cos s]]
+
+private lemma curvedNullFrame_isNullPair (s : ℝ) :
+    IsNullPairFrame 0 2 (curvedNullFrame s) := by
+  refine ⟨by decide, fun i j ↦ ?_⟩
+  have hsq2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hch : Real.cosh s ^ 2 = Real.sinh s ^ 2 + 1 := Real.cosh_sq s
+  have hcs : Real.cos s ^ 2 = 1 - Real.sin s ^ 2 := Real.cos_sq' s
+  have h2ne : (√2 : ℝ) ≠ 0 := by positivity
+  fin_cases i <;> fin_cases j <;>
+    (rw [nullPairGram_apply, nullPairPartner_apply, Equiv.swap_apply_def];
+     dsimp only [curvedNullFrame, Fin.isValue];
+     rw [minkowskiInner_apply];
+     simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val_zero,
+       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
+       Matrix.tail_cons, Pi.smul_apply, smul_eq_mul, Fin.reduceEq, ↓reduceIte];
+     field_simp [h2ne];
+     rw [hsq2]
+     try rw [hch]
+     try rw [hcs]
+     ring)
+
+/-- Positive global non-vacuity witness for `HasNullFrenet`: the curved null curve with
+`k₀ = 1`, `k₁ = 0`, `k₂ = -1`. -/
+theorem exists_hasNullFrenet :
+    ∃ (γ : ℝ → Fin 4 → ℝ) (F : ℝ → Fin 4 → Fin 4 → ℝ),
+      HasNullFrenet γ F ![fun _ ↦ 1, fun _ ↦ 0, fun _ ↦ -1] := by
+  refine ⟨curvedNullCurve, curvedNullFrame, fun s ↦ ?_⟩
+  refine ⟨curvedNullFrame_isNullPair s, ?_, ?_, ?_, ?_, ?_⟩
+  · exact hasDerivAt_const_smul_vec4 (1 / √2) (Real.hasDerivAt_sinh s) (Real.hasDerivAt_cosh s)
+      (Real.hasDerivAt_sin s) (Real.hasDerivAt_cos s)
+      (by ext a; fin_cases a <;> simp [curvedNullFrame])
+  · exact hasDerivAt_const_smul_vec4 (1 / √2) (Real.hasDerivAt_cosh s) (Real.hasDerivAt_sinh s)
+      (Real.hasDerivAt_cos s) (Real.hasDerivAt_sin s).neg
+      (by ext a; fin_cases a <;> simp [curvedNullFrame])
+  · exact hasDerivAt_const_smul_vec4 (1 / √2) (Real.hasDerivAt_sinh s) (Real.hasDerivAt_cosh s)
+      (Real.hasDerivAt_sin s).neg (Real.hasDerivAt_cos s).neg
+      (by ext a; fin_cases a <;> simp [curvedNullFrame])
+  · exact hasDerivAt_const_smul_vec4 (1 / √2) (Real.hasDerivAt_cosh s).neg
+      (Real.hasDerivAt_sinh s).neg (Real.hasDerivAt_cos s) (Real.hasDerivAt_sin s).neg
+      (by ext a; fin_cases a <;> simp [curvedNullFrame])
+  · exact hasDerivAt_const_smul_vec4 (1 / √2) (Real.hasDerivAt_sinh s) (Real.hasDerivAt_cosh s)
+      (Real.hasDerivAt_sin s) (Real.hasDerivAt_cos s)
+      (by ext a; fin_cases a <;> simp [curvedNullFrame])
+
+end Witnesses
+
+end PseudoEuclidean

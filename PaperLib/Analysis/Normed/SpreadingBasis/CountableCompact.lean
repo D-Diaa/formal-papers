@@ -1,0 +1,950 @@
+module
+
+public import Mathlib.Analysis.Normed.Module.DoubleDual
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Topology.CantorBendixson
+public import Mathlib.Topology.ContinuousMap.Compact
+public import Mathlib.Topology.ContinuousMap.LocallyConstant
+public import Mathlib.Topology.ContinuousMap.ZeroAtInfty
+
+import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Real.OfDigits
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Topology.Baire.Lemmas
+import Mathlib.Topology.Baire.LocallyCompactRegular
+import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+import TauCeti.Analysis.Normed.Lp.Basic
+import TauCeti.Analysis.Normed.Lp.Reflexive
+import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic
+import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Submodule
+import TauCeti.Analysis.Normed.Module.WeakDual.Basic
+import TauCeti.Analysis.Normed.Module.WeakDual.Metric
+import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Discrete
+import TauCeti.Topology.Perfect
+
+/-!
+# Function Spaces on Dispersed, Countable Compact, and Cantor Domains
+
+Banach-space structure theorems for `C(K, ℝ)` on dispersed compact Hausdorff spaces, countable
+compact Hausdorff spaces, and the Cantor space `ℕ → Fin 2`:
+1. **Pełczyński–Semadeni / Bessaga–Pełczyński theorem**: on any compact Hausdorff space `K` with
+   empty Cantor–Bendixson perfect kernel (in particular, any countable compact Hausdorff space),
+   every closed infinite-dimensional subspace of `C(K, ℝ)` contains a closed subspace continuously
+   linearly equivalent to `C₀(ℕ, ℝ)`, and hence is not reflexive.
+2. **Clopen simple function density**: when clopen indicators separate points (in particular, on
+   any product of compact discrete spaces and `ℕ → Fin 2`), their span is norm-dense in `C(K, ℝ)`,
+   and any compact second-countable space has countably many clopen subsets.
+3. **Cantor-space Banach–Mazur universality**: every separable real normed space embeds linearly
+   and isometrically into `C(ℕ → Fin 2, ℝ)`.
+
+## Main declarations
+
+* `PaperLib.ContinuousMap.exists_isClosed_submodule_equiv_c0_of_perfectKernel_empty`,
+  `PaperLib.ContinuousMap.exists_isClosed_subspace_equiv_c0_of_perfectKernel_empty`,
+  `PaperLib.ContinuousMap.perfectKernel_univ_eq_empty_of_countable`,
+  `PaperLib.ContinuousMap.exists_isClosed_submodule_le_equiv_c0_of_countable`,
+  `PaperLib.ContinuousMap.exists_isClosed_submodule_equiv_c0_of_countable`,
+  `PaperLib.ContinuousMap.not_surjective_inclusionInDoubleDual_of_perfectKernel_empty`,
+  `PaperLib.ContinuousMap.not_surjective_inclusionInDoubleDual_of_countable`.
+* `PaperLib.ContinuousMap.clopenIndicator`,
+  `PaperLib.ContinuousMap.topologicalClosure_span_clopenIndicator_of_separatesPoints`,
+  `PaperLib.ContinuousMap.topologicalClosure_span_clopenIndicator_of_totallySeparatedSpace`,
+  `PaperLib.ContinuousMap.topologicalClosure_span_clopenIndicator_pi`,
+  `PaperLib.ContinuousMap.topologicalClosure_span_clopenIndicator_cantor`,
+  `PaperLib.ContinuousMap.countable_clopens_of_compact_secondCountable`,
+  `PaperLib.ContinuousMap.instCountableClopensCantor`,
+  `PaperLib.ContinuousMap.countable_clopens_cantor`,
+  `PaperLib.ContinuousMap.topologicalClosure_span_clopenIndicator_Icc_ne_top`.
+* `PaperLib.NormedSpace.exists_linearIsometry_cantor`,
+  `PaperLib.ContinuousMap.exists_isClosed_infiniteDimensional_reflexive_cantor`.
+-/
+
+public section
+
+open Filter Function Set Topology TopologicalSpace
+open scoped CantorBendixson ENNReal ZeroAtInfty
+
+universe u
+
+namespace PaperLib
+
+/-! ### Part 1: Pełczyński–Semadeni / Bessaga–Pełczyński `c₀`-Embedding Theorem -/
+
+namespace ContinuousMap
+
+section PelczynskiSemadeniHelpers
+
+private theorem range_isClosed_and_cle_of_bound {E G : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (T : E →L[ℝ] G) {c : ℝ} (hc : 0 < c) (hlow : ∀ x : E, c * ‖x‖ ≤ ‖T x‖) :
+    IsClosed (LinearMap.range T.toLinearMap : Set G) ∧
+      Nonempty (E ≃L[ℝ] LinearMap.range T.toLinearMap) := by
+  have hinj : Injective T := fun x y hxy ↦ by
+    have h0 : T (x - y) = 0 := by rw [map_sub, hxy, sub_self]
+    have hle : c * ‖x - y‖ ≤ 0 := by simpa [h0] using hlow (x - y)
+    exact sub_eq_zero.mp (norm_le_zero_iff.mp (nonpos_of_mul_nonpos_right hle hc))
+  let R : Submodule ℝ G := LinearMap.range T.toLinearMap
+  let eLin : E ≃ₗ[ℝ] R := LinearEquiv.ofBijective T.toLinearMap.rangeRestrict
+    ⟨fun x y h ↦ hinj (congrArg Subtype.val h), LinearMap.surjective_rangeRestrict _⟩
+  have hinv (y : R) : ‖eLin.symm y‖ ≤ c⁻¹ * ‖y‖ := by
+    have hy : T (eLin.symm y) = (y : G) := congrArg Subtype.val (eLin.apply_symm_apply y)
+    have h1 : c * ‖eLin.symm y‖ ≤ ‖y‖ := by simpa [hy] using hlow (eLin.symm y)
+    exact (inv_mul_cancel_left₀ hc.ne' ‖eLin.symm y‖).symm.trans_le
+      (mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr hc.le))
+  let e : E ≃L[ℝ] R := eLin.toContinuousLinearEquivOfBounds ‖T‖ c⁻¹ (fun x ↦ T.le_opNorm x) hinv
+  let uEquiv : E ≃ᵤ R := ⟨e.toEquiv, (e : E →L[ℝ] R).uniformContinuous,
+    (e.symm : R →L[ℝ] E).uniformContinuous⟩
+  have hCompR : CompleteSpace R := uEquiv.completeSpace_iff.mp inferInstance
+  exact ⟨(completeSpace_coe_iff_isComplete.mp hCompR).isClosed, ⟨e⟩⟩
+
+private theorem map_subtype_isClosed_and_equiv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Y₀ : Submodule ℝ E} (hY₀ : IsClosed (Y₀ : Set E))
+    {W : Submodule ℝ Y₀} (hW : IsClosed (W : Set Y₀)) :
+    ∃ Z : Submodule ℝ E, Z ≤ Y₀ ∧ IsClosed (Z : Set E) ∧ Nonempty (W ≃L[ℝ] Z) := by
+  let Z : Submodule ℝ E := W.map Y₀.subtype
+  have hZ_closed : IsClosed (Z : Set E) := by
+    rw [show (Z : Set E) = Subtype.val '' (W : Set Y₀) from Submodule.map_coe Y₀.subtype W]
+    exact (Topology.IsClosedEmbedding.subtypeVal hY₀).isClosedMap _ hW
+  let eIso : W ≃ₗᵢ[ℝ] Z := { Submodule.equivMapOfInjective Y₀.subtype Subtype.val_injective W with
+    norm_map' := fun _ ↦ rfl }
+  exact ⟨Z, Submodule.map_subtype_le Y₀ W, hZ_closed, ⟨eIso.toContinuousLinearEquiv⟩⟩
+private theorem comap_subtype_isClosed_and_equiv {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {Y Z : Submodule ℝ E} (hZY : Z ≤ Y) (hZ : IsClosed (Z : Set E)) :
+    ∃ W : Submodule ℝ Y, IsClosed (W : Set Y) ∧ Nonempty (W ≃L[ℝ] Z) :=
+  ⟨Z.comap Y.subtype, hZ.preimage continuous_subtype_val,
+    ⟨({ Submodule.comapSubtypeEquivOfLe hZY with norm_map' := fun _ ↦ rfl } :
+      (Z.comap Y.subtype) ≃ₗᵢ[ℝ] Z).toContinuousLinearEquiv⟩⟩
+private theorem comap_cle_isClosed_and_equiv {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] (e : E ≃L[ℝ] G) {S : Submodule ℝ G}
+    (hS : IsClosed (S : Set G)) :
+    ∃ W : Submodule ℝ E, IsClosed (W : Set E) ∧ Nonempty (W ≃L[ℝ] S) := by
+  let W : Submodule ℝ E := S.comap e.toLinearMap
+  have hmem (y : S) : e.symm y.1 ∈ W := by change e (e.symm y.1) ∈ S; simp [y.2]
+  let fwd : W →L[ℝ] S :=
+    { toFun := fun x ↦ ⟨e x.1, x.2⟩, map_add' := fun x y ↦ Subtype.ext (map_add e x.1 y.1)
+      map_smul' := fun r x ↦ Subtype.ext (map_smul e r x.1)
+      cont := (e.continuous.comp continuous_subtype_val).subtype_mk fun x ↦ x.2 }
+  let inv : S →L[ℝ] W :=
+    { toFun := fun y ↦ ⟨e.symm y.1, hmem y⟩
+      map_add' := fun x y ↦ Subtype.ext (map_add e.symm x.1 y.1)
+      map_smul' := fun r x ↦ Subtype.ext (map_smul e.symm r x.1)
+      cont := (e.symm.continuous.comp continuous_subtype_val).subtype_mk hmem }
+  exact ⟨W, hS.preimage e.continuous, ⟨ContinuousLinearEquiv.equivOfInverse fwd inv
+    (fun x ↦ Subtype.ext (e.symm_apply_apply x.1)) (fun y ↦ Subtype.ext (e.apply_symm_apply y.1))⟩⟩
+private theorem image_subtype_iteratedDerivedSet_subset {F : Type u} [TopologicalSpace F]
+    (H : Set F) (b : Ordinal.{u}) :
+    Subtype.val '' ((Set.univ : Set H)ᵈ[b]) ⊆ (Set.univ : Set F)ᵈ[b] := by
+  induction b using Ordinal.limitRecOn with
+  | zero => simp
+  | add_one b ih =>
+    rintro _ ⟨p, hp, rfl⟩
+    rw [iteratedDerivedSet_succ, relDerivedSet_apply] at hp ⊢
+    exact ⟨derivedSet_mono _ _ ih
+      (Continuous.image_derivedSet continuous_subtype_val Subtype.val_injective ⟨p, hp.1, rfl⟩),
+      ih ⟨p, hp.2, rfl⟩⟩
+  | limit b hb ih =>
+    rintro _ ⟨p, hp, rfl⟩
+    rw [iteratedDerivedSet_limit hb, Set.mem_iInter₂] at hp ⊢
+    exact fun i hi ↦ ih i hi ⟨p, hp i hi, rfl⟩
+private theorem finite_of_isClosed_of_derivedSet_eq_empty {F : Type u} [TopologicalSpace F]
+    [CompactSpace F] {D : Set F} (hD_closed : IsClosed D) (hD_deriv : derivedSet D = ∅) :
+    D.Finite := by
+  have hIsol (x : D) : ∃ U : Set F, IsOpen U ∧ x.1 ∈ U ∧ ∀ y ∈ U ∩ D, y = x.1 := by
+    have hnot : ¬ AccPt x.1 (𝓟 D) := fun hacc ↦ (Set.notMem_empty x.1 (hD_deriv ▸ hacc)).elim
+    rw [accPt_iff_nhds] at hnot; push Not at hnot
+    obtain ⟨V, hV, hVD⟩ := hnot; obtain ⟨U, hUV, hU_open, hxU⟩ := mem_nhds_iff.mp hV
+    exact ⟨U, hU_open, hxU, fun y hy ↦ hVD y ⟨hUV hy.1, hy.2⟩⟩
+  choose U hU_open hxU hU_uniq using hIsol
+  obtain ⟨t, hcov⟩ := hD_closed.isCompact.elim_finite_subcover U hU_open
+    fun y hy ↦ Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hxU ⟨y, hy⟩⟩
+  refine (t.finite_toSet.image Subtype.val).subset fun y hy ↦ ?_
+  obtain ⟨x, hxt, hyU⟩ := Set.mem_iUnion₂.mp (hcov hy)
+  exact ⟨x, hxt, (hU_uniq x y ⟨hyU, hy⟩).symm⟩
+private theorem sum_half_pow_add_le (k : ℕ) (s : Finset ℕ) :
+    ∑ n ∈ s, ((1 : ℝ) / 2) ^ (n + k) ≤ 2 * ((1 : ℝ) / 2) ^ k := by
+  have h : HasSum (fun n : ℕ ↦ ((1 : ℝ) / 2) ^ (n + k)) (2 * ((1 : ℝ) / 2) ^ k) := by
+    convert hasSum_geometric_two.mul_left (((1 : ℝ) / 2) ^ k) using 1
+    · ext n; ring
+    · ring
+  exact sum_le_hasSum s (fun _ _ ↦ by positivity) h
+
+private theorem c0_synthesis_of_pointwise_bounds {F : Type u} [TopologicalSpace F] [CompactSpace F]
+    {Y₀ : Submodule ℝ C(F, ℝ)} (hY₀_closed : IsClosed (Y₀ : Set C(F, ℝ)))
+    (z : ℕ → Y₀) (xPeak : ℕ → F)
+    (hsum_le_two : ∀ (x : F) (s : Finset ℕ), ∑ n ∈ s, |(z n : C(F, ℝ)) x| ≤ 2)
+    (hxPeak : ∀ k : ℕ, |(z k : C(F, ℝ)) (xPeak k)| = 1)
+    (hxPeak_rest : ∀ (k : ℕ) (s : Finset ℕ), k ∉ s →
+      ∑ n ∈ s, |(z n : C(F, ℝ)) (xPeak k)| ≤ 3 / 8) :
+    ∃ Z : Submodule ℝ C(F, ℝ),
+      Z ≤ Y₀ ∧ IsClosed (Z : Set C(F, ℝ)) ∧ Nonempty (Z ≃L[ℝ] C₀(ℕ, ℝ)) := by
+  let _ : CompleteSpace Y₀ := hY₀_closed.completeSpace_coe
+  have hnorm_sum (c : C₀(ℕ, ℝ)) (s : Finset ℕ) :
+      ‖∑ n ∈ s, c n • z n‖ = ‖∑ n ∈ s, c n • (z n : C(F, ℝ))‖ := by
+    rw [← Submodule.norm_coe]
+    exact congrArg norm (map_sum Y₀.subtype (fun n ↦ c n • z n) s)
+  have hpt_sum (c : C₀(ℕ, ℝ)) (t : Finset ℕ) (x : F) {B : ℝ} (hc : ∀ n ∈ t, |c n| ≤ B) :
+      |∑ n ∈ t, (c n • (z n : C(F, ℝ))) x| ≤ B * ∑ n ∈ t, |(z n : C(F, ℝ)) x| :=
+    calc |∑ n ∈ t, (c n • (z n : C(F, ℝ))) x|
+      _ ≤ ∑ n ∈ t, |c n| * |(z n : C(F, ℝ)) x| :=
+          (Finset.abs_sum_le_sum_abs _ _).trans_eq
+            (Finset.sum_congr rfl fun _ _ ↦ by simp [abs_mul])
+      _ ≤ ∑ n ∈ t, B * |(z n : C(F, ℝ)) x| :=
+          Finset.sum_le_sum fun n hn ↦ mul_le_mul_of_nonneg_right (hc n hn) (abs_nonneg _)
+      _ = B * ∑ n ∈ t, |(z n : C(F, ℝ)) x| := (Finset.mul_sum _ _ _).symm
+  have hSummable (c : C₀(ℕ, ℝ)) : Summable (fun n ↦ c n • z n) := by
+    rw [summable_iff_vanishing_norm]
+    intro ε hε
+    have hc0 := eventually_cofinite.mp
+      (NormedAddGroup.tendsto_nhds_zero.mp c.tendsto_cofinite (ε / 3) (by positivity))
+    refine ⟨hc0.toFinset, fun t hdisj ↦ ?_⟩
+    have hsmall (n : ℕ) (hn : n ∈ t) : |c n| ≤ ε / 3 := by
+      have hnot : n ∉ hc0.toFinset := Finset.disjoint_left.mp hdisj hn
+      rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, not_not] at hnot
+      exact hnot.le
+    change ‖∑ n ∈ t, c n • z n‖ < ε
+    refine lt_of_le_of_lt ?_ (show 2 * (ε / 3) < ε by linarith)
+    rw [hnorm_sum]
+    refine (ContinuousMap.norm_le _ (by positivity)).mpr fun x ↦ ?_
+    rw [ContinuousMap.coe_sum, Finset.sum_apply, Real.norm_eq_abs]
+    exact (hpt_sum c t x hsmall).trans
+      ((mul_le_mul_of_nonneg_left (hsum_le_two x t) (by positivity)).trans_eq (mul_comm _ _))
+  have hUpper (c : C₀(ℕ, ℝ)) : ‖∑' n, c n • z n‖ ≤ 2 * ‖c‖ := by
+    refine le_of_tendsto (hSummable c).hasSum.norm (Eventually.of_forall fun s ↦ ?_)
+    change ‖∑ n ∈ s, c n • z n‖ ≤ 2 * ‖c‖
+    rw [hnorm_sum]
+    refine (ContinuousMap.norm_le _ (by positivity)).mpr fun x ↦ ?_
+    rw [ContinuousMap.coe_sum, Finset.sum_apply, Real.norm_eq_abs]
+    exact (hpt_sum c s x fun n _ ↦ ZeroAtInftyContinuousMap.norm_coe_le_norm c n).trans
+      ((mul_le_mul_of_nonneg_left (hsum_le_two x s) (norm_nonneg c)).trans_eq (mul_comm _ _))
+  have hLower (c : C₀(ℕ, ℝ)) : (5 / 8 : ℝ) * ‖c‖ ≤ ‖∑' n, c n • z n‖ := by
+    classical
+    obtain ⟨k, hk⟩ := ZeroAtInftyContinuousMap.exists_norm_coe_eq_norm c
+    rw [Real.norm_eq_abs] at hk
+    have hfin (s : Finset ℕ) (hks : k ∈ s) : (5 / 8 : ℝ) * ‖c‖ ≤ ‖∑ n ∈ s, c n • z n‖ := by
+      rw [hnorm_sum]
+      have heval : |(∑ n ∈ s, c n • (z n : C(F, ℝ))) (xPeak k)| ≤
+          ‖∑ n ∈ s, c n • (z n : C(F, ℝ))‖ := by
+        simpa [Real.norm_eq_abs] using
+          ContinuousMap.norm_coe_le_norm (∑ n ∈ s, c n • (z n : C(F, ℝ))) (xPeak k)
+      refine le_trans ?_ heval
+      rw [ContinuousMap.coe_sum, Finset.sum_apply, ← Finset.add_sum_erase s _ hks]
+      have hmain : |(c k • (z k : C(F, ℝ))) (xPeak k)| = ‖c‖ := by simp [abs_mul, hk, hxPeak k]
+      have hrest : |∑ n ∈ s.erase k, (c n • (z n : C(F, ℝ))) (xPeak k)| ≤ (3 / 8 : ℝ) * ‖c‖ :=
+        (hpt_sum c (s.erase k) (xPeak k)
+          fun n _ ↦ ZeroAtInftyContinuousMap.norm_coe_le_norm c n).trans <|
+          (mul_le_mul_of_nonneg_left (hxPeak_rest k (s.erase k) (Finset.notMem_erase k s))
+            (norm_nonneg c)).trans_eq (mul_comm _ _)
+      have htri := abs_sub_abs_le_abs_sub ((c k • (z k : C(F, ℝ))) (xPeak k))
+        (-(∑ n ∈ s.erase k, (c n • (z n : C(F, ℝ))) (xPeak k)))
+      rw [sub_neg_eq_add, abs_neg, hmain] at htri; linarith
+    refine ge_of_tendsto (hSummable c).hasSum.norm ?_
+    filter_upwards [Filter.eventually_ge_atTop {k}] with s hs
+    exact hfin s (hs (Finset.mem_singleton_self k))
+  let Tlin : C₀(ℕ, ℝ) →ₗ[ℝ] Y₀ :=
+    { toFun := fun c ↦ ∑' n, c n • z n
+      map_add' := fun a b ↦ by
+        simp only [FunLike.coe_add, Pi.add_apply, add_smul]
+        exact (hSummable a).tsum_add (hSummable b)
+      map_smul' := fun r a ↦ by
+        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, mul_smul, RingHom.id_apply]
+        exact (hSummable a).tsum_const_smul r }
+  let T : C₀(ℕ, ℝ) →L[ℝ] Y₀ := LinearMap.mkContinuous Tlin 2 hUpper
+  obtain ⟨hR_closed, ⟨eRange⟩⟩ :=
+    range_isClosed_and_cle_of_bound (E := C₀(ℕ, ℝ)) (G := Y₀) T (c := 5 / 8) (by norm_num) hLower
+  obtain ⟨Z, hZY₀, hZ_closed, ⟨eZ⟩⟩ := map_subtype_isClosed_and_equiv hY₀_closed hR_closed
+  exact ⟨Z, hZY₀, hZ_closed, ⟨eZ.symm.trans eRange.symm⟩⟩
+
+private theorem exists_c0_copy_of_concentrated {F : Type u} [TopologicalSpace F] [CompactSpace F]
+    {D : Set F} {Y₀ : Submodule ℝ C(F, ℝ)} (hY₀_closed : IsClosed (Y₀ : Set C(F, ℝ)))
+    (hY₀_vanish : ∀ y : Y₀, ∀ x ∈ D, (y : C(F, ℝ)) x = 0)
+    (hConc : ∀ U : Set F, IsOpen U → D ⊆ U → ∀ ε : ℝ, 0 < ε →
+      ∃ z : Y₀, ‖(z : C(F, ℝ))‖ = 1 ∧ ∀ x, x ∉ U → |(z : C(F, ℝ)) x| ≤ ε) :
+    ∃ Z : Submodule ℝ C(F, ℝ),
+      Z ≤ Y₀ ∧ IsClosed (Z : Set C(F, ℝ)) ∧ Nonempty (Z ≃L[ℝ] C₀(ℕ, ℝ)) := by
+  classical
+  let stepU (n : ℕ) (ih : ∀ j < n, Y₀) : Set F :=
+    ⋂ j : Fin n, {x : F | |(ih j.1 j.2 : C(F, ℝ)) x| < ((1 : ℝ) / 2) ^ (j.1 + n + 4)}
+  have hStepU_open (n : ℕ) (ih : ∀ j < n, Y₀) : IsOpen (stepU n ih) :=
+    isOpen_iInter_of_finite fun j ↦ isOpen_lt (ih j.1 j.2 : C(F, ℝ)).continuous.abs continuous_const
+  have hStepU_sub (n : ℕ) (ih : ∀ j < n, Y₀) : D ⊆ stepU n ih := fun x hx ↦
+    Set.mem_iInter.mpr fun j ↦ by
+      rw [Set.mem_ofPred_eq, hY₀_vanish (ih j.1 j.2) x hx, abs_zero]; positivity
+  let step (n : ℕ) (ih : ∀ j < n, Y₀) : Y₀ :=
+    (hConc (stepU n ih) (hStepU_open n ih) (hStepU_sub n ih)
+      (((1 : ℝ) / 2) ^ (n + 3)) (by positivity)).choose
+  let z : ℕ → Y₀ := WellFounded.fix Nat.lt_wfRel.wf step
+  let U (n : ℕ) : Set F := {x : F | ∀ j < n, |(z j : C(F, ℝ)) x| < ((1 : ℝ) / 2) ^ (j + n + 4)}
+  have hz_spec (n : ℕ) :
+      ‖(z n : C(F, ℝ))‖ = 1 ∧ ∀ x, x ∉ U n → |(z n : C(F, ℝ)) x| ≤ ((1 : ℝ) / 2) ^ (n + 3) := by
+    let ihz : ∀ j < n, Y₀ := fun j _ ↦ z j
+    have hch := (hConc (stepU n ihz) (hStepU_open n ihz) (hStepU_sub n ihz)
+      (((1 : ℝ) / 2) ^ (n + 3)) (by positivity)).choose_spec
+    have hUeq : stepU n ihz = U n := by
+      ext x; simp only [stepU, U, ihz, Set.mem_iInter, Set.mem_ofPred_eq]
+      exact ⟨fun h j hj ↦ h ⟨j, hj⟩, fun h ⟨j, hj⟩ ↦ h j hj⟩
+    have hfix : z n = step n ihz := WellFounded.fix_eq Nat.lt_wfRel.wf step n
+    rw [hfix]
+    exact ⟨hch.1, fun x hx ↦ hch.2 x (hUeq.symm ▸ hx)⟩
+  have hz_norm (n : ℕ) : ‖(z n : C(F, ℝ))‖ = 1 := (hz_spec n).1
+  have hz_out (n : ℕ) {x : F} (hx : x ∉ U n) :
+      |(z n : C(F, ℝ)) x| ≤ ((1 : ℝ) / 2) ^ (n + 3) := (hz_spec n).2 x hx
+  have hF_ne : Nonempty F := by
+    by_contra hne; rw [not_nonempty_iff] at hne
+    have h0 : (z 0 : C(F, ℝ)) = 0 := by ext x; exact (hne.false x).elim
+    simpa [h0] using hz_norm 0
+  have hsum_le_two (x : F) (s : Finset ℕ) : ∑ n ∈ s, |(z n : C(F, ℝ)) x| ≤ 2 := by
+    let t := s.filter (fun n ↦ x ∈ U n)
+    by_cases ht : t.Nonempty
+    · let m := t.max' ht
+      have hm_mem : x ∈ U m := (Finset.mem_filter.mp (t.max'_mem ht)).2
+      have hterm (n : ℕ) (hn : n ∈ s) : |(z n : C(F, ℝ)) x| ≤
+          (if n = m then (1 : ℝ) else 0) +
+            ((1 : ℝ) / 2) ^ (n + 4) + ((1 : ℝ) / 2) ^ (n + 3) := by
+        rcases lt_trichotomy n m with hlt | heq | hgt
+        · have h1 : |(z n : C(F, ℝ)) x| ≤ ((1 : ℝ) / 2) ^ (n + 4) :=
+            (hm_mem n hlt).le.trans (pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega))
+          have h3 : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (n + 3) := by positivity
+          simp only [hlt.ne, ↓reduceIte, zero_add]; linarith
+        · have h1 : |(z m : C(F, ℝ)) x| ≤ 1 := by
+            simpa [Real.norm_eq_abs, hz_norm m] using
+              ContinuousMap.norm_coe_le_norm (z m : C(F, ℝ)) x
+          have h4 : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (m + 4) := by positivity
+          have h3 : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (m + 3) := by positivity
+          simp only [heq, ↓reduceIte]; linarith
+        · have h1 := hz_out n fun hxUn ↦
+            hgt.not_ge (t.le_max' n (Finset.mem_filter.mpr ⟨hn, hxUn⟩))
+          have h4 : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (n + 4) := by positivity
+          simp only [hgt.ne', ↓reduceIte, zero_add]; linarith
+      have hA : ∑ n ∈ s, (if n = m then (1 : ℝ) else 0) ≤ 1 := by
+        by_cases hms : m ∈ s <;> simp [hms]
+      have hB := sum_half_pow_add_le 4 s
+      have hC := sum_half_pow_add_le 3 s
+      calc ∑ n ∈ s, |(z n : C(F, ℝ)) x|
+        _ ≤ (∑ n ∈ s, if n = m then (1 : ℝ) else 0) +
+              (∑ n ∈ s, ((1 : ℝ) / 2) ^ (n + 4)) + (∑ n ∈ s, ((1 : ℝ) / 2) ^ (n + 3)) := by
+            simpa [Finset.sum_add_distrib] using Finset.sum_le_sum hterm
+        _ ≤ 2 := by norm_num at hB hC; linarith
+    · rw [Finset.not_nonempty_iff_eq_empty] at ht
+      have hterm (n : ℕ) (hn : n ∈ s) : |(z n : C(F, ℝ)) x| ≤ ((1 : ℝ) / 2) ^ (n + 3) :=
+        hz_out n fun hxUn ↦ by
+          have : n ∈ t := Finset.mem_filter.mpr ⟨hn, hxUn⟩; simp [ht] at this
+      exact (Finset.sum_le_sum hterm).trans ((sum_half_pow_add_le 3 s).trans (by norm_num))
+  have hex_peak (k : ℕ) : ∃ x : F, |(z k : C(F, ℝ)) x| = 1 := by
+    obtain ⟨x, -, hxmax⟩ := isCompact_univ.exists_isMaxOn univ_nonempty
+      (z k : C(F, ℝ)).continuous.norm.continuousOn
+    refine ⟨x, le_antisymm ?_ ?_⟩
+    · simpa [Real.norm_eq_abs, hz_norm k] using ContinuousMap.norm_coe_le_norm (z k : C(F, ℝ)) x
+    · rw [← hz_norm k]
+      exact (ContinuousMap.norm_le _ (abs_nonneg _)).mpr fun y ↦ hxmax (mem_univ y)
+  choose xPeak hxPeak using hex_peak
+  have hxPeak_in (k : ℕ) : xPeak k ∈ U k := by
+    by_contra hnot
+    have h1 := hz_out k hnot
+    have h2 : ((1 : ℝ) / 2) ^ (k + 3) ≤ ((1 : ℝ) / 2) ^ 3 :=
+      pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega)
+    rw [hxPeak k] at h1; norm_num at h2; linarith
+  have hxPeak_rest (k : ℕ) (s : Finset ℕ) (hks : k ∉ s) :
+      ∑ n ∈ s, |(z n : C(F, ℝ)) (xPeak k)| ≤ 3 / 8 := by
+    have hoff (n : ℕ) (hn : n ∈ s) :
+        |(z n : C(F, ℝ)) (xPeak k)| ≤ ((1 : ℝ) / 2) ^ (n + 4) + ((1 : ℝ) / 2) ^ (n + 3) := by
+      rcases lt_or_gt_of_ne (fun h : n = k ↦ hks (h ▸ hn)) with hlt | hgt
+      · have h1 : |(z n : C(F, ℝ)) (xPeak k)| ≤ ((1 : ℝ) / 2) ^ (n + 4) :=
+          (hxPeak_in k n hlt).le.trans
+            (pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega))
+        have h3 : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (n + 3) := by positivity
+        linarith
+      · have hnotU : xPeak k ∉ U n := fun hxUn ↦ by
+          have hlt := hxUn k hgt
+          have hle : ((1 : ℝ) / 2) ^ (k + n + 4) ≤ ((1 : ℝ) / 2) ^ 4 :=
+            pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega)
+          rw [hxPeak k] at hlt; norm_num at hle; linarith
+        have h1 := hz_out n hnotU
+        have h4 : (0 : ℝ) ≤ ((1 : ℝ) / 2) ^ (n + 4) := by positivity
+        linarith
+    have h4 := sum_half_pow_add_le 4 s
+    have h3 := sum_half_pow_add_le 3 s
+    calc ∑ n ∈ s, |(z n : C(F, ℝ)) (xPeak k)|
+      _ ≤ (∑ n ∈ s, ((1 : ℝ) / 2) ^ (n + 4)) + (∑ n ∈ s, ((1 : ℝ) / 2) ^ (n + 3)) := by
+          simpa [Finset.sum_add_distrib] using Finset.sum_le_sum hoff
+      _ ≤ 3 / 8 := by norm_num at h4 h3; linarith
+  exact c0_synthesis_of_pointwise_bounds hY₀_closed z xPeak hsum_le_two hxPeak hxPeak_rest
+
+private theorem exists_isClosed_submodule_equiv_c0_of_iteratedDerivedSet_empty (a : Ordinal.{u}) :
+    ∀ {F : Type u} [TopologicalSpace F] [CompactSpace F] [T2Space F],
+      (Set.univ : Set F)ᵈ[a] = ∅ →
+      ∀ {Y : Submodule ℝ C(F, ℝ)},
+        IsClosed (Y : Set C(F, ℝ)) → ¬ FiniteDimensional ℝ Y →
+        ∃ Z : Submodule ℝ C(F, ℝ),
+          Z ≤ Y ∧ IsClosed (Z : Set C(F, ℝ)) ∧ Nonempty (Z ≃L[ℝ] C₀(ℕ, ℝ)) := by
+  induction a using Ordinal.limitRecOn with
+  | zero =>
+    intro F _ _ _ ha Y _ hY_inf
+    rw [iteratedDerivedSet_zero, Set.univ_eq_empty_iff] at ha
+    have : Subsingleton C(F, ℝ) := ⟨fun f g ↦ by ext x; exact (ha.false x).elim⟩
+    exact (hY_inf inferInstance).elim
+  | limit a ha ih =>
+    intro F _ _ _ hempty Y hY_closed hY_inf
+    rw [iteratedDerivedSet_limit ha] at hempty
+    have : Nonempty (Set.Iio a) := ⟨⟨0, ha.bot_lt⟩⟩
+    have hdir : Directed (· ⊇ ·) (fun b : Set.Iio a ↦ (Set.univ : Set F)ᵈ[b.1]) := fun i j ↦
+      ⟨⟨max i.1 j.1, Set.mem_Iio.mpr (max_lt i.2 j.2)⟩,
+        iteratedDerivedSet_antitone _ (le_max_left i.1 j.1),
+        iteratedDerivedSet_antitone _ (le_max_right i.1 j.1)⟩
+    obtain ⟨b, hb_disj⟩ := isCompact_univ.elim_directed_family_closed
+      (fun b : Set.Iio a ↦ (Set.univ : Set F)ᵈ[b.1])
+      (fun b ↦ isClosed_iteratedDerivedSet isClosed_univ b.1)
+      (by simpa [Set.iInter_subtype, Set.mem_Iio] using hempty) hdir
+    exact ih b.1 b.2 (by simpa using hb_disj) hY_closed hY_inf
+  | add_one a ih =>
+    intro F _ _ _ hempty Y hY_closed hY_inf
+    let D : Set F := (Set.univ : Set F)ᵈ[a]
+    have hD_closed : IsClosed D := isClosed_iteratedDerivedSet isClosed_univ a
+    have hD_deriv : derivedSet D = ∅ := by
+      rwa [iteratedDerivedSet_succ, hD_closed.relDerivedSet_eq] at hempty
+    have : Finite D := (finite_of_isClosed_of_derivedSet_eq_empty hD_closed hD_deriv).to_subtype
+    let Y₀ : Submodule ℝ C(F, ℝ) :=
+      Y ⊓ ⨅ x : D, LinearMap.ker (ContinuousMap.evalCLM ℝ (x : F)).toLinearMap
+    have hY₀_le : Y₀ ≤ Y := inf_le_left
+    have hY₀_vanish (y : Y₀) (x : F) (hx : x ∈ D) : (y : C(F, ℝ)) x = 0 := by
+      have hy := (Submodule.mem_inf.mp y.2).2
+      rw [Submodule.mem_iInf] at hy; exact hy ⟨x, hx⟩
+    have hY₀_closed : IsClosed (Y₀ : Set C(F, ℝ)) := by
+      rw [show (Y₀ : Set C(F, ℝ)) = (Y : Set C(F, ℝ)) ∩ ⋂ x : D, {f : C(F, ℝ) | f x.1 = 0} by
+        ext f; simp [Y₀]]
+      exact hY_closed.inter
+        (isClosed_iInter fun x ↦ isClosed_eq (continuous_eval_const x.1) continuous_const)
+    have hY₀_inf : ¬ FiniteDimensional ℝ Y₀ := fun hfin ↦ by
+      let evalD : Y →ₗ[ℝ] (D → ℝ) :=
+        { toFun := fun y x ↦ (y : C(F, ℝ)) x.1
+          map_add' := fun _ _ ↦ rfl
+          map_smul' := fun _ _ ↦ rfl }
+      have hker : LinearMap.ker evalD = Y₀.comap Y.subtype := by ext y; simp [evalD, Y₀, funext_iff]
+      have : FiniteDimensional ℝ (Y₀.comap Y.subtype) :=
+        (Submodule.comapSubtypeEquivOfLe hY₀_le).symm.finiteDimensional
+      have : FiniteDimensional ℝ (LinearMap.ker evalD) := hker ▸ inferInstance
+      have : FiniteDimensional ℝ (Y ⧸ LinearMap.ker evalD) :=
+        evalD.quotKerEquivRange.symm.finiteDimensional
+      exact hY_inf (Module.Finite.of_submodule_quotient (LinearMap.ker evalD))
+    by_cases hCaseA : ∃ (H : Set F) (c : ℝ),
+        IsClosed H ∧ Disjoint D H ∧ 0 < c ∧ ∀ z ∈ Y₀, z ≠ 0 → ∃ x ∈ H, c * ‖z‖ ≤ |z x|
+    · obtain ⟨H, c, hH_closed, hDH, hc_pos, hbound⟩ := hCaseA
+      let _ : CompactSpace H := isCompact_iff_compactSpace.mp hH_closed.isCompact
+      have hH_empty : (Set.univ : Set H)ᵈ[a] = ∅ :=
+        Set.eq_empty_iff_forall_notMem.mpr fun p hp ↦
+          Set.disjoint_left.mp hDH (image_subtype_iteratedDerivedSet_subset H a ⟨p, hp, rfl⟩) p.2
+      let resLin : Y₀ →ₗ[ℝ] C(H, ℝ) :=
+        { toFun := fun y ↦ (y : C(F, ℝ)).restrict H
+          map_add' := fun _ _ ↦ by ext; rfl
+          map_smul' := fun _ _ ↦ by ext; rfl }
+      let res : Y₀ →L[ℝ] C(H, ℝ) := LinearMap.mkContinuous resLin 1 fun y ↦ by
+        rw [one_mul]
+        exact (ContinuousMap.norm_le _ (norm_nonneg y)).mpr
+          fun x ↦ ContinuousMap.norm_coe_le_norm (y : C(F, ℝ)) x.1
+      have hres_low (y : Y₀) : c * ‖y‖ ≤ ‖res y‖ := by
+        by_cases hy : (y : C(F, ℝ)) = 0
+        · have hy0 : y = 0 := Subtype.ext hy
+          simp [hy0]
+        · obtain ⟨x, hxH, hcx⟩ := hbound y.1 y.2 hy
+          have hxle : |(y : C(F, ℝ)) x| ≤ ‖res y‖ := by
+            simpa [res, resLin, Real.norm_eq_abs] using
+              ContinuousMap.norm_coe_le_norm (res y) ⟨x, hxH⟩
+          exact hcx.trans hxle
+      let _ : CompleteSpace Y₀ := hY₀_closed.completeSpace_coe
+      obtain ⟨hR_closed, ⟨eRange⟩⟩ :=
+        range_isClosed_and_cle_of_bound (E := Y₀) (G := C(H, ℝ)) res hc_pos hres_low
+      have hR_inf : ¬ FiniteDimensional ℝ (LinearMap.range res.toLinearMap) := fun hfin ↦
+        hY₀_inf eRange.toLinearEquiv.symm.finiteDimensional
+      obtain ⟨Z_H, hZH_le, hZH_closed, ⟨eZH⟩⟩ := ih hH_empty hR_closed hR_inf
+      obtain ⟨W_R, hWR_closed, ⟨eWR⟩⟩ := comap_subtype_isClosed_and_equiv hZH_le hZH_closed
+      obtain ⟨W₀, hW₀_closed, ⟨eW₀⟩⟩ := comap_cle_isClosed_and_equiv eRange hWR_closed
+      obtain ⟨Z, hZY₀, hZ_closed, ⟨eZ⟩⟩ := map_subtype_isClosed_and_equiv hY₀_closed hW₀_closed
+      exact ⟨Z, hZY₀.trans hY₀_le, hZ_closed, ⟨eZ.symm.trans (eW₀.trans (eWR.trans eZH))⟩⟩
+    · have hConc (U : Set F) (hU_open : IsOpen U) (hDU : D ⊆ U) (ε : ℝ) (hε : 0 < ε) :
+          ∃ z : Y₀, ‖(z : C(F, ℝ))‖ = 1 ∧ ∀ x, x ∉ U → |(z : C(F, ℝ)) x| ≤ ε := by
+        push Not at hCaseA
+        obtain ⟨z, hzY₀, hz_ne, hlt⟩ := hCaseA Uᶜ ε hU_open.isClosed_compl
+          (Set.disjoint_compl_right_iff_subset.mpr hDU) hε
+        have hz_pos : 0 < ‖z‖ := norm_pos_iff.mpr hz_ne
+        refine ⟨⟨‖z‖⁻¹ • z, Y₀.smul_mem ‖z‖⁻¹ hzY₀⟩,
+          by simp [norm_smul, inv_mul_cancel₀ hz_pos.ne'], fun x hx ↦ ?_⟩
+        calc |(‖z‖⁻¹ • z) x| = ‖z‖⁻¹ * |z x| := by simp [abs_mul, abs_of_pos hz_pos]
+          _ ≤ ‖z‖⁻¹ * (ε * ‖z‖) :=
+              mul_le_mul_of_nonneg_left (hlt x hx).le (inv_nonneg.mpr hz_pos.le)
+          _ = ε := by rw [mul_comm ε, inv_mul_cancel_left₀ hz_pos.ne']
+      obtain ⟨Z, hZY₀, hZ_closed, hZc0⟩ :=
+        exists_c0_copy_of_concentrated hY₀_closed hY₀_vanish hConc
+      exact ⟨Z, hZY₀.trans hY₀_le, hZ_closed, hZc0⟩
+
+end PelczynskiSemadeniHelpers
+
+/-- **Pełczyński–Semadeni / Bessaga–Pełczyński theorem (dispersed form)**: on a compact Hausdorff
+space `K` with empty Cantor–Bendixson perfect kernel, every closed infinite-dimensional subspace
+`Y ≤ C(K, ℝ)` contains a closed subspace `Z ≤ Y` continuously linearly equivalent to `C₀(ℕ, ℝ)`. -/
+theorem exists_isClosed_submodule_equiv_c0_of_perfectKernel_empty
+    {K : Type u} [TopologicalSpace K] [CompactSpace K] [T2Space K]
+    (hK : perfectKernel (Set.univ : Set K) = ∅)
+    {Y : Submodule ℝ C(K, ℝ)} (hY_closed : IsClosed (Y : Set C(K, ℝ)))
+    (hY_inf : ¬ FiniteDimensional ℝ Y) :
+    ∃ Z : Submodule ℝ C(K, ℝ),
+      Z ≤ Y ∧ IsClosed (Z : Set C(K, ℝ)) ∧ Nonempty (Z ≃L[ℝ] C₀(ℕ, ℝ)) := by
+  obtain ⟨a, ha⟩ := iteratedDerivedSet_mem_fixedPoints (Set.univ : Set K)
+  have hempty : (Set.univ : Set K)ᵈ[a] = ∅ := by
+    rwa [← perfectKernel_eq_iteratedDerivedSet_of_mem_fixedPoints ha]
+  exact exists_isClosed_submodule_equiv_c0_of_iteratedDerivedSet_empty a hempty hY_closed hY_inf
+
+/-- Subspace formulation of `exists_isClosed_submodule_equiv_c0_of_perfectKernel_empty` producing
+a closed submodule `W : Submodule ℝ Y` continuously linearly equivalent to `C₀(ℕ, ℝ)`. -/
+theorem exists_isClosed_subspace_equiv_c0_of_perfectKernel_empty
+    {K : Type u} [TopologicalSpace K] [CompactSpace K] [T2Space K]
+    (hK : perfectKernel (Set.univ : Set K) = ∅)
+    {Y : Submodule ℝ C(K, ℝ)} (hY_closed : IsClosed (Y : Set C(K, ℝ)))
+    (hY_inf : ¬ FiniteDimensional ℝ Y) :
+    ∃ W : Submodule ℝ Y, IsClosed (W : Set Y) ∧ Nonempty (W ≃L[ℝ] C₀(ℕ, ℝ)) := by
+  obtain ⟨Z, hZY, hZ_closed, ⟨eZ⟩⟩ :=
+    exists_isClosed_submodule_equiv_c0_of_perfectKernel_empty hK hY_closed hY_inf
+  obtain ⟨W, hW_closed, ⟨eW⟩⟩ := comap_subtype_isClosed_and_equiv hZY hZ_closed
+  exact ⟨W, hW_closed, ⟨eW.trans eZ⟩⟩
+
+/-- Every countable compact Hausdorff space has empty Cantor–Bendixson perfect kernel. -/
+theorem perfectKernel_univ_eq_empty_of_countable
+    {K : Type u} [TopologicalSpace K] [CompactSpace K] [T2Space K] [Countable K] :
+    perfectKernel (Set.univ : Set K) = ∅ := by
+  let P : Set K := perfectKernel (Set.univ : Set K)
+  have hP_closed : IsClosed P := isClosed_perfectKernel isClosed_univ
+  have hP_perf : Perfect P := perfect_perfectKernel isClosed_univ
+  by_contra hne
+  obtain ⟨x₀, hx₀⟩ := Set.nonempty_iff_ne_empty.mpr hne
+  let _ : CompactSpace P := isCompact_iff_compactSpace.mp hP_closed.isCompact
+  have : Nonempty P := ⟨⟨x₀, hx₀⟩⟩
+  have hDenseEach (p : P) : Dense (({p} : Set P)ᶜ) := fun q ↦ by
+    rw [mem_closure_iff_nhds]; intro V hV
+    by_cases hqp : q = p
+    · subst hqp
+      obtain ⟨U, hU, hUV⟩ := Filter.mem_comap.mp (nhds_induced Subtype.val q ▸ hV)
+      obtain ⟨y, ⟨hyU, hyP⟩, hyp⟩ := preperfect_iff_nhds.mp hP_perf.acc q.1 q.2 U hU
+      exact ⟨⟨y, hyP⟩, hUV hyU, by simp [Subtype.ext_iff, hyp]⟩
+    · exact ⟨q, mem_of_mem_nhds hV, hqp⟩
+  have hDenseInter : Dense (⋂ p : P, ({p} : Set P)ᶜ) :=
+    dense_iInter_of_isOpen (fun _ ↦ isOpen_compl_singleton) hDenseEach
+  rw [show (⋂ p : P, ({p} : Set P)ᶜ) = (∅ : Set P) by ext; simp] at hDenseInter
+  exact hDenseInter.nonempty.ne_empty rfl
+
+/-- **Pełczyński–Semadeni theorem (countable compact Hausdorff form, ambient submodule)**: every
+closed infinite-dimensional subspace `Y ≤ C(K, ℝ)` contains a closed `Z ≤ Y` with
+`Z ≃L[ℝ] C₀(ℕ, ℝ)`. -/
+theorem exists_isClosed_submodule_le_equiv_c0_of_countable
+    {K : Type u} [TopologicalSpace K] [CompactSpace K] [T2Space K] [Countable K]
+    {Y : Submodule ℝ C(K, ℝ)} (hY_closed : IsClosed (Y : Set C(K, ℝ)))
+    (hY_inf : ¬ FiniteDimensional ℝ Y) :
+    ∃ Z : Submodule ℝ C(K, ℝ),
+      Z ≤ Y ∧ IsClosed (Z : Set C(K, ℝ)) ∧ Nonempty (Z ≃L[ℝ] C₀(ℕ, ℝ)) :=
+  exists_isClosed_submodule_equiv_c0_of_perfectKernel_empty
+    perfectKernel_univ_eq_empty_of_countable hY_closed hY_inf
+
+/-- **Pełczyński–Semadeni theorem (countable compact Hausdorff form)**: every closed
+infinite-dimensional subspace `Y ≤ C(K, ℝ)` contains a closed `W : Submodule ℝ Y` with
+`W ≃L[ℝ] C₀(ℕ, ℝ)`. -/
+theorem exists_isClosed_submodule_equiv_c0_of_countable
+    {K : Type u} [TopologicalSpace K] [CompactSpace K] [T2Space K] [Countable K]
+    {Y : Submodule ℝ C(K, ℝ)} (hY_closed : IsClosed (Y : Set C(K, ℝ)))
+    (hY_inf : ¬ FiniteDimensional ℝ Y) :
+    ∃ W : Submodule ℝ Y, IsClosed (W : Set Y) ∧ Nonempty (W ≃L[ℝ] C₀(ℕ, ℝ)) :=
+  exists_isClosed_subspace_equiv_c0_of_perfectKernel_empty
+    perfectKernel_univ_eq_empty_of_countable hY_closed hY_inf
+
+/-- On a compact Hausdorff space `K` with empty Cantor–Bendixson perfect kernel, no closed
+infinite-dimensional subspace `Y ≤ C(K, ℝ)` is reflexive. -/
+theorem not_surjective_inclusionInDoubleDual_of_perfectKernel_empty
+    {K : Type u} [TopologicalSpace K] [CompactSpace K] [T2Space K]
+    (hK : perfectKernel (Set.univ : Set K) = ∅)
+    {Y : Submodule ℝ C(K, ℝ)} (hY_closed : IsClosed (Y : Set C(K, ℝ)))
+    (hY_inf : ¬ FiniteDimensional ℝ Y) :
+    ¬ Surjective (NormedSpace.inclusionInDoubleDual ℝ Y) := fun hRefl ↦ by
+  obtain ⟨W, hW_closed, ⟨e⟩⟩ :=
+    exists_isClosed_subspace_equiv_c0_of_perfectKernel_empty hK hY_closed hY_inf
+  have hW_refl := W.surjective_inclusionInDoubleDual hW_closed hRefl
+  exact ZeroAtInftyContinuousMap.not_surjective_inclusionInDoubleDual
+    ((ContinuousLinearEquiv.surjective_inclusionInDoubleDual_iff (𝕜 := ℝ) e).mp hW_refl)
+
+/-- On a countable compact Hausdorff space `K`, no closed infinite-dimensional subspace
+`Y ≤ C(K, ℝ)` is reflexive. -/
+theorem not_surjective_inclusionInDoubleDual_of_countable
+    {K : Type u} [TopologicalSpace K] [CompactSpace K] [T2Space K] [Countable K]
+    {Y : Submodule ℝ C(K, ℝ)} (hY_closed : IsClosed (Y : Set C(K, ℝ)))
+    (hY_inf : ¬ FiniteDimensional ℝ Y) :
+    ¬ Surjective (NormedSpace.inclusionInDoubleDual ℝ Y) :=
+  not_surjective_inclusionInDoubleDual_of_perfectKernel_empty
+    perfectKernel_univ_eq_empty_of_countable hY_closed hY_inf
+
+/-! ### Part 2: Clopen Simple Function Density and Countability of Clopens -/
+
+section ClopenDensity
+
+variable {K : Type*} [TopologicalSpace K]
+
+/-- The `{0, 1}`-valued continuous indicator function of a clopen subset `C` of `K`. -/
+noncomputable def clopenIndicator (C : Clopens K) : C(K, ℝ) := LocallyConstant.charFn ℝ C.isClopen
+
+/-- Defining equation for `PaperLib.ContinuousMap.clopenIndicator` in terms of
+`LocallyConstant.charFn`. -/
+theorem clopenIndicator_def (C : Clopens K) :
+    clopenIndicator C = (LocallyConstant.charFn ℝ C.isClopen : C(K, ℝ)) := (rfl)
+
+@[simp, grind =]
+theorem clopenIndicator_apply_of_mem {C : Clopens K} {x : K} (hx : x ∈ C) :
+    clopenIndicator C x = 1 := by
+  have hx' : x ∈ (C : Set K) := hx; simp [clopenIndicator, LocallyConstant.coe_charFn, hx']
+
+@[simp, grind =]
+theorem clopenIndicator_apply_of_notMem {C : Clopens K} {x : K} (hx : x ∉ C) :
+    clopenIndicator C x = 0 := by
+  have hx' : x ∉ (C : Set K) := hx; simp [clopenIndicator, LocallyConstant.coe_charFn, hx']
+
+@[simp, grind =]
+theorem clopenIndicator_bot : clopenIndicator (⊥ : Clopens K) = 0 := by
+  ext x; exact clopenIndicator_apply_of_notMem fun hx ↦ hx
+
+@[simp, grind =]
+theorem clopenIndicator_top : clopenIndicator (⊤ : Clopens K) = 1 := by
+  ext x; exact clopenIndicator_apply_of_mem trivial
+
+@[simp, grind =]
+theorem clopenIndicator_inf (C D : Clopens K) :
+    clopenIndicator (C ⊓ D) = clopenIndicator C * clopenIndicator D := by
+  ext x; have hmem : x ∈ C ⊓ D ↔ x ∈ C ∧ x ∈ D := Iff.rfl
+  by_cases hxC : x ∈ C <;> by_cases hxD : x ∈ D <;> simp [hmem, hxC, hxD]
+
+@[simp, grind =]
+theorem clopenIndicator_compl (C : Clopens K) :
+    clopenIndicator Cᶜ = 1 - clopenIndicator C := by
+  ext x; by_cases hx : x ∈ C
+  · have hxc : x ∉ Cᶜ := by simpa [← SetLike.mem_coe] using hx
+    simp [hx, hxc]
+  · have hxc : x ∈ Cᶜ := by simpa [← SetLike.mem_coe] using hx
+    simp [hx, hxc]
+
+private noncomputable def clopenIndicatorSubalgebra : Subalgebra ℝ C(K, ℝ) :=
+  Submodule.toSubalgebra (Submodule.span ℝ (Set.range (clopenIndicator (K := K))))
+    (clopenIndicator_top (K := K) ▸ Submodule.subset_span ⟨⊤, rfl⟩)
+    (fun {f g} hf hg ↦ by
+      induction hf using Submodule.span_induction with
+      | mem _ hf =>
+        obtain ⟨C, rfl⟩ := hf
+        induction hg using Submodule.span_induction with
+        | mem _ hg =>
+          obtain ⟨D, rfl⟩ := hg
+          exact clopenIndicator_inf C D ▸ Submodule.subset_span ⟨C ⊓ D, rfl⟩
+        | zero => simp
+        | add _ _ _ _ ih₁ ih₂ => rw [mul_add]; exact add_mem ih₁ ih₂
+        | smul r _ _ ih => rw [mul_smul_comm]; exact Submodule.smul_mem _ r ih
+      | zero => simp
+      | add _ _ _ _ ih₁ ih₂ => rw [add_mul]; exact add_mem ih₁ ih₂
+      | smul r _ _ ih => rw [smul_mul_assoc]; exact Submodule.smul_mem _ r ih)
+
+/-- **Clopen simple function density**: when clopen indicators separate points on compact `K`,
+their real linear span is norm-dense in `C(K, ℝ)`. -/
+theorem topologicalClosure_span_clopenIndicator_of_separatesPoints [CompactSpace K]
+    (hsep : Set.SeparatesPoints ((⇑) '' Set.range (clopenIndicator (K := K)))) :
+    (Submodule.span ℝ (Set.range (clopenIndicator (K := K)))).topologicalClosure = ⊤ := by
+  have hAlgSep : (clopenIndicatorSubalgebra (K := K)).SeparatesPoints := fun _ _ hxy ↦ by
+    obtain ⟨g, hg, hne⟩ := hsep hxy
+    exact ⟨g, Set.image_mono Submodule.subset_span hg, hne⟩
+  have hTop := ContinuousMap.subalgebra_topologicalClosure_eq_top_of_separatesPoints
+    (clopenIndicatorSubalgebra (K := K)) hAlgSep
+  apply SetLike.ext'
+  change closure (Submodule.span ℝ (Set.range (clopenIndicator (K := K))) : Set C(K, ℝ)) = Set.univ
+  simpa [Subalgebra.topologicalClosure_coe, clopenIndicatorSubalgebra] using
+    congrArg (fun A : Subalgebra ℝ C(K, ℝ) ↦ (A : Set C(K, ℝ))) hTop
+
+/-- On any compact totally separated space, the span of clopen indicators is norm-dense in
+`C(K, ℝ)`. -/
+theorem topologicalClosure_span_clopenIndicator_of_totallySeparatedSpace
+    [CompactSpace K] [TotallySeparatedSpace K] :
+    (Submodule.span ℝ (Set.range (clopenIndicator (K := K)))).topologicalClosure = ⊤ := by
+  refine topologicalClosure_span_clopenIndicator_of_separatesPoints fun x y hxy ↦ ?_
+  obtain ⟨U, hU, hxU, hyU⟩ := exists_isClopen_of_totally_separated hxy
+  let C : Clopens K := ⟨U, hU⟩
+  have hxC : x ∈ C := hxU; have hyC : y ∉ C := hyU
+  exact ⟨⇑(clopenIndicator C), ⟨clopenIndicator C, ⟨C, rfl⟩, rfl⟩, by simp [hxC, hyC]⟩
+
+/-- On any product `∀ i, α i` of compact discrete spaces, the span of clopen indicators is
+norm-dense in `C(∀ i, α i, ℝ)`. -/
+theorem topologicalClosure_span_clopenIndicator_pi
+    {ι : Type*} {α : ι → Type*} [∀ i, TopologicalSpace (α i)]
+    [∀ i, DiscreteTopology (α i)] [∀ i, CompactSpace (α i)] :
+    (Submodule.span ℝ (Set.range (clopenIndicator (K := ∀ i, α i)))).topologicalClosure = ⊤ := by
+  refine topologicalClosure_span_clopenIndicator_of_separatesPoints fun x y hxy ↦ ?_
+  obtain ⟨i, hi⟩ := Function.ne_iff.mp hxy
+  let C : Clopens (∀ j, α j) :=
+    ⟨{z | z i = x i}, (isClopen_discrete {x i}).preimage (continuous_apply i)⟩
+  have hxC : x ∈ C := rfl; have hyC : y ∉ C := fun h : y i = x i ↦ hi h.symm
+  exact ⟨⇑(clopenIndicator C), ⟨clopenIndicator C, ⟨C, rfl⟩, rfl⟩, by simp [hxC, hyC]⟩
+
+/-- On `ℕ → Fin 2`, the span of clopen indicators is norm-dense in `C(ℕ → Fin 2, ℝ)`. -/
+theorem topologicalClosure_span_clopenIndicator_cantor :
+    (Submodule.span ℝ (Set.range (clopenIndicator (K := ℕ → Fin 2)))).topologicalClosure = ⊤ :=
+  topologicalClosure_span_clopenIndicator_pi
+
+/-- Every compact second-countable space has at most countably many clopen subsets. -/
+theorem countable_clopens_of_compact_secondCountable
+    [CompactSpace K] [SecondCountableTopology K] :
+    Countable (Clopens K) := by
+  classical
+  let B : Set (Set K) := countableBasis K
+  have : Countable B := (countable_countableBasis K).to_subtype
+  have hB_basis : IsTopologicalBasis B := isBasis_countableBasis K
+  have hex (C : Clopens K) : ∃ s : Finset B, (⋃ b ∈ s, (b : Set K)) = (C : Set K) := by
+    have hmem (x : (C : Set K)) : ∃ b : B, x.1 ∈ (b : Set K) ∧ (b : Set K) ⊆ (C : Set K) := by
+      obtain ⟨u, huB, hxU, huC⟩ := hB_basis.mem_nhds_iff.mp (C.isOpen.mem_nhds x.2)
+      exact ⟨⟨u, huB⟩, hxU, huC⟩
+    choose b hb_mem hb_sub using hmem
+    obtain ⟨t, hcov⟩ := C.isClosed.isCompact.elim_finite_subcover (fun x ↦ (b x : Set K))
+      (fun x ↦ hB_basis.isOpen (b x).2) (fun y hy ↦ Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hb_mem ⟨y, hy⟩⟩)
+    refine ⟨t.image b, Set.Subset.antisymm (Set.iUnion₂_subset fun u hu ↦ ?_) fun y hy ↦ ?_⟩
+    · obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp hu; exact hb_sub x
+    · obtain ⟨x, hxt, hyb⟩ := Set.mem_iUnion₂.mp (hcov hy)
+      exact Set.mem_iUnion₂.mpr ⟨b x, Finset.mem_image_of_mem b hxt, hyb⟩
+  choose f hf using hex
+  have hinj : Injective f := fun C₁ C₂ h ↦ SetLike.coe_injective (by rw [← hf C₁, ← hf C₂, h])
+  exact hinj.countable
+
+/-- The Cantor space `ℕ → Fin 2` has countably many clopen subsets. -/
+scoped instance instCountableClopensCantor : Countable (Clopens (ℕ → Fin 2)) :=
+  countable_clopens_of_compact_secondCountable
+
+/-- Named theorem companion to `PaperLib.ContinuousMap.instCountableClopensCantor`. -/
+theorem countable_clopens_cantor : Countable (Clopens (ℕ → Fin 2)) :=
+  instCountableClopensCantor
+
+/-- Sharpness of `SeparatesPoints`: on `[0, 1]`, the closed linear span of clopen indicators is not
+all of `C(Set.Icc (0 : ℝ) 1, ℝ)`. -/
+theorem topologicalClosure_span_clopenIndicator_Icc_ne_top :
+    (Submodule.span ℝ
+      (Set.range (clopenIndicator (K := Set.Icc (0 : ℝ) 1)))).topologicalClosure ≠ ⊤ := by
+  intro htop
+  let S : Set C(Set.Icc (0 : ℝ) 1, ℝ) := {f | f ⟨0, by norm_num⟩ = f ⟨1, by norm_num⟩}
+  have hS_closed : IsClosed S := isClosed_eq (continuous_eval_const _) (continuous_eval_const _)
+  have hSpan_sub : (Submodule.span ℝ (Set.range (clopenIndicator (K := Set.Icc (0 : ℝ) 1))) :
+      Set C(Set.Icc (0 : ℝ) 1, ℝ)) ⊆ S := fun f hf ↦ by
+    induction hf using Submodule.span_induction with
+    | mem _ hf =>
+      obtain ⟨C, rfl⟩ := hf
+      rcases isClopen_iff.mp C.isClopen with hEmpty | hUniv
+      · have h0 : C = ⊥ := SetLike.coe_injective hEmpty; subst h0; simp [S]
+      · have h1 : C = ⊤ := SetLike.coe_injective hUniv; subst h1; simp [S]
+    | zero => rfl
+    | add _ _ _ _ ih₁ ih₂ => exact congrArg₂ (· + ·) ih₁ ih₂
+    | smul r _ _ ih => exact congrArg (r * ·) ih
+  have hmem : ContinuousMap.restrict (Set.Icc (0 : ℝ) 1) (.id ℝ) ∈
+      (Submodule.span ℝ
+        (Set.range (clopenIndicator (K := Set.Icc (0 : ℝ) 1)))).topologicalClosure :=
+    htop.symm ▸ Submodule.mem_top
+  have hid_mem : ContinuousMap.restrict (Set.Icc (0 : ℝ) 1) (.id ℝ) ∈ S :=
+    hS_closed.closure_subset_iff.mpr hSpan_sub hmem
+  change (0 : ℝ) = 1 at hid_mem
+  norm_num at hid_mem
+
+end ClopenDensity
+
+end ContinuousMap
+
+/-! ### Part 3: Cantor-Space Banach–Mazur Theorem -/
+
+namespace NormedSpace
+
+section CantorBanachMazurHelpers
+
+private noncomputable def precompLinearIsometryOfSurjective {A B : Type*}
+    [TopologicalSpace A] [CompactSpace A] [TopologicalSpace B] [CompactSpace B]
+    (q : C(A, B)) (hq : Surjective q) : C(B, ℝ) →ₗᵢ[ℝ] C(A, ℝ) where
+  toFun f := f.comp q
+  map_add' _ _ := by ext; rfl
+  map_smul' _ _ := by ext; rfl
+  norm_map' f := le_antisymm
+    ((ContinuousMap.norm_le _ (norm_nonneg f)).mpr fun a ↦ ContinuousMap.norm_coe_le_norm f (q a))
+    ((ContinuousMap.norm_le _ (norm_nonneg (f.comp q))).mpr fun b ↦ by
+      obtain ⟨a, rfl⟩ := hq b; exact ContinuousMap.norm_coe_le_norm (f.comp q) a)
+
+private noncomputable def cantorToIcc : C(ℕ → Fin 2, Set.Icc (-1 : ℝ) 1) where
+  toFun ω := ⟨2 * Real.ofDigits ω - 1,
+    ⟨by linarith [Real.ofDigits_nonneg ω], by linarith [Real.ofDigits_le_one ω]⟩⟩
+  continuous_toFun :=
+    ((continuous_const.mul Real.continuous_ofDigits).sub continuous_const).subtype_mk _
+
+private theorem surjective_cantorToIcc : Surjective cantorToIcc := fun y ↦ by
+  obtain ⟨ω, -, hω⟩ := Real.ofDigits_SurjOn (b := 2) one_lt_two
+    (⟨by linarith [y.2.1], by linarith [y.2.2]⟩ : ((y : ℝ) + 1) / 2 ∈ Set.Icc 0 1)
+  exact ⟨ω, Subtype.ext (show 2 * Real.ofDigits ω - 1 = (y : ℝ) by linarith)⟩
+
+private noncomputable def cantorToHilbertCube : C(ℕ → Fin 2, ℕ → Set.Icc (-1 : ℝ) 1) where
+  toFun ω m := cantorToIcc fun k ↦ ω (Nat.pairEquiv (m, k))
+  continuous_toFun := continuous_pi fun m ↦ cantorToIcc.continuous.comp
+    (continuous_pi fun k ↦ continuous_apply (Nat.pairEquiv (m, k)))
+
+private theorem surjective_cantorToHilbertCube : Surjective cantorToHilbertCube := fun q ↦ by
+  choose α hα using fun m ↦ surjective_cantorToIcc (q m)
+  let ω : ℕ → Fin 2 := fun n ↦ α (Nat.pairEquiv.symm n).1 (Nat.pairEquiv.symm n).2
+  refine ⟨ω, funext fun m ↦ ?_⟩
+  have slice_eq : (fun k ↦ ω (Nat.pairEquiv (m, k))) = α m := by ext k; simp [ω]
+  change cantorToIcc (fun k ↦ ω (Nat.pairEquiv (m, k))) = q m; rw [slice_eq, hα m]
+
+private theorem exists_continuous_retraction_cantor {L : Set (ℕ → Fin 2)}
+    (hL_closed : IsClosed L) (hL_ne : L.Nonempty) :
+    ∃ R : C(ℕ → Fin 2, L), ∀ x : L, R x.1 = x := by
+  classical
+  let flipBit (b : Fin 2) : Fin 2 := if b = 0 then 1 else 0
+  let step (x : ℕ → Fin 2) (n : ℕ) (ih : ∀ k < n, Fin 2) : Fin 2 :=
+    if ∃ z ∈ L, (∀ k : Fin n, z k.1 = ih k.1 k.2) ∧ z n = x n then x n else flipBit (x n)
+  let r (x : ℕ → Fin 2) : ℕ → Fin 2 := WellFounded.fix Nat.lt_wfRel.wf (step x)
+  have hr_eq (x : ℕ → Fin 2) (n : ℕ) :
+      r x n = if (∃ z ∈ L, (∀ k < n, z k = r x k) ∧ z n = x n) then x n else flipBit (x n) := by
+    have hfix : r x n = step x n (fun k _ ↦ r x k) := WellFounded.fix_eq Nat.lt_wfRel.wf (step x) n
+    rw [hfix]; dsimp only [step]
+    have heqv : (∃ z ∈ L, (∀ k : Fin n, z k.1 = r x k.1) ∧ z n = x n) ↔
+        (∃ z ∈ L, (∀ k < n, z k = r x k) ∧ z n = x n) :=
+      exists_congr fun z ↦ and_congr_right fun _ ↦ and_congr_left fun _ ↦
+        ⟨fun h k hk ↦ h ⟨k, hk⟩, fun h ⟨k, hk⟩ ↦ h k hk⟩
+    split_ifs with h1 h2 h2
+    · rfl
+    · exact (h2 (heqv.mp h1)).elim
+    · exact (h1 (heqv.mpr h2)).elim
+    · rfl
+  have hr_prefix (n : ℕ) : ∀ (x y : ℕ → Fin 2), (∀ j ≤ n, x j = y j) → r x n = r y n :=
+    Nat.strongRecOn n fun m ih x y hxy ↦ by
+      have hprev (k : ℕ) (hk : k < m) : r x k = r y k :=
+        ih k hk x y fun j hj ↦ hxy j (hj.trans hk.le)
+      rw [hr_eq x m, hr_eq y m, hxy m le_rfl]; congr 1
+      refine propext (exists_congr fun z ↦ and_congr_right fun _ ↦ and_congr_left fun _ ↦ ?_)
+      exact forall_congr' fun k ↦ imp_congr_right fun hk ↦ by rw [hprev k hk]
+  have hr_cont : Continuous r := by
+    refine continuous_pi fun n ↦ ?_
+    let pad (w : Fin (n + 1) → Fin 2) : ℕ → Fin 2 := fun j ↦ if hj : j < n + 1 then w ⟨j, hj⟩ else 0
+    let proj (x : ℕ → Fin 2) : Fin (n + 1) → Fin 2 := fun j ↦ x j.1
+    have hfactor : (fun x : ℕ → Fin 2 ↦ r x n) = (fun w ↦ r (pad w) n) ∘ proj :=
+      funext fun x ↦ hr_prefix n x (pad (proj x)) fun j hj ↦ by
+        have hj' : j < n + 1 := Nat.lt_succ_of_le hj; simp only [proj, pad, hj', ↓reduceDIte]
+    rw [hfactor]
+    exact continuous_of_discreteTopology.comp (continuous_pi fun j ↦ continuous_apply j.1)
+  have hr_cyl (x : ℕ → Fin 2) (n : ℕ) : ∃ z ∈ L, ∀ k < n, z k = r x k := by
+    induction n with
+    | zero => obtain ⟨z₀, hz₀⟩ := hL_ne; exact ⟨z₀, hz₀, fun _ hk ↦ (Nat.not_lt_zero _ hk).elim⟩
+    | succ n ih =>
+      by_cases h : ∃ z ∈ L, (∀ k < n, z k = r x k) ∧ z n = x n
+      · have ⟨z, hzL, hzk, hzn⟩ := h
+        refine ⟨z, hzL, fun k hk ↦ ?_⟩
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | hkeq
+        · exact hzk k hlt
+        · rw [hkeq, hr_eq x n]; simp only [h, ↓reduceIte, hzn]
+      · obtain ⟨z, hzL, hzk⟩ := ih
+        have hzne : z n ≠ x n := fun heq ↦ h ⟨z, hzL, hzk, heq⟩
+        have hflip : z n = flipBit (x n) := by
+          dsimp only [flipBit]; split_ifs with hx0 <;> exact Fin.ext (by omega)
+        refine ⟨z, hzL, fun k hk ↦ ?_⟩
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | hkeq
+        · exact hzk k hlt
+        · rw [hkeq, hr_eq x n]; simp only [h, ↓reduceIte, hflip]
+  have hr_mem (x : ℕ → Fin 2) : r x ∈ L := by
+    choose z hzL hzk using hr_cyl x
+    have htend : Tendsto z atTop (𝓝 (r x)) := by
+      refine tendsto_pi_nhds.mpr fun k ↦ tendsto_const_nhds.congr' ?_
+      filter_upwards [Filter.eventually_gt_atTop k] with n hn using (hzk n k hn).symm
+    exact hL_closed.mem_of_tendsto htend (Eventually.of_forall hzL)
+  have hr_id (x : L) : r x.1 = x.1 := by
+    ext n; suffices r x.1 n = x.1 n from congrArg Fin.val this
+    refine Nat.strongRecOn n fun m ih ↦ ?_
+    have hex : ∃ z ∈ L, (∀ k < m, z k = r x.1 k) ∧ z m = x.1 m :=
+      ⟨x.1, x.2, fun k hk ↦ (ih k hk).symm, rfl⟩
+    rw [hr_eq x.1 m]; simp only [hex, ↓reduceIte]
+  exact ⟨⟨fun x ↦ ⟨r x, hr_mem x⟩, hr_cont.subtype_mk _⟩, fun x ↦ Subtype.ext (hr_id x)⟩
+
+end CantorBanachMazurHelpers
+
+/-- **Cantor-space Banach–Mazur universality theorem**: every separable real normed space admits a
+linear isometric embedding into `C(ℕ → Fin 2, ℝ)`. -/
+theorem exists_linearIsometry_cantor (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [SeparableSpace X] : Nonempty (X →ₗᵢ[ℝ] C(ℕ → Fin 2, ℝ)) := by
+  let B : Set (WeakDual ℝ X) := WeakDual.toStrongDual ⁻¹' Metric.closedBall (0 : StrongDual ℝ X) 1
+  let _ : CompactSpace B :=
+    isCompact_iff_compactSpace.mp (WeakDual.isCompact_closedBall (0 : StrongDual ℝ X) 1)
+  let J₁ : X →ₗᵢ[ℝ] C(B, ℝ) :=
+    { (WeakDual.evalClosedBall (𝕜 := ℝ) (E := X) 1).toLinearMap with
+      norm_map' := fun x ↦ by
+        refine le_antisymm ?_ ?_
+        · simpa using (WeakDual.evalClosedBall (𝕜 := ℝ) (E := X) 1).le_of_opNorm_le
+            (WeakDual.norm_evalClosedBall_le zero_le_one) x
+        · obtain ⟨g, hg_norm, hgx⟩ := exists_dual_vector'' ℝ x
+          let φ : B := ⟨StrongDual.toWeakDual g, by simpa [B] using hg_norm⟩
+          simpa [φ, hgx, abs_of_nonneg (norm_nonneg x)] using
+            ContinuousMap.norm_coe_le_norm (WeakDual.evalClosedBall (𝕜 := ℝ) (E := X) 1 x) φ }
+  let U_X : Set X := Metric.closedBall (0 : X) 1
+  have : Nonempty U_X := ⟨⟨0, by simp [U_X]⟩⟩
+  let u : ℕ → U_X := denseSeq U_X
+  let Φ : B → (ℕ → Set.Icc (-1 : ℝ) 1) := fun φ n ↦
+    ⟨(φ : WeakDual ℝ X) (u n), abs_le.mp <| by
+      rw [← Real.norm_eq_abs]
+      have h1 := (WeakDual.toStrongDual (φ : WeakDual ℝ X)).le_opNorm (u n : X)
+      have hφ : ‖WeakDual.toStrongDual (φ : WeakDual ℝ X)‖ ≤ 1 := mem_closedBall_zero_iff.mp φ.2
+      have hun : ‖(u n : X)‖ ≤ 1 := mem_closedBall_zero_iff.mp (u n).2
+      exact h1.trans ((mul_le_mul hφ hun (norm_nonneg _) zero_le_one).trans_eq (one_mul 1))⟩
+  have hΦ_cont : Continuous Φ := continuous_pi fun n ↦
+    ((WeakDual.eval_continuous (u n : X)).comp continuous_subtype_val).subtype_mk _
+  have hΦ_inj : Injective Φ := fun _ _ h ↦ Subtype.ext <|
+    WeakDual.ext_of_denseRange_unitBall (denseRange_denseSeq U_X) fun n ↦
+      congrArg Subtype.val (congrFun h n)
+  have hΦ_closedEmb : Topology.IsClosedEmbedding Φ := hΦ_cont.isClosedEmbedding hΦ_inj
+  let K : Set (ℕ → Set.Icc (-1 : ℝ) 1) := Set.range Φ
+  let b₀ : B := ⟨0, by simp [B]⟩
+  let eBK : B ≃ₜ K := hΦ_closedEmb.isEmbedding.toHomeomorph
+  let L : Set (ℕ → Fin 2) := cantorToHilbertCube ⁻¹' K
+  have hL_closed : IsClosed L := hΦ_closedEmb.isClosed_range.preimage cantorToHilbertCube.continuous
+  let _ : CompactSpace L := isCompact_iff_compactSpace.mp hL_closed.isCompact
+  obtain ⟨ω₀, hω₀⟩ := surjective_cantorToHilbertCube (Φ b₀)
+  have hL_ne : L.Nonempty := ⟨ω₀, by change cantorToHilbertCube ω₀ ∈ K; rw [hω₀]; exact ⟨b₀, rfl⟩⟩
+  let qLB : C(L, B) := ⟨fun ω ↦ eBK.symm ⟨cantorToHilbertCube ω.1, ω.2⟩,
+    eBK.symm.continuous.comp
+      ((cantorToHilbertCube.continuous.comp continuous_subtype_val).subtype_mk _)⟩
+  have hqLB_surj : Surjective qLB := fun φ ↦ by
+    obtain ⟨ω, hω⟩ := surjective_cantorToHilbertCube (Φ φ)
+    have hωL : ω ∈ L := by change cantorToHilbertCube ω ∈ K; rw [hω]; exact ⟨φ, rfl⟩
+    refine ⟨⟨ω, hωL⟩, ?_⟩
+    change eBK.symm ⟨cantorToHilbertCube ω, hωL⟩ = φ
+    rw [show (⟨cantorToHilbertCube ω, hωL⟩ : K) = eBK φ from Subtype.ext hω, eBK.symm_apply_apply]
+  let J₂ : C(B, ℝ) →ₗᵢ[ℝ] C(L, ℝ) := precompLinearIsometryOfSurjective qLB hqLB_surj
+  obtain ⟨R, hR_id⟩ := exists_continuous_retraction_cantor hL_closed hL_ne
+  let J₃ : C(L, ℝ) →ₗᵢ[ℝ] C(ℕ → Fin 2, ℝ) :=
+    precompLinearIsometryOfSurjective R fun ω ↦ ⟨ω.1, hR_id ω⟩
+  exact ⟨J₃.comp (J₂.comp J₁)⟩
+
+end NormedSpace
+
+namespace ContinuousMap
+
+/-- Sharpness of the countability / empty-perfect-kernel hypothesis in Pełczyński–Semadeni: on
+`ℕ → Fin 2`, `C(ℕ → Fin 2, ℝ)` contains a closed infinite-dimensional reflexive subspace. -/
+theorem exists_isClosed_infiniteDimensional_reflexive_cantor :
+    perfectKernel (Set.univ : Set (ℕ → Fin 2)) = Set.univ ∧
+      ∃ Y : Submodule ℝ C(ℕ → Fin 2, ℝ),
+        IsClosed (Y : Set C(ℕ → Fin 2, ℝ)) ∧ ¬ FiniteDimensional ℝ Y ∧
+          Surjective (NormedSpace.inclusionInDoubleDual ℝ Y) := by
+  refine ⟨Set.Subset.antisymm (perfectKernel_subset _)
+    (Perfect.subset_perfectKernel (PerfectSpace.univ_perfect (ℕ → Fin 2)) Subset.rfl), ?_⟩
+  have : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  have : SeparableSpace (lp (fun _ : ℕ ↦ ℝ) 2) := lp.separableSpace (by norm_num)
+  obtain ⟨J⟩ := NormedSpace.exists_linearIsometry_cantor (lp (fun _ : ℕ ↦ ℝ) 2)
+  obtain ⟨hY_closed, ⟨eJY⟩⟩ :=
+    range_isClosed_and_cle_of_bound J.toContinuousLinearMap zero_lt_one (fun x ↦ by simp)
+  have hY_inf : ¬ FiniteDimensional ℝ (LinearMap.range J.toContinuousLinearMap.toLinearMap) := by
+    intro hfin
+    have : FiniteDimensional ℝ (lp (fun _ : ℕ ↦ ℝ) 2) := eJY.toLinearEquiv.symm.finiteDimensional
+    have : Finite ℕ := (lp.linearIndependent_single_one (𝕜 := ℝ) (ι := ℕ) (p := 2)).finite
+    exact not_finite ℕ
+  have hlp_refl : Surjective (NormedSpace.inclusionInDoubleDual ℝ (lp (fun _ : ℕ ↦ ℝ) 2)) :=
+    lp.surjective_inclusionInDoubleDual (by norm_num) (by norm_num)
+  exact ⟨LinearMap.range J.toLinearMap, hY_closed, hY_inf,
+    (ContinuousLinearEquiv.surjective_inclusionInDoubleDual_iff (𝕜 := ℝ) eJY).mp hlp_refl⟩
+
+end ContinuousMap
+
+end PaperLib

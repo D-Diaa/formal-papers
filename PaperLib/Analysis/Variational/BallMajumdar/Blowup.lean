@@ -1,0 +1,1088 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Asymptotics
+public import PaperLib.Analysis.Variational.BallMajumdar.Potential
+
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+
+/-!
+# Quantitative Boundary Gradient Blowup of the Ball–Majumdar Potential
+
+Quantitative inverse-distance gradient blowup estimate (Lu–Xu–Zhang) for the Ball–Majumdar
+singular entropic potential `Matrix.ballMajumdarPotential` near the physical boundary
+`frontier Matrix.physicalQTensorSet`:
+1. Exact Poisson-integral and cosine-azimuthal representation of the modified Bessel weight
+   `besselWeightZero ξ = exp (-ξ) * I_0(ξ) = (2π)⁻¹ ∫_{-π}^{π} exp (-ξ (1 - cos θ)) dθ`,
+   giving strict positivity, continuity, antitone monotonicity on `ℝ`, and asymptotic ratio limit
+   `besselWeightZero ξ / besselWeightZero (ξ / 2) → 1 / √2` as `ξ → ∞`.
+2. Strict positivity of the explicit Ball–Majumdar blowup constant `Matrix.ballMajumdarBlowupConst`.
+3. Quantitative inverse-eigenvalue-margin blowup `Matrix.ballMajumdarGrad_blowup_near_boundary`:
+   there exists `δ > 0` such that for all `P ∈ physicalQTensorSet` with
+   `P.eigenvalue 0 + 1 / 3 < δ`,
+   `ballMajumdarBlowupConst / (P.eigenvalue 0 + 1 / 3) ≤ ‖ballMajumdarGrad P‖`.
+4. Exact Frobenius boundary-distance blowup `Matrix.ballMajumdarGrad_blowup_infDist`.
+
+## Main declarations
+
+* `Matrix.besselWeightZero`, `Matrix.integral_exp_mul_cos_eq_two_pi_mul_besselI_zero`,
+  `Matrix.besselWeightZero_eq_azimuthal_integral`, `Matrix.antitone_besselWeightZero`,
+  `Matrix.tendsto_besselWeightZero_ratio`: exponentially scaled modified Bessel weight
+  `exp (-ξ) * I_0(ξ)` and its azimuthal integral, monotonicity, and asymptotic ratio limit.
+* `Matrix.ballMajumdarBlowupConst`, `Matrix.ballMajumdarBlowupConst_pos`:
+  explicit positive blowup constant `C_1 > 0`.
+* `Matrix.ballMajumdarGrad_blowup_near_boundary`: quantitative inverse-margin gradient blowup
+  estimate near `frontier physicalQTensorSet`.
+* `Matrix.ballMajumdarGrad_blowup_infDist`: Frobenius boundary-distance form of the gradient
+  blowup.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory Metric Set Topology
+open scoped ENNReal InnerProductSpace Matrix NNReal Real
+
+namespace Matrix
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+
+/-! ### 1. Exponentially Scaled Modified Bessel Weight `e^{-ξ} I_0(ξ)` -/
+
+section BesselWeight
+
+/-- Exponentially scaled modified Bessel function of order zero:
+`besselWeightZero ξ = exp (-ξ) * besselI 0 ξ`. -/
+def besselWeightZero (ξ : ℝ) : ℝ :=
+  Real.exp (-ξ) * Real.besselI 0 ξ
+
+theorem besselWeightZero_def (ξ : ℝ) :
+    besselWeightZero ξ = Real.exp (-ξ) * Real.besselI 0 ξ := rfl
+
+@[simp]
+theorem besselWeightZero_zero : besselWeightZero 0 = 1 := by
+  simp [besselWeightZero_def, Real.besselI_zero]
+
+/-- Strict positivity of `besselWeightZero ξ` for all `ξ : ℝ`. -/
+theorem besselWeightZero_pos (ξ : ℝ) : 0 < besselWeightZero ξ :=
+  mul_pos (Real.exp_pos _) (Real.besselI_zero_left_pos ξ)
+
+/-- Continuity of `besselWeightZero` on `ℝ`. -/
+@[fun_prop]
+theorem continuous_besselWeightZero : Continuous besselWeightZero := by
+  have hb : Continuous (Real.besselI 0) := by
+    simpa using Real.continuous_besselI_natCast 0
+  exact (Real.continuous_exp.comp continuous_neg).mul hb
+
+/-- Azimuthal integral identity: for every `x : ℝ`,
+`∫ θ in (-π)..π, exp (x * cos θ) = 2 * π * besselI 0 x`. -/
+theorem integral_exp_mul_cos_eq_two_pi_mul_besselI_zero (x : ℝ) :
+    (∫ θ in (-Real.pi)..Real.pi, Real.exp (x * Real.cos θ)) = 2 * Real.pi * Real.besselI 0 x := by
+  have hcos_even : (∫ θ in (-Real.pi)..Real.pi, Real.exp (x * Real.cos θ)) =
+      2 * ∫ θ in (0 : ℝ)..Real.pi, Real.exp (x * Real.cos θ) := by
+    have hcont : Continuous (fun θ : ℝ ↦ Real.exp (x * Real.cos θ)) := by fun_prop
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hcont.intervalIntegrable (-Real.pi) 0) (hcont.intervalIntegrable 0 Real.pi)]
+    have hsym : ∫ θ in (-Real.pi)..0, Real.exp (x * Real.cos θ) =
+        ∫ θ in (0 : ℝ)..Real.pi, Real.exp (x * Real.cos θ) := by
+      simpa [Real.cos_neg] using
+        (intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := Real.pi)
+          (fun θ : ℝ ↦ Real.exp (x * Real.cos θ))).symm
+    rw [hsym, two_mul]
+  have hbessel_even : ∀ y : ℝ, Real.besselI 0 (-y) = Real.besselI 0 y := fun y ↦ by
+    have h1 := Real.hasSum_besselI_natCast 0 (-y)
+    have h2 := Real.hasSum_besselI_natCast 0 y
+    have hEq := h1.unique (h2.congr_fun fun j ↦ by simp [pow_mul, neg_div])
+    simpa using hEq
+  have hpos_case : ∀ y : ℝ, 0 < y →
+      (∫ θ in (0 : ℝ)..Real.pi, Real.exp (y * Real.cos θ)) = Real.pi * Real.besselI 0 y := by
+    intro y hy
+    have hpoisson := Real.besselI_eq_poisson_integral (ν := 0) (x := y) (by norm_num) hy
+    rw [zero_sub, zero_add, Real.rpow_zero, Real.Gamma_one_half_eq] at hpoisson
+    have hsq_pi : Real.sqrt Real.pi * Real.sqrt Real.pi = Real.pi :=
+      Real.mul_self_sqrt Real.pi_pos.le
+    have hp1 : Real.besselI 0 y = (1 / Real.pi) *
+        ∫ s in (-1 : ℝ)..1, Real.exp (-y * s) * (1 - s ^ 2) ^ (-(1 / 2 : ℝ)) := by
+      rw [hpoisson, hsq_pi]
+    have hsub : ∫ θ in Set.Ioo (0 : ℝ) Real.pi, Real.exp (y * Real.cos θ) =
+        ∫ s in Set.Ioo (-1 : ℝ) 1, Real.exp (-y * s) * (1 - s ^ 2) ^ (-(1 / 2 : ℝ)) := by
+      let φ : ℝ → ℝ := fun θ ↦ -Real.cos θ
+      have hφ_img : φ '' Set.Ioo (0 : ℝ) Real.pi = Set.Ioo (-1 : ℝ) 1 := by
+        ext s
+        simp only [Set.mem_image, Set.mem_Ioo, φ]
+        constructor
+        · rintro ⟨θ, ⟨h0, hπ⟩, rfl⟩
+          have hc1 : -1 < Real.cos θ := by
+            rw [← Real.cos_pi]
+            exact Real.strictAntiOn_cos ⟨h0.le, hπ.le⟩ ⟨Real.pi_pos.le, le_rfl⟩ hπ
+          have hc2 : Real.cos θ < 1 := by
+            rw [← Real.cos_zero]
+            exact Real.strictAntiOn_cos ⟨le_rfl, Real.pi_pos.le⟩ ⟨h0.le, hπ.le⟩ h0
+          exact ⟨by linarith, by linarith⟩
+        · rintro ⟨hs1, hs2⟩
+          refine ⟨Real.arccos (-s), ⟨?_, ?_⟩, ?_⟩
+          · exact Real.arccos_pos.mpr (by linarith)
+          · exact Real.arccos_lt_pi.mpr (by linarith)
+          · rw [Real.cos_arccos (by linarith) (by linarith)]; ring
+      have hφ_inj : Set.InjOn φ (Set.Ioo (0 : ℝ) Real.pi) := fun θ₁ h₁ θ₂ h₂ heq ↦
+        Real.strictAntiOn_cos.injOn ⟨h₁.1.le, h₁.2.le⟩ ⟨h₂.1.le, h₂.2.le⟩
+          (by dsimp [φ] at heq; linarith)
+      have hchg := MeasureTheory.integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+        (fun θ _ ↦ (Real.hasDerivAt_cos θ).neg.hasDerivWithinAt) hφ_inj
+        (fun s : ℝ ↦ Real.exp (-y * s) * (1 - s ^ 2) ^ (-(1 / 2 : ℝ)))
+      have hchg' : ∫ x in Set.Ioo (-1 : ℝ) 1, Real.exp (-y * x) * (1 - x ^ 2) ^ (-(1 / 2 : ℝ)) =
+          ∫ θ in Set.Ioo (0 : ℝ) Real.pi,
+            |-(-Real.sin θ)| • (Real.exp (-y * (-Real.cos θ)) *
+              (1 - (-Real.cos θ) ^ 2) ^ (-(1 / 2 : ℝ))) := by
+        simpa [φ, hφ_img] using hchg
+      rw [hchg']
+      refine setIntegral_congr_fun measurableSet_Ioo fun θ hθ ↦ ?_
+      have hsin_pos : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
+      simp only [neg_neg, abs_of_pos hsin_pos, smul_eq_mul]
+      have h1_sub : 1 - (-Real.cos θ) ^ 2 = Real.sin θ ^ 2 := by
+        rw [neg_sq, Real.sin_sq]
+      have hrpow : (Real.sin θ ^ 2) ^ (-(1 / 2 : ℝ)) = (Real.sin θ)⁻¹ := by
+        rw [Real.rpow_neg (sq_nonneg _), ← Real.sqrt_eq_rpow, Real.sqrt_sq hsin_pos.le]
+      rw [h1_sub, hrpow]
+      have : Real.sin θ * (Real.exp (-y * -Real.cos θ) * (Real.sin θ)⁻¹) =
+          Real.exp (y * Real.cos θ) * (Real.sin θ * (Real.sin θ)⁻¹) := by
+        rw [neg_mul_neg, mul_left_comm]
+      rw [this, mul_inv_cancel₀ hsin_pos.ne', mul_one]
+    rw [intervalIntegral.integral_of_le Real.pi_pos.le, integral_Ioc_eq_integral_Ioo, hsub,
+      ← integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1), hp1]
+    field_simp [Real.pi_pos.ne']
+  rw [hcos_even]
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · have hneg : ∫ θ in (0 : ℝ)..Real.pi, Real.exp (x * Real.cos θ) =
+        ∫ θ in (0 : ℝ)..Real.pi, Real.exp ((-x) * Real.cos θ) := by
+      have hsub := intervalIntegral.integral_comp_sub_left
+        (f := fun θ : ℝ ↦ Real.exp ((-x) * Real.cos θ)) (a := 0) (b := Real.pi) Real.pi
+      rw [sub_zero, sub_self] at hsub
+      rw [← hsub]
+      refine intervalIntegral.integral_congr fun θ _ ↦ ?_
+      rw [Real.cos_pi_sub]; ring_nf
+    have hb_neg : Real.besselI 0 (-x) = Real.besselI 0 x := by
+      simpa using hbessel_even x
+    rw [hneg, hpos_case (-x) (neg_pos.mpr hx), hb_neg]
+    ring
+  · simp [Real.besselI_zero]
+  · rw [hpos_case x hx]; ring
+
+/-- Azimuthal representation of `besselWeightZero`:
+`besselWeightZero ξ = (2 * π)⁻¹ * ∫ θ in (-π)..π, exp (-ξ * (1 - cos θ))`. -/
+theorem besselWeightZero_eq_azimuthal_integral (ξ : ℝ) :
+    besselWeightZero ξ =
+      (2 * Real.pi)⁻¹ * ∫ θ in (-Real.pi)..Real.pi, Real.exp (-ξ * (1 - Real.cos θ)) := by
+  rw [besselWeightZero_def]
+  have hrew : ∀ θ : ℝ, Real.exp (-ξ * (1 - Real.cos θ)) =
+      Real.exp (-ξ) * Real.exp (ξ * Real.cos θ) := fun θ ↦ by
+    rw [← Real.exp_add]; congr 1; ring
+  simp_rw [hrew, intervalIntegral.integral_const_mul,
+    integral_exp_mul_cos_eq_two_pi_mul_besselI_zero]
+  field_simp [Real.pi_pos.ne']
+
+/-- `besselWeightZero` is antitone on `ℝ` (`ξ₁ ≤ ξ₂ → besselWeightZero ξ₂ ≤ besselWeightZero ξ₁`).
+-/
+theorem antitone_besselWeightZero : Antitone besselWeightZero := by
+  intro ξ₁ ξ₂ hle
+  rw [besselWeightZero_eq_azimuthal_integral, besselWeightZero_eq_azimuthal_integral]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  refine intervalIntegral.integral_mono_on (by linarith [Real.pi_pos])
+    (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _) fun θ _ ↦ ?_
+  refine Real.exp_le_exp.mpr ?_
+  have h1c : 0 ≤ 1 - Real.cos θ := by linarith [Real.cos_le_one θ]
+  nlinarith
+
+/-- Asymptotic limit `besselWeightZero ξ / besselWeightZero (ξ / 2) → 1 / √2` as `ξ → +∞`. -/
+theorem tendsto_besselWeightZero_ratio :
+    Tendsto (fun ξ : ℝ ↦ besselWeightZero ξ / besselWeightZero (ξ / 2))
+      atTop (𝓝 (1 / Real.sqrt 2)) := by
+  have h1 : Tendsto (fun ξ : ℝ ↦ Real.sqrt (2 * Real.pi * ξ) * besselWeightZero ξ)
+      atTop (𝓝 1) := by
+    simpa [besselWeightZero_def, mul_assoc] using Real.tendsto_sqrt_mul_exp_neg_mul_besselI 0
+  have h2 : Tendsto (fun ξ : ℝ ↦ Real.sqrt (2 * Real.pi * (ξ / 2)) * besselWeightZero (ξ / 2))
+      atTop (𝓝 1) :=
+    h1.comp ((tendsto_id.atTop_mul_const (by norm_num : (0 : ℝ) < 1 / 2)).congr fun ξ ↦ by
+      change ξ * (1 / 2) = ξ / 2; ring)
+  have hquot : Tendsto (fun ξ : ℝ ↦
+      (1 / Real.sqrt 2) *
+        ((Real.sqrt (2 * Real.pi * ξ) * besselWeightZero ξ) /
+          (Real.sqrt (2 * Real.pi * (ξ / 2)) * besselWeightZero (ξ / 2))))
+      atTop (𝓝 (1 / Real.sqrt 2)) := by
+    simpa using (h1.div h2 one_ne_zero).const_mul (1 / Real.sqrt 2)
+  refine hquot.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with ξ hξ
+  have hs2 : Real.sqrt (2 * Real.pi * (ξ / 2)) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
+  have hrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr zero_lt_two).ne'
+  have hrel : Real.sqrt (2 * Real.pi * ξ) = Real.sqrt 2 * Real.sqrt (2 * Real.pi * (ξ / 2)) := by
+    rw [← Real.sqrt_mul zero_le_two]
+    congr 1; ring
+  rw [hrel]
+  field_simp [hs2, hrt2, (besselWeightZero_pos (ξ / 2)).ne']
+
+/-- Explicit Ball–Majumdar gradient blowup constant `C_1` (`\label{def:variational-blowup-const}`):
+`C_1 = (√3 / (9 √(2π) e)) * inf_{ξ ≥ 0} (e^{-ξ} I_0(ξ)) / (e^{-ξ/2} I_0(ξ/2))`. -/
+def ballMajumdarBlowupConst : ℝ :=
+  (Real.sqrt 3 / (9 * Real.sqrt (2 * Real.pi) * Real.exp 1)) *
+    sInf {y : ℝ | ∃ ξ : ℝ, 0 ≤ ξ ∧
+      y = (Real.exp (-ξ) * Real.besselI 0 ξ) /
+        (Real.exp (-ξ / 2) * Real.besselI 0 (ξ / 2))}
+
+theorem ballMajumdarBlowupConst_def :
+    ballMajumdarBlowupConst =
+      (Real.sqrt 3 / (9 * Real.sqrt (2 * Real.pi) * Real.exp 1)) *
+        sInf {y : ℝ | ∃ ξ : ℝ, 0 ≤ ξ ∧
+          y = (Real.exp (-ξ) * Real.besselI 0 ξ) /
+            (Real.exp (-ξ / 2) * Real.besselI 0 (ξ / 2))} := rfl
+
+private lemma besselRatio_eq (ξ : ℝ) :
+    (Real.exp (-ξ) * Real.besselI 0 ξ) / (Real.exp (-ξ / 2) * Real.besselI 0 (ξ / 2)) =
+      besselWeightZero ξ / besselWeightZero (ξ / 2) := by
+  rw [besselWeightZero_def, besselWeightZero_def, neg_div]
+
+private lemma exists_pos_lower_bound_besselRatio :
+    ∃ m > 0, ∀ ξ : ℝ, 0 ≤ ξ → m ≤ besselWeightZero ξ / besselWeightZero (ξ / 2) := by
+  let q : ℝ → ℝ := fun ξ ↦ besselWeightZero ξ / besselWeightZero (ξ / 2)
+  have hq_pos : ∀ ξ : ℝ, 0 < q ξ := fun ξ ↦
+    div_pos (besselWeightZero_pos ξ) (besselWeightZero_pos (ξ / 2))
+  have hq_cont : Continuous q :=
+    continuous_besselWeightZero.div
+      (continuous_besselWeightZero.comp (continuous_id.div_const 2))
+      fun ξ ↦ (besselWeightZero_pos (ξ / 2)).ne'
+  have hlim_pos : (0 : ℝ) < 1 / (2 * Real.sqrt 2) := by positivity
+  have hev := tendsto_besselWeightZero_ratio.eventually
+    (Ici_mem_nhds (by
+      have hrt2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr zero_lt_two
+      rw [div_lt_div_iff₀ (by positivity) hrt2]; linarith :
+      1 / (2 * Real.sqrt 2) < 1 / Real.sqrt 2))
+  obtain ⟨R, hR⟩ := eventually_atTop.mp hev
+  let B : ℝ := max 1 R
+  have hB : 0 ≤ B := le_trans zero_le_one (le_max_left _ _)
+  obtain ⟨ξ₀, _, hξ₀_min⟩ :=
+    isCompact_Icc.exists_isMinOn ⟨0, left_mem_Icc.mpr hB⟩ hq_cont.continuousOn
+  refine ⟨min (1 / (2 * Real.sqrt 2)) (q ξ₀), lt_min hlim_pos (hq_pos ξ₀), fun ξ hξ ↦ ?_⟩
+  by_cases hle : ξ ≤ B
+  · exact (min_le_right _ _).trans (hξ₀_min ⟨hξ, hle⟩)
+  · push Not at hle
+    exact (min_le_left _ _).trans (hR ξ ((le_max_right 1 R).trans hle.le))
+
+/-- Strict positivity of `ballMajumdarBlowupConst`. -/
+theorem ballMajumdarBlowupConst_pos : 0 < ballMajumdarBlowupConst := by
+  rw [ballMajumdarBlowupConst_def]
+  refine mul_pos (by positivity) ?_
+  obtain ⟨m, hm_pos, hm_le⟩ := exists_pos_lower_bound_besselRatio
+  let S : Set ℝ := {y : ℝ | ∃ ξ : ℝ, 0 ≤ ξ ∧
+    y = (Real.exp (-ξ) * Real.besselI 0 ξ) / (Real.exp (-ξ / 2) * Real.besselI 0 (ξ / 2))}
+  have hne : S.Nonempty := ⟨1, 0, le_rfl, by simp⟩
+  have hlb : ∀ y ∈ S, m ≤ y := by
+    rintro y ⟨ξ, hξ, rfl⟩
+    rw [besselRatio_eq]
+    exact hm_le ξ hξ
+  exact lt_of_lt_of_le hm_pos (le_csInf hne hlb)
+
+/-- Pointwise bound by the infimum ratio: for every `ξ ≥ 0`,
+`ballMajumdarBlowupConst ≤ (√3 / (9 √(2π) e)) * (besselWeightZero ξ / besselWeightZero (ξ / 2))`. -/
+theorem ballMajumdarBlowupConst_le_ratio {ξ : ℝ} (hξ : 0 ≤ ξ) :
+    ballMajumdarBlowupConst ≤
+      (Real.sqrt 3 / (9 * Real.sqrt (2 * Real.pi) * Real.exp 1)) *
+        (besselWeightZero ξ / besselWeightZero (ξ / 2)) := by
+  rw [ballMajumdarBlowupConst_def]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  obtain ⟨m, _, hm_le⟩ := exists_pos_lower_bound_besselRatio
+  refine csInf_le ⟨m, ?_⟩ ⟨ξ, hξ, (besselRatio_eq ξ).symm⟩
+  rintro y ⟨ζ, hζ, rfl⟩
+  rw [besselRatio_eq]
+  exact hm_le ζ hζ
+
+end BesselWeight
+
+/-! ### 2. Quantitative `[LXZ20]` Gradient Blowup Estimate Near `∂ physicalQTensorSet` -/
+
+section GradientBlowup
+
+/-- Diagonal spectral reduction for `boltzmannGrad`: if `Λ` is diagonal with ordered entries
+`μ_0 ≤ μ_1 ≤ μ_2` (`μ_0 + μ_1 + μ_2 = 0`), then
+`(boltzmannGrad Λ).eigenvalue 0 + 1 / 3` equals the one-dimensional Bessel-weighted Gaussian ratio.
+-/
+private lemma diagonal_boltzmannGrad_eigenvalue_zero {Λ : QTensorSpace 3}
+    (hΛ : Λ.val = Matrix.diagonal Λ.eigenvalue) :
+    (boltzmannGrad Λ).eigenvalue 0 + 1 / 3 =
+      (∫ s in (0 : ℝ)..1, s ^ 2 * Real.exp (-(Λ.eigenvalue 2 - Λ.eigenvalue 0) * s ^ 2) *
+          besselWeightZero (((Λ.eigenvalue 2 - Λ.eigenvalue 1) / 2) * (1 - s ^ 2))) /
+        (∫ s in (0 : ℝ)..1, Real.exp (-(Λ.eigenvalue 2 - Λ.eigenvalue 0) * s ^ 2) *
+          besselWeightZero (((Λ.eigenvalue 2 - Λ.eigenvalue 1) / 2) * (1 - s ^ 2))) := by
+  let P : QTensorSpace 3 := boltzmannGrad Λ
+  have hflip_orth (k : Fin 3) :
+      let D : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal fun i ↦ if i = k then -1 else 1
+      D ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+    intro D; rw [Matrix.mem_orthogonalGroup_iff]; ext i j
+    by_cases hij : i = j
+    · subst hij; by_cases hik : i = k <;> simp [D, hik]
+    · simp [D, hij]
+  have hΛ_flip (k : Fin 3) :
+      Λ.conj ⟨Matrix.diagonal fun i ↦ if i = k then -1 else 1, hflip_orth k⟩ = Λ := by
+    ext i j
+    rw [QTensorSpace.conj_val, hΛ]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply, ite_mul, zero_mul,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, mul_ite, mul_zero]
+    by_cases hij : i = j
+    · subst hij; by_cases hik : i = k <;> simp [hik]
+    · simp [hij]
+  have hP_off : ∀ i j : Fin 3, i ≠ j → P.val i j = 0 := fun i j hij ↦ by
+    let U : Matrix.orthogonalGroup (Fin 3) ℝ := ⟨_, hflip_orth i⟩
+    have h := congrArg (fun Q : QTensorSpace 3 ↦ Q.val i j) (boltzmannGrad_conj Λ U)
+    rw [hΛ_flip i] at h
+    simp only [QTensorSpace.conj_val, U, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.diagonal_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
+      mul_ite, mul_zero, hij.symm, neg_one_mul, mul_one] at h
+    change P.val i j = -P.val i j at h
+    linarith
+  have hP_diag : P.val = Matrix.diagonal (fun i ↦ P.val i i) := by
+    ext i j; by_cases hij : i = j
+    · subst hij; simp
+    · simp [hij, hP_off i j hij]
+  have hP_mono : Monotone (fun i : Fin 3 ↦ P.val i i) := by
+    intro a b hab
+    rcases eq_or_lt_of_le hab with rfl | hlt
+    · exact le_rfl
+    · let S_mat : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦
+        if i = Equiv.swap a b j then 1 else 0
+      have hS_orth : S_mat ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+        rw [Matrix.mem_orthogonalGroup_iff]; ext i j
+        simp only [S_mat, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, mul_ite,
+          mul_one, mul_zero, Matrix.one_apply]
+        rw [Finset.sum_eq_single (Equiv.swap a b j)]
+        · simp
+        · intro x _ hx
+          rw [ite_eq_right fun h ↦ hx ((Equiv.swap a b).injective (by simpa using h.symm))]
+        · intro hi; exact absurd (Finset.mem_univ _) hi
+      let S : Matrix.orthogonalGroup (Fin 3) ℝ := ⟨S_mat, hS_orth⟩
+      have hdiff_val : P.val b b - P.val a a =
+          (boltzmannPartition Λ)⁻¹ *
+            ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (p b ^ 2 - p a ^ 2) ∂sphereAreaMeasure := by
+        have he : P.val b b - P.val a a =
+            ⟪P, rankOneQTensor (EuclideanSpace.single b 1) -
+              rankOneQTensor (EuclideanSpace.single a 1)⟫_ℝ := by
+          rw [inner_sub_right, inner_rankOneQTensor, inner_rankOneQTensor, hP_diag]
+          simp [Matrix.diagonal_apply, EuclideanSpace.single]
+        have hcomm := ContinuousLinearMap.integral_comp_comm
+          (innerSL ℝ (rankOneQTensor (EuclideanSpace.single b 1) -
+            rankOneQTensor (EuclideanSpace.single a 1)))
+          (integrable_sphereAreaMeasure_of_continuous
+            (f := fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p)
+            ((Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+              continuous_rankOneQTensor)).smul continuous_rankOneQTensor))
+        simp only [innerSL_apply_apply] at hcomm
+        have hcomm' :
+            ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (p b ^ 2 - p a ^ 2) ∂sphereAreaMeasure =
+              ⟪rankOneQTensor (EuclideanSpace.single b 1) -
+                  rankOneQTensor (EuclideanSpace.single a 1),
+                ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure⟫_ℝ := by
+          rw [← hcomm]
+          refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+          change Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (p b ^ 2 - p a ^ 2) =
+            ⟪rankOneQTensor (EuclideanSpace.single b 1) -
+                rankOneQTensor (EuclideanSpace.single a 1),
+              Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p⟫_ℝ
+          rw [real_inner_smul_right, inner_sub_left]
+          have hb1 := inner_rankOneQTensor_rankOneQTensor (EuclideanSpace.single b (1 : ℝ)) p
+          have ha1 := inner_rankOneQTensor_rankOneQTensor (EuclideanSpace.single a (1 : ℝ)) p
+          rw [hb1, ha1,
+            show ‖EuclideanSpace.single b (1 : ℝ)‖ = 1 by simp,
+            show ‖EuclideanSpace.single a (1 : ℝ)‖ = 1 by simp]
+          simp [EuclideanSpace.inner_single_left]
+        have hboltz : ⟪P, rankOneQTensor (EuclideanSpace.single b 1) -
+              rankOneQTensor (EuclideanSpace.single a 1)⟫_ℝ =
+            (boltzmannPartition Λ)⁻¹ *
+              ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (p b ^ 2 - p a ^ 2) ∂sphereAreaMeasure := by
+          change ⟪boltzmannGrad Λ, rankOneQTensor (EuclideanSpace.single b 1) -
+            rankOneQTensor (EuclideanSpace.single a 1)⟫_ℝ = _
+          rw [boltzmannGrad_def, real_inner_smul_left, real_inner_comm, hcomm']
+        rw [he, hboltz]
+      rw [← sub_nonneg, hdiff_val]
+      refine mul_nonneg (inv_nonneg.mpr (boltzmannPartition_pos Λ).le) ?_
+      have hint : Integrable (fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (p b ^ 2 - p a ^ 2))
+          sphereAreaMeasure :=
+        integrable_sphereAreaMeasure_of_continuous
+          ((Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+            continuous_rankOneQTensor)).mul
+            (((PiLp.continuous_apply 2 _ b).pow 2).sub
+              ((PiLp.continuous_apply 2 _ a).pow 2)))
+      have hSp_coord : ∀ p : E3, ∀ i : Fin 3, orthEquiv S p i = p (Equiv.swap a b i) :=
+        fun p i ↦ by
+          simp only [orthEquiv_apply, S, S_mat, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul,
+            one_mul, zero_mul]
+          rw [Finset.sum_eq_single (Equiv.swap a b i)]
+          · simp
+          · intro x _ hx
+            rw [ite_eq_right fun h ↦ hx (by simpa [eq_comm] using congrArg (Equiv.swap a b) h)]
+          · intro hi; exact absurd (Finset.mem_univ _) hi
+      have hsym : ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (p b ^ 2 - p a ^ 2) ∂sphereAreaMeasure =
+          (1 / 2 : ℝ) * ∫ p, (Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ -
+            Real.exp ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ) *
+              (p b ^ 2 - p a ^ 2) ∂sphereAreaMeasure := by
+        have hcomp := (integral_orthEquiv_sphereAreaMeasure S
+          (fun q : E3 ↦ Real.exp ⟪Λ, rankOneQTensor q⟫_ℝ * (q b ^ 2 - q a ^ 2)))
+        have hrew : (fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ *
+              ((orthEquiv S p) b ^ 2 - (orthEquiv S p) a ^ 2)) =
+            fun p : E3 ↦
+              -(Real.exp ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ * (p b ^ 2 - p a ^ 2)) := by
+          ext p
+          rw [hSp_coord p b, hSp_coord p a, Equiv.swap_apply_right, Equiv.swap_apply_left]
+          ring
+        rw [hrew, integral_neg] at hcomp
+        have hint2 : Integrable (fun p : E3 ↦
+            Real.exp ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ * (p b ^ 2 - p a ^ 2))
+            sphereAreaMeasure :=
+          integrable_sphereAreaMeasure_of_continuous
+            ((Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+              (continuous_rankOneQTensor.comp (orthEquiv S).continuous))).mul
+              (((PiLp.continuous_apply 2 _ b).pow 2).sub
+                ((PiLp.continuous_apply 2 _ a).pow 2)))
+        have hsub_int : ∫ p, (Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ -
+              Real.exp ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ) *
+                (p b ^ 2 - p a ^ 2) ∂sphereAreaMeasure =
+            (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (p b ^ 2 - p a ^ 2) ∂sphereAreaMeasure) -
+              ∫ p, Real.exp ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ *
+                (p b ^ 2 - p a ^ 2) ∂sphereAreaMeasure := by
+          simp_rw [sub_mul]
+          exact integral_sub hint hint2
+        linarith
+      rw [hsym]
+      refine mul_nonneg (by positivity) (integral_nonneg fun p ↦ ?_)
+      have hinner_diff : ⟪Λ, rankOneQTensor p⟫_ℝ - ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ =
+          (Λ.eigenvalue b - Λ.eigenvalue a) * (p b ^ 2 - p a ^ 2) := by
+        rw [inner_rankOneQTensor, inner_rankOneQTensor, hΛ]
+        simp only [Matrix.diagonal_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+          ↓reduceIte, hSp_coord]
+        fin_cases a <;> fin_cases b <;> try contradiction
+        · simp [Fin.sum_univ_three, Equiv.swap_apply_of_ne_of_ne]; ring
+        · simp [Fin.sum_univ_three, Equiv.swap_apply_of_ne_of_ne]; ring
+        · simp [Fin.sum_univ_three, Equiv.swap_apply_of_ne_of_ne]; ring
+      have hμ : 0 ≤ Λ.eigenvalue b - Λ.eigenvalue a := sub_nonneg.mpr (Λ.eigenvalue_mono hab)
+      rcases le_total (p a ^ 2) (p b ^ 2) with hp | hp
+      · have hd1 : 0 ≤ p b ^ 2 - p a ^ 2 := sub_nonneg.mpr hp
+        have hd2 : 0 ≤ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ -
+            Real.exp ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ :=
+          sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith [mul_nonneg hμ hd1, hinner_diff]))
+        exact mul_nonneg hd2 hd1
+      · have hd1 : p b ^ 2 - p a ^ 2 ≤ 0 := sub_nonpos.mpr hp
+        have hd2 : Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ -
+            Real.exp ⟪Λ, rankOneQTensor (orthEquiv S p)⟫_ℝ ≤ 0 :=
+          sub_nonpos.mpr (Real.exp_le_exp.mpr
+            (by linarith [mul_nonpos_of_nonneg_of_nonpos hμ hd1, hinner_diff]))
+        exact mul_nonneg_of_nonpos_of_nonpos hd2 hd1
+  have hP_eig0 : P.eigenvalue 0 = P.val 0 0 :=
+    congrFun (QTensorSpace.eigenvalue_eq_of_val_eq_diagonal hP_diag hP_mono) 0
+  have hcont_w : Continuous (fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ) :=
+    Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+      continuous_rankOneQTensor)
+  have hP00 : P.val 0 0 + 1 / 3 =
+      (∫ p, p 0 ^ 2 * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure) /
+        (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure) := by
+    have he0 : P.val 0 0 = ⟪P, rankOneQTensor (EuclideanSpace.single 0 1)⟫_ℝ := by
+      rw [inner_rankOneQTensor, hP_diag]; simp [Matrix.diagonal_apply, EuclideanSpace.single]
+    have hcomm := ContinuousLinearMap.integral_comp_comm
+      (innerSL ℝ (rankOneQTensor (EuclideanSpace.single 0 1)))
+      (integrable_sphereAreaMeasure_of_continuous (hcont_w.smul continuous_rankOneQTensor))
+    simp only [innerSL_apply_apply] at hcomm
+    have hcomm' :
+        ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+            ⟪rankOneQTensor (EuclideanSpace.single 0 1), rankOneQTensor p⟫_ℝ
+            ∂sphereAreaMeasure =
+          ⟪rankOneQTensor (EuclideanSpace.single 0 1),
+            ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure⟫_ℝ := by
+      have h1 : ∫ x : E3, ⟪rankOneQTensor (EuclideanSpace.single 0 1),
+            Real.exp ⟪Λ, rankOneQTensor x⟫_ℝ • rankOneQTensor x⟫_ℝ ∂sphereAreaMeasure =
+          ⟪rankOneQTensor (EuclideanSpace.single 0 1),
+            ∫ x : E3, Real.exp ⟪Λ, rankOneQTensor x⟫_ℝ • rankOneQTensor x ∂sphereAreaMeasure⟫_ℝ :=
+        hcomm
+      rw [← h1]
+      refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+      change Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+          ⟪rankOneQTensor (EuclideanSpace.single 0 1), rankOneQTensor p⟫_ℝ =
+        ⟪rankOneQTensor (EuclideanSpace.single 0 1),
+          Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p⟫_ℝ
+      exact (real_inner_smul_right _ _ _).symm
+    have hboltz : ⟪P, rankOneQTensor (EuclideanSpace.single 0 1)⟫_ℝ =
+        (boltzmannPartition Λ)⁻¹ *
+          ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+            ⟪rankOneQTensor (EuclideanSpace.single 0 1), rankOneQTensor p⟫_ℝ
+            ∂sphereAreaMeasure := by
+      change ⟪boltzmannGrad Λ, rankOneQTensor (EuclideanSpace.single 0 1)⟫_ℝ = _
+      rw [boltzmannGrad_def, real_inner_smul_left, real_inner_comm, hcomm']
+    rw [he0, hboltz]
+    have hZ_ne : boltzmannPartition Λ ≠ 0 := (boltzmannPartition_pos Λ).ne'
+    rw [boltzmannPartition_def] at hZ_ne ⊢
+    have hadd : (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+          ⟪rankOneQTensor (EuclideanSpace.single 0 1), rankOneQTensor p⟫_ℝ
+          ∂sphereAreaMeasure) +
+        (1 / 3 : ℝ) * (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure) =
+        ∫ p, p 0 ^ 2 * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure := by
+      rw [← integral_const_mul, ← integral_add]
+      · refine integral_congr_ae ?_
+        filter_upwards [ae_norm_eq_one_sphereAreaMeasure] with p hp
+        change Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+            ⟪rankOneQTensor (EuclideanSpace.single 0 1), rankOneQTensor p⟫_ℝ +
+            1 / 3 * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ =
+          p 0 ^ 2 * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ
+        have hinner_pv := inner_rankOneQTensor_rankOneQTensor (EuclideanSpace.single 0 1) p
+        rw [hp, show ‖EuclideanSpace.single (0 : Fin 3) (1 : ℝ)‖ = 1 by simp,
+          EuclideanSpace.inner_single_left] at hinner_pv
+        simp only [starRingEnd_apply, star_one, one_mul, one_pow] at hinner_pv
+        rw [hinner_pv]
+        ring
+      · exact integrable_sphereAreaMeasure_of_continuous
+          (hcont_w.mul ((continuous_const : Continuous fun _ : E3 ↦
+            rankOneQTensor (EuclideanSpace.single 0 1)).inner continuous_rankOneQTensor))
+      · exact integrable_sphereAreaMeasure_of_continuous
+          (f := fun p : E3 ↦ 1 / 3 * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ)
+          (continuous_const.mul hcont_w)
+    field_simp [hZ_ne]
+    linarith
+  rw [hP_eig0, hP00]
+  let σ : Equiv.Perm (Fin 3) :=
+    { toFun := fun i ↦ if i = 0 then 1 else if i = 1 then 2 else 0
+      invFun := fun i ↦ if i = 0 then 2 else if i = 1 then 0 else 1
+      left_inv := fun i ↦ by fin_cases i <;> rfl
+      right_inv := fun i ↦ by fin_cases i <;> rfl }
+  let C_mat : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦ if i = σ j then 1 else 0
+  have hC_orth : C_mat ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+    rw [Matrix.mem_orthogonalGroup_iff]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [C_mat, Matrix.mul_apply, Fin.sum_univ_three, σ]
+  let C : Matrix.orthogonalGroup (Fin 3) ℝ := ⟨C_mat, hC_orth⟩
+  have hCp : ∀ q : E3, orthEquiv C q 0 = q 2 ∧ orthEquiv C q 1 = q 0 ∧ orthEquiv C q 2 = q 1 := by
+    intro q
+    have hcoord : ∀ i : Fin 3, orthEquiv C q i = q (σ.symm i) := fun i ↦ by
+      simp only [orthEquiv_apply, C, C_mat, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul,
+        one_mul, zero_mul]
+      rw [Finset.sum_eq_single (σ.symm i)]
+      · simp
+      · intro x _ hx
+        rw [ite_eq_right fun h ↦ hx (by simpa [eq_comm] using congrArg σ.symm h)]
+      · intro hi; exact absurd (Finset.mem_univ _) hi
+    exact ⟨by simp [hcoord, σ], by simp [hcoord, σ], by simp [hcoord, σ]⟩
+  let κ : ℝ := Λ.eigenvalue 2 - Λ.eigenvalue 0
+  let b : ℝ := (Λ.eigenvalue 2 - Λ.eigenvalue 1) / 2
+  have hexp_param : ∀ θ φ : ℝ,
+      Real.exp ⟪Λ, rankOneQTensor (orthEquiv C (PaperLib.SphericalHarmonic.sphereParam θ φ))⟫_ℝ =
+        Real.exp (Λ.eigenvalue 2) *
+          (Real.exp (-κ * Real.sin φ ^ 2) *
+            Real.exp (-b * (1 - Real.sin φ ^ 2) * (1 - Real.cos (2 * θ + Real.pi)))) := by
+    intro θ φ
+    rw [inner_rankOneQTensor, hΛ]
+    simp only [Matrix.diagonal_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+      ↓reduceIte, Fin.sum_univ_three, Fin.isValue]
+    rw [(hCp _).1, (hCp _).2.1, (hCp _).2.2]
+    simp only [PaperLib.SphericalHarmonic.sphereParam_zero,
+      PaperLib.SphericalHarmonic.sphereParam_one, PaperLib.SphericalHarmonic.sphereParam_two]
+    rw [← Real.exp_add, ← Real.exp_add]
+    congr 1
+    have hcos2 : Real.cos (2 * θ + Real.pi) = -(Real.cos θ ^ 2 - Real.sin θ ^ 2) := by
+      rw [Real.cos_add_pi, Real.cos_two_mul']
+    have hcs_θ : Real.cos θ ^ 2 + Real.sin θ ^ 2 = 1 := Real.cos_sq_add_sin_sq θ
+    have hcs_φ : Real.cos φ ^ 2 = 1 - Real.sin φ ^ 2 := Real.cos_sq' φ
+    rw [hcos2]
+    dsimp [κ, b]
+    have h1 : (1 - Real.sin φ ^ 2) * (1 - -(Real.cos θ ^ 2 - Real.sin θ ^ 2)) =
+        Real.cos φ ^ 2 * (2 * Real.cos θ ^ 2) := by
+      rw [← hcs_φ]
+      linear_combination (Real.cos φ ^ 2) * hcs_θ.symm
+    have h2 : -((Λ.eigenvalue 2 - Λ.eigenvalue 1) / 2) * (1 - Real.sin φ ^ 2) *
+          (1 - -(Real.cos θ ^ 2 - Real.sin θ ^ 2)) =
+        -((Λ.eigenvalue 2 - Λ.eigenvalue 1) / 2) * (Real.cos φ ^ 2 * (2 * Real.cos θ ^ 2)) := by
+      rw [mul_assoc (-((Λ.eigenvalue 2 - Λ.eigenvalue 1) / 2)), h1]
+    rw [h2]
+    calc Λ.eigenvalue 0 * Real.sin φ * Real.sin φ +
+          Λ.eigenvalue 1 * (Real.cos φ * Real.cos θ) * (Real.cos φ * Real.cos θ) +
+          Λ.eigenvalue 2 * (Real.cos φ * Real.sin θ) * (Real.cos φ * Real.sin θ)
+        = Λ.eigenvalue 0 * Real.sin φ ^ 2 +
+            Λ.eigenvalue 1 * Real.cos φ ^ 2 * Real.cos θ ^ 2 +
+            Λ.eigenvalue 2 * Real.cos φ ^ 2 * Real.sin θ ^ 2 := by ring
+      _ = Λ.eigenvalue 2 * (Real.sin φ ^ 2 + Real.cos φ ^ 2 * (Real.cos θ ^ 2 + Real.sin θ ^ 2)) -
+            (Λ.eigenvalue 2 - Λ.eigenvalue 0) * Real.sin φ ^ 2 -
+            (Λ.eigenvalue 2 - Λ.eigenvalue 1) * Real.cos φ ^ 2 * Real.cos θ ^ 2 := by ring
+      _ = Λ.eigenvalue 2 +
+            (-(Λ.eigenvalue 2 - Λ.eigenvalue 0) * Real.sin φ ^ 2 +
+              -((Λ.eigenvalue 2 - Λ.eigenvalue 1) / 2) *
+                (Real.cos φ ^ 2 * (2 * Real.cos θ ^ 2))) := by
+          rw [hcs_θ, mul_one, Real.sin_sq_add_cos_sq]; ring
+  have hazim_bessel : ∀ t : ℝ,
+      ∫ θ in (-Real.pi)..Real.pi, Real.exp (-t * (1 - Real.cos (2 * θ + Real.pi))) =
+        2 * Real.pi * besselWeightZero t := fun t ↦ by
+    have hper : Function.Periodic (fun u : ℝ ↦ Real.exp (-t * (1 - Real.cos u))) (2 * Real.pi) :=
+      fun u ↦ by dsimp only; rw [Real.cos_add_two_pi]
+    have hsub := intervalIntegral.integral_comp_mul_add (a := -Real.pi) (b := Real.pi)
+      (f := fun u : ℝ ↦ Real.exp (-t * (1 - Real.cos u))) (c := 2) two_ne_zero Real.pi
+    rw [smul_eq_mul, show (2 : ℝ) * -Real.pi + Real.pi = -Real.pi by ring,
+      show (2 : ℝ) * Real.pi + Real.pi = -Real.pi + 2 * (2 * Real.pi) by ring] at hsub
+    have htwo_per : ∫ u in (-Real.pi)..(-Real.pi + 2 * (2 * Real.pi)),
+          Real.exp (-t * (1 - Real.cos u)) =
+        2 * ∫ u in (-Real.pi)..Real.pi, Real.exp (-t * (1 - Real.cos u)) := by
+      have hc : Continuous (fun u : ℝ ↦ Real.exp (-t * (1 - Real.cos u))) := by fun_prop
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (hc.intervalIntegrable (-Real.pi) Real.pi)
+        (hc.intervalIntegrable Real.pi (-Real.pi + 2 * (2 * Real.pi)))]
+      have hp1 := hper.intervalIntegral_add_eq (-Real.pi) Real.pi
+      rw [show -Real.pi + 2 * Real.pi = Real.pi by ring,
+        show Real.pi + 2 * Real.pi = -Real.pi + 2 * (2 * Real.pi) by ring] at hp1
+      rw [← hp1, two_mul]
+    rw [hsub, htwo_per, besselWeightZero_eq_azimuthal_integral]
+    field_simp [Real.pi_pos.ne']
+  have hmoment : ∀ m : ℕ, (m = 0 ∨ m = 2) →
+      ∫ p, p 0 ^ m * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure =
+        4 * Real.pi * Real.exp (Λ.eigenvalue 2) *
+          ∫ s in (0 : ℝ)..1, s ^ m * Real.exp (-κ * s ^ 2) *
+            besselWeightZero (b * (1 - s ^ 2)) := by
+    intro m hm
+    rw [← integral_orthEquiv_sphereAreaMeasure C
+      (fun p : E3 ↦ p 0 ^ m * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ)]
+    have hint_C : Integrable (fun q : E3 ↦
+        (orthEquiv C q 0) ^ m * Real.exp ⟪Λ, rankOneQTensor (orthEquiv C q)⟫_ℝ)
+        sphereAreaMeasure :=
+      integrable_sphereAreaMeasure_of_continuous
+        ((((PiLp.continuous_apply 2 _ 0).comp (orthEquiv C).continuous).pow m).mul
+          (Real.continuous_exp.comp (continuous_const.inner
+            (continuous_rankOneQTensor.comp (orthEquiv C).continuous))))
+    dsimp only
+    rw [integral_sphereAreaMeasure_spherical hint_C]
+    have hinner_φ : ∀ φ : ℝ,
+        Real.cos φ * (∫ θ in (-Real.pi)..Real.pi,
+          (orthEquiv C (PaperLib.SphericalHarmonic.sphereParam θ φ) 0) ^ m *
+            Real.exp
+              ⟪Λ, rankOneQTensor (orthEquiv C (PaperLib.SphericalHarmonic.sphereParam θ φ))⟫_ℝ) =
+        2 * Real.pi * Real.exp (Λ.eigenvalue 2) *
+          ((Real.sin φ ^ m * Real.exp (-κ * Real.sin φ ^ 2) *
+            besselWeightZero (b * (1 - Real.sin φ ^ 2))) * Real.cos φ) := fun φ ↦ by
+      have hcongr : ∀ θ : ℝ,
+          (orthEquiv C (PaperLib.SphericalHarmonic.sphereParam θ φ) 0) ^ m *
+            Real.exp
+              ⟪Λ, rankOneQTensor (orthEquiv C (PaperLib.SphericalHarmonic.sphereParam θ φ))⟫_ℝ =
+          (Real.sin φ ^ m * Real.exp (Λ.eigenvalue 2) * Real.exp (-κ * Real.sin φ ^ 2)) *
+            Real.exp (-(b * (1 - Real.sin φ ^ 2)) * (1 - Real.cos (2 * θ + Real.pi))) :=
+        fun θ ↦ by
+          rw [(hCp _).1, PaperLib.SphericalHarmonic.sphereParam_two, hexp_param]
+          ring_nf
+      simp_rw [hcongr, intervalIntegral.integral_const_mul, hazim_bessel]
+      ring
+    simp_rw [hinner_φ, intervalIntegral.integral_const_mul]
+    let G : ℝ → ℝ := fun s ↦ s ^ m * Real.exp (-κ * s ^ 2) * besselWeightZero (b * (1 - s ^ 2))
+    have hG_cont : Continuous G := by dsimp [G]; fun_prop
+    have hsub := intervalIntegral.integral_comp_mul_deriv'
+      (a := -Real.pi / 2) (b := Real.pi / 2)
+      (f := Real.sin) (f' := Real.cos) (g := G)
+      (fun x _ ↦ Real.hasDerivAt_sin x) Real.continuous_cos.continuousOn hG_cont.continuousOn
+    have hsin_bounds : Real.sin (-Real.pi / 2) = -1 ∧ Real.sin (Real.pi / 2) = 1 := by
+      rw [show (-Real.pi / 2 : ℝ) = -(Real.pi / 2) by ring, Real.sin_neg, Real.sin_pi_div_two]
+      exact ⟨rfl, rfl⟩
+    rw [hsin_bounds.1, hsin_bounds.2] at hsub
+    dsimp only [Function.comp_def] at hsub
+    have heven_G : ∫ s in (-1 : ℝ)..1, G s = 2 * ∫ s in (0 : ℝ)..1, G s := by
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (hG_cont.intervalIntegrable (-1) 0) (hG_cont.intervalIntegrable 0 1)]
+      have hsym : ∫ s in (-1 : ℝ)..0, G s = ∫ s in (0 : ℝ)..1, G s := by
+        have h := (intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := 1) G).symm
+        rw [neg_zero] at h
+        refine h.trans (intervalIntegral.integral_congr fun s _ ↦ ?_)
+        rcases hm with rfl | rfl <;> simp [G]
+      rw [hsym, two_mul]
+    change 2 * Real.pi * Real.exp (Λ.eigenvalue 2) *
+        (∫ φ in (-Real.pi / 2)..(Real.pi / 2), G (Real.sin φ) * Real.cos φ) = _
+    rw [hsub, heven_G]
+    ring
+  have hm0 := hmoment 0 (Or.inl rfl)
+  have hm2 := hmoment 2 (Or.inr rfl)
+  simp only [pow_zero, one_mul] at hm0
+  rw [hm2, hm0]
+  have hpref_ne : 4 * Real.pi * Real.exp (Λ.eigenvalue 2) ≠ 0 := by positivity
+  exact mul_div_mul_left _ _ hpref_ne
+
+/-- One-dimensional Gaussian mass upper bound: for `κ > 0`,
+`∫ s in 0..(1 / √2), exp (-κ * s^2) ≤ √π / (2 * √κ)`. -/
+private lemma integral_exp_neg_le_of_pos {κ : ℝ} (hκ : 0 < κ) :
+    (∫ s in (0 : ℝ)..(1 / Real.sqrt 2), Real.exp (-κ * s ^ 2)) ≤
+      Real.sqrt Real.pi / (2 * Real.sqrt κ) := by
+  let a : ℝ := 1 / Real.sqrt 2
+  have ha : 0 < a := by positivity
+  rw [intervalIntegral.integral_of_le ha.le]
+  have hint : IntegrableOn (fun s : ℝ ↦ Real.exp (-κ * s ^ 2)) (Set.Ioi 0) :=
+    (integrable_exp_neg_mul_sq hκ).integrableOn
+  have hsqrt : Real.sqrt (Real.pi / κ) / 2 = Real.sqrt Real.pi / (2 * Real.sqrt κ) := by
+    rw [Real.sqrt_div Real.pi_pos.le]; ring
+  calc ∫ s in Set.Ioc 0 a, Real.exp (-κ * s ^ 2)
+      ≤ ∫ s in Set.Ioi 0, Real.exp (-κ * s ^ 2) :=
+        setIntegral_mono_set hint (Eventually.of_forall fun _ ↦ (Real.exp_pos _).le)
+          Ioc_subset_Ioi_self.eventuallySubset
+    _ = Real.sqrt (Real.pi / κ) / 2 := integral_gaussian_Ioi κ
+    _ = Real.sqrt Real.pi / (2 * Real.sqrt κ) := hsqrt
+
+/-- One-dimensional Gaussian second-moment lower bound: for `κ ≥ 2`,
+`1 / (3 * Real.exp 1 * κ * Real.sqrt κ) ≤ ∫ s in 0..(1 / √2), s^2 * exp (-κ * s^2)`. -/
+private lemma integral_sq_mul_exp_neg_ge_of_two_le {κ : ℝ} (hκ : 2 ≤ κ) :
+    1 / (3 * Real.exp 1 * κ * Real.sqrt κ) ≤
+      ∫ s in (0 : ℝ)..(1 / Real.sqrt 2), s ^ 2 * Real.exp (-κ * s ^ 2) := by
+  have hκ_pos : 0 < κ := by linarith
+  let r : ℝ := 1 / Real.sqrt κ
+  have hr_pos : 0 < r := by positivity
+  have hr_le : r ≤ 1 / Real.sqrt 2 :=
+    one_div_le_one_div_of_le (Real.sqrt_pos.mpr zero_lt_two) (Real.sqrt_le_sqrt hκ)
+  have hcont : Continuous (fun s : ℝ ↦ s ^ 2 * Real.exp (-κ * s ^ 2)) := by fun_prop
+  have hpow : ∫ s in (0 : ℝ)..r, s ^ 2 = r ^ 3 / 3 := by
+    simp; norm_num
+  have hr3 : r ^ 3 = 1 / (κ * Real.sqrt κ) := by
+    dsimp [r]
+    rw [div_pow, one_pow, show Real.sqrt κ ^ 3 = Real.sqrt κ ^ 2 * Real.sqrt κ by ring,
+      Real.sq_sqrt hκ_pos.le]
+  calc 1 / (3 * Real.exp 1 * κ * Real.sqrt κ)
+      = Real.exp (-1) * (r ^ 3 / 3) := by
+        rw [hr3, Real.exp_neg]
+        field_simp [(Real.exp_pos 1).ne', hκ_pos.ne', (Real.sqrt_pos.mpr hκ_pos).ne']
+    _ = ∫ s in (0 : ℝ)..r, s ^ 2 * Real.exp (-1) := by
+        rw [intervalIntegral.integral_mul_const, hpow, mul_comm]
+    _ ≤ ∫ s in (0 : ℝ)..r, s ^ 2 * Real.exp (-κ * s ^ 2) := by
+        refine intervalIntegral.integral_mono_on hr_pos.le
+          ((by fun_prop : Continuous fun s : ℝ ↦ s ^ 2 * Real.exp (-1)).intervalIntegrable 0 r)
+          (hcont.intervalIntegrable 0 r) fun s hs ↦ ?_
+        refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (sq_nonneg s)
+        have hsq : s ^ 2 ≤ 1 / κ := by
+          have := sq_le_sq' (by linarith [hs.1]) hs.2
+          rwa [div_pow, one_pow, Real.sq_sqrt hκ_pos.le] at this
+        have hmul := mul_le_mul_of_nonneg_left hsq hκ_pos.le
+        rw [mul_one_div_cancel hκ_pos.ne'] at hmul
+        linarith
+    _ ≤ ∫ s in (0 : ℝ)..(1 / Real.sqrt 2), s ^ 2 * Real.exp (-κ * s ^ 2) :=
+        intervalIntegral.integral_mono_interval le_rfl hr_pos.le hr_le
+          (Eventually.of_forall fun s ↦ mul_nonneg (sq_nonneg s) (Real.exp_pos _).le)
+          (hcont.intervalIntegrable 0 (1 / Real.sqrt 2))
+
+/-- **Quantitative Gradient Blowup Near `frontier physicalQTensorSet`**:
+there exists `δ > 0` such that for every `P ∈ physicalQTensorSet` with
+`P.eigenvalue 0 + 1 / 3 < δ`,
+`ballMajumdarBlowupConst / (P.eigenvalue 0 + 1 / 3) ≤ ‖ballMajumdarGrad P‖`. -/
+theorem ballMajumdarGrad_blowup_near_boundary :
+    ∃ δ > 0, ∀ P ∈ physicalQTensorSet, P.eigenvalue 0 + 1 / 3 < δ →
+      ballMajumdarBlowupConst / (P.eigenvalue 0 + 1 / 3) ≤ ‖ballMajumdarGrad P‖ := by
+  have hbessel_asymp : Tendsto (fun κ : ℝ ↦ Real.sqrt (2 * Real.pi * κ) * besselWeightZero κ)
+      atTop (𝓝 1) := by
+    simpa [besselWeightZero_def, mul_assoc] using Real.tendsto_sqrt_mul_exp_neg_mul_besselI 0
+  obtain ⟨K_bessel, hK_bessel⟩ := eventually_atTop.mp
+    (hbessel_asymp.eventually (Ici_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1)))
+  have hdecay : Tendsto
+      (fun κ : ℝ ↦ 2 * Real.sqrt (2 * Real.pi) * κ * Real.exp (-κ / 2)) atTop (𝓝 0) := by
+    have h1 : Tendsto
+        (fun u : ℝ ↦ (4 * Real.sqrt (2 * Real.pi)) * (u * Real.exp (-u)))
+        atTop (𝓝 0) := by
+      simpa using (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).const_mul
+        (4 * Real.sqrt (2 * Real.pi))
+    have hcomp := h1.comp (tendsto_id.atTop_mul_const (by norm_num : (0 : ℝ) < 1 / 2))
+    refine hcomp.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with κ _
+    dsimp only [Function.comp_apply, id_eq]
+    rw [show -(κ * (1 / 2 : ℝ)) = -κ / 2 by ring]
+    ring
+  obtain ⟨K_exp, hK_exp⟩ := eventually_atTop.mp
+    (hdecay.eventually (Iio_mem_nhds (by positivity : 0 < Real.sqrt Real.pi / 2)))
+  let K₀ : ℝ := max 2 (max K_bessel K_exp)
+  have hK₀_ge2 : 2 ≤ K₀ := le_max_left _ _
+  have hK₀_pos : 0 < K₀ := by linarith
+  have hmargin_cont : Continuous (fun Λ : QTensorSpace 3 ↦
+      (boltzmannGrad Λ).eigenvalue 0 + 1 / 3) :=
+    ((QTensorSpace.continuous_eigenvalue 0).comp contDiff_boltzmannGrad.continuous).add
+      continuous_const
+  obtain ⟨Λ_min, _, hΛ_min_le⟩ :=
+    (isCompact_closedBall (0 : QTensorSpace 3) K₀).exists_isMinOn
+      ⟨0, Metric.mem_closedBall_self hK₀_pos.le⟩ hmargin_cont.continuousOn
+  let δ : ℝ := (boltzmannGrad Λ_min).eigenvalue 0 + 1 / 3
+  have hδ_pos : 0 < δ := by
+    dsimp [δ]
+    linarith [(mem_physicalQTensorSet_iff_neg_one_third_lt _).mp
+      (boltzmannGrad_mem_physicalQTensorSet Λ_min)]
+  refine ⟨δ, hδ_pos, fun P hP hP_lt ↦ ?_⟩
+  have hP_pos : 0 < P.eigenvalue 0 + 1 / 3 := by
+    linarith [(mem_physicalQTensorSet_iff_neg_one_third_lt P).mp hP]
+  let Λ₀ : QTensorSpace 3 := ballMajumdarGrad P
+  obtain ⟨U, hU⟩ := Λ₀.exists_orthogonal_diag
+  let Λ : QTensorSpace 3 := Λ₀.conj U
+  have hΛ_diag : Λ.val = Matrix.diagonal Λ.eigenvalue := by
+    rwa [QTensorSpace.eigenvalue_conj]
+  have hgrad_Λ : boltzmannGrad Λ = P.conj U := by
+    rw [boltzmannGrad_conj, boltzmannGrad_ballMajumdarGrad hP]
+  have hP_eig_eq : (boltzmannGrad Λ).eigenvalue 0 + 1 / 3 = P.eigenvalue 0 + 1 / 3 := by
+    rw [hgrad_Λ, QTensorSpace.eigenvalue_conj]
+  have hΛ_norm_eq : ‖Λ‖ = ‖ballMajumdarGrad P‖ := QTensorSpace.norm_conj U Λ₀
+  have hΛ_gt_K₀ : K₀ < ‖Λ‖ := by
+    by_contra hle
+    push Not at hle
+    have hge := hΛ_min_le (by simpa [Metric.mem_closedBall, dist_zero_right] using hle)
+    change (boltzmannGrad Λ_min).eigenvalue 0 + 1 / 3 ≤
+      (boltzmannGrad Λ).eigenvalue 0 + 1 / 3 at hge
+    dsimp [δ] at hP_lt
+    linarith [hP_eig_eq]
+  let κ : ℝ := Λ.eigenvalue 2 - Λ.eigenvalue 0
+  let b : ℝ := (Λ.eigenvalue 2 - Λ.eigenvalue 1) / 2
+  have h01 := Λ.eigenvalue_mono (show (0 : Fin 3) ≤ 1 by decide)
+  have h12 := Λ.eigenvalue_mono (show (1 : Fin 3) ≤ 2 by decide)
+  have htrΛ : Λ.eigenvalue 0 + Λ.eigenvalue 1 + Λ.eigenvalue 2 = 0 := by
+    simpa [Fin.sum_univ_three] using Λ.sum_eigenvalue
+  have hnorm_le_κ : ‖Λ‖ ^ 2 ≤ (2 / 3 : ℝ) * κ ^ 2 := by
+    rw [← Λ.sum_sq_eigenvalue, Fin.sum_univ_three]
+    have h1_eq : Λ.eigenvalue 1 = -(Λ.eigenvalue 0 + Λ.eigenvalue 2) := by linarith
+    rw [h1_eq]
+    dsimp [κ]
+    nlinarith [mul_nonneg (sub_nonneg.mpr h01) (sub_nonneg.mpr h12)]
+  have hκ_le_norm : (1 / 2 : ℝ) * κ ^ 2 ≤ ‖Λ‖ ^ 2 := by
+    rw [← Λ.sum_sq_eigenvalue, Fin.sum_univ_three]
+    dsimp [κ]
+    nlinarith [sq_nonneg (Λ.eigenvalue 1), sq_nonneg (Λ.eigenvalue 2 + Λ.eigenvalue 0)]
+  have hκ_ge_K₀ : K₀ ≤ κ := by
+    have hκ_nn : 0 ≤ κ := sub_nonneg.mpr (h01.trans h12)
+    have hsq : K₀ ^ 2 ≤ κ ^ 2 := by
+      have : K₀ ^ 2 < ‖Λ‖ ^ 2 := sq_lt_sq' (by linarith [norm_nonneg Λ]) hΛ_gt_K₀
+      nlinarith
+    exact (sq_le_sq₀ hK₀_pos.le hκ_nn).mp hsq
+  have hκ_ge2 : 2 ≤ κ := hK₀_ge2.trans hκ_ge_K₀
+  have hκ_pos : 0 < κ := by linarith
+  have hb_nn : 0 ≤ b := by dsimp [b]; linarith
+  have hb2_le_κ : b / 2 ≤ κ := by dsimp [b, κ]; linarith
+  have hformula := diagonal_boltzmannGrad_eigenvalue_zero hΛ_diag
+  rw [hP_eig_eq] at hformula
+  let a : ℝ := 1 / Real.sqrt 2
+  have ha_pos : 0 < a := by positivity
+  have ha_le1 : a ≤ 1 := by
+    dsimp [a]
+    rw [div_le_one (Real.sqrt_pos.mpr zero_lt_two)]
+    exact (Real.le_sqrt zero_le_one zero_le_two).mpr (by norm_num)
+  have ha_sq : a ^ 2 = 1 / 2 := by
+    dsimp [a]; rw [div_pow, one_pow, Real.sq_sqrt zero_le_two]
+  let f_num : ℝ → ℝ := fun s ↦ s ^ 2 * Real.exp (-κ * s ^ 2) * besselWeightZero (b * (1 - s ^ 2))
+  let f_den : ℝ → ℝ := fun s ↦ Real.exp (-κ * s ^ 2) * besselWeightZero (b * (1 - s ^ 2))
+  have hf_num_cont : Continuous f_num := by dsimp [f_num]; fun_prop
+  have hf_den_cont : Continuous f_den := by dsimp [f_den]; fun_prop
+  have hnum_ge : besselWeightZero b / (3 * Real.exp 1 * κ * Real.sqrt κ) ≤
+      ∫ s in (0 : ℝ)..1, f_num s := by
+    have hsub_int : ∫ s in (0 : ℝ)..a, f_num s ≤ ∫ s in (0 : ℝ)..1, f_num s :=
+      intervalIntegral.integral_mono_interval le_rfl ha_pos.le ha_le1
+        (Eventually.of_forall fun s ↦
+          mul_nonneg (mul_nonneg (sq_nonneg s) (Real.exp_pos _).le) (besselWeightZero_pos _).le)
+        (hf_num_cont.intervalIntegrable 0 1)
+    have h0a_ge : besselWeightZero b * (∫ s in (0 : ℝ)..a, s ^ 2 * Real.exp (-κ * s ^ 2)) ≤
+        ∫ s in (0 : ℝ)..a, f_num s := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_mono_on ha_pos.le
+        ((by fun_prop : Continuous fun s : ℝ ↦
+          besselWeightZero b * (s ^ 2 * Real.exp (-κ * s ^ 2))).intervalIntegrable 0 a)
+        (hf_num_cont.intervalIntegrable 0 a) fun s _ ↦ ?_
+      dsimp [f_num]
+      rw [mul_comm (besselWeightZero b)]
+      refine mul_le_mul_of_nonneg_left (antitone_besselWeightZero ?_)
+        (mul_nonneg (sq_nonneg s) (Real.exp_pos _).le)
+      nlinarith [sq_nonneg s, hb_nn]
+    calc besselWeightZero b / (3 * Real.exp 1 * κ * Real.sqrt κ)
+        = besselWeightZero b * (1 / (3 * Real.exp 1 * κ * Real.sqrt κ)) := by ring
+      _ ≤ besselWeightZero b * (∫ s in (0 : ℝ)..a, s ^ 2 * Real.exp (-κ * s ^ 2)) :=
+          mul_le_mul_of_nonneg_left (integral_sq_mul_exp_neg_ge_of_two_le hκ_ge2)
+            (besselWeightZero_pos b).le
+      _ ≤ ∫ s in (0 : ℝ)..a, f_num s := h0a_ge
+      _ ≤ ∫ s in (0 : ℝ)..1, f_num s := hsub_int
+  have hden_le : (∫ s in (0 : ℝ)..1, f_den s) ≤
+      besselWeightZero (b / 2) * (Real.sqrt Real.pi / (2 * Real.sqrt κ)) +
+        Real.exp (-κ / 2) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hf_den_cont.intervalIntegrable 0 a) (hf_den_cont.intervalIntegrable a 1)]
+    have h1 : (∫ s in (0 : ℝ)..a, f_den s) ≤
+        besselWeightZero (b / 2) * (Real.sqrt Real.pi / (2 * Real.sqrt κ)) := by
+      calc ∫ s in (0 : ℝ)..a, f_den s
+          ≤ ∫ s in (0 : ℝ)..a, Real.exp (-κ * s ^ 2) * besselWeightZero (b / 2) := by
+            refine intervalIntegral.integral_mono_on ha_pos.le (hf_den_cont.intervalIntegrable 0 a)
+              ((by fun_prop : Continuous fun s : ℝ ↦
+                Real.exp (-κ * s ^ 2) * besselWeightZero (b / 2)).intervalIntegrable 0 a)
+              fun s hs ↦ ?_
+            dsimp [f_den]
+            refine mul_le_mul_of_nonneg_left (antitone_besselWeightZero ?_) (Real.exp_pos _).le
+            have hs_sq : s ^ 2 ≤ 1 / 2 := by
+              rw [← ha_sq]; exact sq_le_sq' (by linarith [hs.1]) hs.2
+            nlinarith [hb_nn]
+        _ = besselWeightZero (b / 2) * ∫ s in (0 : ℝ)..a, Real.exp (-κ * s ^ 2) := by
+            simp_rw [mul_comm _ (besselWeightZero (b / 2)), intervalIntegral.integral_const_mul]
+        _ ≤ besselWeightZero (b / 2) * (Real.sqrt Real.pi / (2 * Real.sqrt κ)) :=
+            mul_le_mul_of_nonneg_left (integral_exp_neg_le_of_pos hκ_pos)
+              (besselWeightZero_pos (b / 2)).le
+    have h2 : (∫ s in a..1, f_den s) ≤ Real.exp (-κ / 2) := by
+      calc ∫ s in a..1, f_den s
+          ≤ ∫ _s in a..1, Real.exp (-κ / 2) := by
+            refine intervalIntegral.integral_mono_on ha_le1 (hf_den_cont.intervalIntegrable a 1)
+              intervalIntegrable_const fun s hs ↦ ?_
+            dsimp [f_den]
+            have hs0 : 0 ≤ s := ha_pos.le.trans hs.1
+            have hs_sq1 : s ^ 2 ≤ 1 := by nlinarith [hs.2]
+            have hs_sqa : (1 / 2 : ℝ) ≤ s ^ 2 := by
+              rw [← ha_sq]; exact sq_le_sq' (by linarith [hs.1, ha_pos]) hs.1
+            have hexp : Real.exp (-κ * s ^ 2) ≤ Real.exp (-κ / 2) :=
+              Real.exp_le_exp.mpr (by nlinarith)
+            have hb0 : besselWeightZero (b * (1 - s ^ 2)) ≤ 1 := by
+              have hsub : 0 ≤ b * (1 - s ^ 2) := mul_nonneg hb_nn (sub_nonneg.mpr hs_sq1)
+              have hle := antitone_besselWeightZero hsub
+              simpa [besselWeightZero_zero] using hle
+            have hb_nn' : 0 ≤ besselWeightZero (b * (1 - s ^ 2)) :=
+              (besselWeightZero_pos _).le
+            have hstep1 : Real.exp (-κ * s ^ 2) * besselWeightZero (b * (1 - s ^ 2)) ≤
+                Real.exp (-κ / 2) * 1 :=
+              mul_le_mul hexp hb0 hb_nn' (Real.exp_pos _).le
+            linarith [mul_one (Real.exp (-κ / 2))]
+        _ = (1 - a) * Real.exp (-κ / 2) := by simp
+        _ ≤ 1 * Real.exp (-κ / 2) :=
+            mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
+        _ = Real.exp (-κ / 2) := one_mul _
+    exact add_le_add h1 h2
+  have htail_le : Real.exp (-κ / 2) ≤
+      besselWeightZero (b / 2) * (Real.sqrt Real.pi / (2 * Real.sqrt κ)) := by
+    have hK_b : K_bessel ≤ κ :=
+      ((le_max_left K_bessel K_exp).trans (le_max_right 2 _)).trans hκ_ge_K₀
+    have hK_e : K_exp ≤ κ :=
+      ((le_max_right K_bessel K_exp).trans (le_max_right 2 _)).trans hκ_ge_K₀
+    have hbκ : 1 / (2 * Real.sqrt (2 * Real.pi * κ)) ≤ besselWeightZero κ := by
+      have h := hK_bessel κ hK_b
+      rw [div_le_iff₀ (by positivity)]
+      linarith
+    have hbg : besselWeightZero κ ≤ besselWeightZero (b / 2) :=
+      antitone_besselWeightZero hb2_le_κ
+    have hexp_small := (hK_exp κ hK_e).le
+    have hrewrite : Real.exp (-κ / 2) * (2 * Real.sqrt κ) =
+        (2 * Real.sqrt (2 * Real.pi) * κ * Real.exp (-κ / 2)) *
+          (1 / (2 * Real.sqrt (2 * Real.pi * κ))) * 2 := by
+      rw [Real.sqrt_mul (by positivity : (0 : ℝ) ≤ 2 * Real.pi)]
+      have hsκ : Real.sqrt κ ≠ 0 := (Real.sqrt_pos.mpr hκ_pos).ne'
+      have hsqκ : Real.sqrt κ ^ 2 = κ := Real.sq_sqrt hκ_pos.le
+      have hrt2π : Real.sqrt (2 * Real.pi) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
+      field_simp [hsκ, hrt2π]
+      rw [hsqκ]
+    have hprod_le : Real.exp (-κ / 2) * (2 * Real.sqrt κ) ≤
+        (Real.sqrt Real.pi / 2) * besselWeightZero (b / 2) * 2 := by
+      rw [hrewrite]
+      have h1 : (2 * Real.sqrt (2 * Real.pi) * κ * Real.exp (-κ / 2)) *
+            (1 / (2 * Real.sqrt (2 * Real.pi * κ))) ≤
+          (Real.sqrt Real.pi / 2) * besselWeightZero (b / 2) :=
+        mul_le_mul hexp_small (hbκ.trans hbg) (by positivity) (by positivity)
+      exact mul_le_mul_of_nonneg_right h1 zero_le_two
+    rw [← le_div_iff₀ (by positivity : 0 < 2 * Real.sqrt κ)] at hprod_le
+    calc Real.exp (-κ / 2)
+        ≤ (Real.sqrt Real.pi / 2 * besselWeightZero (b / 2) * 2) / (2 * Real.sqrt κ) := hprod_le
+      _ = besselWeightZero (b / 2) * (Real.sqrt Real.pi / (2 * Real.sqrt κ)) := by ring
+  have hden_le_clean : (∫ s in (0 : ℝ)..1, f_den s) ≤
+      besselWeightZero (b / 2) * (Real.sqrt Real.pi / Real.sqrt κ) := by
+    calc (∫ s in (0 : ℝ)..1, f_den s)
+        ≤ besselWeightZero (b / 2) * (Real.sqrt Real.pi / (2 * Real.sqrt κ)) +
+            Real.exp (-κ / 2) := hden_le
+      _ ≤ besselWeightZero (b / 2) * (Real.sqrt Real.pi / (2 * Real.sqrt κ)) +
+            besselWeightZero (b / 2) * (Real.sqrt Real.pi / (2 * Real.sqrt κ)) :=
+          add_le_add_right htail_le _
+      _ = besselWeightZero (b / 2) * (Real.sqrt Real.pi / Real.sqrt κ) := by ring
+  have hden_pos : 0 < ∫ s in (0 : ℝ)..1, f_den s :=
+    intervalIntegral.integral_pos zero_lt_one hf_den_cont.continuousOn
+      (fun s _ ↦ mul_nonneg (Real.exp_pos _).le (besselWeightZero_pos _).le)
+      ⟨0, ⟨le_rfl, zero_le_one⟩, mul_pos (Real.exp_pos _) (besselWeightZero_pos _)⟩
+  have hmargin_ge : (1 / (3 * Real.exp 1 * Real.sqrt Real.pi)) *
+        (besselWeightZero b / besselWeightZero (b / 2)) / κ ≤
+      P.eigenvalue 0 + 1 / 3 := by
+    change P.eigenvalue 0 + 1 / 3 =
+      (∫ s in (0 : ℝ)..1, f_num s) / (∫ s in (0 : ℝ)..1, f_den s) at hformula
+    rw [hformula]
+    have hnum_nn : 0 ≤ ∫ s in (0 : ℝ)..1, f_num s :=
+      intervalIntegral.integral_nonneg zero_le_one fun s _ ↦
+        mul_nonneg (mul_nonneg (sq_nonneg s) (Real.exp_pos _).le) (besselWeightZero_pos _).le
+    have hquot : (besselWeightZero b / (3 * Real.exp 1 * κ * Real.sqrt κ)) /
+          (besselWeightZero (b / 2) * (Real.sqrt Real.pi / Real.sqrt κ)) ≤
+        (∫ s in (0 : ℝ)..1, f_num s) / (∫ s in (0 : ℝ)..1, f_den s) :=
+      div_le_div₀ hnum_nn hnum_ge hden_pos hden_le_clean
+    refine hquot.trans' ?_
+    have hsκ : Real.sqrt κ ≠ 0 := (Real.sqrt_pos.mpr hκ_pos).ne'
+    have hrtπ : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
+    have hb1 : besselWeightZero (b / 2) ≠ 0 := (besselWeightZero_pos (b / 2)).ne'
+    field_simp [hsκ, hrtπ, hb1, (Real.exp_pos 1).ne', hκ_pos.ne']
+    rfl
+  have hnorm_ge : κ / Real.sqrt 2 ≤ ‖ballMajumdarGrad P‖ := by
+    rw [← hΛ_norm_eq, div_le_iff₀ (Real.sqrt_pos.mpr zero_lt_two)]
+    refine (sq_le_sq₀ hκ_pos.le (mul_nonneg (norm_nonneg Λ) (Real.sqrt_nonneg 2))).mp ?_
+    rw [mul_pow, Real.sq_sqrt zero_le_two]
+    linarith
+  have hconst_le := ballMajumdarBlowupConst_le_ratio hb_nn
+  have hprod_le : ballMajumdarBlowupConst / (P.eigenvalue 0 + 1 / 3) ≤ κ / Real.sqrt 2 := by
+    have hnum_rhs_nn : 0 ≤ (Real.sqrt 3 / (9 * Real.sqrt (2 * Real.pi) * Real.exp 1)) *
+        (besselWeightZero b / besselWeightZero (b / 2)) :=
+      mul_nonneg (by positivity)
+        (div_nonneg (besselWeightZero_pos b).le (besselWeightZero_pos (b / 2)).le)
+    have hden_pos' : 0 < (1 / (3 * Real.exp 1 * Real.sqrt Real.pi)) *
+        (besselWeightZero b / besselWeightZero (b / 2)) / κ :=
+      div_pos (mul_pos (by positivity)
+        (div_pos (besselWeightZero_pos b) (besselWeightZero_pos (b / 2)))) hκ_pos
+    have h1 : ballMajumdarBlowupConst / (P.eigenvalue 0 + 1 / 3) ≤
+        ((Real.sqrt 3 / (9 * Real.sqrt (2 * Real.pi) * Real.exp 1)) *
+            (besselWeightZero b / besselWeightZero (b / 2))) /
+          ((1 / (3 * Real.exp 1 * Real.sqrt Real.pi)) *
+            (besselWeightZero b / besselWeightZero (b / 2)) / κ) :=
+      div_le_div₀ hnum_rhs_nn hconst_le hden_pos' hmargin_ge
+    have hsimpl : ((Real.sqrt 3 / (9 * Real.sqrt (2 * Real.pi) * Real.exp 1)) *
+            (besselWeightZero b / besselWeightZero (b / 2))) /
+          ((1 / (3 * Real.exp 1 * Real.sqrt Real.pi)) *
+            (besselWeightZero b / besselWeightZero (b / 2)) / κ) =
+        (Real.sqrt 3 / 3) * (κ / Real.sqrt 2) := by
+      have hb1 : besselWeightZero b ≠ 0 := (besselWeightZero_pos b).ne'
+      have hb2 : besselWeightZero (b / 2) ≠ 0 := (besselWeightZero_pos (b / 2)).ne'
+      have hs2π : Real.sqrt (2 * Real.pi) = Real.sqrt 2 * Real.sqrt Real.pi :=
+        Real.sqrt_mul zero_le_two Real.pi
+      rw [hs2π]
+      have hrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr zero_lt_two).ne'
+      have hrtπ : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
+      field_simp [hb1, hb2, hrt2, hrtπ, (Real.exp_pos 1).ne', hκ_pos.ne']
+      ring
+    rw [hsimpl] at h1
+    have hrt3 : Real.sqrt 3 / 3 ≤ 1 := by
+      rw [div_le_one (by norm_num)]
+      exact Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
+    have hk_nn : 0 ≤ κ / Real.sqrt 2 := by positivity
+    exact h1.trans (mul_le_of_le_one_left hk_nn hrt3)
+  exact hprod_le.trans hnorm_ge
+
+/-- **Frobenius Boundary-Distance Gradient Blowup** (Remark after `[LXZ20]` Prop. 5.1):
+there exists `δ₀ > 0` such that for every `P ∈ physicalQTensorSet` with
+`Metric.infDist P (frontier physicalQTensorSet) < δ₀`,
+`(√6 * ballMajumdarBlowupConst) / (2 * Metric.infDist P (frontier physicalQTensorSet)) ≤
+  ‖ballMajumdarGrad P‖`. -/
+theorem ballMajumdarGrad_blowup_infDist :
+    ∃ δ₀ > 0, ∀ P ∈ physicalQTensorSet, Metric.infDist P (frontier physicalQTensorSet) < δ₀ →
+      (Real.sqrt 6 * ballMajumdarBlowupConst) /
+          (2 * Metric.infDist P (frontier physicalQTensorSet)) ≤
+        ‖ballMajumdarGrad P‖ := by
+  obtain ⟨δ, hδ_pos, hblowup⟩ := ballMajumdarGrad_blowup_near_boundary
+  let δ₀ : ℝ := Real.sqrt 6 / 2 * δ
+  have hrt6_pos : 0 < Real.sqrt 6 := Real.sqrt_pos.mpr (by norm_num)
+  refine ⟨δ₀, by positivity, fun P hP hdist ↦ ?_⟩
+  rw [infDist_frontier_physicalQTensorSet hP] at hdist ⊢
+  have hmargin_lt : P.eigenvalue 0 + 1 / 3 < δ := by
+    dsimp [δ₀] at hdist
+    exact lt_of_mul_lt_mul_left hdist (by positivity : (0 : ℝ) ≤ Real.sqrt 6 / 2)
+  have hP_pos : 0 < P.eigenvalue 0 + 1 / 3 := by
+    linarith [(mem_physicalQTensorSet_iff_neg_one_third_lt P).mp hP]
+  have heq : (Real.sqrt 6 * ballMajumdarBlowupConst) /
+        (2 * (Real.sqrt 6 / 2 * (P.eigenvalue 0 + 1 / 3))) =
+      ballMajumdarBlowupConst / (P.eigenvalue 0 + 1 / 3) := by
+    field_simp [hrt6_pos.ne', hP_pos.ne']
+  rw [heq]
+  exact hblowup P hP hmargin_lt
+
+end GradientBlowup
+
+end Matrix
+
+end
+
+end

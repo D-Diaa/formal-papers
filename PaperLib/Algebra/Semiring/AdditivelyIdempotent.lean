@@ -1,0 +1,678 @@
+module
+
+public import PaperLib.Algebra.Semiring.AddIdempotent
+public import PaperLib.ModelTheory.UniversalAlgebra.FiniteBasis
+
+/-!
+# Varieties, List Folds, Substructures, and Ideal Quotients of AI-Semirings
+
+This module builds on `PaperLib.Algebra.Semiring.AddIdempotent` and
+`PaperLib.ModelTheory.UniversalAlgebra.FiniteBasis` to develop the variety-theoretic and
+ideal-quotient infrastructure for constant-free additively idempotent semirings
+(`AddIdempSemiring`) in the canonical signature `FirstOrder.Language.addIdempSemiring`:
+
+- the finitely based equational class `FirstOrder.Language.aiSemiringClass` and constant-free zero
+  identities `FirstOrder.Language.aiZeroFinEquations`;
+- nonempty list folds (`AddIdempSemiring.listSum`, `AddIdempSemiring.listProd`) and syntactic
+  nonempty term folds (`AddIdempSemiring.termListSum`, `AddIdempSemiring.termListProd`);
+- bundled `addIdempSemiring`-structures, homomorphism/isomorphism builders (`mkHom`, `mkEquiv`),
+  and the generic `AddIdempSemiring` instance on `addIdempSemiring.Substructure`;
+- generated varieties `AddIdempSemiring.variety S`, the exact bridge
+  `isFinitelyBased_iff_isFinitelyBasedClass_variety` to `FirstOrder.Language.IsFinitelyBased`, and
+  invariance under isomorphism, multiplicative opposite, and universe lifting;
+- ideal-filters (`IsIdealFilter`), ideal congruences (`idealCongruence`), ideal quotients
+  (`IdealQuotient`), and nontrivial positive/negative witnesses.
+
+## Main declarations
+
+- `FirstOrder.Language.aiSemiringClass`, `FirstOrder.Language.isFinitelyBasedClass_aiSemiringClass`,
+  `FirstOrder.Language.aiZeroFinEquations`, `FirstOrder.Language.finite_aiZeroFinEquations`.
+- `AddIdempSemiring.listSum`, `AddIdempSemiring.listProd`, `AddIdempSemiring.termListSum`,
+  `AddIdempSemiring.termListProd`, `AddIdempSemiring.realize_termListSum`,
+  `AddIdempSemiring.realize_termListProd`.
+- `AddIdempSemiring.bundled`, `AddIdempSemiring.ofMemAiSemiringClass`,
+  `AddIdempSemiring.mem_aiSemiringClass_iff`, `AddIdempSemiring.mkHom`, `AddIdempSemiring.mkEquiv`,
+  `AddIdempSemiring.instSubstructure`, `AddIdempSemiring.toStructure_substructure_eq`,
+  `AddIdempSemiring.bundled_substructure_eq`,
+  `AddIdempSemiring.toStructure_ulift_eq_uliftStructure`.
+- `AddIdempSemiring.variety`, `AddIdempSemiring.isEquationalVariety_variety`,
+  `AddIdempSemiring.variety_subset_aiSemiringClass`, `AddIdempSemiring.mem_variety_iff`,
+  `AddIdempSemiring.isFinitelyBased_iff_isFinitelyBasedClass_variety`,
+  `AddIdempSemiring.isFinitelyBasedClass_variety_mulOpposite_iff`,
+  `AddIdempSemiring.isFinitelyBasedClass_variety_ulift_iff`.
+- `AddIdempSemiring.IsIdealFilter`, `AddIdempSemiring.idealRel`,
+  `AddIdempSemiring.idealCongruence`, `AddIdempSemiring.IdealQuotient`,
+  `AddIdempSemiring.instAddIdempSemiringIdealQuotient`, `AddIdempSemiring.idealQuotMk_eq_iff`,
+  `AddIdempSemiring.exists_nontrivial_isIdealFilter_and_not`.
+-/
+
+@[expose] public section
+
+universe u v w
+
+open FirstOrder FirstOrder.Language
+open CategoryTheory (Bundled)
+
+/-! ### Equational Class and Constant-Free Zero Identities -/
+
+namespace FirstOrder.Language
+
+/-- The equational variety of all constant-free additively idempotent semirings as bundled
+`addIdempSemiring`-structures. -/
+def aiSemiringClass : Set (Bundled.{w} addIdempSemiring.Structure) :=
+  modelsFinEquations (AddIdempSemiring.aiAxioms : Set addIdempSemiring.FinEquation)
+
+/-- Definitional equality for `aiSemiringClass`. -/
+theorem aiSemiringClass_def :
+    aiSemiringClass.{w} =
+      modelsFinEquations (AddIdempSemiring.aiAxioms : Set addIdempSemiring.FinEquation) := rfl
+
+/-- The class `aiSemiringClass` of all constant-free ai-semirings is finitely based. -/
+theorem isFinitelyBasedClass_aiSemiringClass : IsFinitelyBasedClass aiSemiringClass.{w} :=
+  ⟨(AddIdempSemiring.aiAxioms : Set addIdempSemiring.FinEquation),
+    AddIdempSemiring.aiAxioms.finite_toSet, aiSemiringClass_def⟩
+
+/-- Constant-free zero identity `u ≈ 0`, encoded as the three finitary equations
+`u * z ≈ u`, `z * u ≈ u`, and `u + z ≈ u` for a fresh variable `z`. -/
+def aiZeroFinEquations {n : ℕ} (u : addIdempSemiring.Term (Fin n)) :
+    Set addIdempSemiring.FinEquation :=
+  let u' : addIdempSemiring.Term (Fin (n + 1)) := u.relabel Fin.castSucc
+  let z : addIdempSemiring.Term (Fin (n + 1)) := .var (Fin.last n)
+  { ⟨n + 1, AddIdempSemiring.mulTerm u' z, u'⟩,
+    ⟨n + 1, AddIdempSemiring.mulTerm z u', u'⟩,
+    ⟨n + 1, AddIdempSemiring.addTerm u' z, u'⟩ }
+
+/-- Definitional equality for `aiZeroFinEquations`. -/
+theorem aiZeroFinEquations_def {n : ℕ} (u : addIdempSemiring.Term (Fin n)) :
+    aiZeroFinEquations u =
+      { ⟨n + 1, AddIdempSemiring.mulTerm (u.relabel Fin.castSucc) (.var (Fin.last n)),
+          u.relabel Fin.castSucc⟩,
+        ⟨n + 1, AddIdempSemiring.mulTerm (.var (Fin.last n)) (u.relabel Fin.castSucc),
+          u.relabel Fin.castSucc⟩,
+        ⟨n + 1, AddIdempSemiring.addTerm (u.relabel Fin.castSucc) (.var (Fin.last n)),
+          u.relabel Fin.castSucc⟩ } := rfl
+
+/-- The three-equation constant-free zero identity set `aiZeroFinEquations u` is finite. -/
+theorem finite_aiZeroFinEquations {n : ℕ} (u : addIdempSemiring.Term (Fin n)) :
+    (aiZeroFinEquations u).Finite :=
+  ((Set.finite_singleton _).insert _).insert _
+
+end FirstOrder.Language
+
+namespace AddIdempSemiring
+
+/-! ### Nonempty List Folds and Syntactic Term Folds -/
+
+section ListFolds
+
+/-- Right-associated sum of a nonempty list of elements in an additive magma. -/
+def listSum {S : Type*} [Add S] : (l : List S) → l ≠ [] → S
+  | [a], _ => a
+  | a :: b :: t, _ => a + listSum (b :: t) (List.cons_ne_nil b t)
+
+/-- Right-associated product of a nonempty list of elements in a multiplicative magma. -/
+def listProd {S : Type*} [Mul S] : (l : List S) → l ≠ [] → S
+  | [a], _ => a
+  | a :: b :: t, _ => a * listProd (b :: t) (List.cons_ne_nil b t)
+
+/-- `listProd` of a singleton list `[a]` equals `a`. -/
+@[simp] theorem listProd_singleton {S : Type*} [Mul S] (a : S) :
+    listProd [a] (List.cons_ne_nil a []) = a := rfl
+
+/-- Recursive unfolding of `listProd` on a list with at least two elements. -/
+@[simp] theorem listProd_cons_cons {S : Type*} [Mul S] (a b : S) (t : List S) :
+    listProd (a :: b :: t) (List.cons_ne_nil a (b :: t)) =
+      a * listProd (b :: t) (List.cons_ne_nil b t) := rfl
+
+/-- `listSum` of a singleton list `[a]` equals `a`. -/
+@[simp] theorem listSum_singleton {S : Type*} [Add S] (a : S) :
+    listSum [a] (List.cons_ne_nil a []) = a := rfl
+
+/-- Recursive unfolding of `listSum` on a list with at least two elements. -/
+@[simp] theorem listSum_cons_cons {S : Type*} [Add S] (a b : S) (t : List S) :
+    listSum (a :: b :: t) (List.cons_ne_nil a (b :: t)) =
+      a + listSum (b :: t) (List.cons_ne_nil b t) := rfl
+
+/-- Equal nonempty lists have equal `listProd` values regardless of nonemptiness proofs. -/
+theorem listProd_eq_of_eq {S : Type*} [Mul S] {l₁ l₂ : List S} (h : l₁ = l₂)
+    (h₁ : l₁ ≠ []) (h₂ : l₂ ≠ []) : listProd l₁ h₁ = listProd l₂ h₂ := by
+  subst h; rfl
+
+/-- Equal nonempty lists have equal `listSum` values regardless of nonemptiness proofs. -/
+theorem listSum_eq_of_eq {S : Type*} [Add S] {l₁ l₂ : List S} (h : l₁ = l₂)
+    (h₁ : l₁ ≠ []) (h₂ : l₂ ≠ []) : listSum l₁ h₁ = listSum l₂ h₂ := by
+  subst h; rfl
+
+/-- `listProd` maps concatenation of nonempty lists to multiplication in a semigroup. -/
+theorem listProd_append {S : Type*} [Semigroup S] (l₁ l₂ : List S) (h₁ : l₁ ≠ []) (h₂ : l₂ ≠ []) :
+    listProd (l₁ ++ l₂) (List.append_ne_nil_of_left_ne_nil h₁ l₂) =
+      listProd l₁ h₁ * listProd l₂ h₂ := by
+  induction l₁ with
+  | nil => exact (h₁ rfl).elim
+  | cons a t ih =>
+    cases t with
+    | nil =>
+      cases l₂ with
+      | nil => exact (h₂ rfl).elim
+      | cons b t₂ => simp
+    | cons b t' =>
+      have hih := ih (List.cons_ne_nil b t')
+      change a * listProd ((b :: t') ++ l₂) _ = a * listProd (b :: t') _ * listProd l₂ h₂
+      rw [hih, mul_assoc]
+
+/-- `listSum` maps concatenation of nonempty lists to addition in an additive semigroup. -/
+theorem listSum_append {S : Type*} [AddSemigroup S] (l₁ l₂ : List S) (h₁ : l₁ ≠ []) (h₂ : l₂ ≠ []) :
+    listSum (l₁ ++ l₂) (List.append_ne_nil_of_left_ne_nil h₁ l₂) =
+      listSum l₁ h₁ + listSum l₂ h₂ := by
+  induction l₁ with
+  | nil => exact (h₁ rfl).elim
+  | cons a t ih =>
+    cases t with
+    | nil =>
+      cases l₂ with
+      | nil => exact (h₂ rfl).elim
+      | cons b t₂ => simp
+    | cons b t' =>
+      have hih := ih (List.cons_ne_nil b t')
+      change a + listSum ((b :: t') ++ l₂) _ = a + listSum (b :: t') _ + listSum l₂ h₂
+      rw [hih, add_assoc]
+
+/-- Every member of a nonempty list lies below its `listSum` in the natural order `natLE`. -/
+theorem natLE_listSum_of_mem {S : Type*} [AddIdempSemiring S] {a : S} {l : List S} (hl : l ≠ [])
+    (ha : a ∈ l) : natLE a (listSum l hl) := by
+  induction l with
+  | nil => exact (hl rfl).elim
+  | cons x t ih =>
+    cases t with
+    | nil =>
+      have : a = x := List.mem_singleton.mp ha
+      subst this; exact natLE_refl a
+    | cons y t' =>
+      rw [listSum_cons_cons]
+      rcases List.mem_cons.mp ha with rfl | ht
+      · exact natLE_add_left _ _
+      · exact natLE_trans (ih (List.cons_ne_nil y t') ht) (natLE_add_right _ _)
+
+/-- A `listSum` lies below `b` in `natLE` whenever every element of the list lies below `b`. -/
+theorem listSum_natLE_of_forall {S : Type*} [AddIdempSemiring S] {b : S} {l : List S} (hl : l ≠ [])
+    (h : ∀ a ∈ l, natLE a b) : natLE (listSum l hl) b := by
+  induction l with
+  | nil => exact (hl rfl).elim
+  | cons x t ih =>
+    cases t with
+    | nil => exact h x (List.mem_singleton_self x)
+    | cons y t' =>
+      rw [listSum_cons_cons]
+      have hx := h x List.mem_cons_self
+      have ht := ih (List.cons_ne_nil y t') (fun a ha ↦ h a (List.mem_cons_of_mem x ha))
+      exact add_natLE_iff.mpr ⟨hx, ht⟩
+
+/-- Left multiplication distributes over `listSum`. -/
+theorem mul_listSum {S : Type*} [AddIdempSemiring S] (a : S) (l : List S) (hl : l ≠ []) :
+    a * listSum l hl = listSum (l.map (a * ·)) (by simpa using hl) := by
+  induction l with
+  | nil => exact (hl rfl).elim
+  | cons x t ih =>
+    cases t with
+    | nil => simp
+    | cons y t' =>
+      have hih := ih (List.cons_ne_nil y t')
+      change a * (x + listSum (y :: t') _) = a * x + listSum ((y :: t').map (a * ·)) _
+      rw [left_distrib, hih]
+
+/-- Right multiplication distributes over `listSum`. -/
+theorem listSum_mul {S : Type*} [AddIdempSemiring S] (l : List S) (hl : l ≠ []) (a : S) :
+    listSum l hl * a = listSum (l.map (· * a)) (by simpa using hl) := by
+  induction l with
+  | nil => exact (hl rfl).elim
+  | cons x t ih =>
+    cases t with
+    | nil => simp
+    | cons y t' =>
+      have hih := ih (List.cons_ne_nil y t')
+      change (x + listSum (y :: t') _) * a = x * a + listSum ((y :: t').map (· * a)) _
+      rw [right_distrib, hih]
+
+/-- Right-associated syntactic sum of a nonempty list of `addIdempSemiring`-terms. -/
+def termListSum {α : Type*} :
+    (l : List (addIdempSemiring.Term α)) → l ≠ [] → addIdempSemiring.Term α
+  | [t], _ => t
+  | t₁ :: t₂ :: ts, _ => addTerm t₁ (termListSum (t₂ :: ts) (List.cons_ne_nil t₂ ts))
+
+/-- Right-associated syntactic product of a nonempty list of `addIdempSemiring`-terms. -/
+def termListProd {α : Type*} :
+    (l : List (addIdempSemiring.Term α)) → l ≠ [] → addIdempSemiring.Term α
+  | [t], _ => t
+  | t₁ :: t₂ :: ts, _ => mulTerm t₁ (termListProd (t₂ :: ts) (List.cons_ne_nil t₂ ts))
+
+/-- `termListSum` of a singleton list `[t]` equals `t`. -/
+@[simp] theorem termListSum_singleton {α : Type*} (t : addIdempSemiring.Term α) :
+    termListSum [t] (List.cons_ne_nil t []) = t := rfl
+
+/-- Recursive unfolding of `termListSum` on a list with at least two terms. -/
+@[simp] theorem termListSum_cons_cons {α : Type*} (t₁ t₂ : addIdempSemiring.Term α)
+    (ts : List (addIdempSemiring.Term α)) :
+    termListSum (t₁ :: t₂ :: ts) (List.cons_ne_nil t₁ (t₂ :: ts)) =
+      addTerm t₁ (termListSum (t₂ :: ts) (List.cons_ne_nil t₂ ts)) := rfl
+
+/-- `termListProd` of a singleton list `[t]` equals `t`. -/
+@[simp] theorem termListProd_singleton {α : Type*} (t : addIdempSemiring.Term α) :
+    termListProd [t] (List.cons_ne_nil t []) = t := rfl
+
+/-- Recursive unfolding of `termListProd` on a list with at least two terms. -/
+@[simp] theorem termListProd_cons_cons {α : Type*} (t₁ t₂ : addIdempSemiring.Term α)
+    (ts : List (addIdempSemiring.Term α)) :
+    termListProd (t₁ :: t₂ :: ts) (List.cons_ne_nil t₁ (t₂ :: ts)) =
+      mulTerm t₁ (termListProd (t₂ :: ts) (List.cons_ne_nil t₂ ts)) := rfl
+
+/-- Realizing `termListSum` in a compatible structure yields `listSum` of mapped realizations. -/
+@[simp] theorem realize_termListSum {S α : Type*} [Add S] [Mul S] [addIdempSemiring.Structure S]
+    [CompatibleAddIdempSemiring S] (l : List (addIdempSemiring.Term α)) (hl : l ≠ [])
+    (v : α → S) :
+    (termListSum l hl).realize v = listSum (l.map (Term.realize v)) (by simpa using hl) := by
+  induction l with
+  | nil => exact (hl rfl).elim
+  | cons t ts ih =>
+    cases ts with
+    | nil => rfl
+    | cons t₂ ts' =>
+      have hih := ih (List.cons_ne_nil t₂ ts')
+      rw [termListSum_cons_cons, realize_addTerm, hih]
+      rfl
+
+/-- Realizing `termListProd` in a compatible structure yields `listProd` of mapped realizations. -/
+@[simp] theorem realize_termListProd {S α : Type*} [Add S] [Mul S] [addIdempSemiring.Structure S]
+    [CompatibleAddIdempSemiring S] (l : List (addIdempSemiring.Term α)) (hl : l ≠ [])
+    (v : α → S) :
+    (termListProd l hl).realize v = listProd (l.map (Term.realize v)) (by simpa using hl) := by
+  induction l with
+  | nil => exact (hl rfl).elim
+  | cons t ts ih =>
+    cases ts with
+    | nil => rfl
+    | cons t₂ ts' =>
+      have hih := ih (List.cons_ne_nil t₂ ts')
+      rw [termListProd_cons_cons, realize_mulTerm, hih]
+      rfl
+
+end ListFolds
+
+/-! ### Bundled Structures, Homomorphisms, and Substructures -/
+
+section StructureBridge
+
+/-- Bundled `addIdempSemiring`-structure of an `AddIdempSemiring S`. -/
+def bundled (S : Type u) [AddIdempSemiring S] : Bundled.{u} addIdempSemiring.Structure :=
+  ⟨S, toStructure⟩
+
+/-- Definitional equality for `bundled`. -/
+theorem bundled_def (S : Type u) [AddIdempSemiring S] :
+    bundled S = ⟨S, toStructure⟩ := rfl
+
+/-- Every `AddIdempSemiring` belongs to `aiSemiringClass`. -/
+theorem bundled_mem_aiSemiringClass (S : Type u) [AddIdempSemiring S] :
+    bundled S ∈ aiSemiringClass.{u} := by
+  rw [aiSemiringClass_def, mem_modelsFinEquations_iff]
+  exact fun e he ↦ satisfies_aiAxioms (S := S) e (Finset.mem_coe.mp he)
+
+/-- Reconstruct an `AddIdempSemiring` instance from any member of `aiSemiringClass`. -/
+@[instance_reducible]
+def ofMemAiSemiringClass {A : Bundled.{u} addIdempSemiring.Structure}
+    (hA : A ∈ aiSemiringClass.{u}) : AddIdempSemiring A :=
+  addIdempSemiringOfModels A fun e he ↦
+    mem_modelsFinEquations_iff.mp hA e (Finset.mem_coe.mpr he)
+
+/-- `toStructure` of `ofMemAiSemiringClass hA` recovers `A.str` identically. -/
+theorem toStructure_ofMemAiSemiringClass {A : Bundled.{u} addIdempSemiring.Structure}
+    (hA : A ∈ aiSemiringClass.{u}) :
+    @toStructure A (ofMemAiSemiringClass hA) = A.str := by
+  ext n f xs
+  · cases f with
+    | add =>
+      change A.str.funMap addIdempAddFunc ![xs 0, xs 1] = A.str.funMap addIdempAddFunc xs
+      congr 1; funext i; fin_cases i <;> rfl
+    | mul =>
+      change A.str.funMap addIdempMulFunc ![xs 0, xs 1] = A.str.funMap addIdempMulFunc xs
+      congr 1; funext i; fin_cases i <;> rfl
+  · exact Empty.elim f
+
+/-- A bundled `addIdempSemiring`-structure lies in `aiSemiringClass` iff it arises from some
+`AddIdempSemiring` instance on its carrier. -/
+theorem mem_aiSemiringClass_iff {A : Bundled.{u} addIdempSemiring.Structure} :
+    A ∈ aiSemiringClass.{u} ↔
+      ∃ inst : AddIdempSemiring A, @toStructure A inst = A.str :=
+  ⟨fun hA ↦ ⟨ofMemAiSemiringClass hA, toStructure_ofMemAiSemiringClass hA⟩,
+   fun ⟨inst, hstr⟩ ↦ by
+     rcases A with ⟨α, str⟩
+     dsimp only at inst hstr ⊢
+     subst hstr
+     exact @bundled_mem_aiSemiringClass α inst⟩
+
+/-- Build an `addIdempSemiring`-homomorphism from a map preserving `+` and `*`. -/
+def mkHom {S : Type u} {T : Type v} [AddIdempSemiring S] [AddIdempSemiring T]
+    (f : S → T) (hadd : ∀ a b, f (a + b) = f a + f b)
+    (hmul : ∀ a b, f (a * b) = f a * f b) : S →[addIdempSemiring] T where
+  toFun := f
+  map_fun' := fun {_} g xs ↦ by
+    cases g with
+    | add => exact hadd (xs 0) (xs 1)
+    | mul => exact hmul (xs 0) (xs 1)
+  map_rel' := fun {_} r _ ↦ Empty.elim r
+
+/-- Underlying function of `mkHom`. -/
+theorem mkHom_def {S : Type u} {T : Type v} [AddIdempSemiring S] [AddIdempSemiring T]
+    (f : S → T) (hadd : ∀ a b, f (a + b) = f a + f b)
+    (hmul : ∀ a b, f (a * b) = f a * f b) : (mkHom f hadd hmul).toFun = f := rfl
+
+/-- Evaluation of `mkHom` on an element `a : S`. -/
+@[simp] theorem mkHom_apply {S : Type u} {T : Type v} [AddIdempSemiring S] [AddIdempSemiring T]
+    (f : S → T) (hadd : ∀ a b, f (a + b) = f a + f b)
+    (hmul : ∀ a b, f (a * b) = f a * f b) (a : S) : mkHom f hadd hmul a = f a := rfl
+
+/-- Build an `addIdempSemiring`-isomorphism from an equivalence preserving `+` and `*`. -/
+def mkEquiv {S : Type u} {T : Type v} [AddIdempSemiring S] [AddIdempSemiring T]
+    (e : S ≃ T) (hadd : ∀ a b, e (a + b) = e a + e b)
+    (hmul : ∀ a b, e (a * b) = e a * e b) : S ≃[addIdempSemiring] T where
+  toEquiv := e
+  map_fun' := fun {_} g xs ↦ by
+    cases g with
+    | add => exact hadd (xs 0) (xs 1)
+    | mul => exact hmul (xs 0) (xs 1)
+  map_rel' := fun {_} r _ ↦ Empty.elim r
+
+/-- Underlying equivalence of `mkEquiv`. -/
+theorem mkEquiv_def {S : Type u} {T : Type v} [AddIdempSemiring S] [AddIdempSemiring T]
+    (e : S ≃ T) (hadd : ∀ a b, e (a + b) = e a + e b)
+    (hmul : ∀ a b, e (a * b) = e a * e b) : (mkEquiv e hadd hmul).toEquiv = e := rfl
+
+/-- Forward evaluation of `mkEquiv`. -/
+@[simp] theorem mkEquiv_apply {S : Type u} {T : Type v} [AddIdempSemiring S] [AddIdempSemiring T]
+    (e : S ≃ T) (hadd : ∀ a b, e (a + b) = e a + e b)
+    (hmul : ∀ a b, e (a * b) = e a * e b) (a : S) : mkEquiv e hadd hmul a = e a := rfl
+
+/-- Inverse evaluation of `mkEquiv`. -/
+@[simp] theorem mkEquiv_symm_apply {S : Type u} {T : Type v} [AddIdempSemiring S]
+    [AddIdempSemiring T] (e : S ≃ T) (hadd : ∀ a b, e (a + b) = e a + e b)
+    (hmul : ∀ a b, e (a * b) = e a * e b) (b : T) :
+    (mkEquiv e hadd hmul).symm b = e.symm b := rfl
+
+/-- Any `addIdempSemiring`-substructure of an `AddIdempSemiring` inherits an `AddIdempSemiring`
+instance with restricted `+` and `*`. -/
+instance instSubstructure {T : Type u} [AddIdempSemiring T]
+    (S : addIdempSemiring.Substructure T) : AddIdempSemiring S where
+  add a b := ⟨a.1 + b.1, S.fun_mem addIdempAddFunc ![a.1, b.1] fun i ↦ by
+    fin_cases i <;> [exact a.2; exact b.2]⟩
+  add_assoc a b c := Subtype.ext (add_assoc a.1 b.1 c.1)
+  add_comm a b := Subtype.ext (add_comm a.1 b.1)
+  add_self a := Subtype.ext (add_self a.1)
+  mul a b := ⟨a.1 * b.1, S.fun_mem addIdempMulFunc ![a.1, b.1] fun i ↦ by
+    fin_cases i <;> [exact a.2; exact b.2]⟩
+  mul_assoc a b c := Subtype.ext (mul_assoc a.1 b.1 c.1)
+  left_distrib a b c := Subtype.ext (left_distrib a.1 b.1 c.1)
+  right_distrib a b c := Subtype.ext (right_distrib a.1 b.1 c.1)
+
+/-- Addition in a substructure coerces to addition in the ambient ai-semiring. -/
+@[simp] theorem coe_substructure_add {T : Type u} [AddIdempSemiring T]
+    (S : addIdempSemiring.Substructure T) (a b : S) : ((a + b : S) : T) = a.1 + b.1 := rfl
+
+/-- Multiplication in a substructure coerces to multiplication in the ambient ai-semiring. -/
+@[simp] theorem coe_substructure_mul {T : Type u} [AddIdempSemiring T]
+    (S : addIdempSemiring.Substructure T) (a b : S) : ((a * b : S) : T) = a.1 * b.1 := rfl
+
+/-- `Substructure.inducedStructure` is compatible with `instSubstructure`. -/
+instance instCompatibleSubstructure {T : Type u} [AddIdempSemiring T]
+    (S : addIdempSemiring.Substructure T) : CompatibleAddIdempSemiring S :=
+  ⟨fun _ ↦ Subtype.ext rfl, fun _ ↦ Subtype.ext rfl⟩
+
+/-- On any `addIdempSemiring.Substructure T`, `toStructure` coincides with
+`Substructure.inducedStructure`. -/
+theorem toStructure_substructure_eq {T : Type u} [AddIdempSemiring T]
+    (S : addIdempSemiring.Substructure T) :
+    @toStructure S (instSubstructure S) = Substructure.inducedStructure := by
+  ext n f xs
+  · cases f <;> rfl
+  · exact Empty.elim f
+
+/-- On any `addIdempSemiring.Substructure T`, `bundled S` equals `Bundled.of S` equipped with
+`Substructure.inducedStructure`. -/
+theorem bundled_substructure_eq {T : Type u} [AddIdempSemiring T]
+    (S : addIdempSemiring.Substructure T) :
+    bundled S = Bundled.of (c := addIdempSemiring.Structure) S :=
+  congrArg (fun str ↦ (⟨S, str⟩ : Bundled.{u} addIdempSemiring.Structure))
+    (toStructure_substructure_eq S)
+
+/-- On `ULift.{v} S`, `toStructure` coincides with `FirstOrder.Language.uliftLanguageStructure`. -/
+theorem toStructure_ulift_eq_uliftStructure (S : Type u) [AddIdempSemiring S] :
+    @toStructure (ULift.{v} S) instULift = uliftLanguageStructure := by
+  ext n f xs
+  · cases f <;> rfl
+  · exact Empty.elim f
+
+end StructureBridge
+
+/-! ### Generated Varieties and Finite-Basability Bridge -/
+
+section Varieties
+
+/-- The equational variety `V(S)` generated by an ai-semiring `S` inside
+`Bundled.{u} addIdempSemiring.Structure`. -/
+def variety (S : Type u) [AddIdempSemiring S] : Set (Bundled.{u} addIdempSemiring.Structure) :=
+  classHSP.{0, 0, u} {bundled S}
+
+/-- Definitional equality for `variety`. -/
+theorem variety_def (S : Type u) [AddIdempSemiring S] :
+    variety S = classHSP.{0, 0, u} {bundled S} := rfl
+
+/-- Every generated class `variety S` is an equational variety. -/
+theorem isEquationalVariety_variety (S : Type u) [AddIdempSemiring S] :
+    IsEquationalVariety (variety S) :=
+  isEquationalVariety_iff_eq_classHSP.mpr (classHSP_idem _).symm
+
+/-- Every variety generated by an `AddIdempSemiring` is contained in `aiSemiringClass`. -/
+theorem variety_subset_aiSemiringClass (S : Type u) [AddIdempSemiring S] :
+    variety S ⊆ aiSemiringClass.{u} := by
+  have hcl := isEquationalVariety_iff_closed.mp
+    (isEquationalVariety_modelsFinEquations (L := addIdempSemiring)
+      (E := (aiAxioms : Set addIdempSemiring.FinEquation)))
+  rw [variety_def, aiSemiringClass_def, classHSP_subset_iff hcl.1 hcl.2.1 hcl.2.2]
+  exact Set.singleton_subset_iff.mpr (bundled_mem_aiSemiringClass S)
+
+/-- Membership in `variety S` is equivalent to satisfying every finitary identity of `S`. -/
+theorem mem_variety_iff {S : Type u} [AddIdempSemiring S]
+    {A : Bundled.{u} addIdempSemiring.Structure} :
+    A ∈ variety S ↔
+      ∀ e : addIdempSemiring.FinEquation,
+        SatisfiesEquation S e.2.1 e.2.2 → SatisfiesEquation A e.2.1 e.2.2 := by
+  rw [variety_def, ← modelsFinEquations_finEquationalTheory_eq_classHSP,
+    mem_modelsFinEquations_iff]
+  constructor
+  · intro h e he
+    exact h e (mem_finEquationalTheory_iff.mpr fun B hB ↦ by
+      rw [Set.mem_singleton_iff.mp hB]; exact he)
+  · intro h e he
+    exact h e (mem_finEquationalTheory_iff.mp he (bundled S) (Set.mem_singleton _))
+
+/-- Isomorphic ai-semirings generate the exact same variety. -/
+theorem variety_eq_of_equiv {S T : Type u} [AddIdempSemiring S] [AddIdempSemiring T]
+    (e : S ≃[addIdempSemiring] T) : variety S = variety T := by
+  ext A
+  simp only [mem_variety_iff]
+  refine forall_congr' fun eq ↦ imp_congr e.satisfiesEquation_iff Iff.rfl
+
+/-- An ai-semiring `S` is finitely based (in the equational-theory sense of
+`FirstOrder.Language.IsFinitelyBased`) if and only if its generated variety `variety S` is a
+finitely based equational class (`FirstOrder.Language.IsFinitelyBasedClass`). -/
+theorem isFinitelyBased_iff_isFinitelyBasedClass_variety (S : Type u) [AddIdempSemiring S] :
+    FirstOrder.Language.IsFinitelyBased addIdempSemiring S ↔
+      FirstOrder.Language.IsFinitelyBasedClass (variety S) := by
+  rw [FirstOrder.Language.isFinitelyBased_iff, isFinitelyBasedTheory_iff,
+    isFinitelyBasedClass_iff_exists_finset]
+  refine exists_congr fun F ↦ ?_
+  rw [finEqTheory_eq_finEquationalTheory_singleton S,
+    isBasisFor_finEquationalTheory_iff_eq_classHSP.{0, 0, u}, variety_def, eq_comm]
+  rfl
+
+/-- Finite basability of `variety S` is invariant under `addIdempSemiring`-isomorphism. -/
+theorem isFinitelyBasedClass_variety_iff_of_equiv {S T : Type u} [AddIdempSemiring S]
+    [AddIdempSemiring T] (e : S ≃[addIdempSemiring] T) :
+    IsFinitelyBasedClass (variety S) ↔ IsFinitelyBasedClass (variety T) := by
+  rw [variety_eq_of_equiv e]
+
+/-- Finite basability of `variety S` is invariant under taking the multiplicative opposite
+`Sᵐᵒᵖ`. -/
+theorem isFinitelyBasedClass_variety_mulOpposite_iff (S : Type u) [AddIdempSemiring S] :
+    IsFinitelyBasedClass (variety Sᵐᵒᵖ) ↔ IsFinitelyBasedClass (variety S) := by
+  rw [← isFinitelyBased_iff_isFinitelyBasedClass_variety,
+    ← isFinitelyBased_iff_isFinitelyBasedClass_variety, isFinitelyBased_mulOpposite_iff]
+
+/-- Finite basability of `variety S` is invariant under universe lifting `ULift`. -/
+theorem isFinitelyBasedClass_variety_ulift_iff (S : Type u) [AddIdempSemiring S] :
+    IsFinitelyBasedClass (variety (ULift.{v} S)) ↔ IsFinitelyBasedClass (variety S) := by
+  rw [← isFinitelyBased_iff_isFinitelyBasedClass_variety,
+    ← isFinitelyBased_iff_isFinitelyBasedClass_variety,
+    toStructure_ulift_eq_uliftStructure S, FirstOrder.Language.isFinitelyBased_ulift_iff]
+
+end Varieties
+
+/-! ### Ideal-Filters and Ideal Quotients -/
+
+section IdealQuotient
+
+/-- Equivalence relation collapsing a subset `J` to a single class and leaving elements outside
+`J` as singletons. -/
+def idealRel {S : Type u} (J : Set S) (a b : S) : Prop :=
+  a = b ∨ (a ∈ J ∧ b ∈ J)
+
+/-- Definitional equality for `idealRel`. -/
+theorem idealRel_def {S : Type u} (J : Set S) (a b : S) :
+    idealRel J a b = (a = b ∨ (a ∈ J ∧ b ∈ J)) := rfl
+
+/-- `idealRel J a b` holds iff `a = b` or both `a` and `b` lie in `J`. -/
+@[simp, grind =] theorem idealRel_iff {S : Type u} (J : Set S) {a b : S} :
+    idealRel J a b ↔ a = b ∨ (a ∈ J ∧ b ∈ J) := Iff.rfl
+
+variable {S : Type u} [AddIdempSemiring S]
+
+/-- A subset `J ⊆ S` is an *ideal-filter* of an ai-semiring `S` if it is nonempty, a two-sided
+multiplicative ideal (`S * J ⊆ J` and `J * S ⊆ J`), and an additive order filter
+(`a ∈ J → a + b ∈ J`). -/
+structure IsIdealFilter (J : Set S) : Prop where
+  /-- The subset `J` is nonempty. -/
+  nonempty : J.Nonempty
+  /-- Left multiplicative ideal closure: `b ∈ J → a * b ∈ J`. -/
+  mul_mem_left : ∀ a : S, ∀ b ∈ J, a * b ∈ J
+  /-- Right multiplicative ideal closure: `a ∈ J → a * b ∈ J`. -/
+  mul_mem_right : ∀ a ∈ J, ∀ b : S, a * b ∈ J
+  /-- Right additive filter closure: `a ∈ J → a + b ∈ J`. -/
+  add_mem_right : ∀ a ∈ J, ∀ b : S, a + b ∈ J
+
+/-- Definitional characterization of `IsIdealFilter`. -/
+theorem isIdealFilter_def (J : Set S) :
+    IsIdealFilter J ↔ J.Nonempty ∧ (∀ a : S, ∀ b ∈ J, a * b ∈ J) ∧
+      (∀ a ∈ J, ∀ b : S, a * b ∈ J) ∧ (∀ a ∈ J, ∀ b : S, a + b ∈ J) :=
+  ⟨fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩, fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩⟩
+
+/-- Left additive filter closure of an ideal-filter: `b ∈ J → a + b ∈ J`. -/
+theorem IsIdealFilter.add_mem_left {J : Set S} (hJ : IsIdealFilter J)
+    {a b : S} (hb : b ∈ J) : a + b ∈ J := by
+  rw [add_comm]; exact hJ.add_mem_right b hb a
+
+/-- Congruence on `S` associated with an ideal-filter `J`. -/
+def idealCongruence {J : Set S} (hJ : IsIdealFilter J) : addIdempSemiring.Congruence S where
+  r := idealRel J
+  iseqv :=
+    { refl := fun _ ↦ Or.inl rfl
+      symm := fun h ↦ h.elim (fun h ↦ Or.inl h.symm) (fun ⟨ha, hb⟩ ↦ Or.inr ⟨hb, ha⟩)
+      trans := fun h₁ h₂ ↦ by
+        rcases h₁ with rfl | ⟨ha, hb⟩
+        · exact h₂
+        · rcases h₂ with rfl | ⟨_, hc⟩
+          · exact Or.inr ⟨ha, hb⟩
+          · exact Or.inr ⟨ha, hc⟩ }
+  fun_equiv' := fun {_} f xs ys hxy ↦ by
+    cases f with
+    | add =>
+      change idealRel J (xs 0 + xs 1) (ys 0 + ys 1)
+      rcases hxy 0 with h0 | ⟨hx0, hy0⟩
+      · rcases hxy 1 with h1 | ⟨hx1, hy1⟩
+        · exact Or.inl (by rw [h0, h1])
+        · exact Or.inr ⟨hJ.add_mem_left hx1, hJ.add_mem_left hy1⟩
+      · exact Or.inr ⟨hJ.add_mem_right _ hx0 _, hJ.add_mem_right _ hy0 _⟩
+    | mul =>
+      change idealRel J (xs 0 * xs 1) (ys 0 * ys 1)
+      rcases hxy 0 with h0 | ⟨hx0, hy0⟩
+      · rcases hxy 1 with h1 | ⟨hx1, hy1⟩
+        · exact Or.inl (by rw [h0, h1])
+        · exact Or.inr ⟨hJ.mul_mem_left _ _ hx1, hJ.mul_mem_left _ _ hy1⟩
+      · exact Or.inr ⟨hJ.mul_mem_right _ hx0 _, hJ.mul_mem_right _ hy0 _⟩
+
+/-- Two elements are related by `idealCongruence hJ` iff they are related by `idealRel J`. -/
+@[simp, grind =] theorem idealCongruence_rel {J : Set S} (hJ : IsIdealFilter J) {a b : S} :
+    idealCongruence hJ a b ↔ idealRel J a b := Iff.rfl
+
+/-- Ideal quotient `S / J` of an ai-semiring `S` by an ideal-filter `J`. -/
+abbrev IdealQuotient {J : Set S} (hJ : IsIdealFilter J) : Type u :=
+  (idealCongruence hJ).Quotient
+
+/-- Every ideal quotient `S / J` belongs to `aiSemiringClass`. -/
+theorem idealQuotient_mem_aiSemiringClass {J : Set S} (hJ : IsIdealFilter J) :
+    Bundled.of (c := addIdempSemiring.Structure) (IdealQuotient hJ) ∈ aiSemiringClass.{u} :=
+  (isEquationalVariety_iff_closed.mp
+    (isEquationalVariety_modelsFinEquations (L := addIdempSemiring)
+      (E := (aiAxioms : Set addIdempSemiring.FinEquation)))).1
+    ⟨bundled S, bundled_mem_aiSemiringClass S,
+      (idealCongruence hJ).quotMk, (idealCongruence hJ).quotMk_surjective⟩
+
+/-- Canonical `AddIdempSemiring` instance on `IdealQuotient hJ`. -/
+@[instance_reducible]
+def instAddIdempSemiringIdealQuotient {J : Set S} (hJ : IsIdealFilter J) :
+    AddIdempSemiring (IdealQuotient hJ) :=
+  ofMemAiSemiringClass (idealQuotient_mem_aiSemiringClass hJ)
+
+/-- `toStructure` for `instAddIdempSemiringIdealQuotient hJ` coincides with the quotient
+structure on `IdealQuotient hJ`. -/
+theorem toStructure_idealQuotient_eq {J : Set S} (hJ : IsIdealFilter J) :
+    @toStructure (IdealQuotient hJ) (instAddIdempSemiringIdealQuotient hJ) =
+      (idealCongruence hJ).instStructureQuotient :=
+  toStructure_ofMemAiSemiringClass (idealQuotient_mem_aiSemiringClass hJ)
+
+/-- Two elements of `S` have equal images in `IdealQuotient hJ` iff they are equal or both lie in
+`J`. -/
+theorem idealQuotMk_eq_iff {J : Set S} (hJ : IsIdealFilter J) {a b : S} :
+    (idealCongruence hJ).quotMk a = (idealCongruence hJ).quotMk b ↔
+      a = b ∨ (a ∈ J ∧ b ∈ J) :=
+  (idealCongruence hJ).quotMk_eq_iff
+
+end IdealQuotient
+
+/-! ### Non-Vacuity Witnesses -/
+
+section Witnesses
+
+private instance : AddIdempSemiring PUnit where
+  add _ _ := .unit
+  mul _ _ := .unit
+  add_assoc _ _ _ := rfl
+  add_comm _ _ := rfl
+  add_self _ := rfl
+  mul_assoc _ _ _ := rfl
+  left_distrib _ _ _ := rfl
+  right_distrib _ _ _ := rfl
+
+/-- Positive and negative witnesses for `IsIdealFilter` on the nontrivial ai-semiring
+`AbsorberExtension PUnit`: `{.infty}` is an ideal-filter whereas `{.some .unit}` is not. -/
+theorem exists_nontrivial_isIdealFilter_and_not :
+    ∃ (S : Type) (_ : AddIdempSemiring S) (_ : Nontrivial S) (J₁ J₂ : Set S),
+      IsIdealFilter J₁ ∧ ¬ IsIdealFilter J₂ :=
+  ⟨AbsorberExtension PUnit, inferInstance, inferInstance, {.infty}, {.some .unit},
+    ⟨⟨.infty, rfl⟩,
+      fun _ _ hb ↦ by rw [Set.mem_singleton_iff] at hb ⊢; rw [hb, AbsorberExtension.mul_infty],
+      fun _ ha _ ↦ by rw [Set.mem_singleton_iff] at ha ⊢; rw [ha, AbsorberExtension.infty_mul],
+      fun _ ha _ ↦ by rw [Set.mem_singleton_iff] at ha ⊢; rw [ha, AbsorberExtension.infty_add]⟩,
+    fun h ↦ by
+      have hmem := h.add_mem_right (.some .unit) rfl .infty
+      simp at hmem⟩
+
+end Witnesses
+
+end AddIdempSemiring

@@ -1,0 +1,914 @@
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+
+import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Order.WellFoundedSet
+
+/-!
+# Fermionic Fock Space and Canonical Anti-Commutation Relations
+
+This module constructs the antisymmetric (fermionic) Fock space
+$\mathcal{F}(\Gamma, \mathbb{C}^n) = \bigoplus_{N=0}^\infty \ell^2(\Gamma, \mathbb{C}^n)^{\wedge N}$
+over an arbitrary index set $\Gamma$ with local Hilbert space $\mathbb{C}^n$, together with its
+bounded creation operators $a^*_{x,i}$, annihilation operators $a_{x,i} = (a^*_{x,i})^*$, site
+number operators $n_x = \sum_{i=1}^n a^*_{x,i} a_{x,i}$, and particle-number $U(1)$ gauge
+unitaries $U_\varphi$.
+
+## Main declarations
+
+* `CStarAlgebra.FermionicFockSector`, `CStarAlgebra.FermionicFockSpace`: the $N$-particle
+  antisymmetric Hilbert space sector and the $\ell^2$-graded fermionic Fock space over
+  $(\Gamma, n)$.
+* `CStarAlgebra.fockVacuum`, `CStarAlgebra.fockHilbertBasis`: the normalized vacuum vector and the
+  canonical orthonormal Hilbert basis indexed by finite occupation subsets
+  `Finset (Γ × Fin n)`.
+* `CStarAlgebra.fockShuffleSign`: the canonical Jordan--Wigner shuffle sign on
+  `Finset (Γ × Fin n)`.
+* `CStarAlgebra.fermionicCreation`, `CStarAlgebra.fermionicAnnihilation`,
+  `CStarAlgebra.fermionicNumberOp`: bounded creation, annihilation, and site number operators on
+  `FermionicFockSpace Γ n`.
+* `CStarAlgebra.fermionicCreation_mul_fermionicAnnihilation_add_comm`,
+  `CStarAlgebra.fermionicCreation_mul_fermionicCreation_add_comm`,
+  `CStarAlgebra.fermionicAnnihilation_mul_fermionicAnnihilation_add_comm`: the canonical
+  anti-commutation relations (CAR).
+* `CStarAlgebra.fermionicGaugeUnitary`, `CStarAlgebra.fermionicGaugeUnitary_conj_creation`:
+  particle-number $U(1)$ gauge unitaries implementing $a^*_{x,i} \mapsto e^{\mathrm{i}\varphi}
+  a^*_{x,i}$.
+-/
+
+public section
+
+noncomputable section
+
+namespace CStarAlgebra
+
+open scoped ComplexConjugate InnerProduct ENNReal
+
+local notation "⟪" x ", " y "⟫" => inner ℂ x y
+
+universe u
+
+section FockSpace
+
+variable (Γ : Type u) (n : ℕ)
+
+/-- The $N$-particle antisymmetric Hilbert space sector over site type `Γ` with local dimension `n`,
+realized in the occupation-set orthonormal coordinates `{s : Finset (Γ × Fin n) // s.card = N}`. -/
+abbrev FermionicFockSector (N : ℕ) : Type u :=
+  lp (fun _ : {s : Finset (Γ × Fin n) // s.card = N} ↦ ℂ) 2
+
+/-- The antisymmetric (fermionic) Fock space $\bigoplus_{N=0}^\infty \mathcal{H}_N$ as the $\ell^2$
+Hilbert direct sum of all $N$-particle antisymmetric sectors. -/
+abbrev FermionicFockSpace : Type u :=
+  lp (FermionicFockSector Γ n) 2
+
+private def sectorBasisVec [DecidableEq Γ] (N : ℕ)
+    (u : {s : Finset (Γ × Fin n) // s.card = N}) : FermionicFockSpace Γ n :=
+  lp.single 2 N (lp.single 2 u (1 : ℂ))
+
+private lemma inner_sectorBasisVec_left [DecidableEq Γ] (N : ℕ)
+    (u : {s : Finset (Γ × Fin n) // s.card = N}) (ψ : FermionicFockSpace Γ n) :
+    ⟪sectorBasisVec Γ n N u, ψ⟫ = (ψ N) u := by
+  rw [sectorBasisVec, lp.inner_single_left, lp.inner_single_left, RCLike.inner_apply, map_one]
+  exact mul_one _
+
+private lemma inner_sectorBasisVec_sectorBasisVec [DecidableEq Γ] (N M : ℕ)
+    (u : {s : Finset (Γ × Fin n) // s.card = N})
+    (v : {s : Finset (Γ × Fin n) // s.card = M}) :
+    ⟪sectorBasisVec Γ n N u, sectorBasisVec Γ n M v⟫ =
+      if u.1 = v.1 then 1 else 0 := by
+  rw [inner_sectorBasisVec_left, sectorBasisVec]
+  by_cases hNM : N = M
+  · subst hNM
+    have hs1 : (lp.single (E := FermionicFockSector Γ n) 2 N
+        (lp.single (E := fun _ : {s : Finset (Γ × Fin n) // s.card = N} ↦ ℂ) 2 v (1 : ℂ))) N =
+        lp.single (E := fun _ : {s : Finset (Γ × Fin n) // s.card = N} ↦ ℂ) 2 v (1 : ℂ) :=
+      lp.single_apply_self (E := FermionicFockSector Γ n) 2 N _
+    rw [hs1]
+    by_cases huv : u = v
+    · subst huv
+      have hu1 : (lp.single (E := fun _ : {s : Finset (Γ × Fin n) // s.card = N} ↦ ℂ) 2 u
+          (1 : ℂ)) u = 1 := lp.single_apply_self (E := fun _ ↦ ℂ) 2 u (1 : ℂ)
+      exact hu1.trans (ite_eq_left_iff.mpr (fun h ↦ (h rfl).elim)).symm
+    · have huv1 : u.1 ≠ v.1 := fun h ↦ huv (Subtype.ext h)
+      have hu0 : (lp.single (E := fun _ : {s : Finset (Γ × Fin n) // s.card = N} ↦ ℂ) 2 v
+          (1 : ℂ)) u = 0 := lp.single_apply_ne (E := fun _ ↦ ℂ) 2 v (1 : ℂ) huv
+      exact hu0.trans (ite_eq_right_iff.mpr (fun h ↦ (huv1 h).elim)).symm
+  · have huv1 : u.1 ≠ v.1 := fun h ↦ hNM (u.2.symm.trans ((congrArg Finset.card h).trans v.2))
+    have hs0 : (lp.single (E := FermionicFockSector Γ n) 2 M
+        (lp.single (E := fun _ : {s : Finset (Γ × Fin n) // s.card = M} ↦ ℂ) 2 v (1 : ℂ))) N = 0 :=
+      lp.single_apply_ne (E := FermionicFockSector Γ n) 2 M _ hNM
+    rw [hs0, lp.coeFn_zero, Pi.zero_apply,
+      ite_eq_right_iff.mpr (fun h ↦ (huv1 h).elim)]
+
+private def fockBasisVec (s : Finset (Γ × Fin n)) : FermionicFockSpace Γ n :=
+  let _ := Classical.typeDecidableEq Γ
+  sectorBasisVec Γ n s.card ⟨s, rfl⟩
+
+/-- The normalized vacuum vector $\Omega \in \mathcal{F}(\Gamma, \mathbb{C}^n)$ supported on the
+empty occupation configuration in the $0$-particle sector. -/
+def fockVacuum : FermionicFockSpace Γ n :=
+  fockBasisVec Γ n ∅
+
+private lemma fockBasisVec_eq_sectorBasisVec [DecidableEq Γ] (s : Finset (Γ × Fin n)) :
+    fockBasisVec Γ n s = sectorBasisVec Γ n s.card ⟨s, rfl⟩ := by
+  refine ext_inner_right ℂ fun ψ ↦ ?_
+  rw [inner_sectorBasisVec_left]
+  unfold fockBasisVec
+  convert @inner_sectorBasisVec_left Γ n (Classical.typeDecidableEq Γ) s.card ⟨s, rfl⟩ ψ using 2
+
+private lemma orthonormal_fockBasisVec :
+    Orthonormal ℂ (fockBasisVec Γ n) := by
+  classical
+  rw [orthonormal_iff_ite]
+  intro s t
+  rw [fockBasisVec_eq_sectorBasisVec, fockBasisVec_eq_sectorBasisVec,
+    inner_sectorBasisVec_sectorBasisVec]
+
+private lemma orthogonal_span_fockBasisVec :
+    (Submodule.span ℂ (Set.range (fockBasisVec Γ n)))ᗮ = ⊥ := by
+  classical
+  rw [Submodule.eq_bot_iff]
+  intro ψ hψ
+  ext N u
+  obtain ⟨s, rfl⟩ := u
+  have hmem : fockBasisVec Γ n s ∈ Submodule.span ℂ (Set.range (fockBasisVec Γ n)) :=
+    Submodule.subset_span ⟨s, rfl⟩
+  have hinner : ⟪fockBasisVec Γ n s, ψ⟫ = 0 :=
+    (Submodule.mem_orthogonal _ _).mp hψ _ hmem
+  rw [fockBasisVec_eq_sectorBasisVec, inner_sectorBasisVec_left] at hinner
+  exact hinner
+
+/-- The canonical occupation-number orthonormal Hilbert basis of `FermionicFockSpace Γ n` indexed
+by finite subsets `Finset (Γ × Fin n)`. -/
+def fockHilbertBasis : HilbertBasis (Finset (Γ × Fin n)) ℂ (FermionicFockSpace Γ n) :=
+  HilbertBasis.mkOfOrthogonalEqBot (orthonormal_fockBasisVec Γ n)
+    (orthogonal_span_fockBasisVec Γ n)
+
+/-- The norm of the vacuum vector in `FermionicFockSpace Γ n` is `1`. -/
+@[simp]
+theorem norm_fockVacuum : ‖fockVacuum Γ n‖ = 1 := by
+  have h : fockVacuum Γ n = fockHilbertBasis Γ n ∅ := by
+    simp [fockHilbertBasis, fockVacuum]
+  rw [h]
+  exact (fockHilbertBasis Γ n).orthonormal.1 ∅
+
+end FockSpace
+
+/-! ### Jordan--Wigner Shuffle Signs, Creation, Annihilation, and CAR Identities -/
+
+section CAR
+
+private abbrev L2Occ (Γ : Type u) (n : ℕ) : Type u :=
+  lp (fun _ : Finset (Γ × Fin n) ↦ ℂ) 2
+
+/-- Count of elements in a finite mode set `s` strictly preceding `p` under `WellOrderingRel`. -/
+def fockCountBelow {Γ : Type u} {n : ℕ} (p : Γ × Fin n) (s : Finset (Γ × Fin n)) : ℕ :=
+  let _ : DecidablePred (fun q ↦ WellOrderingRel q p) := Classical.decPred _
+  (s.filter (fun q ↦ WellOrderingRel q p)).card
+
+/-- The Jordan--Wigner shuffle sign $(-1)^{|\{q \in s \mid q < p\}|} \in \{\pm 1\}$ moving mode
+`p` across the strictly preceding elements of `s`. -/
+def fockShuffleSign (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (s : Finset (Γ × Fin n)) : ℂ :=
+  (-1 : ℂ) ^ fockCountBelow p s
+
+@[simp]
+lemma norm_fockShuffleSign (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (s : Finset (Γ × Fin n)) :
+    ‖fockShuffleSign Γ n p s‖ = 1 := by
+  simp [fockShuffleSign]
+
+@[simp]
+lemma conj_fockShuffleSign (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (s : Finset (Γ × Fin n)) :
+    conj (fockShuffleSign Γ n p s) = fockShuffleSign Γ n p s := by
+  simp [fockShuffleSign]
+
+@[simp]
+lemma fockShuffleSign_mul_self (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (s : Finset (Γ × Fin n)) :
+    fockShuffleSign Γ n p s * fockShuffleSign Γ n p s = 1 := by
+  simp only [fockShuffleSign, ← pow_add, ← two_mul]
+  simp [pow_mul]
+
+lemma fockShuffleSign_union_of_disjoint (Γ : Type u) (n : ℕ) [DecidableEq (Γ × Fin n)]
+    (p : Γ × Fin n) {s u : Finset (Γ × Fin n)} (hsu : Disjoint s u) :
+    fockShuffleSign Γ n p (s ∪ u) = fockShuffleSign Γ n p s * fockShuffleSign Γ n p u := by
+  simp only [fockShuffleSign, fockCountBelow, ← pow_add]
+  congr 1
+  let _ : DecidablePred (fun q ↦ WellOrderingRel q p) := Classical.decPred _
+  rw [Finset.filter_union, Finset.card_union_of_disjoint (Finset.disjoint_filter_filter hsu)]
+
+private lemma fockCountBelow_insert_self {Γ : Type u} {n : ℕ} [DecidableEq (Γ × Fin n)]
+    (p : Γ × Fin n) (s : Finset (Γ × Fin n)) :
+    fockCountBelow p (insert p s) = fockCountBelow p s := by
+  simp only [fockCountBelow]
+  let _ : DecidablePred (fun q ↦ WellOrderingRel q p) := Classical.decPred _
+  congr 1
+  ext q
+  simp only [Finset.mem_filter, Finset.mem_insert]
+  exact ⟨fun ⟨hq, hlt⟩ ↦ ⟨hq.resolve_left (fun hqp ↦ irrefl p (hqp ▸ hlt)), hlt⟩,
+    fun ⟨hq, hlt⟩ ↦ ⟨Or.inr hq, hlt⟩⟩
+
+private lemma fockShuffleSign_insert_eq {Γ : Type u} {n : ℕ} [DecidableEq (Γ × Fin n)]
+    (p : Γ × Fin n) (s : Finset (Γ × Fin n)) :
+    fockShuffleSign Γ n p (insert p s) = fockShuffleSign Γ n p s := by
+  simp [fockShuffleSign, fockCountBelow_insert_self]
+
+private lemma fockShuffleSign_swap {Γ : Type u} {n : ℕ} [DecidableEq (Γ × Fin n)]
+    {p q : Γ × Fin n} (hpq : p ≠ q) {s : Finset (Γ × Fin n)} (hp : p ∉ s) (hq : q ∉ s) :
+    fockShuffleSign Γ n p (insert q s) * fockShuffleSign Γ n q s =
+      -(fockShuffleSign Γ n q (insert p s) * fockShuffleSign Γ n p s) := by
+  simp only [fockShuffleSign]
+  rcases trichotomous_of WellOrderingRel p q with hlt | heq | hgt
+  · have hc1 : fockCountBelow p (insert q s) = fockCountBelow p s := by
+      simp only [fockCountBelow]
+      let _ : DecidablePred (fun r ↦ WellOrderingRel r p) := Classical.decPred _
+      congr 1; ext r; simp only [Finset.mem_filter, Finset.mem_insert]
+      exact ⟨fun ⟨hr, hrp⟩ ↦ ⟨hr.resolve_left (fun hrq ↦ asymm hlt (hrq ▸ hrp)), hrp⟩,
+        fun ⟨hr, hrp⟩ ↦ ⟨Or.inr hr, hrp⟩⟩
+    have hc2 : fockCountBelow q (insert p s) = fockCountBelow q s + 1 := by
+      simp only [fockCountBelow]
+      let _ : DecidablePred (fun r ↦ WellOrderingRel r q) := Classical.decPred _
+      have hins : (insert p s).filter (fun r ↦ WellOrderingRel r q) =
+          insert p (s.filter (fun r ↦ WellOrderingRel r q)) := by
+        ext r; simp only [Finset.mem_filter, Finset.mem_insert]
+        exact ⟨fun ⟨hr, hrq⟩ ↦ hr.elim Or.inl (fun h ↦ Or.inr ⟨h, hrq⟩),
+          fun h ↦ h.elim (fun hrp ↦ ⟨Or.inl hrp, hrp ▸ hlt⟩)
+            (fun ⟨hrs, hrq⟩ ↦ ⟨Or.inr hrs, hrq⟩)⟩
+      rw [hins, Finset.card_insert_of_notMem (by simp [hp])]
+    rw [hc1, hc2, pow_succ]
+    ring
+  · exact (hpq heq).elim
+  · have hc1 : fockCountBelow p (insert q s) = fockCountBelow p s + 1 := by
+      simp only [fockCountBelow]
+      let _ : DecidablePred (fun r ↦ WellOrderingRel r p) := Classical.decPred _
+      have hins : (insert q s).filter (fun r ↦ WellOrderingRel r p) =
+          insert q (s.filter (fun r ↦ WellOrderingRel r p)) := by
+        ext r; simp only [Finset.mem_filter, Finset.mem_insert]
+        exact ⟨fun ⟨hr, hrp⟩ ↦ hr.elim Or.inl (fun h ↦ Or.inr ⟨h, hrp⟩),
+          fun h ↦ h.elim (fun hrq ↦ ⟨Or.inl hrq, hrq ▸ hgt⟩)
+            (fun ⟨hrs, hrp⟩ ↦ ⟨Or.inr hrs, hrp⟩)⟩
+      rw [hins, Finset.card_insert_of_notMem (by simp [hq])]
+    have hc2 : fockCountBelow q (insert p s) = fockCountBelow q s := by
+      simp only [fockCountBelow]
+      let _ : DecidablePred (fun r ↦ WellOrderingRel r q) := Classical.decPred _
+      congr 1; ext r; simp only [Finset.mem_filter, Finset.mem_insert]
+      exact ⟨fun ⟨hr, hrq⟩ ↦ ⟨hr.resolve_left (fun hrp ↦ asymm hgt (hrp ▸ hrq)), hrq⟩,
+        fun ⟨hr, hrq⟩ ↦ ⟨Or.inr hr, hrq⟩⟩
+    rw [hc1, hc2, pow_succ]
+    ring
+
+private def creationFun (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (φ : L2Occ Γ n)
+    (s : Finset (Γ × Fin n)) : ℂ :=
+  let _ := Classical.typeDecidableEq (Γ × Fin n)
+  if p ∈ s then fockShuffleSign Γ n p s * φ (s.erase p) else 0
+
+private lemma creationFun_apply {Γ : Type u} {n : ℕ} [DecidableEq (Γ × Fin n)] (p : Γ × Fin n)
+    (φ : L2Occ Γ n) (s : Finset (Γ × Fin n)) :
+    creationFun Γ n p φ s = if p ∈ s then fockShuffleSign Γ n p s * φ (s.erase p) else 0 := by
+  unfold creationFun
+  by_cases hp : p ∈ s
+  · simp only [hp, ↓reduceIte]
+    have herase : @Finset.erase _ (Classical.typeDecidableEq _) s p = s.erase p := by
+      ext q; simp
+    rw [herase]
+  · simp [hp]
+
+private lemma sum_creationFun_norm_sq_le (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (φ : L2Occ Γ n)
+    (F : Finset (Finset (Γ × Fin n))) :
+    ∑ s ∈ F, ‖creationFun Γ n p φ s‖ ^ (2 : ℝ≥0∞).toReal ≤ ‖φ‖ ^ (2 : ℝ≥0∞).toReal := by
+  classical
+  have hpos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  let w : Finset (Γ × Fin n) → ℝ := fun t ↦ ‖φ t‖ ^ (2 : ℝ≥0∞).toReal
+  have hfilter : ∑ s ∈ F, ‖creationFun Γ n p φ s‖ ^ (2 : ℝ≥0∞).toReal =
+      ∑ s ∈ F.filter (p ∈ ·), w (s.erase p) := by
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    rw [creationFun_apply]
+    by_cases hp : p ∈ s
+    · simp [hp, w]
+    · simp [hp]
+  rw [hfilter]
+  have hinj : Set.InjOn (fun s : Finset (Γ × Fin n) ↦ s.erase p) (F.filter (p ∈ ·)) := by
+    intro s₁ hs₁ s₂ hs₂ h
+    rw [Finset.mem_coe, Finset.mem_filter] at hs₁ hs₂
+    have h' : s₁.erase p = s₂.erase p := h
+    rw [← Finset.insert_erase hs₁.2, ← Finset.insert_erase hs₂.2, h']
+  rw [← Finset.sum_image (f := w) hinj]
+  exact lp.sum_rpow_le_norm_rpow hpos φ _
+
+private lemma memℓp_creationFun (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (φ : L2Occ Γ n) :
+    Memℓp (creationFun Γ n p φ) 2 := by
+  have hpos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  rw [memℓp_gen_iff hpos]
+  exact summable_of_sum_le (fun _ ↦ by positivity) (sum_creationFun_norm_sq_le Γ n p φ)
+
+private def creationLin (Γ : Type u) (n : ℕ) (p : Γ × Fin n) : L2Occ Γ n →ₗ[ℂ] L2Occ Γ n where
+  toFun φ := ⟨creationFun Γ n p φ, memℓp_creationFun Γ n p φ⟩
+  map_add' φ ψ := by
+    classical
+    ext s
+    change creationFun Γ n p (φ + ψ) s = creationFun Γ n p φ s + creationFun Γ n p ψ s
+    rw [creationFun_apply, creationFun_apply, creationFun_apply]
+    split_ifs <;> simp [mul_add]
+  map_smul' c φ := by
+    classical
+    ext s
+    change creationFun Γ n p (c • φ) s = c * creationFun Γ n p φ s
+    rw [creationFun_apply, creationFun_apply]
+    split_ifs <;> simp [mul_left_comm]
+
+private def creationL2 (Γ : Type u) (n : ℕ) (p : Γ × Fin n) : L2Occ Γ n →L[ℂ] L2Occ Γ n :=
+  (creationLin Γ n p).mkContinuous 1 fun φ ↦ by
+    rw [one_mul]
+    have hpos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+    exact lp.norm_le_of_forall_sum_le hpos (norm_nonneg φ) (sum_creationFun_norm_sq_le Γ n p φ)
+
+private lemma creationL2_apply {Γ : Type u} {n : ℕ} [DecidableEq (Γ × Fin n)] (p : Γ × Fin n)
+    (φ : L2Occ Γ n) (s : Finset (Γ × Fin n)) :
+    creationL2 Γ n p φ s = if p ∈ s then fockShuffleSign Γ n p s * φ (s.erase p) else 0 :=
+  creationFun_apply p φ s
+
+private def annihilationFun (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (φ : L2Occ Γ n)
+    (s : Finset (Γ × Fin n)) : ℂ :=
+  let _ := Classical.typeDecidableEq (Γ × Fin n)
+  if p ∈ s then 0 else fockShuffleSign Γ n p (insert p s) * φ (insert p s)
+
+private lemma annihilationFun_apply {Γ : Type u} {n : ℕ} [DecidableEq (Γ × Fin n)]
+    (p : Γ × Fin n) (φ : L2Occ Γ n) (s : Finset (Γ × Fin n)) :
+    annihilationFun Γ n p φ s =
+      if p ∈ s then 0 else fockShuffleSign Γ n p (insert p s) * φ (insert p s) := by
+  unfold annihilationFun
+  by_cases hp : p ∈ s
+  · simp [hp]
+  · simp only [hp, ↓reduceIte]
+    have hins : @insert _ _ (@Finset.instInsert _ (Classical.typeDecidableEq _)) p s =
+        insert p s := by
+      ext q; simp
+    rw [hins]
+
+private lemma sum_annihilationFun_norm_sq_le (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (φ : L2Occ Γ n)
+    (F : Finset (Finset (Γ × Fin n))) :
+    ∑ s ∈ F, ‖annihilationFun Γ n p φ s‖ ^ (2 : ℝ≥0∞).toReal ≤ ‖φ‖ ^ (2 : ℝ≥0∞).toReal := by
+  classical
+  have hpos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  let w : Finset (Γ × Fin n) → ℝ := fun t ↦ ‖φ t‖ ^ (2 : ℝ≥0∞).toReal
+  have hfilter : ∑ s ∈ F, ‖annihilationFun Γ n p φ s‖ ^ (2 : ℝ≥0∞).toReal =
+      ∑ s ∈ F.filter (p ∉ ·), w (insert p s) := by
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    rw [annihilationFun_apply]
+    by_cases hp : p ∈ s
+    · simp [hp]
+    · simp [hp, w]
+  rw [hfilter]
+  have hinj : Set.InjOn (fun s : Finset (Γ × Fin n) ↦ insert p s) (F.filter (p ∉ ·)) := by
+    intro s₁ hs₁ s₂ hs₂ h
+    rw [Finset.mem_coe, Finset.mem_filter] at hs₁ hs₂
+    have h1 := congrArg (fun u ↦ u.erase p) h
+    simpa [Finset.erase_insert hs₁.2, Finset.erase_insert hs₂.2] using h1
+  rw [← Finset.sum_image (f := w) hinj]
+  exact lp.sum_rpow_le_norm_rpow hpos φ _
+
+private lemma memℓp_annihilationFun (Γ : Type u) (n : ℕ) (p : Γ × Fin n) (φ : L2Occ Γ n) :
+    Memℓp (annihilationFun Γ n p φ) 2 := by
+  have hpos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+  rw [memℓp_gen_iff hpos]
+  exact summable_of_sum_le (fun _ ↦ by positivity) (sum_annihilationFun_norm_sq_le Γ n p φ)
+
+private def annihilationLin (Γ : Type u) (n : ℕ) (p : Γ × Fin n) : L2Occ Γ n →ₗ[ℂ] L2Occ Γ n where
+  toFun φ := ⟨annihilationFun Γ n p φ, memℓp_annihilationFun Γ n p φ⟩
+  map_add' φ ψ := by
+    classical
+    ext s
+    change annihilationFun Γ n p (φ + ψ) s = annihilationFun Γ n p φ s + annihilationFun Γ n p ψ s
+    rw [annihilationFun_apply, annihilationFun_apply, annihilationFun_apply]
+    split_ifs <;> simp [mul_add]
+  map_smul' c φ := by
+    classical
+    ext s
+    change annihilationFun Γ n p (c • φ) s = c * annihilationFun Γ n p φ s
+    rw [annihilationFun_apply, annihilationFun_apply]
+    split_ifs <;> simp [mul_left_comm]
+
+private def annihilationL2 (Γ : Type u) (n : ℕ) (p : Γ × Fin n) : L2Occ Γ n →L[ℂ] L2Occ Γ n :=
+  (annihilationLin Γ n p).mkContinuous 1 fun φ ↦ by
+    rw [one_mul]
+    have hpos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+    exact lp.norm_le_of_forall_sum_le hpos (norm_nonneg φ) (sum_annihilationFun_norm_sq_le Γ n p φ)
+
+private lemma annihilationL2_apply {Γ : Type u} {n : ℕ} [DecidableEq (Γ × Fin n)]
+    (p : Γ × Fin n) (φ : L2Occ Γ n) (s : Finset (Γ × Fin n)) :
+    annihilationL2 Γ n p φ s =
+      if p ∈ s then 0 else fockShuffleSign Γ n p (insert p s) * φ (insert p s) :=
+  annihilationFun_apply p φ s
+
+private lemma adjoint_creationL2 (Γ : Type u) (n : ℕ) (p : Γ × Fin n) :
+    ContinuousLinearMap.adjoint (creationL2 Γ n p) = annihilationL2 Γ n p := by
+  classical
+  symm
+  rw [ContinuousLinearMap.eq_adjoint_iff]
+  intro φ ψ
+  let f : Finset (Γ × Fin n) → ℂ := fun u ↦ φ u
+  let g : Finset (Γ × Fin n) → ℂ := fun u ↦ ψ u
+  have ht_eq : ∀ t : Finset (Γ × Fin n),
+      ⟪(annihilationL2 Γ n p φ : L2Occ Γ n) t, (ψ : L2Occ Γ n) t⟫ =
+        if p ∈ t then 0
+        else conj (fockShuffleSign Γ n p (insert p t) * f (insert p t)) * g t := by
+    intro t
+    rw [annihilationL2_apply]
+    by_cases hp : p ∈ t
+    · simp [hp]
+    · simp [hp, f, g, RCLike.inner_apply, mul_comm]
+  have hs_eq : ∀ s : Finset (Γ × Fin n),
+      ⟪(φ : L2Occ Γ n) s, (creationL2 Γ n p ψ : L2Occ Γ n) s⟫ =
+        if p ∈ s then conj (f s) * (fockShuffleSign Γ n p s * g (s.erase p))
+        else 0 := by
+    intro s
+    rw [creationL2_apply]
+    by_cases hp : p ∈ s
+    · simp [hp, f, g, RCLike.inner_apply, mul_comm]
+    · simp [hp]
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  refine Eq.trans (tsum_congr ht_eq) (Eq.trans ?_ (tsum_congr hs_eq).symm)
+  let e : {t : Finset (Γ × Fin n) // p ∉ t} ≃ {s : Finset (Γ × Fin n) // p ∈ s} :=
+    { toFun := fun t ↦ ⟨insert p t.1, Finset.mem_insert_self p t.1⟩
+      invFun := fun s ↦ ⟨s.1.erase p, Finset.notMem_erase p s.1⟩
+      left_inv := fun t ↦ Subtype.ext (Finset.erase_insert t.2)
+      right_inv := fun s ↦ Subtype.ext (Finset.insert_erase s.2) }
+  have h1 : (∑' t : Finset (Γ × Fin n),
+      if p ∈ t then 0
+      else conj (fockShuffleSign Γ n p (insert p t) * f (insert p t)) * g t) =
+      ∑' t : {t : Finset (Γ × Fin n) // p ∉ t},
+        conj (fockShuffleSign Γ n p (insert p t.1) * f (insert p t.1)) * g t.1 := by
+    rw [← tsum_subtype_eq_of_support_subset (s := {t | p ∉ t})]
+    · refine tsum_congr fun t ↦ ite_eq_right_iff.mpr (fun h ↦ (t.2 h).elim)
+    · intro t ht
+      by_contra hmem
+      exact ht (ite_eq_left_iff.mpr (fun h ↦ (h (not_not.mp hmem)).elim))
+  have h2 : (∑' s : Finset (Γ × Fin n),
+      if p ∈ s then conj (f s) * (fockShuffleSign Γ n p s * g (s.erase p)) else 0) =
+      ∑' s : {s : Finset (Γ × Fin n) // p ∈ s},
+        conj (f s.1) * (fockShuffleSign Γ n p s.1 * g (s.1.erase p)) := by
+    rw [← tsum_subtype_eq_of_support_subset (s := {s | p ∈ s})]
+    · refine tsum_congr fun s ↦ ite_eq_left_iff.mpr (fun h ↦ (h s.2).elim)
+    · intro s hs
+      by_contra hnp
+      exact hs (ite_eq_right_iff.mpr (fun h ↦ (hnp h).elim))
+  rw [h1, h2, ← e.tsum_eq]
+  refine tsum_congr fun t ↦ ?_
+  have he : (e t).1 = insert p t.1 := rfl
+  rw [he, Finset.erase_insert t.2, map_mul, conj_fockShuffleSign]
+  ring
+
+private lemma creationL2_mul_annihilationL2_add_comm {Γ : Type u} {n : ℕ}
+    [DecidableEq (Γ × Fin n)] (p q : Γ × Fin n) :
+    creationL2 Γ n p * annihilationL2 Γ n q + annihilationL2 Γ n q * creationL2 Γ n p =
+      if p = q then 1 else 0 := by
+  ext φ s
+  simp only [add_apply, mul_apply_eq_comp, lp.coeFn_add, Pi.add_apply,
+    creationL2_apply, annihilationL2_apply]
+  by_cases hpq : p = q
+  · subst hpq
+    rw [ite_eq_left_iff.mpr (fun h ↦ (h rfl).elim), one_apply_eq_self]
+    by_cases hp : p ∈ s
+    · have hnp : p ∉ s.erase p := Finset.notMem_erase p s
+      simp [hp, hnp, Finset.insert_erase hp, ← mul_assoc]
+    · have hmem : p ∈ insert p s := Finset.mem_insert_self p s
+      simp [hp, hmem, Finset.erase_insert hp, ← mul_assoc]
+  · rw [ite_eq_right_iff.mpr (fun h ↦ (hpq h).elim), zero_apply, lp.coeFn_zero, Pi.zero_apply]
+    by_cases hp : p ∈ s <;> by_cases hq : q ∈ s
+    · have hqp : q ∈ s.erase p := Finset.mem_erase.mpr ⟨Ne.symm hpq, hq⟩
+      simp [hp, hq, hqp]
+    · have hqp : q ∉ s.erase p := fun h ↦ hq (Finset.mem_of_mem_erase h)
+      have hp_ins : p ∈ insert q s := Finset.mem_insert_of_mem hp
+      have herase : (insert q s).erase p = insert q (s.erase p) := by
+        ext r
+        simp only [Finset.mem_erase, Finset.mem_insert]
+        exact ⟨fun ⟨hrp, h⟩ ↦ h.elim Or.inl (fun hrs ↦ Or.inr ⟨hrp, hrs⟩),
+          fun h ↦ h.elim (fun hrq ↦ ⟨hrq ▸ Ne.symm hpq, Or.inl hrq⟩)
+            (fun ⟨hrp, hrs⟩ ↦ ⟨hrp, Or.inr hrs⟩)⟩
+      simp only [hp, hq, hqp, hp_ins, ↓reduceIte, herase]
+      let t := s.erase p
+      have hpt : p ∉ t := Finset.notMem_erase p s
+      have hqt : q ∉ t := hqp
+      have hs_eq : s = insert p t := (Finset.insert_erase hp).symm
+      have hqs_eq : insert q s = insert p (insert q t) := by
+        rw [hs_eq, Finset.insert_comm]
+      have hsgn1 : fockShuffleSign Γ n p s = fockShuffleSign Γ n p t := by
+        rw [hs_eq, fockShuffleSign_insert_eq p t]
+      have hsgn2 : fockShuffleSign Γ n q (insert q (s.erase p)) = fockShuffleSign Γ n q t :=
+        fockShuffleSign_insert_eq q t
+      have hsgn3 : fockShuffleSign Γ n q (insert q s) = fockShuffleSign Γ n q (insert p t) := by
+        rw [hs_eq, fockShuffleSign_insert_eq q (insert p t)]
+      have hsgn4 : fockShuffleSign Γ n p (insert q s) = fockShuffleSign Γ n p (insert q t) := by
+        rw [hqs_eq, fockShuffleSign_insert_eq p (insert q t)]
+      rw [hsgn1, hsgn2, hsgn3, hsgn4]
+      have hswap := fockShuffleSign_swap (Γ := Γ) (n := n) hpq hpt hqt
+      have h1 : fockShuffleSign Γ n p t * fockShuffleSign Γ n q t +
+          fockShuffleSign Γ n q (insert p t) * fockShuffleSign Γ n p (insert q t) = 0 := by
+        have hmul := congrArg
+          (fun z ↦ fockShuffleSign Γ n p t * (fockShuffleSign Γ n p (insert q t) * z)) hswap
+        simp only [mul_neg] at hmul
+        have ha : fockShuffleSign Γ n p t * (fockShuffleSign Γ n p (insert q t) *
+            (fockShuffleSign Γ n p (insert q t) * fockShuffleSign Γ n q t)) =
+            fockShuffleSign Γ n p t * fockShuffleSign Γ n q t := by
+          rw [← mul_assoc (fockShuffleSign Γ n p (insert q t)), fockShuffleSign_mul_self, one_mul]
+        have hb : fockShuffleSign Γ n p t * (fockShuffleSign Γ n p (insert q t) *
+            (fockShuffleSign Γ n q (insert p t) * fockShuffleSign Γ n p t)) =
+            fockShuffleSign Γ n q (insert p t) * fockShuffleSign Γ n p (insert q t) := by
+          calc
+            fockShuffleSign Γ n p t * (fockShuffleSign Γ n p (insert q t) *
+                (fockShuffleSign Γ n q (insert p t) * fockShuffleSign Γ n p t)) =
+              (fockShuffleSign Γ n p t * fockShuffleSign Γ n p t) *
+                (fockShuffleSign Γ n q (insert p t) * fockShuffleSign Γ n p (insert q t)) := by
+              ring
+            _ = _ := by rw [fockShuffleSign_mul_self, one_mul]
+        rw [ha, hb] at hmul
+        linear_combination hmul
+      set c := (φ : L2Occ Γ n) (insert q (s.erase p))
+      calc
+        fockShuffleSign Γ n p t * (fockShuffleSign Γ n q t * c) +
+            fockShuffleSign Γ n q (insert p t) *
+              (fockShuffleSign Γ n p (insert q t) * c) =
+          (fockShuffleSign Γ n p t * fockShuffleSign Γ n q t +
+            fockShuffleSign Γ n q (insert p t) * fockShuffleSign Γ n p (insert q t)) * c := by ring
+        _ = 0 := by rw [h1, zero_mul]
+    · simp [hp, hq]
+    · simp [hp, hq, hpq]
+
+private lemma creationL2_mul_creationL2_add_comm (Γ : Type u) (n : ℕ)
+    (p q : Γ × Fin n) :
+    creationL2 Γ n p * creationL2 Γ n q + creationL2 Γ n q * creationL2 Γ n p = 0 := by
+  classical
+  ext φ s
+  simp only [add_apply, mul_apply_eq_comp, zero_apply, lp.coeFn_add,
+    lp.coeFn_zero, Pi.add_apply, Pi.zero_apply, creationL2_apply]
+  by_cases hpq : p = q
+  · subst hpq
+    by_cases hp : p ∈ s
+    · simp [hp, Finset.notMem_erase p s]
+    · simp [hp]
+  · by_cases hp : p ∈ s <;> by_cases hq : q ∈ s
+    · have hqp : q ∈ s.erase p := Finset.mem_erase.mpr ⟨Ne.symm hpq, hq⟩
+      have hpq' : p ∈ s.erase q := Finset.mem_erase.mpr ⟨hpq, hp⟩
+      have herase : (s.erase p).erase q = (s.erase q).erase p := Finset.erase_right_comm
+      simp only [hp, hq, hqp, hpq', ↓reduceIte, herase]
+      set t := (s.erase q).erase p
+      have hpt : p ∉ t := Finset.notMem_erase p _
+      have hqt : q ∉ t := by
+        have h := Finset.notMem_erase q (s.erase p)
+        rwa [herase] at h
+      have hsp : s.erase p = insert q t := by
+        rw [← herase, Finset.insert_erase hqp]
+      have hsq : s.erase q = insert p t := (Finset.insert_erase hpq').symm
+      have hs : s = insert p (insert q t) := by
+        rw [← hsp, Finset.insert_erase hp]
+      have hs' : s = insert q (insert p t) := by
+        rw [← hsq, Finset.insert_erase hq]
+      have h1 : fockShuffleSign Γ n p s = fockShuffleSign Γ n p (insert q t) := by
+        rw [hs, fockShuffleSign_insert_eq p (insert q t)]
+      have h2 : fockShuffleSign Γ n q (s.erase p) = fockShuffleSign Γ n q t := by
+        rw [hsp, fockShuffleSign_insert_eq q t]
+      have h3 : fockShuffleSign Γ n q s = fockShuffleSign Γ n q (insert p t) := by
+        rw [hs', fockShuffleSign_insert_eq q (insert p t)]
+      have h4 : fockShuffleSign Γ n p (s.erase q) = fockShuffleSign Γ n p t := by
+        rw [hsq, fockShuffleSign_insert_eq p t]
+      rw [h1, h2, h3, h4]
+      have hswap := fockShuffleSign_swap (Γ := Γ) (n := n) hpq hpt hqt
+      calc
+        fockShuffleSign Γ n p (insert q t) * (fockShuffleSign Γ n q t * φ t) +
+            fockShuffleSign Γ n q (insert p t) * (fockShuffleSign Γ n p t * φ t) =
+          (fockShuffleSign Γ n p (insert q t) * fockShuffleSign Γ n q t +
+            fockShuffleSign Γ n q (insert p t) * fockShuffleSign Γ n p t) * φ t := by ring
+        _ = 0 := by rw [hswap, neg_add_cancel, zero_mul]
+    · have hqp : q ∉ s.erase p := fun h ↦ hq (Finset.mem_of_mem_erase h)
+      simp [hp, hq, hqp]
+    · have hpq' : p ∉ s.erase q := fun h ↦ hp (Finset.mem_of_mem_erase h)
+      simp [hp, hq, hpq']
+    · simp [hp, hq]
+
+variable (Γ : Type u) (n : ℕ)
+
+/-- The fermionic creation operator $a^*_{x,i}$ on `FermionicFockSpace Γ n` associated to site
+`x : Γ` and internal state `i : Fin n`. -/
+def fermionicCreation (x : Γ) (i : Fin n) :
+    FermionicFockSpace Γ n →L[ℂ] FermionicFockSpace Γ n :=
+  (fockHilbertBasis Γ n).repr.symm.conjStarAlgEquiv (creationL2 Γ n (x, i))
+
+/-- The fermionic annihilation operator $a_{x,i} = (a^*_{x,i})^*$ on `FermionicFockSpace Γ n`
+associated to site `x : Γ` and internal state `i : Fin n`. -/
+def fermionicAnnihilation (x : Γ) (i : Fin n) :
+    FermionicFockSpace Γ n →L[ℂ] FermionicFockSpace Γ n :=
+  star (fermionicCreation Γ n x i)
+
+/-- The site number operator $n_x = \sum_{i=1}^n a^*_{x,i} a_{x,i}$ on `FermionicFockSpace Γ n`. -/
+def fermionicNumberOp (x : Γ) :
+    FermionicFockSpace Γ n →L[ℂ] FermionicFockSpace Γ n :=
+  ∑ i : Fin n, fermionicCreation Γ n x i * fermionicAnnihilation Γ n x i
+
+/-- Action of `fermionicCreation` in the occupation-set Hilbert basis coordinates. -/
+theorem fermionicCreation_conj_repr_apply [DecidableEq (Γ × Fin n)] (x : Γ) (i : Fin n)
+    (φ : lp (fun _ : Finset (Γ × Fin n) ↦ ℂ) 2) (s : Finset (Γ × Fin n)) :
+    (fockHilbertBasis Γ n).repr.conjStarAlgEquiv (fermionicCreation Γ n x i) φ s =
+      if (x, i) ∈ s then fockShuffleSign Γ n (x, i) s * φ (s.erase (x, i)) else 0 := by
+  have hop : (fockHilbertBasis Γ n).repr.conjStarAlgEquiv (fermionicCreation Γ n x i) =
+      creationL2 Γ n (x, i) :=
+    (fockHilbertBasis Γ n).repr.symm.conjStarAlgEquiv.symm_apply_apply _
+  exact (congrArg (fun T : L2Occ Γ n →L[ℂ] L2Occ Γ n ↦ (T φ : L2Occ Γ n) s) hop).trans
+    (creationL2_apply (x, i) φ s)
+
+/-- The adjoint of the creation operator is the annihilation operator. -/
+@[simp]
+theorem star_fermionicCreation (x : Γ) (i : Fin n) :
+    star (fermionicCreation Γ n x i) = fermionicAnnihilation Γ n x i := by
+  rfl
+
+/-- The adjoint of the annihilation operator is the creation operator. -/
+@[simp]
+theorem star_fermionicAnnihilation (x : Γ) (i : Fin n) :
+    star (fermionicAnnihilation Γ n x i) = fermionicCreation Γ n x i :=
+  star_star _
+
+private lemma fermionicAnnihilation_eq_conj (x : Γ) (i : Fin n) :
+    fermionicAnnihilation Γ n x i =
+      (fockHilbertBasis Γ n).repr.symm.conjStarAlgEquiv (annihilationL2 Γ n (x, i)) := by
+  rw [fermionicAnnihilation, fermionicCreation, ← map_star]
+  congr 1
+  exact adjoint_creationL2 Γ n (x, i)
+
+/-- Canonical anti-commutation relation
+$\{a^*_{x,i}, a_{y,j}\} = \delta_{(x,i),(y,j)} \mathbf{1}$. -/
+theorem fermionicCreation_mul_fermionicAnnihilation_add_comm [DecidableEq Γ]
+    (x y : Γ) (i j : Fin n) :
+    fermionicCreation Γ n x i * fermionicAnnihilation Γ n y j +
+        fermionicAnnihilation Γ n y j * fermionicCreation Γ n x i =
+      if x = y ∧ i = j then 1 else 0 := by
+  rw [fermionicAnnihilation_eq_conj, fermionicCreation,
+    ← map_mul, ← map_mul, ← map_add, creationL2_mul_annihilationL2_add_comm]
+  by_cases h₁ : (x, i) = (y, j)
+  · have h₂ : x = y ∧ i = j := ⟨congrArg Prod.fst h₁, congrArg Prod.snd h₁⟩
+    rw [ite_eq_left_iff.mpr (fun h ↦ (h h₁).elim), ite_eq_left_iff.mpr (fun h ↦ (h h₂).elim),
+      map_one]
+  · have h₂ : ¬(x = y ∧ i = j) := fun ⟨hx, hi⟩ ↦ h₁ (Prod.ext hx hi)
+    rw [ite_eq_right_iff.mpr (fun h ↦ (h₁ h).elim), ite_eq_right_iff.mpr (fun h ↦ (h₂ h).elim),
+      map_zero]
+
+/-- Canonical anti-commutation relation $\{a^*_{x,i}, a^*_{y,j}\} = 0$ between creation
+operators. -/
+theorem fermionicCreation_mul_fermionicCreation_add_comm (x y : Γ) (i j : Fin n) :
+    fermionicCreation Γ n x i * fermionicCreation Γ n y j +
+        fermionicCreation Γ n y j * fermionicCreation Γ n x i = 0 := by
+  rw [fermionicCreation, fermionicCreation, ← map_mul, ← map_mul, ← map_add,
+    creationL2_mul_creationL2_add_comm, map_zero]
+
+/-- Canonical anti-commutation relation $\{a_{x,i}, a_{y,j}\} = 0$ between annihilation
+operators. -/
+theorem fermionicAnnihilation_mul_fermionicAnnihilation_add_comm (x y : Γ) (i j : Fin n) :
+    fermionicAnnihilation Γ n x i * fermionicAnnihilation Γ n y j +
+        fermionicAnnihilation Γ n y j * fermionicAnnihilation Γ n x i = 0 := by
+  have h := congrArg star (fermionicCreation_mul_fermionicCreation_add_comm Γ n y x j i)
+  simpa [star_add, star_mul, add_comm] using h
+
+/-- Every fermionic creation operator has operator norm `1`. -/
+@[simp]
+theorem norm_fermionicCreation (x : Γ) (i : Fin n) :
+    ‖fermionicCreation Γ n x i‖ = 1 := by
+  classical
+  have hle : ‖fermionicCreation Γ n x i‖ ≤ 1 := by
+    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun ψ ↦ ?_
+    rw [fermionicCreation, LinearIsometryEquiv.conjStarAlgEquiv_apply_apply,
+      LinearIsometryEquiv.symm_symm, LinearIsometryEquiv.norm_map]
+    have h1 : ‖creationL2 Γ n (x, i)‖ ≤ 1 := LinearMap.mkContinuous_norm_le _ zero_le_one _
+    calc
+      ‖creationL2 Γ n (x, i) ((fockHilbertBasis Γ n).repr ψ)‖ ≤
+          ‖creationL2 Γ n (x, i)‖ * ‖(fockHilbertBasis Γ n).repr ψ‖ :=
+        (creationL2 Γ n (x, i)).le_opNorm _
+      _ ≤ 1 * ‖(fockHilbertBasis Γ n).repr ψ‖ :=
+        mul_le_mul_of_nonneg_right h1 (norm_nonneg _)
+      _ = 1 * ‖ψ‖ := by rw [LinearIsometryEquiv.norm_map]
+  refine le_antisymm hle ?_
+  have hvac : ‖fermionicCreation Γ n x i (fockVacuum Γ n)‖ = 1 := by
+    rw [fermionicCreation, LinearIsometryEquiv.conjStarAlgEquiv_apply_apply]
+    have hrepr : (fockHilbertBasis Γ n).repr (fockVacuum Γ n) = lp.single 2 ∅ (1 : ℂ) := by
+      have hv : fockVacuum Γ n = fockHilbertBasis Γ n ∅ := by simp [fockHilbertBasis, fockVacuum]
+      rw [hv, HilbertBasis.repr_self]
+    rw [LinearIsometryEquiv.symm_symm, hrepr, LinearIsometryEquiv.norm_map]
+    have hsingle : creationL2 Γ n (x, i)
+        (lp.single (E := fun _ : Finset (Γ × Fin n) ↦ ℂ) 2 ∅ (1 : ℂ)) =
+        fockShuffleSign Γ n (x, i) {(x, i)} •
+          lp.single (E := fun _ : Finset (Γ × Fin n) ↦ ℂ) 2 {(x, i)} (1 : ℂ) := by
+      ext s
+      rw [creationL2_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+      by_cases hs : s = {(x, i)}
+      · subst hs
+        have hv1 : (lp.single (E := fun _ : Finset (Γ × Fin n) ↦ ℂ) 2 {(x, i)} (1 : ℂ))
+            {(x, i)} = 1 := lp.single_apply_self (E := fun _ ↦ ℂ) 2 {(x, i)} (1 : ℂ)
+        have her : ({(x, i)} : Finset (Γ × Fin n)).erase (x, i) = ∅ :=
+          Finset.erase_singleton (x, i)
+        have hv0 : (lp.single (E := fun _ : Finset (Γ × Fin n) ↦ ℂ) 2 ∅ (1 : ℂ)) ∅ = 1 :=
+          lp.single_apply_self (E := fun _ ↦ ℂ) 2 ∅ (1 : ℂ)
+        rw [hv1, mul_one, ite_eq_left_iff.mpr (fun h ↦ (h (Finset.mem_singleton_self _)).elim),
+          her, hv0, mul_one]
+      · have hv1 : (lp.single (E := fun _ : Finset (Γ × Fin n) ↦ ℂ) 2 {(x, i)} (1 : ℂ)) s = 0 :=
+          lp.single_apply_ne (E := fun _ ↦ ℂ) 2 {(x, i)} (1 : ℂ) hs
+        rw [hv1, mul_zero]
+        by_cases hmem : (x, i) ∈ s
+        · have hne : s.erase (x, i) ≠ ∅ := by
+            intro heq
+            apply hs
+            rw [← Finset.insert_erase hmem, heq]
+            rfl
+          have hv0 : (lp.single (E := fun _ : Finset (Γ × Fin n) ↦ ℂ) 2 ∅ (1 : ℂ))
+              (s.erase (x, i)) = 0 := lp.single_apply_ne (E := fun _ ↦ ℂ) 2 ∅ (1 : ℂ) hne
+          rw [ite_eq_left_iff.mpr (fun h ↦ (h hmem).elim), hv0, mul_zero]
+        · rw [ite_eq_right_iff.mpr (fun h ↦ (hmem h).elim)]
+    rw [hsingle, norm_smul, norm_fockShuffleSign, one_mul]
+    simp
+  have hop := ContinuousLinearMap.le_opNorm (fermionicCreation Γ n x i) (fockVacuum Γ n)
+  rwa [hvac, norm_fockVacuum, mul_one] at hop
+
+/-- Every fermionic annihilation operator has operator norm `1`. -/
+@[simp]
+theorem norm_fermionicAnnihilation (x : Γ) (i : Fin n) :
+    ‖fermionicAnnihilation Γ n x i‖ = 1 := by
+  rw [fermionicAnnihilation, norm_star, norm_fermionicCreation]
+
+/-- Every site number operator $n_x$ is self-adjoint. -/
+theorem isSelfAdjoint_fermionicNumberOp (x : Γ) :
+    IsSelfAdjoint (fermionicNumberOp Γ n x) := by
+  rw [fermionicNumberOp, IsSelfAdjoint, star_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp [star_mul]
+
+/-! ### Particle-Number Gauge Unitaries -/
+
+private def gaugeFun (Γ : Type u) (n : ℕ) (φ : ℝ) (ψ : L2Occ Γ n)
+    (s : Finset (Γ × Fin n)) : ℂ :=
+  Complex.exp (Complex.I * φ * s.card) * ψ s
+
+private lemma memℓp_gaugeFun (Γ : Type u) (n : ℕ) (φ : ℝ) (ψ : L2Occ Γ n) :
+    Memℓp (gaugeFun Γ n φ ψ) 2 := by
+  rw [memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
+  refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun s ↦ ?_)
+    ((lp.memℓp ψ).summable (by norm_num))
+  have hnorm : ‖Complex.exp (Complex.I * φ * s.card)‖ = 1 := by
+    have : Complex.I * (φ : ℂ) * (s.card : ℂ) = ((φ * s.card : ℝ) : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [this, Complex.norm_exp_ofReal_mul_I]
+  simp [gaugeFun, hnorm]
+
+private def gaugeLin (Γ : Type u) (n : ℕ) (φ : ℝ) : L2Occ Γ n →ₗ[ℂ] L2Occ Γ n where
+  toFun ψ := ⟨gaugeFun Γ n φ ψ, memℓp_gaugeFun Γ n φ ψ⟩
+  map_add' ψ₁ ψ₂ := by
+    ext s
+    change gaugeFun Γ n φ (ψ₁ + ψ₂) s = gaugeFun Γ n φ ψ₁ s + gaugeFun Γ n φ ψ₂ s
+    simp [gaugeFun, mul_add]
+  map_smul' c ψ := by
+    ext s
+    change gaugeFun Γ n φ (c • ψ) s = c * gaugeFun Γ n φ ψ s
+    simp only [gaugeFun, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    ring
+
+private def gaugeL2 (Γ : Type u) (n : ℕ) (φ : ℝ) : L2Occ Γ n ≃ₗᵢ[ℂ] L2Occ Γ n where
+  toLinearEquiv :=
+    { gaugeLin Γ n φ with
+      invFun := gaugeLin Γ n (-φ)
+      left_inv := fun ψ ↦ by
+        ext s
+        change Complex.exp (Complex.I * (-φ : ℝ) * s.card) *
+          (Complex.exp (Complex.I * φ * s.card) * ψ s) = ψ s
+        rw [← mul_assoc, ← Complex.exp_add]
+        have : Complex.I * (-φ : ℝ) * (s.card : ℂ) + Complex.I * (φ : ℝ) * (s.card : ℂ) = 0 := by
+          push_cast; ring
+        rw [this, Complex.exp_zero, one_mul]
+      right_inv := fun ψ ↦ by
+        ext s
+        change Complex.exp (Complex.I * φ * s.card) *
+          (Complex.exp (Complex.I * (-φ : ℝ) * s.card) * ψ s) = ψ s
+        rw [← mul_assoc, ← Complex.exp_add]
+        have : Complex.I * (φ : ℝ) * (s.card : ℂ) + Complex.I * (-φ : ℝ) * (s.card : ℂ) = 0 := by
+          push_cast; ring
+        rw [this, Complex.exp_zero, one_mul] }
+  norm_map' ψ := by
+    have hpos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
+    change ‖gaugeLin Γ n φ ψ‖ = ‖ψ‖
+    refine (Real.rpow_left_injOn hpos.ne').eq_iff (norm_nonneg (gaugeLin Γ n φ ψ))
+      (norm_nonneg ψ) |>.mp ?_
+    rw [lp.norm_rpow_eq_tsum hpos, lp.norm_rpow_eq_tsum hpos]
+    refine tsum_congr fun s ↦ ?_
+    have hnorm : ‖Complex.exp (Complex.I * φ * s.card)‖ = 1 := by
+      have : Complex.I * (φ : ℂ) * (s.card : ℂ) = ((φ * s.card : ℝ) : ℂ) * Complex.I := by
+        push_cast; ring
+      rw [this, Complex.norm_exp_ofReal_mul_I]
+    change ‖gaugeFun Γ n φ ψ s‖ ^ (2 : ℝ≥0∞).toReal = ‖ψ s‖ ^ (2 : ℝ≥0∞).toReal
+    simp [gaugeFun, hnorm]
+
+private lemma gaugeL2_apply {Γ : Type u} {n : ℕ} (φ : ℝ) (ψ : L2Occ Γ n)
+    (s : Finset (Γ × Fin n)) :
+    gaugeL2 Γ n φ ψ s = Complex.exp (Complex.I * φ * s.card) * ψ s :=
+  rfl
+
+private lemma gaugeL2_symm_apply {Γ : Type u} {n : ℕ} (φ : ℝ) (ψ : L2Occ Γ n)
+    (s : Finset (Γ × Fin n)) :
+    (gaugeL2 Γ n φ).symm ψ s = Complex.exp (Complex.I * (-φ : ℝ) * s.card) * ψ s :=
+  rfl
+
+/-- The particle-number $U(1)$ gauge unitary $U_\varphi$ on `FermionicFockSpace Γ n`, acting as
+multiplication by $e^{\mathrm{i}\varphi N}$ on the $N$-particle sector. -/
+def fermionicGaugeUnitary (φ : ℝ) :
+    FermionicFockSpace Γ n ≃ₗᵢ[ℂ] FermionicFockSpace Γ n :=
+  (fockHilbertBasis Γ n).repr.trans ((gaugeL2 Γ n φ).trans (fockHilbertBasis Γ n).repr.symm)
+
+/-- Conjugating a creation operator $a^*_{x,i}$ by the gauge unitary $U_\varphi$ multiplies it by
+$e^{\mathrm{i}\varphi}$. -/
+theorem fermionicGaugeUnitary_conj_creation (φ : ℝ) (x : Γ) (i : Fin n) :
+    (fermionicGaugeUnitary Γ n φ).conjStarAlgEquiv (fermionicCreation Γ n x i) =
+      Complex.exp (Complex.I * φ) • fermionicCreation Γ n x i := by
+  classical
+  rw [fermionicGaugeUnitary, LinearIsometryEquiv.conjStarAlgEquiv_trans,
+    LinearIsometryEquiv.conjStarAlgEquiv_trans, StarAlgEquiv.trans_apply,
+    StarAlgEquiv.trans_apply, fermionicCreation]
+  have hcancel : (fockHilbertBasis Γ n).repr.conjStarAlgEquiv
+      ((fockHilbertBasis Γ n).repr.symm.conjStarAlgEquiv (creationL2 Γ n (x, i))) =
+      creationL2 Γ n (x, i) :=
+    (fockHilbertBasis Γ n).repr.symm.conjStarAlgEquiv.symm_apply_apply _
+  rw [hcancel, ← map_smul]
+  congr 1
+  ext ψ s
+  rw [LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, smul_apply, lp.coeFn_smul, Pi.smul_apply,
+    smul_eq_mul, gaugeL2_apply, creationL2_apply, creationL2_apply]
+  by_cases hmem : (x, i) ∈ s
+  · rw [ite_eq_left_iff.mpr (fun h ↦ (h hmem).elim),
+      ite_eq_left_iff.mpr (fun h ↦ (h hmem).elim), gaugeL2_symm_apply]
+    have hcard : (s.card : ℂ) = ((s.erase (x, i)).card : ℂ) + 1 := by
+      exact_mod_cast (Finset.card_erase_add_one hmem).symm
+    have hexp : Complex.exp (Complex.I * φ * s.card) *
+        Complex.exp (Complex.I * (-φ : ℝ) * (s.erase (x, i)).card) =
+        Complex.exp (Complex.I * φ) := by
+      rw [← Complex.exp_add]
+      congr 1
+      rw [hcard]
+      push_cast
+      ring
+    calc
+      Complex.exp (Complex.I * φ * s.card) *
+          (fockShuffleSign Γ n (x, i) s *
+            (Complex.exp (Complex.I * (-φ : ℝ) * (s.erase (x, i)).card) * ψ (s.erase (x, i)))) =
+        (Complex.exp (Complex.I * φ * s.card) *
+          Complex.exp (Complex.I * (-φ : ℝ) * (s.erase (x, i)).card)) *
+          (fockShuffleSign Γ n (x, i) s * ψ (s.erase (x, i))) := by ring
+      _ = Complex.exp (Complex.I * φ) * (fockShuffleSign Γ n (x, i) s * ψ (s.erase (x, i))) := by
+        rw [hexp]
+  · simp [hmem]
+
+/-- At phase $\varphi = 0$, `fermionicGaugeUnitary` is the identity isometry. -/
+@[simp]
+theorem fermionicGaugeUnitary_zero :
+    fermionicGaugeUnitary Γ n 0 = LinearIsometryEquiv.refl ℂ (FermionicFockSpace Γ n) := by
+  ext ψ
+  have hg : gaugeL2 Γ n 0 = LinearIsometryEquiv.refl ℂ (L2Occ Γ n) := by
+    ext f s
+    rw [gaugeL2_apply]
+    simp
+  simp [fermionicGaugeUnitary, hg]
+
+/-- The gauge unitaries form a one-parameter group: $U_{\varphi_1 + \varphi_2} =
+U_{\varphi_1} \circ U_{\varphi_2}$. -/
+theorem fermionicGaugeUnitary_add (φ₁ φ₂ : ℝ) :
+    fermionicGaugeUnitary Γ n (φ₁ + φ₂) =
+      (fermionicGaugeUnitary Γ n φ₂).trans (fermionicGaugeUnitary Γ n φ₁) := by
+  ext ψ
+  suffices h : gaugeL2 Γ n (φ₁ + φ₂) = (gaugeL2 Γ n φ₂).trans (gaugeL2 Γ n φ₁) by
+    simp [fermionicGaugeUnitary, h, LinearIsometryEquiv.trans_apply]
+  ext f s
+  rw [LinearIsometryEquiv.trans_apply, gaugeL2_apply, gaugeL2_apply, gaugeL2_apply, ← mul_assoc,
+    ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
+
+/-- The parity unitary $U_\pi$ is an involution ($U_\pi \circ U_\pi = \mathrm{id}$). -/
+theorem fermionicGaugeUnitary_pi_mul_self :
+    (fermionicGaugeUnitary Γ n Real.pi).trans (fermionicGaugeUnitary Γ n Real.pi) =
+      LinearIsometryEquiv.refl ℂ (FermionicFockSpace Γ n) := by
+  rw [← fermionicGaugeUnitary_add]
+  suffices h : gaugeL2 Γ n (Real.pi + Real.pi) = LinearIsometryEquiv.refl ℂ (L2Occ Γ n) by
+    ext ψ
+    simp [fermionicGaugeUnitary, h]
+  ext f s
+  rw [gaugeL2_apply]
+  have hexp : Complex.exp (Complex.I * ((Real.pi + Real.pi : ℝ) : ℂ) * (s.card : ℂ)) = 1 := by
+    have : Complex.I * ((Real.pi + Real.pi : ℝ) : ℂ) * (s.card : ℂ) =
+        (s.card : ℕ) * (2 * Real.pi * Complex.I) := by
+      push_cast; ring
+    rw [this, Complex.exp_nat_mul_two_pi_mul_I]
+  rw [hexp, one_mul]
+  rfl
+
+end CAR
+
+end CStarAlgebra

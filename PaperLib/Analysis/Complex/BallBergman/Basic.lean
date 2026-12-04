@@ -1,0 +1,1432 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Analysis.Complex.BallBergman.Measure
+public import PaperLib.Analysis.SeveralComplexVariables.MonomialSeries.CauchyTaylor
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.MeasureTheory.Function.L2Space
+
+import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
+import Mathlib.Analysis.Normed.Group.Tannery
+import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
+import TauCeti.Analysis.Complex.UniformLimit
+import TauCeti.Analysis.InnerProductSpace.Harmonic.MeanValue.Basic
+import TauCeti.MeasureTheory.Measure.OpenPos
+
+/-!
+# Weighted Bergman Hilbert Spaces and Monomial Hilbert Basis on $\mathbb{B}^n$
+
+Constructs the weighted $L^2$ space `Complex.BallWeightedL2 n ν` and the closed weighted Bergman
+Hilbert space `Complex.BallBergmanSpace n ν` ($\mathcal{A}_\nu^2(\mathbb{B}^n)$) on the open
+Euclidean unit ball $\mathbb{B}^n \subseteq \mathbb{C}^n$, together with the orthogonal Bergman
+projection `Complex.ballBergmanProjection`, holomorphic representatives and bounded point-evaluation
+functionals, the complete orthonormal monomial `HilbertBasis` `Complex.ballBergmanBasis`, radial
+dilations, and the unitary representation `Complex.ballUnitaryEquiv` of $\mathbf{U}(n)$.
+
+## Main declarations
+
+* `Complex.BallWeightedL2`, `Complex.ballBergmanSubspace`, `Complex.BallBergmanSpace`,
+  `Complex.instIsClosedBallBergmanSubspace`, `Complex.instCompleteSpaceBallBergmanSpace`,
+  `Complex.ballBergmanProjection`: weighted $L^2(\mathbb{B}^n, \mathrm{d}v_\nu)$, unconditional
+  norm-closedness and Hilbert-space completeness of $\mathcal{A}_\nu^2(\mathbb{B}^n)$, and the
+  orthogonal Bergman projection $\mathbb{P}_\nu$.
+* `Complex.BallBergmanSpace.representative`, `Complex.BallBergmanSpace.of`,
+  `Complex.BallBergmanSpace.eqOn_representative`,
+  `Complex.BallBergmanSpace.ext_of_representative_eq`,
+  `Complex.BallBergmanSpace.exists_norm_representative_le_on_compact`,
+  `Complex.BallBergmanSpace.evalCLM`: canonical holomorphic representatives, uniqueness on
+  $\mathbb{B}^n$, compact uniform point-evaluation bounds, and continuous point-evaluation
+  functionals.
+* `Complex.ballBergmanMonomial`, `Complex.orthonormal_ballBergmanMonomial`,
+  `Complex.inner_ballBergmanMonomial_eq_taylorCoeff`, `Complex.ballBergmanBasis`,
+  `Complex.hasSum_ballBergmanBasis`, `Complex.tsum_norm_inner_ballBergmanBasis_sq`,
+  `Complex.separableSpace_ballBergmanSpace`, `Complex.BallBergmanSpace.dilate`: normalized
+  monomial orthonormal basis $\{e_\alpha\}_{\alpha \in \mathbb{Z}_+^n}$, Taylor-coefficient inner
+  product formula, Parseval identity, separability, and norm-convergent radial dilations.
+* `Complex.ballWeightedL2UnitaryEquiv`, `Complex.ballUnitaryEquiv`,
+  `Complex.ballBergmanMonomial_zero_ne_zero`, `Complex.nontrivial_ballBergmanSpace`,
+  `Complex.exists_notMem_ballBergmanSubspace`: unitary representation $\pi_\nu$ of $\mathbf{U}(n)$
+  and non-vacuity witnesses.
+-/
+
+public section
+
+noncomputable section
+
+open Filter InnerProductSpace Laplacian MeasureTheory Metric Set Topology
+open scoped ENNReal Real
+
+namespace Complex
+
+/-! ### Section 1: Weighted $L^2$ Space, Closed Bergman Subspace, and Bergman Projection -/
+
+section SubspaceAndProjection
+
+/-- Weighted Hilbert space $L^2(\mathbb{B}^n, \mathrm{d}v_\nu)$ associated with
+`Complex.ballBergmanMeasure n ν`. -/
+abbrev BallWeightedL2 (n : ℕ) (ν : ℝ) : Type :=
+  Lp ℂ 2 (ballBergmanMeasure n ν)
+
+/-- Submodule of `BallWeightedL2 n ν` consisting of $L^2(\mathrm{d}v_\nu)$-classes admitting a
+holomorphic representative on the open Euclidean unit ball `Metric.ball 0 1`. -/
+def ballBergmanSubspace (n : ℕ) (ν : ℝ) : Submodule ℂ (BallWeightedL2 n ν) where
+  carrier := {u : BallWeightedL2 n ν |
+    ∃ f : EuclideanSpace ℂ (Fin n) → ℂ,
+      DifferentiableOn ℂ f (ball 0 1) ∧
+        (u : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν] f}
+  zero_mem' := ⟨0, differentiableOn_const 0, by
+    simpa using Lp.coeFn_zero ℂ 2 (ballBergmanMeasure n ν)⟩
+  add_mem' := by
+    rintro u v ⟨f, hf, hu⟩ ⟨g, hg, hv⟩
+    exact ⟨f + g, hf.add hg, (Lp.coeFn_add u v).trans (hu.add hv)⟩
+  smul_mem' := by
+    rintro c u ⟨f, hf, hu⟩
+    exact ⟨c • f, hf.const_smul c, (Lp.coeFn_smul c u).trans (hu.const_smul c)⟩
+
+/-- Definitional carrier formula for `Complex.ballBergmanSubspace`. -/
+theorem ballBergmanSubspace_def (n : ℕ) (ν : ℝ) :
+    (ballBergmanSubspace n ν : Set (BallWeightedL2 n ν)) =
+      {u : BallWeightedL2 n ν |
+        ∃ f : EuclideanSpace ℂ (Fin n) → ℂ,
+          DifferentiableOn ℂ f (ball 0 1) ∧
+            (u : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν] f} := by rfl
+
+@[simp, grind =]
+theorem mem_ballBergmanSubspace_iff {n : ℕ} {ν : ℝ} {u : BallWeightedL2 n ν} :
+    u ∈ ballBergmanSubspace n ν ↔
+      ∃ f : EuclideanSpace ℂ (Fin n) → ℂ,
+        DifferentiableOn ℂ f (ball 0 1) ∧
+          (u : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν] f := Iff.rfl
+
+private def realToComplexEuclidean (n : ℕ) :
+    EuclideanSpace ℝ (Fin n ⊕ Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℂ (Fin n) where
+  toFun x := WithLp.toLp 2 (fun i ↦ ⟨x (Sum.inl i), x (Sum.inr i)⟩)
+  invFun z := WithLp.toLp 2 (Sum.elim (fun i ↦ (z i).re) (fun i ↦ (z i).im))
+  map_add' _ _ := by ext i; apply Complex.ext <;> simp
+  map_smul' _ _ := by ext i; apply Complex.ext <;> simp
+  left_inv _ := by ext s; cases s <;> simp
+  right_inv _ := by ext i; apply Complex.ext <;> simp
+  norm_map' x := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq,
+      EuclideanSpace.real_norm_sq_eq, Fintype.sum_sum_type, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    change x (Sum.inl i) * x (Sum.inl i) + x (Sum.inr i) * x (Sum.inr i) =
+      x (Sum.inl i) ^ 2 + x (Sum.inr i) ^ 2
+    ring
+
+private lemma harmonicAt_comp_realToComplexEuclidean {n : ℕ}
+    {f : EuclideanSpace ℂ (Fin n) → ℂ} {x : EuclideanSpace ℝ (Fin n ⊕ Fin n)}
+    (hf : AnalyticAt ℂ f (realToComplexEuclidean n x)) :
+    HarmonicAt (f ∘ realToComplexEuclidean n) x := by
+  let e := realToComplexEuclidean n
+  have h2 : ContDiffAt ℂ 2 f (e x) := hf.contDiffAt
+  refine ⟨(h2.restrict_scalars ℝ).comp x e.contDiff.contDiffAt, ?_⟩
+  have hev_eq : ∀ᶠ y in 𝓝 x,
+      iteratedFDeriv ℝ 2 f (e y) = (iteratedFDeriv ℂ 2 f (e y)).restrictScalars ℝ :=
+    e.continuous.continuousAt.preimage_mem_nhds
+      (h2.restrictScalars_iteratedFDeriv_eventuallyEq (𝕜 := ℝ)).symm
+  filter_upwards [hev_eq] with y hyeq
+  change Δ (f ∘ e) y = 0
+  let b := EuclideanSpace.basisFun (Fin n ⊕ Fin n) ℝ
+  rw [laplacian_eq_iteratedFDeriv_orthonormalBasis (f ∘ e) b]
+  dsimp only
+  rw [Fintype.sum_sum_type, ← Finset.sum_add_distrib]
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
+  have hcomp_eq : iteratedFDeriv ℝ 2 (f ∘ e) y =
+      (iteratedFDeriv ℝ 2 f (e y)).compContinuousLinearMap
+        fun _ ↦ e.toContinuousLinearEquiv.toContinuousLinearMap := by
+    rw [← iteratedFDerivWithin_univ, ← iteratedFDerivWithin_univ (f := f)]
+    exact e.toContinuousLinearEquiv.iteratedFDerivWithin_comp_right f uniqueDiffOn_univ
+      (mem_univ (e y)) 2
+  rw [hcomp_eq, hyeq]
+  have hbi : e (b (Sum.inr i)) = Complex.I • e (b (Sum.inl i)) := by
+    ext j
+    apply Complex.ext
+    · simp only [e, realToComplexEuclidean, b, EuclideanSpace.basisFun_apply,
+        PiLp.smul_apply, smul_eq_mul]
+      by_cases hji : j = i <;> simp [hji]
+    · simp only [e, realToComplexEuclidean, b, EuclideanSpace.basisFun_apply,
+        PiLp.smul_apply, smul_eq_mul]
+      by_cases hji : j = i <;> simp [hji]
+  have hvec : (fun k : Fin 2 ↦ e (![b (Sum.inr i), b (Sum.inr i)] k)) =
+      fun k : Fin 2 ↦ Complex.I • e (![b (Sum.inl i), b (Sum.inl i)] k) := by
+    ext k; fin_cases k <;> simp [hbi]
+  have hsmul := (iteratedFDeriv ℂ 2 f (e y)).map_smul_univ (fun _ : Fin 2 ↦ Complex.I)
+    (fun k : Fin 2 ↦ e (![b (Sum.inl i), b (Sum.inl i)] k))
+  simp only [ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    ContinuousLinearEquiv.coe_coe,
+    LinearIsometryEquiv.coe_toContinuousLinearEquiv, ContinuousMultilinearMap.coe_restrictScalars]
+  rw [hvec, hsmul]
+  simp
+
+private lemma norm_le_ball_integral_euclidean {n : ℕ} {U : Set (EuclideanSpace ℂ (Fin n))}
+    (hU : IsOpen U) {f : EuclideanSpace ℂ (Fin n) → ℂ} (hf : DifferentiableOn ℂ f U)
+    {x : EuclideanSpace ℂ (Fin n)} {r : ℝ} (hr : 0 < r) (hball : closedBall x r ⊆ U) :
+    ‖f x‖ ≤ (volume.real (ball (0 : EuclideanSpace ℂ (Fin n)) r))⁻¹ *
+      ∫ y in ball x r, ‖f y‖ := by
+  let e := realToComplexEuclidean n
+  have hh : HarmonicOnNhd (f ∘ e) (closedBall (e.symm x) r) := fun y hy ↦ by
+    have hyb : e y ∈ closedBall x r := by
+      rw [mem_closedBall, dist_eq_norm, ← e.symm.norm_map, map_sub, e.symm_apply_apply,
+        ← dist_eq_norm]
+      exact hy
+    exact harmonicAt_comp_realToComplexEuclidean
+      (hf.analyticAt_of_finiteDimensional (hU.mem_nhds (hball hyb)))
+  have hmean := hh.setIntegral_ball_eq (μ := volume)
+  have himg_eq : e ⁻¹' ball x r = ball (e.symm x) r := by
+    ext y
+    rw [mem_preimage, mem_ball, mem_ball, dist_eq_norm, dist_eq_norm, ← e.symm.norm_map,
+      map_sub, e.symm_apply_apply]
+  have hvol_eq : volume.real (ball (e.symm x) r) = volume.real (ball x r) := by
+    rw [measureReal_def, measureReal_def, ← himg_eq,
+      e.measurePreserving.measure_preimage measurableSet_ball.nullMeasurableSet]
+  have hint_eq : ∫ y in ball (e.symm x) r, f (e y) = ∫ z in ball x r, f z := by
+    rw [← himg_eq]
+    exact e.measurePreserving.setIntegral_preimage_emb e.toHomeomorph.measurableEmbedding f
+      (ball x r)
+  simp only [Function.comp_apply, e.apply_symm_apply, hvol_eq, hint_eq] at hmean
+  have hpos : 0 < volume.real (ball x r) := Metric.measureReal_ball_pos volume x hr
+  calc
+    ‖f x‖ = (volume.real (ball x r))⁻¹ * ‖∫ z in ball x r, f z‖ := by
+      rw [hmean, norm_smul, Real.norm_of_nonneg hpos.le, ← mul_assoc,
+        inv_mul_cancel₀ hpos.ne', one_mul]
+    _ ≤ (volume.real (ball x r))⁻¹ * ∫ z in ball x r, ‖f z‖ :=
+      mul_le_mul_of_nonneg_left (norm_integral_le_integral_norm _) (inv_nonneg.mpr hpos.le)
+    _ = (volume.real (ball (0 : EuclideanSpace ℂ (Fin n)) r))⁻¹ * ∫ z in ball x r, ‖f z‖ := by
+      rw [Measure.addHaar_real_ball_center]
+
+private lemma ballBergmanMeasure_zero_of_const_nonpos {n : ℕ} {ν : ℝ}
+    (hc : ballBergmanConst n ν ≤ 0) :
+    ballBergmanMeasure n ν = 0 := by
+  rw [ballBergmanMeasure_def, withDensity_eq_zero_iff]
+  · filter_upwards [ae_restrict_mem measurableSet_ball] with z hz
+    have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp hz
+    exact ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonpos_of_nonneg hc
+      (Real.rpow_nonneg (by nlinarith [norm_nonneg z]) ν))
+  · exact ((measurable_const.mul ((continuous_const.sub
+      (continuous_norm.pow 2)).measurable.pow_const ν)).ennreal_ofReal).aemeasurable
+
+private lemma le_ballBergmanMeasure_of_forall_le {n : ℕ} {ν c₀ : ℝ}
+    {s : Set (EuclideanSpace ℂ (Fin n))} (hsub : s ⊆ ball (0 : EuclideanSpace ℂ (Fin n)) 1)
+    (hle : ∀ z ∈ s, c₀ ≤ ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) :
+    ENNReal.ofReal c₀ • volume.restrict s ≤ ballBergmanMeasure n ν := by
+  refine Measure.le_iff.mpr fun t ht ↦ ?_
+  rw [smul_apply, smul_eq_mul, Measure.restrict_apply ht,
+    ballBergmanMeasure_def, withDensity_apply _ ht, Measure.restrict_restrict ht]
+  have hconst : ENNReal.ofReal c₀ * volume (t ∩ s) =
+      ∫⁻ _ in t ∩ s, ENNReal.ofReal c₀ ∂volume := by
+    rw [lintegral_const, Measure.restrict_apply_univ]
+  rw [hconst]
+  have hmono1 : ∫⁻ _ in t ∩ s, ENNReal.ofReal c₀ ∂volume ≤
+      ∫⁻ z in t ∩ s, ENNReal.ofReal (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) ∂volume :=
+    setLIntegral_mono
+      ((measurable_const.mul ((continuous_const.sub
+        (continuous_norm.pow 2)).measurable.pow_const ν)).ennreal_ofReal)
+      fun z hz ↦ ENNReal.ofReal_le_ofReal (hle z hz.2)
+  exact hmono1.trans
+    (lintegral_mono' (Measure.restrict_mono (inter_subset_inter_right t hsub) le_rfl) le_rfl)
+
+private lemma exists_min_density_on_compact {n : ℕ} {ν : ℝ} (hc : 0 < ballBergmanConst n ν)
+    {K : Set (EuclideanSpace ℂ (Fin n))} (hK : IsCompact K) (hKne : K.Nonempty)
+    (hKB : K ⊆ ball (0 : EuclideanSpace ℂ (Fin n)) 1) :
+    ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ z ∈ K, c₀ ≤ ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν := by
+  have hnorm_sq_cont : Continuous (fun z : EuclideanSpace ℂ (Fin n) ↦ ‖z‖ ^ 2) := by fun_prop
+  have hw_cont : ContinuousOn (fun z : EuclideanSpace ℂ (Fin n) ↦
+      ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) K :=
+    continuousOn_const.mul ((continuousOn_const.sub hnorm_sq_cont.continuousOn).rpow_const
+      fun z hz ↦ Or.inl <| by
+        change (1 : ℝ) - ‖z‖ ^ 2 ≠ 0
+        have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp (hKB hz)
+        exact ne_of_gt (by nlinarith [norm_nonneg z]))
+  obtain ⟨z₀, hz₀K, hz₀_min⟩ := hK.exists_isMinOn hKne hw_cont
+  have hz₀1 : ‖z₀‖ < 1 := mem_ball_zero_iff.mp (hKB hz₀K)
+  exact ⟨_, mul_pos hc (Real.rpow_pos_of_pos (by nlinarith [norm_nonneg z₀]) ν),
+    fun _ hz ↦ hz₀_min hz⟩
+
+private lemma exists_norm_le_Lp_norm_on_compact_of_const_pos {n : ℕ} {ν : ℝ}
+    (hc : 0 < ballBergmanConst n ν) {K : Set (EuclideanSpace ℂ (Fin n))}
+    (hK : IsCompact K) (hKB : K ⊆ ball (0 : EuclideanSpace ℂ (Fin n)) 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : BallWeightedL2 n ν) (f : EuclideanSpace ℂ (Fin n) → ℂ),
+      DifferentiableOn ℂ f (ball 0 1) →
+      (u : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν] f →
+      ∀ z ∈ K, ‖f z‖ ≤ C * ‖u‖ := by
+  rcases K.eq_empty_or_nonempty with rfl | hKne
+  · exact ⟨0, le_rfl, fun _ _ _ _ _ hz ↦ (Set.notMem_empty _ hz).elim⟩
+  obtain ⟨r, hr, hrU⟩ := hK.exists_cthickening_subset_open isOpen_ball hKB
+  obtain ⟨c₀, hc₀_pos, hc₀_le⟩ := exists_min_density_on_compact hc hK.cthickening
+    (hKne.mono (self_subset_cthickening (E := K))) hrU
+  let vball := volume (ball (0 : EuclideanSpace ℂ (Fin n)) r)
+  let w₀ : ℝ≥0∞ := (ENNReal.ofReal c₀ ^ (1 / 2 : ℝ))⁻¹
+  let C : ℝ := (volume.real (ball (0 : EuclideanSpace ℂ (Fin n)) r))⁻¹ *
+    (w₀ * vball ^ (1 / 2 : ℝ)).toReal
+  refine ⟨C, by positivity, fun u f hf hu x hx ↦ ?_⟩
+  have hsub_K' : closedBall x r ⊆ cthickening r K := closedBall_subset_cthickening hx r
+  have hsub_B : closedBall x r ⊆ ball 0 1 := hsub_K'.trans hrU
+  have hmeas_le : ENNReal.ofReal c₀ • volume.restrict (ball x r) ≤ ballBergmanMeasure n ν :=
+    le_ballBergmanMeasure_of_forall_le (ball_subset_closedBall.trans hsub_B)
+      fun z hz ↦ hc₀_le z (hsub_K' (ball_subset_closedBall hz))
+  have hc₀_ne : ENNReal.ofReal c₀ ≠ 0 := (ENNReal.ofReal_pos.mpr hc₀_pos).ne'
+  have hac : volume.restrict (ball x r) ≪ ENNReal.ofReal c₀ • volume.restrict (ball x r) :=
+    Measure.AbsolutelyContinuous.mk fun s _ hs0 ↦ by
+      rw [smul_apply, smul_eq_mul, mul_eq_zero] at hs0; exact hs0.resolve_left hc₀_ne
+  have hae_smul := hu.filter_mono (ae_mono hmeas_le)
+  have hfm := (((Lp.aestronglyMeasurable u).mono_measure hmeas_le).mono_ac hac).congr
+    (hae_smul.filter_mono hac.ae_le)
+  have hpow_ne : ENNReal.ofReal c₀ ^ (1 / 2 : ℝ) ≠ 0 :=
+    (ENNReal.rpow_pos (ENNReal.ofReal_pos.mpr hc₀_pos) ENNReal.ofReal_ne_top).ne'
+  have hpow_top : ENNReal.ofReal c₀ ^ (1 / 2 : ℝ) ≠ ⊤ :=
+    ENNReal.rpow_ne_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top
+  have htwo : eLpNorm f 2 (volume.restrict (ball x r)) ≤
+      w₀ * eLpNorm u 2 (ballBergmanMeasure n ν) := by
+    have hsmul_eq : ENNReal.ofReal c₀ ^ (1 / 2 : ℝ) * eLpNorm f 2 (volume.restrict (ball x r)) ≤
+        eLpNorm u 2 (ballBergmanMeasure n ν) := by
+      have heq : eLpNorm f 2 (ENNReal.ofReal c₀ • volume.restrict (ball x r)) =
+          ENNReal.ofReal c₀ ^ (1 / 2 : ℝ) * eLpNorm f 2 (volume.restrict (ball x r)) := by
+        rw [eLpNorm_smul_measure_of_ne_zero hc₀_ne]; simp
+      rw [← heq, ← eLpNorm_congr_ae hae_smul]
+      exact eLpNorm_mono_measure _ hmeas_le
+    calc eLpNorm f 2 (volume.restrict (ball x r))
+        = w₀ * (ENNReal.ofReal c₀ ^ (1 / 2 : ℝ) * eLpNorm f 2 (volume.restrict (ball x r))) := by
+          dsimp [w₀]; rw [← mul_assoc, ENNReal.inv_mul_cancel hpow_ne hpow_top, one_mul]
+      _ ≤ w₀ * eLpNorm u 2 (ballBergmanMeasure n ν) := mul_le_mul_right hsmul_eq w₀
+  have hbound := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := 1) (q := 2) one_le_two hfm
+  have hpow : ((volume.restrict (ball x r)) univ) ^
+      (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal) = vball ^ (1 / 2 : ℝ) := by
+    dsimp [vball]; simp [Measure.addHaar_ball_center]; norm_num
+  rw [hpow] at hbound
+  have hfin : (w₀ * vball ^ (1 / 2 : ℝ)) * eLpNorm u 2 (ballBergmanMeasure n ν) ≠ ⊤ :=
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr hpow_ne)
+      (ENNReal.rpow_ne_top_of_nonneg (by positivity) measure_ball_lt_top.ne))
+      (Lp.eLpNorm_ne_top u)
+  have hcomb : eLpNorm f 1 (volume.restrict (ball x r)) ≤
+      (w₀ * vball ^ (1 / 2 : ℝ)) * eLpNorm u 2 (ballBergmanMeasure n ν) :=
+    hbound.trans ((mul_le_mul_left htwo _).trans_eq (by ring))
+  have hone := ENNReal.toReal_mono hfin hcomb
+  rw [ENNReal.toReal_mul, ← Lp.norm_def] at hone
+  have hint : ∫ y in ball x r, ‖f y‖ = (eLpNorm f 1 (volume.restrict (ball x r))).toReal := by
+    rw [eLpNorm_one_eq_lintegral_eNorm hfm]; exact integral_norm_eq_lintegral_eNorm hfm
+  refine (norm_le_ball_integral_euclidean isOpen_ball hf hr hsub_B).trans ?_
+  rw [hint]
+  exact (mul_le_mul_of_nonneg_left hone (by positivity)).trans_eq (by dsimp [C]; ring)
+
+/-- Unconditional norm-closedness of `Complex.ballBergmanSubspace n ν` inside
+`Complex.BallWeightedL2 n ν` for all `n : ℕ` and all `ν : ℝ`. -/
+instance instIsClosedBallBergmanSubspace (n : ℕ) (ν : ℝ) :
+    IsClosed (ballBergmanSubspace n ν : Set (BallWeightedL2 n ν)) := by
+  rcases le_or_gt (ballBergmanConst n ν) 0 with hc | hc
+  · have hzero := ballBergmanMeasure_zero_of_const_nonpos hc
+    have htop : (ballBergmanSubspace n ν : Set (BallWeightedL2 n ν)) = Set.univ := by
+      ext u; simp only [SetLike.mem_coe, mem_ballBergmanSubspace_iff, mem_univ, iff_true]
+      exact ⟨0, differentiableOn_const 0, by
+        rw [Filter.EventuallyEq, ae_iff]
+        exact (congr_arg (fun μ : Measure _ ↦ μ _) hzero).trans (by simp)⟩
+    rw [htop]; exact isClosed_univ
+  · refine IsSeqClosed.isClosed fun v u hv hlim ↦ ?_
+    choose f hf hu using hv
+    have hcauchy : ∀ {K : Set (EuclideanSpace ℂ (Fin n))},
+        IsCompact K → K ⊆ ball 0 1 → UniformCauchySeqOn f atTop K := fun hK hKB ↦ by
+      obtain ⟨C, hC0, hC⟩ := exists_norm_le_Lp_norm_on_compact_of_const_pos hc hK hKB
+      refine Metric.uniformCauchySeqOn_iff.mpr fun ε hε ↦ ?_
+      obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hlim.cauchySeq (ε / (C + 1))
+        (div_pos hε (by positivity))
+      refine ⟨N, fun m hm k hk z hz ↦ ?_⟩
+      have hbd := hC (v m - v k) (f m - f k) ((hf m).sub (hf k))
+        ((Lp.coeFn_sub _ _).trans ((hu m).sub (hu k))) z hz
+      rw [Pi.sub_apply, ← dist_eq_norm] at hbd
+      calc dist (f m z) (f k z)
+          ≤ (C + 1) * dist (v m) (v k) := by
+            rw [dist_eq_norm (v m) (v k)]
+            exact hbd.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one)
+              (norm_nonneg _))
+        _ < (C + 1) * (ε / (C + 1)) := mul_lt_mul_of_pos_left (hN m hm k hk) (by positivity)
+        _ = ε := mul_div_cancel₀ ε (by positivity)
+    let g : EuclideanSpace ℂ (Fin n) → ℂ := fun z ↦ limUnder atTop (fun m ↦ f m z)
+    have hpoint : ∀ z ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1,
+        Tendsto (fun m ↦ f m z) atTop (𝓝 (g z)) := fun z hz ↦
+      ((hcauchy isCompact_singleton (singleton_subset_iff.mpr hz)).cauchySeq
+        (mem_singleton z)).tendsto_limUnder
+    have hg_diff : DifferentiableOn ℂ g (ball 0 1) := fun z hz ↦ by
+      obtain ⟨ε, hε, hεB⟩ := Metric.isOpen_iff.mp isOpen_ball z hz
+      have hcb : closedBall z (ε / 2) ⊆ ball 0 1 :=
+        (closedBall_subset_ball (half_lt_self hε)).trans hεB
+      have hunif : TendstoUniformlyOn f g atTop (ball z (ε / 2)) :=
+        ((hcauchy (isCompact_closedBall z (ε / 2)) hcb).tendstoUniformlyOn_of_tendsto
+          fun w hw ↦ hpoint w (hcb hw)).mono ball_subset_closedBall
+      exact ((hunif.differentiableOn (Eventually.of_forall fun m ↦
+        (hf m).mono (ball_subset_closedBall.trans hcb)) isOpen_ball).differentiableAt
+        (isOpen_ball.mem_nhds (mem_ball_self (half_pos hε)))).differentiableWithinAt
+    refine ⟨g, hg_diff, ?_⟩
+    obtain ⟨ns, hns, hns_lim⟩ := (tendstoInMeasure_of_tendsto_Lp hlim).exists_seq_tendsto_ae
+    filter_upwards [hns_lim, ae_all_iff.mpr hu, ae_mem_ball_ballBergmanMeasure n ν]
+      with z hz_lim hzv hzB
+    exact tendsto_nhds_unique hz_lim
+      (((hpoint z hzB).comp hns.tendsto_atTop).congr fun m ↦ (hzv (ns m)).symm)
+
+/-- Unconditional Hilbert-space completeness of `↥(Complex.ballBergmanSubspace n ν)` for all
+`n : ℕ` and all `ν : ℝ`. -/
+instance instCompleteSpaceBallBergmanSpace (n : ℕ) (ν : ℝ) :
+    CompleteSpace ↥(ballBergmanSubspace n ν) :=
+  (instIsClosedBallBergmanSubspace n ν).completeSpace_coe
+
+/-- Weighted Bergman Hilbert space $\mathcal{A}_\nu^2(\mathbb{B}^n)$ on the open Euclidean unit
+ball, realized as the closed submodule `↥(Complex.ballBergmanSubspace n ν)` of
+`Complex.BallWeightedL2 n ν`. -/
+abbrev BallBergmanSpace (n : ℕ) (ν : ℝ) : Type :=
+  ↥(ballBergmanSubspace n ν)
+
+/-- Orthogonal Bergman projection
+$\mathbb{P}_\nu \colon L^2(\mathbb{B}^n, \mathrm{d}v_\nu) \to \mathcal{A}_\nu^2(\mathbb{B}^n)$. -/
+def ballBergmanProjection (n : ℕ) (ν : ℝ) :
+    BallWeightedL2 n ν →L[ℂ] BallBergmanSpace n ν :=
+  (ballBergmanSubspace n ν).orthogonalProjectionOnto
+
+/-- Definitional unfolding of `Complex.ballBergmanProjection`. -/
+theorem ballBergmanProjection_def (n : ℕ) (ν : ℝ) :
+    ballBergmanProjection n ν = (ballBergmanSubspace n ν).orthogonalProjectionOnto := by rfl
+
+@[simp, grind =]
+theorem ballBergmanProjection_coe {n : ℕ} {ν : ℝ} (u : BallBergmanSpace n ν) :
+    ballBergmanProjection n ν u.1 = u :=
+  (ballBergmanSubspace n ν).orthogonalProjectionOnto_mem_subspace_eq_self u
+
+/-- `ballBergmanProjection n ν` vanishes on `(ballBergmanSubspace n ν)ᗮ`. -/
+theorem ballBergmanProjection_eq_zero_of_orthogonal {n : ℕ} {ν : ℝ} {v : BallWeightedL2 n ν}
+    (hv : v ∈ (ballBergmanSubspace n ν)ᗮ) :
+    ballBergmanProjection n ν v = 0 :=
+  (ballBergmanSubspace n ν).orthogonalProjectionOnto_eq_zero_iff.mpr hv
+
+@[simp]
+theorem ballBergmanProjection_eq_zero_iff {n : ℕ} {ν : ℝ} {v : BallWeightedL2 n ν} :
+    ballBergmanProjection n ν v = 0 ↔ v ∈ (ballBergmanSubspace n ν)ᗮ :=
+  (ballBergmanSubspace n ν).orthogonalProjectionOnto_eq_zero_iff
+
+/-- Adjoint identity for `ballBergmanProjection` in the first inner-product slot. -/
+theorem inner_ballBergmanProjection_left {n : ℕ} {ν : ℝ} (v : BallWeightedL2 n ν)
+    (u : BallBergmanSpace n ν) :
+    ⟪ballBergmanProjection n ν v, u⟫_ℂ = ⟪v, u.1⟫_ℂ := by
+  change ⟪((ballBergmanSubspace n ν).orthogonalProjectionOnto v : BallWeightedL2 n ν), u.1⟫_ℂ =
+    ⟪v, u.1⟫_ℂ
+  rw [Submodule.coe_orthogonalProjectionOnto_apply]
+  have horth := (ballBergmanSubspace n ν).starProjection_inner_eq_zero v u.1 u.2
+  rw [inner_sub_left, sub_eq_zero] at horth
+  exact horth.symm
+
+/-- Adjoint identity for `ballBergmanProjection` in the second inner-product slot. -/
+theorem inner_ballBergmanProjection_right {n : ℕ} {ν : ℝ} (u : BallBergmanSpace n ν)
+    (v : BallWeightedL2 n ν) :
+    ⟪u, ballBergmanProjection n ν v⟫_ℂ = ⟪u.1, v⟫_ℂ := by
+  rw [← inner_conj_symm, inner_ballBergmanProjection_left, inner_conj_symm]
+
+/-- `ballBergmanProjection n ν` is norm-contractive on `BallWeightedL2 n ν`. -/
+theorem norm_ballBergmanProjection_le {n : ℕ} {ν : ℝ} (v : BallWeightedL2 n ν) :
+    ‖ballBergmanProjection n ν v‖ ≤ ‖v‖ :=
+  (ballBergmanSubspace n ν).norm_orthogonalProjectionOnto_apply_le v
+
+end SubspaceAndProjection
+
+/-! ### Section 2: Holomorphic Representative, Extensionality, and Point Evaluation -/
+
+namespace BallBergmanSpace
+
+/-- Canonical ambient function representing `u : BallBergmanSpace n ν`, complex differentiable on
+`Metric.ball 0 1`. -/
+def representative {n : ℕ} {ν : ℝ} (u : BallBergmanSpace n ν) :
+    EuclideanSpace ℂ (Fin n) → ℂ :=
+  u.2.choose
+
+/-- `u.representative` is complex differentiable on `Metric.ball 0 1`. -/
+theorem differentiableOn_representative {n : ℕ} {ν : ℝ} (u : BallBergmanSpace n ν) :
+    DifferentiableOn ℂ u.representative (ball 0 1) :=
+  u.2.choose_spec.1
+
+/-- `u.representative` agrees `ballBergmanMeasure n ν`-almost everywhere with `u`. -/
+theorem coeFn_ae_eq_representative {n : ℕ} {ν : ℝ} (u : BallBergmanSpace n ν) :
+    (u.1 : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν] u.representative :=
+  u.2.choose_spec.2
+
+/-- Construct an element of `BallBergmanSpace n ν` from a function holomorphic on `Metric.ball 0 1`
+and belonging to `MemLp f 2 (ballBergmanMeasure n ν)`. -/
+def of {n : ℕ} {ν : ℝ} (f : EuclideanSpace ℂ (Fin n) → ℂ)
+    (hf : DifferentiableOn ℂ f (ball 0 1)) (hm : MemLp f 2 (ballBergmanMeasure n ν)) :
+    BallBergmanSpace n ν :=
+  ⟨hm.toLp f, mem_ballBergmanSubspace_iff.mpr ⟨f, hf, hm.coeFn_toLp⟩⟩
+
+/-- Definitional unfolding of `BallBergmanSpace.of`. -/
+theorem of_def {n : ℕ} {ν : ℝ} (f : EuclideanSpace ℂ (Fin n) → ℂ)
+    (hf : DifferentiableOn ℂ f (ball 0 1)) (hm : MemLp f 2 (ballBergmanMeasure n ν)) :
+    of f hf hm = ⟨hm.toLp f, mem_ballBergmanSubspace_iff.mpr ⟨f, hf, hm.coeFn_toLp⟩⟩ := by rfl
+
+/-- `BallBergmanSpace.of f hf hm` equals `f` almost everywhere under `ballBergmanMeasure n ν`. -/
+theorem coeFn_of {n : ℕ} {ν : ℝ} (f : EuclideanSpace ℂ (Fin n) → ℂ)
+    (hf : DifferentiableOn ℂ f (ball 0 1)) (hm : MemLp f 2 (ballBergmanMeasure n ν)) :
+    ((of f hf hm).1 : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν] f :=
+  hm.coeFn_toLp
+
+/-- The norm of `BallBergmanSpace.of f hf hm` is `(eLpNorm f 2 (ballBergmanMeasure n ν)).toReal`. -/
+theorem norm_of {n : ℕ} {ν : ℝ} (f : EuclideanSpace ℂ (Fin n) → ℂ)
+    (hf : DifferentiableOn ℂ f (ball 0 1)) (hm : MemLp f 2 (ballBergmanMeasure n ν)) :
+    ‖of f hf hm‖ = (eLpNorm f 2 (ballBergmanMeasure n ν)).toReal :=
+  Lp.norm_toLp f hm
+
+/-- Squared norm of `u : BallBergmanSpace n ν` as an integral of `‖u.representative z‖ ^ 2` against
+`ballBergmanMeasure n ν`. -/
+theorem norm_sq_eq_integral_representative {n : ℕ} {ν : ℝ} (u : BallBergmanSpace n ν) :
+    ‖u‖ ^ 2 = ∫ z, ‖u.representative z‖ ^ 2 ∂ballBergmanMeasure n ν := by
+  have h1 : ‖u‖ ^ 2 = RCLike.re ⟪u.1, u.1⟫_ℂ := (inner_self_eq_norm_sq (𝕜 := ℂ) u.1).symm
+  rw [h1, L2.inner_def]
+  have hcongr : ∫ z, ⟪(u.1 : EuclideanSpace ℂ (Fin n) → ℂ) z,
+        (u.1 : EuclideanSpace ℂ (Fin n) → ℂ) z⟫_ℂ ∂ballBergmanMeasure n ν =
+      ∫ z, ((‖u.representative z‖ ^ 2 : ℝ) : ℂ) ∂ballBergmanMeasure n ν := by
+    refine integral_congr_ae (u.coeFn_ae_eq_representative.mono fun z hz ↦ ?_)
+    dsimp only; rw [hz, inner_self_eq_norm_sq_to_K]; norm_cast
+  rw [hcongr, integral_complex_ofReal, RCLike.re_eq_complex_re, Complex.ofReal_re]
+
+/-- For `-1 < ν`, the squared norm of `BallBergmanSpace.of f hf hm` equals the weighted Lebesgue
+integral of `‖f z‖ ^ 2` over `Metric.ball 0 1`. -/
+theorem norm_sq_of_eq_integral {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (f : EuclideanSpace ℂ (Fin n) → ℂ) (hf : DifferentiableOn ℂ f (ball 0 1))
+    (hm : MemLp f 2 (ballBergmanMeasure n ν)) :
+    ‖of f hf hm‖ ^ 2 =
+      ∫ z in ball (0 : EuclideanSpace ℂ (Fin n)) 1,
+        (ballBergmanConst n ν * (1 - ‖z‖ ^ 2) ^ ν) * ‖f z‖ ^ 2 := by
+  have h1 : ‖of f hf hm‖ ^ 2 = ∫ z, ‖f z‖ ^ 2 ∂ballBergmanMeasure n ν := by
+    rw [norm_sq_eq_integral_representative]
+    exact integral_congr_ae
+      (((of f hf hm).coeFn_ae_eq_representative.symm.trans (coeFn_of f hf hm)).mono
+        fun z hz ↦ by dsimp only; rw [hz])
+  rw [h1, integral_ballBergmanMeasure_eq hν]
+  simp only [smul_eq_mul]
+
+private lemma eqOn_ball_of_ae_eq_of_const_pos {n : ℕ} {ν : ℝ} (hc : 0 < ballBergmanConst n ν)
+    {f₁ f₂ : EuclideanSpace ℂ (Fin n) → ℂ}
+    (hf₁ : ContinuousOn f₁ (ball 0 1)) (hf₂ : ContinuousOn f₂ (ball 0 1))
+    (hae : f₁ =ᵐ[ballBergmanMeasure n ν] f₂) :
+    EqOn f₁ f₂ (ball 0 1) := by
+  intro z hz
+  by_contra hne
+  have hcont_sub : ContinuousAt (fun w ↦ f₁ w - f₂ w) z :=
+    (hf₁.continuousAt (isOpen_ball.mem_nhds hz)).sub (hf₂.continuousAt (isOpen_ball.mem_nhds hz))
+  have hnhds : {w | w ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1 ∧ f₁ w - f₂ w ≠ 0} ∈ 𝓝 z :=
+    Filter.inter_mem (isOpen_ball.mem_nhds hz)
+      (hcont_sub.tendsto.eventually_ne (sub_ne_zero.mpr hne))
+  obtain ⟨ε, hε, hε_sub⟩ := Metric.mem_nhds_iff.mp hnhds
+  have hδ : 0 < ε / 2 := half_pos hε
+  have hcb_B : closedBall z (ε / 2) ⊆ ball 0 1 := fun w hw ↦
+    (hε_sub (closedBall_subset_ball (half_lt_self hε) hw)).1
+  obtain ⟨c₀, hc₀_pos, hc₀_le⟩ := exists_min_density_on_compact hc (isCompact_closedBall z (ε / 2))
+    ⟨z, mem_closedBall_self hδ.le⟩ hcb_B
+  have hmeas_le := le_ballBergmanMeasure_of_forall_le
+    (ball_subset_closedBall.trans hcb_B) fun w hw ↦ hc₀_le w (ball_subset_closedBall hw)
+  have hmeas_zero : ballBergmanMeasure n ν (ball z (ε / 2)) = 0 :=
+    measure_mono_null (fun w hw ↦ sub_ne_zero.mp
+      (hε_sub (ball_subset_ball (half_lt_self hε).le hw)).2) hae
+  have hpos_meas : 0 < (ENNReal.ofReal c₀ • volume.restrict (ball z (ε / 2))) (ball z (ε / 2)) := by
+    rw [smul_apply, smul_eq_mul, Measure.restrict_apply_self]
+    exact ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hc₀_pos).ne' (measure_ball_pos volume z hδ).ne'
+  exact (hpos_meas.trans_le (hmeas_le (ball z (ε / 2)))).ne' hmeas_zero
+
+/-- For `-1 < ν`, any holomorphic representative of `u : BallBergmanSpace n ν` agrees identically
+with `u.representative` on `Metric.ball 0 1`. -/
+theorem eqOn_representative {n : ℕ} {ν : ℝ} (hν : -1 < ν) {u : BallBergmanSpace n ν}
+    {f : EuclideanSpace ℂ (Fin n) → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
+    (hu : (u.1 : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν] f) :
+    EqOn u.representative f (ball 0 1) :=
+  eqOn_ball_of_ae_eq_of_const_pos (ballBergmanConst_pos hν)
+    u.differentiableOn_representative.continuousOn hf.continuousOn
+    (u.coeFn_ae_eq_representative.symm.trans hu)
+
+/-- Elements of `BallBergmanSpace n ν` are uniquely determined by the values of their holomorphic
+representatives on `Metric.ball 0 1`. -/
+theorem ext_of_representative_eq {n : ℕ} {ν : ℝ} {u v : BallBergmanSpace n ν}
+    (h : ∀ z ∈ ball 0 1, u.representative z = v.representative z) : u = v := by
+  apply Subtype.ext; apply Lp.ext
+  filter_upwards [u.coeFn_ae_eq_representative, v.coeFn_ae_eq_representative,
+    ae_mem_ball_ballBergmanMeasure n ν] with z hu hv hz
+  rw [hu, hv, h z hz]
+
+@[simp]
+theorem representative_of {n : ℕ} {ν : ℝ} (hν : -1 < ν) (f : EuclideanSpace ℂ (Fin n) → ℂ)
+    (hf : DifferentiableOn ℂ f (ball 0 1)) (hm : MemLp f 2 (ballBergmanMeasure n ν))
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) :
+    (of f hf hm).representative z = f z :=
+  eqOn_representative hν hf (coeFn_of f hf hm) hz
+
+@[simp]
+theorem representative_zero {n : ℕ} {ν : ℝ} (hν : -1 < ν) {z : EuclideanSpace ℂ (Fin n)}
+    (hz : z ∈ ball 0 1) :
+    (0 : BallBergmanSpace n ν).representative z = 0 :=
+  eqOn_representative hν (differentiableOn_const 0)
+    (by rw [Submodule.coe_zero]; exact Lp.coeFn_zero ℂ 2 _) hz
+
+@[simp]
+theorem representative_add {n : ℕ} {ν : ℝ} (hν : -1 < ν) (u v : BallBergmanSpace n ν)
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) :
+    (u + v).representative z = u.representative z + v.representative z :=
+  eqOn_representative hν (u.differentiableOn_representative.add v.differentiableOn_representative)
+    (by
+      rw [Submodule.coe_add]
+      exact (Lp.coeFn_add u.1 v.1).trans
+        (u.coeFn_ae_eq_representative.add v.coeFn_ae_eq_representative)) hz
+
+@[simp]
+theorem representative_smul {n : ℕ} {ν : ℝ} (hν : -1 < ν) (c : ℂ) (u : BallBergmanSpace n ν)
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) :
+    (c • u).representative z = c * u.representative z :=
+  eqOn_representative hν (u.differentiableOn_representative.const_smul c)
+    (by
+      rw [Submodule.coe_smul]
+      exact (Lp.coeFn_smul c u.1).trans (u.coeFn_ae_eq_representative.const_smul c)) hz
+
+@[simp]
+theorem representative_neg {n : ℕ} {ν : ℝ} (hν : -1 < ν) (u : BallBergmanSpace n ν)
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) :
+    (-u).representative z = -u.representative z :=
+  eqOn_representative hν u.differentiableOn_representative.neg
+    (by rw [Submodule.coe_neg]; exact (Lp.coeFn_neg u.1).trans u.coeFn_ae_eq_representative.neg) hz
+
+@[simp]
+theorem representative_sub {n : ℕ} {ν : ℝ} (hν : -1 < ν) (u v : BallBergmanSpace n ν)
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) :
+    (u - v).representative z = u.representative z - v.representative z :=
+  eqOn_representative hν (u.differentiableOn_representative.sub v.differentiableOn_representative)
+    (by
+      rw [Submodule.coe_sub]
+      exact (Lp.coeFn_sub u.1 v.1).trans
+        (u.coeFn_ae_eq_representative.sub v.coeFn_ae_eq_representative)) hz
+
+/-- For `-1 < ν` and every compact subset `K ⊆ Metric.ball 0 1`, point evaluation of holomorphic
+representatives is uniformly bounded on `K` by a constant multiple of the Bergman norm. -/
+theorem exists_norm_representative_le_on_compact {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    {K : Set (EuclideanSpace ℂ (Fin n))} (hK : IsCompact K)
+    (hKB : K ⊆ ball (0 : EuclideanSpace ℂ (Fin n)) 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ u : BallBergmanSpace n ν, ∀ z ∈ K, ‖u.representative z‖ ≤ C * ‖u‖ := by
+  obtain ⟨C, hC0, hC⟩ :=
+    exists_norm_le_Lp_norm_on_compact_of_const_pos (ballBergmanConst_pos hν) hK hKB
+  exact ⟨C, hC0, fun u z hz ↦
+    hC u.1 u.representative u.differentiableOn_representative u.coeFn_ae_eq_representative z hz⟩
+
+/-- Bounded linear point-evaluation functional $\mathrm{ev}_z \colon \mathcal{A}_\nu^2(\mathbb{B}^n)
+\to \mathbb{C}$, $u \mapsto u(z)$, at `z ∈ Metric.ball 0 1` for `-1 < ν`. -/
+def evalCLM {n : ℕ} {ν : ℝ} (hν : -1 < ν) (z : EuclideanSpace ℂ (Fin n))
+    (hz : z ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1) :
+    BallBergmanSpace n ν →L[ℂ] ℂ :=
+  let L : BallBergmanSpace n ν →ₗ[ℂ] ℂ :=
+    { toFun := fun u ↦ u.representative z
+      map_add' := fun u v ↦ representative_add hν u v hz
+      map_smul' := fun c u ↦ by rw [representative_smul hν c u hz, RingHom.id_apply, smul_eq_mul] }
+  let hex := exists_norm_representative_le_on_compact hν isCompact_singleton
+    (singleton_subset_iff.mpr hz)
+  L.mkContinuous hex.choose fun u ↦ hex.choose_spec.2 u z (mem_singleton z)
+
+@[simp, grind =]
+theorem evalCLM_apply {n : ℕ} {ν : ℝ} (hν : -1 < ν) (z : EuclideanSpace ℂ (Fin n))
+    (hz : z ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1) (u : BallBergmanSpace n ν) :
+    evalCLM hν z hz u = u.representative z := by rfl
+
+end BallBergmanSpace
+
+/-! ### Section 3: Orthonormal Monomial Hilbert Basis and Radial Dilations -/
+
+section MonomialBasis
+
+private lemma norm_ballMonomial_le_one_of_mem_ball {n : ℕ} (α : Fin n → ℕ)
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1) :
+    ‖ballMonomial α z‖ ≤ 1 := by
+  rw [ballMonomial_def, Complex.norm_prod]
+  refine Finset.prod_le_one₀ (fun i _ ↦ norm_nonneg _) fun i _ ↦ ?_
+  rw [norm_pow]
+  exact pow_le_one₀ (norm_nonneg _) ((PiLp.norm_apply_le z i).trans (mem_ball_zero_iff.mp hz).le)
+
+private lemma memLp_ballBergmanMonomial_fun {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) :
+    MemLp (fun z ↦ (ballBergmanNormFactor n ν α : ℂ) * ballMonomial α z) 2
+      (ballBergmanMeasure n ν) := by
+  have := isProbabilityMeasure_ballBergmanMeasure (n := n) hν
+  refine MemLp.of_bound ((continuous_const.mul (continuous_ballMonomial α)).aestronglyMeasurable)
+    |ballBergmanNormFactor n ν α|
+    ((ae_mem_ball_ballBergmanMeasure n ν).mono fun z hz ↦ ?_)
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_of_le_one_right (abs_nonneg _) (norm_ballMonomial_le_one_of_mem_ball α hz)
+
+/-- Normalized Bergman monomial
+$e_{\alpha,(n)}^\nu(z) = \omega_{\nu,\alpha,(n)} z^\alpha \in \mathcal{A}_\nu^2(\mathbb{B}^n)$
+(defaulting to `0` outside the integrable regime). -/
+def ballBergmanMonomial (n : ℕ) (ν : ℝ) (α : Fin n → ℕ) : BallBergmanSpace n ν := by
+  classical
+  exact if hm : MemLp (fun z ↦ (ballBergmanNormFactor n ν α : ℂ) * ballMonomial α z) 2
+      (ballBergmanMeasure n ν) then
+    (BallBergmanSpace.of (fun z ↦ (ballBergmanNormFactor n ν α : ℂ) * ballMonomial α z)
+      (((differentiable_ballMonomial α).const_mul _).differentiableOn) hm)
+  else 0
+
+/-- Definitional unfolding of `Complex.ballBergmanMonomial`. -/
+theorem ballBergmanMonomial_def (n : ℕ) (ν : ℝ) (α : Fin n → ℕ) :
+    ballBergmanMonomial n ν α = by
+      classical
+      exact if hm : MemLp (fun z ↦ (ballBergmanNormFactor n ν α : ℂ) * ballMonomial α z) 2
+          (ballBergmanMeasure n ν) then
+        (BallBergmanSpace.of (fun z ↦ (ballBergmanNormFactor n ν α : ℂ) * ballMonomial α z)
+          (((differentiable_ballMonomial α).const_mul _).differentiableOn) hm)
+      else 0 := by rfl
+
+private lemma ballBergmanMonomial_eq_of {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) :
+    ballBergmanMonomial n ν α =
+      BallBergmanSpace.of (fun z ↦ (ballBergmanNormFactor n ν α : ℂ) * ballMonomial α z)
+        (((differentiable_ballMonomial α).const_mul _).differentiableOn)
+        (memLp_ballBergmanMonomial_fun hν α) := by
+  rw [ballBergmanMonomial_def,
+    dite_eq_left_of_eq_true (eq_true (memLp_ballBergmanMonomial_fun hν α))]
+
+/-- For `-1 < ν`, `ballBergmanMonomial n ν α` equals `ω_{ν,α,(n)} * z^α` almost everywhere with
+respect to `ballBergmanMeasure n ν`. -/
+theorem coeFn_ballBergmanMonomial {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) :
+    ((ballBergmanMonomial n ν α).1 : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν]
+      fun z ↦ (ballBergmanNormFactor n ν α : ℂ) * ballMonomial α z := by
+  rw [ballBergmanMonomial_eq_of hν α]; exact BallBergmanSpace.coeFn_of _ _ _
+
+@[simp, grind =]
+theorem representative_ballBergmanMonomial {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ)
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1) :
+    (ballBergmanMonomial n ν α).representative z =
+      (ballBergmanNormFactor n ν α : ℂ) * ballMonomial α z := by
+  rw [ballBergmanMonomial_eq_of hν α, BallBergmanSpace.representative_of hν _ _ _ hz]
+
+private lemma ballBergmanNormFactor_sq_mul_moment {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) :
+    (ballBergmanNormFactor n ν α) ^ 2 *
+      ((((∏ i, (α i).factorial : ℕ) : ℝ) * Real.Gamma ((n : ℝ) + ν + 1)) /
+        Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1)) = 1 := by
+  have hG1 : (0 : ℝ) < Real.Gamma ((n : ℝ) + ν + 1) :=
+    Real.Gamma_pos_of_pos (by linarith [Nat.cast_nonneg (α := ℝ) n])
+  have hG2 : (0 : ℝ) < Real.Gamma ((n : ℝ) + (∑ i, α i : ℕ) + ν + 1) :=
+    Real.Gamma_pos_of_pos
+      (by linarith [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) (∑ i, α i)])
+  have hfac : ((∏ i, (α i).factorial : ℕ) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr fun i _ ↦ Nat.factorial_ne_zero (α i))
+  rw [ballBergmanNormFactor_sq hν α]
+  field_simp [hG1.ne', hG2.ne', hfac]
+
+/-- For `-1 < ν`, the normalized monomials `ballBergmanMonomial n ν` form an orthonormal family in
+`BallBergmanSpace n ν`. -/
+theorem orthonormal_ballBergmanMonomial {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    Orthonormal ℂ (ballBergmanMonomial n ν) := by
+  classical
+  rw [orthonormal_iff_ite]; intro α β
+  change ⟪(ballBergmanMonomial n ν α).1, (ballBergmanMonomial n ν β).1⟫_ℂ = _
+  rw [L2.inner_def]
+  have hcongr : ∫ z, ⟪((ballBergmanMonomial n ν α).1 : EuclideanSpace ℂ (Fin n) → ℂ) z,
+        ((ballBergmanMonomial n ν β).1 : EuclideanSpace ℂ (Fin n) → ℂ) z⟫_ℂ
+        ∂ballBergmanMeasure n ν =
+      ((ballBergmanNormFactor n ν α : ℂ) * (ballBergmanNormFactor n ν β : ℂ)) *
+        ∫ z, star (ballMonomial α z) * ballMonomial β z ∂ballBergmanMeasure n ν := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae
+      (((coeFn_ballBergmanMonomial hν α).and (coeFn_ballBergmanMonomial hν β)).mono
+        fun z ⟨hα, hβ⟩ ↦ ?_)
+    dsimp only at hα hβ ⊢
+    rw [hα, hβ, RCLike.inner_apply, map_mul, Complex.conj_ofReal, ← Complex.star_def]
+    ring
+  rw [hcongr]
+  split_ifs with hαβ
+  · subst hαβ
+    have hnorm : ∫ z, star (ballMonomial α z) * ballMonomial α z ∂ballBergmanMeasure n ν =
+        ((∫ z, ‖ballMonomial α z‖ ^ 2 ∂ballBergmanMeasure n ν : ℝ) : ℂ) := by
+      rw [← integral_complex_ofReal]
+      exact integral_congr_ae (Eventually.of_forall fun z ↦ by
+        dsimp only; rw [Complex.star_def, Complex.conj_mul']; norm_cast)
+    rw [hnorm, integral_norm_sq_ballMonomial hν α]
+    exact_mod_cast (by simpa [sq] using ballBergmanNormFactor_sq_mul_moment hν α)
+  · rw [integral_star_ballMonomial_mul_eq_zero hν hαβ, mul_zero]
+
+private lemma isOpen_pi_unitBall (n : ℕ) :
+    IsOpen {w : Fin n → ℂ | ∑ i, ‖w i‖ ^ 2 < 1} :=
+  isOpen_lt (continuous_finsetSum _ fun i _ ↦ (continuous_apply i).norm.pow 2) continuous_const
+
+private lemma isCompleteReinhardt_pi_unitBall (n : ℕ) :
+    IsCompleteReinhardt {w : Fin n → ℂ | ∑ i, ‖w i‖ ^ 2 < 1} := by
+  rw [isCompleteReinhardt_iff]; intro z w hz hw
+  change ∑ i, ‖w i‖ ^ 2 < 1
+  exact (Finset.sum_le_sum fun i _ ↦ sq_le_sq.mpr (by rw [abs_norm, abs_norm]; exact hw i)).trans_lt
+    hz
+
+private lemma differentiableOn_comp_toLp {n : ℕ} {f : EuclideanSpace ℂ (Fin n) → ℂ}
+    (hf : DifferentiableOn ℂ f (ball 0 1)) :
+    DifferentiableOn ℂ (fun w : Fin n → ℂ ↦ f (WithLp.toLp 2 w))
+      {w : Fin n → ℂ | ∑ i, ‖w i‖ ^ 2 < 1} :=
+  hf.comp
+    ((PiLp.continuousLinearEquiv 2 ℂ (fun _ : Fin n ↦ ℂ)).symm.differentiable.differentiableOn)
+    fun _ hw ↦ by
+      rw [mem_ball_zero_iff, ← sq_lt_one_iff₀ (norm_nonneg _), EuclideanSpace.norm_sq_eq]; exact hw
+
+private lemma polytorus_integral_representative_eq_taylorCoeff {n : ℕ}
+    {f : EuclideanSpace ℂ (Fin n) → ℂ} (hf : DifferentiableOn ℂ f (ball 0 1))
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) (β : Fin n → ℕ) :
+    ∫ θ in Icc (0 : Fin n → ℝ) (fun _ ↦ 2 * Real.pi),
+        star (ballMonomial β (polytorusEquiv θ z)) * f (polytorusEquiv θ z) =
+      (2 * Real.pi : ℂ) ^ n * holomorphicTaylorCoeff (fun w ↦ f (WithLp.toLp 2 w)) 0 β *
+        (‖ballMonomial β z‖ ^ 2 : ℂ) := by
+  let g : (Fin n → ℂ) → ℂ := fun w ↦ f (WithLp.toLp 2 w)
+  have hg_diff : DifferentiableOn ℂ g {w | ∑ i, ‖w i‖ ^ 2 < 1} := differentiableOn_comp_toLp hf
+  let U_z : Set (Fin n → ℂ) := {w | ∑ i, ‖w i‖ ^ 2 * ‖z i‖ ^ 2 < 1}
+  have hUz_open : IsOpen U_z :=
+    isOpen_lt (continuous_finsetSum _ fun i _ ↦
+      ((continuous_apply i).norm.pow 2).mul continuous_const) continuous_const
+  have hUz_comp : IsCompleteReinhardt U_z := by
+    rw [isCompleteReinhardt_iff]; intro w₁ w₂ hw₁ hw₂
+    change ∑ i, ‖w₂ i‖ ^ 2 * ‖z i‖ ^ 2 < 1
+    exact (Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right
+      (sq_le_sq.mpr (by rw [abs_norm, abs_norm]; exact hw₂ i)) (sq_nonneg _)).trans_lt hw₁
+  have hmul_mem {w : Fin n → ℂ} (hw : w ∈ U_z) :
+      (fun i ↦ w i * z i) ∈ {w : Fin n → ℂ | ∑ i, ‖w i‖ ^ 2 < 1} := by
+    change ∑ i, ‖w i‖ ^ 2 * ‖z i‖ ^ 2 < 1 at hw
+    change ∑ i, ‖w i * z i‖ ^ 2 < 1
+    have h1 (i : Fin n) : ‖w i * z i‖ ^ 2 = ‖w i‖ ^ 2 * ‖z i‖ ^ 2 := by rw [norm_mul, mul_pow]
+    simp_rw [h1]; exact hw
+  let h_z : (Fin n → ℂ) → ℂ := fun w ↦ g (fun i ↦ w i * z i)
+  have hhz_diff : DifferentiableOn ℂ h_z U_z :=
+    hg_diff.comp (differentiable_pi.mpr fun i ↦
+      (differentiable_apply i).mul (differentiable_const (z i))).differentiableOn
+      fun _ hw ↦ hmul_mem hw
+  have hhz_sum : ∀ w ∈ U_z,
+      HasSum (fun α : Fin n → ℕ ↦
+        (∏ j, w j ^ α j) • (ballMonomial α z * holomorphicTaylorCoeff g 0 α)) (h_z w) :=
+    fun _ hw ↦ (hasSum_holomorphicTaylorCoeff_zero_of_isCompleteReinhardt (isOpen_pi_unitBall n)
+      (isCompleteReinhardt_pi_unitBall n) hg_diff (hmul_mem hw)).congr_fun fun α ↦ by
+        simp only [smul_eq_mul, ballMonomial_def, mul_pow, Finset.prod_mul_distrib, mul_assoc]
+  have hcoeff_β : holomorphicTaylorCoeff h_z 0 β =
+      ballMonomial β z * holomorphicTaylorCoeff g 0 β :=
+    congr_fun ((existsUnique_hasSum_monomial_of_isCompleteReinhardt ⟨0, by simp [U_z]⟩
+      hUz_open hUz_comp hhz_diff).unique
+      (fun _ hw ↦ hasSum_holomorphicTaylorCoeff_zero_of_isCompleteReinhardt hUz_open hUz_comp
+        hhz_diff hw) hhz_sum) β
+  have hz_sq : ∑ i, ‖z i‖ ^ 2 < 1 := by
+    rw [← EuclideanSpace.norm_sq_eq, sq_lt_one_iff₀ (norm_nonneg z)]; exact mem_ball_zero_iff.mp hz
+  have hsub_unit : (univ.pi fun _ : Fin n ↦ closedBall (0 : ℂ) 1) ⊆ U_z := fun w hw ↦
+    (Finset.sum_le_sum fun i _ ↦ mul_le_of_le_one_left (sq_nonneg _)
+      (pow_le_one₀ (norm_nonneg _) (by simpa using hw i trivial))).trans_lt hz_sq
+  have hcauchy := (holomorphicTaylorCoeff_eq_cauchyPowerCoeff (c := 0)
+    (R := fun _ : Fin n ↦ (1 : ℝ)) hUz_open hhz_diff (fun _ ↦ one_pos) hsub_unit β).symm.trans
+    hcoeff_β
+  rw [cauchyPowerCoeff_def] at hcauchy
+  dsimp only [torusIntegral] at hcauchy
+  have hsimp_int :
+      (∫ θ in Icc (0 : Fin n → ℝ) (fun _ ↦ 2 * Real.pi),
+        (∏ i, (1 : ℝ) * Complex.exp ((θ i : ℂ) * Complex.I) * Complex.I : ℂ) •
+          ((∏ j, (torusMap 0 (fun _ ↦ 1) θ j - (0 : Fin n → ℂ) j) ^ (β j + 1))⁻¹ •
+            h_z (torusMap 0 (fun _ ↦ 1) θ))) =
+      Complex.I ^ n *
+        ∫ θ in Icc (0 : Fin n → ℝ) (fun _ ↦ 2 * Real.pi),
+          (∏ i, star (Complex.exp ((θ i : ℂ) * Complex.I) ^ (β i))) *
+            f (polytorusEquiv θ z) := by
+    rw [← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Icc fun θ _ ↦ ?_
+    have hhz_eq : h_z (torusMap 0 (fun _ ↦ 1) θ) = f (polytorusEquiv θ z) := by
+      dsimp only [h_z, g, torusMap]; congr 1; ext i; simp
+    rw [hhz_eq, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← mul_assoc]; congr 1
+    rw [← Finset.prod_inv_distrib, ← Finset.prod_mul_distrib,
+      show Complex.I ^ n = ∏ _ : Fin n, Complex.I by simp, ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun i _ ↦ ?_
+    dsimp only [torusMap]
+    simp only [Pi.zero_apply, zero_add, Complex.ofReal_one, one_mul, sub_zero, pow_succ, mul_inv]
+    have hexp_ne : Complex.exp ((θ i : ℂ) * Complex.I) ≠ 0 := Complex.exp_ne_zero _
+    have hstar_exp : (Complex.exp ((θ i : ℂ) * Complex.I) ^ β i)⁻¹ =
+        star (Complex.exp ((θ i : ℂ) * Complex.I) ^ β i) := by
+      rw [star_pow, Complex.star_def, ← Complex.exp_conj, map_mul, Complex.conj_ofReal,
+        Complex.conj_I, mul_neg, Complex.exp_neg, inv_pow]
+    rw [hstar_exp]; field_simp [hexp_ne]
+  have hI_cancel : (2 * Real.pi * Complex.I : ℂ)⁻¹ ^ n * Complex.I ^ n =
+      ((2 * Real.pi : ℂ) ^ n)⁻¹ := by
+    rw [mul_inv, mul_pow, inv_pow, mul_assoc, ← mul_pow Complex.I⁻¹ Complex.I,
+      inv_mul_cancel₀ Complex.I_ne_zero, one_pow, mul_one]
+  rw [hsimp_int, smul_eq_mul, ← mul_assoc, hI_cancel] at hcauchy
+  have h2pi_ne : ((2 * Real.pi : ℂ) ^ n) ≠ 0 :=
+    pow_ne_zero n (by exact_mod_cast Real.two_pi_pos.ne')
+  have hmul := congr_arg (fun w : ℂ ↦ star (ballMonomial β z) * w)
+    (show ∫ θ in Icc (0 : Fin n → ℝ) (fun _ ↦ 2 * Real.pi),
+        (∏ i, star (Complex.exp ((θ i : ℂ) * Complex.I) ^ (β i))) * f (polytorusEquiv θ z) =
+        (2 * Real.pi : ℂ) ^ n * (ballMonomial β z * holomorphicTaylorCoeff g 0 β) by
+      rw [← hcauchy, mul_inv_cancel_left₀ h2pi_ne])
+  rw [← integral_const_mul] at hmul
+  have hcongr_lhs : ∫ θ in Icc (0 : Fin n → ℝ) (fun _ ↦ 2 * Real.pi),
+      star (ballMonomial β z) *
+        ((∏ i, star (Complex.exp ((θ i : ℂ) * Complex.I) ^ (β i))) * f (polytorusEquiv θ z)) =
+      ∫ θ in Icc (0 : Fin n → ℝ) (fun _ ↦ 2 * Real.pi),
+        star (ballMonomial β (polytorusEquiv θ z)) * f (polytorusEquiv θ z) :=
+    setIntegral_congr_fun measurableSet_Icc fun θ _ ↦ by
+      rw [← mul_assoc]; congr 1
+      simp only [ballMonomial_def, star_prod, polytorusEquiv_apply, mul_pow, star_mul,
+        Finset.prod_mul_distrib, mul_comm]
+  rw [hcongr_lhs] at hmul; rw [hmul]
+  calc star (ballMonomial β z) *
+        ((2 * Real.pi : ℂ) ^ n * (ballMonomial β z * holomorphicTaylorCoeff g 0 β))
+      = (2 * Real.pi : ℂ) ^ n * holomorphicTaylorCoeff g 0 β *
+          (star (ballMonomial β z) * ballMonomial β z) := by ring
+    _ = (2 * Real.pi : ℂ) ^ n * holomorphicTaylorCoeff g 0 β * (‖ballMonomial β z‖ ^ 2 : ℂ) := by
+        rw [Complex.star_def, Complex.conj_mul']
+
+/-- Exact Taylor-coefficient formula for the inner product against `ballBergmanMonomial n ν β`:
+$\langle e_\beta, u \rangle_\nu = \omega_{\nu,\beta,(n)}^{-1}
+\frac{\partial^\beta u(0)}{\beta!}$. -/
+theorem inner_ballBergmanMonomial_eq_taylorCoeff {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (u : BallBergmanSpace n ν) (β : Fin n → ℕ) :
+    ⟪ballBergmanMonomial n ν β, u⟫_ℂ =
+      (ballBergmanNormFactor n ν β : ℂ)⁻¹ *
+        holomorphicTaylorCoeff (fun w ↦ u.representative (WithLp.toLp 2 w)) 0 β := by
+  have := isProbabilityMeasure_ballBergmanMeasure (n := n) hν
+  let T_n : Set (Fin n → ℝ) := Icc (0 : Fin n → ℝ) (fun _ ↦ 2 * Real.pi)
+  let μ_T : Measure (Fin n → ℝ) := volume.restrict T_n
+  have : IsFiniteMeasure μ_T := ⟨by rw [Measure.restrict_apply_univ]; exact measure_Icc_lt_top⟩
+  let urep := u.representative
+  let F : (Fin n → ℝ) × EuclideanSpace ℂ (Fin n) → ℂ := fun p ↦
+    star (ballMonomial β (polytorusEquiv p.1 p.2)) * urep (polytorusEquiv p.1 p.2)
+  have hrot_cont : Continuous (fun p : (Fin n → ℝ) × EuclideanSpace ℂ (Fin n) ↦
+      polytorusEquiv p.1 p.2) := by
+    rw [show (fun p : (Fin n → ℝ) × EuclideanSpace ℂ (Fin n) ↦ polytorusEquiv p.1 p.2) =
+      (PiLp.continuousLinearEquiv 2 ℂ (fun _ : Fin n ↦ ℂ)).symm ∘
+        fun p : (Fin n → ℝ) × EuclideanSpace ℂ (Fin n) ↦
+          fun i : Fin n ↦ Complex.exp ((p.1 i : ℂ) * Complex.I) * p.2 i from rfl]
+    refine Continuous.comp (ContinuousLinearEquiv.continuous _) (continuous_pi fun i ↦ ?_)
+    exact (Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+      ((continuous_apply i).comp continuous_fst)).mul continuous_const)).mul
+      ((PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin n ↦ ℂ) i).continuous.comp continuous_snd)
+  let S : Set ((Fin n → ℝ) × EuclideanSpace ℂ (Fin n)) :=
+    Set.univ ×ˢ ball (0 : EuclideanSpace ℂ (Fin n)) 1
+  have hF_cont : ContinuousOn F S :=
+    (((continuous_ballMonomial β).star.comp hrot_cont).continuousOn).mul
+      (u.differentiableOn_representative.continuousOn.comp hrot_cont.continuousOn
+        fun _ hp ↦ by simpa [mem_ball_zero_iff] using hp.2)
+  have hae_S : ∀ᵐ p ∂μ_T.prod (ballBergmanMeasure n ν), p ∈ S :=
+    ((Measure.quasiMeasurePreserving_snd (μ := μ_T) (ν := ballBergmanMeasure n ν)).ae
+      (ae_mem_ball_ballBergmanMeasure n ν)).mono fun _ hp ↦ ⟨trivial, hp⟩
+  have hF_meas : AEStronglyMeasurable F (μ_T.prod (ballBergmanMeasure n ν)) := by
+    rw [← Measure.restrict_eq_self_of_ae_mem hae_S]
+    exact hF_cont.aestronglyMeasurable (isOpen_univ.prod isOpen_ball).measurableSet
+  have hint_rep : Integrable urep (ballBergmanMeasure n ν) :=
+    ((Lp.memLp u.1).ae_eq u.coeFn_ae_eq_representative).integrable one_le_two
+  have hF_int : Integrable F (μ_T.prod (ballBergmanMeasure n ν)) := by
+    refine ⟨hF_meas, ?_⟩
+    rw [HasFiniteIntegral, lintegral_prod _ hF_meas.eNorm]
+    let K_int : ℝ≥0∞ := ∫⁻ w, ‖urep w‖ₑ ∂ballBergmanMeasure n ν
+    have hslice_le (θ : Fin n → ℝ) :
+        ∫⁻ z, ‖F (θ, z)‖ₑ ∂ballBergmanMeasure n ν ≤ K_int := by
+      rw [(measurePreserving_ballBergmanMeasure (polytorusEquiv θ) ν).lintegral_comp_emb
+        (polytorusEquiv θ).toHomeomorph.measurableEmbedding
+        (fun w ↦ ‖star (ballMonomial β w) * urep w‖ₑ)]
+      refine lintegral_mono_ae ((ae_mem_ball_ballBergmanMeasure n ν).mono fun w hw ↦ ?_)
+      rw [eNorm_mul, eNorm_eq_nnNorm (star _), nnNorm_star]
+      have h1 : (‖ballMonomial β w‖₊ : ℝ≥0∞) ≤ 1 :=
+        ENNReal.coe_le_one_iff.mpr (norm_ballMonomial_le_one_of_mem_ball β hw)
+      calc (‖ballMonomial β w‖₊ : ℝ≥0∞) * ‖urep w‖ₑ
+          ≤ 1 * ‖urep w‖ₑ := mul_le_mul_left h1 _
+        _ = ‖urep w‖ₑ := one_mul _
+    exact (lintegral_mono hslice_le).trans_lt ((lintegral_const K_int).trans_lt
+      (ENNReal.mul_lt_top hint_rep.hasFiniteIntegral (measure_lt_top μ_T Set.univ)))
+  have hfub : ∫ θ, (∫ z, F (θ, z) ∂ballBergmanMeasure n ν) ∂μ_T =
+      ∫ z, (∫ θ, F (θ, z) ∂μ_T) ∂ballBergmanMeasure n ν :=
+    (integral_prod F hF_int).symm.trans (integral_prod_symm F hF_int)
+  let I_β : ℂ := ∫ w, star (ballMonomial β w) * urep w ∂ballBergmanMeasure n ν
+  have hT_vol : μ_T.real Set.univ = (2 * Real.pi) ^ n := by
+    have hT_eq : T_n = Set.univ.pi fun _ : Fin n ↦ Icc (0 : ℝ) (2 * Real.pi) := by
+      ext θ
+      simp only [T_n, mem_Icc, mem_univ_pi, Pi.le_def, Pi.zero_apply]
+      exact forall_and.symm
+    rw [measureReal_def, Measure.restrict_apply_univ, hT_eq,
+      show (volume : Measure (Fin n → ℝ)) = Measure.pi fun _ ↦ volume from rfl, Measure.pi_pi]
+    simp only [Finset.prod_const, Finset.card_fin, Real.volume_Icc, sub_zero,
+      ENNReal.toReal_pow, ENNReal.toReal_ofReal Real.two_pi_pos.le]
+  have hlhs : ∫ θ, (∫ z, F (θ, z) ∂ballBergmanMeasure n ν) ∂μ_T =
+      (2 * Real.pi : ℂ) ^ n * I_β := by
+    have hconst_θ (θ : Fin n → ℝ) : ∫ z, F (θ, z) ∂ballBergmanMeasure n ν = I_β :=
+      integral_comp_linearIsometryEquiv_ballBergmanMeasure (polytorusEquiv θ) ν
+        (fun w ↦ star (ballMonomial β w) * urep w)
+    simp_rw [hconst_θ, integral_const, hT_vol, Complex.real_smul]; push_cast; rfl
+  let a_β : ℂ := holomorphicTaylorCoeff (fun w ↦ urep (WithLp.toLp 2 w)) 0 β
+  have hrhs : ∫ z, (∫ θ, F (θ, z) ∂μ_T) ∂ballBergmanMeasure n ν =
+      (2 * Real.pi : ℂ) ^ n * a_β *
+        ((∫ z, ‖ballMonomial β z‖ ^ 2 ∂ballBergmanMeasure n ν : ℝ) : ℂ) := by
+    have hae_rhs : ∀ᵐ z ∂ballBergmanMeasure n ν,
+        ∫ θ, F (θ, z) ∂μ_T =
+          ((2 * Real.pi : ℂ) ^ n * a_β) * (((‖ballMonomial β z‖ ^ 2 : ℝ) : ℂ)) :=
+      (ae_mem_ball_ballBergmanMeasure n ν).mono fun z hz ↦
+        (polytorus_integral_representative_eq_taylorCoeff u.differentiableOn_representative hz
+          β).trans (by dsimp [a_β, urep]; norm_cast)
+    rw [integral_congr_ae hae_rhs, integral_const_mul, integral_complex_ofReal]
+  rw [hlhs, hrhs, mul_assoc] at hfub
+  have hI_eq : I_β = a_β * ((∫ z, ‖ballMonomial β z‖ ^ 2 ∂ballBergmanMeasure n ν : ℝ) : ℂ) :=
+    mul_left_cancel₀ (pow_ne_zero n (by exact_mod_cast Real.two_pi_pos.ne')) hfub
+  have hinner_eq : ⟪ballBergmanMonomial n ν β, u⟫_ℂ =
+      (ballBergmanNormFactor n ν β : ℂ) * I_β := by
+    change ⟪(ballBergmanMonomial n ν β).1, u.1⟫_ℂ = _
+    rw [L2.inner_def, ← integral_const_mul]
+    refine integral_congr_ae
+      (((coeFn_ballBergmanMonomial hν β).and u.coeFn_ae_eq_representative).mono
+        fun z ⟨h1, h2⟩ ↦ ?_)
+    dsimp only [urep] at h1 h2 ⊢
+    rw [h1, h2, RCLike.inner_apply, map_mul, Complex.conj_ofReal, ← Complex.star_def]
+    ring
+  rw [hinner_eq, hI_eq, integral_norm_sq_ballMonomial hν β]
+  have hω_pos : 0 < ballBergmanNormFactor n ν β := ballBergmanNormFactor_pos hν β
+  have hω_cancel : ballBergmanNormFactor n ν β *
+      ((((∏ i, (β i).factorial : ℕ) : ℝ) * Real.Gamma ((n : ℝ) + ν + 1)) /
+        Real.Gamma ((n : ℝ) + (∑ i, β i : ℕ) + ν + 1)) =
+      (ballBergmanNormFactor n ν β)⁻¹ :=
+    mul_left_cancel₀ hω_pos.ne' (by
+      rw [← mul_assoc, ← sq, ballBergmanNormFactor_sq_mul_moment hν β, mul_inv_cancel₀ hω_pos.ne'])
+  calc (ballBergmanNormFactor n ν β : ℂ) *
+        (a_β * (((((∏ i, (β i).factorial : ℕ) : ℝ) * Real.Gamma ((n : ℝ) + ν + 1)) /
+          Real.Gamma ((n : ℝ) + (∑ i, β i : ℕ) + ν + 1) : ℝ) : ℂ))
+      = (((ballBergmanNormFactor n ν β *
+          ((((∏ i, (β i).factorial : ℕ) : ℝ) * Real.Gamma ((n : ℝ) + ν + 1)) /
+            Real.Gamma ((n : ℝ) + (∑ i, β i : ℕ) + ν + 1)) : ℝ) : ℂ)) * a_β := by push_cast; ring
+    _ = (ballBergmanNormFactor n ν β : ℂ)⁻¹ * a_β := by rw [hω_cancel, Complex.ofReal_inv]
+
+private lemma orthogonal_span_ballBergmanMonomial_eq_bot {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    (Submodule.span ℂ (Set.range (ballBergmanMonomial n ν)))ᗮ = ⊥ := by
+  rw [Submodule.eq_bot_iff]; intro u hu
+  refine BallBergmanSpace.ext_of_representative_eq fun z hz ↦ ?_
+  rw [BallBergmanSpace.representative_zero hν hz]
+  let g : (Fin n → ℂ) → ℂ := fun w ↦ u.representative (WithLp.toLp 2 w)
+  have hcoeff_zero (α : Fin n → ℕ) : holomorphicTaylorCoeff g 0 α = 0 := by
+    have horth : ⟪ballBergmanMonomial n ν α, u⟫_ℂ = 0 :=
+      (Submodule.mem_orthogonal _ u).mp hu _ (Submodule.subset_span ⟨α, rfl⟩)
+    rw [inner_ballBergmanMonomial_eq_taylorCoeff hν u α] at horth
+    exact (mul_eq_zero.mp horth).resolve_left
+      (inv_ne_zero (Complex.ofReal_ne_zero.mpr (ballBergmanNormFactor_pos hν α).ne'))
+  have hzG : z.ofLp ∈ {w : Fin n → ℂ | ∑ i, ‖w i‖ ^ 2 < 1} := by
+    change ∑ i, ‖z i‖ ^ 2 < 1
+    rw [← EuclideanSpace.norm_sq_eq, sq_lt_one_iff₀ (norm_nonneg z)]; exact mem_ball_zero_iff.mp hz
+  have hg_diff : DifferentiableOn ℂ g {w | ∑ i, ‖w i‖ ^ 2 < 1} :=
+    differentiableOn_comp_toLp u.differentiableOn_representative
+  have hsum := hasSum_holomorphicTaylorCoeff_zero_of_isCompleteReinhardt (isOpen_pi_unitBall n)
+    (isCompleteReinhardt_pi_unitBall n) hg_diff hzG
+  have hterm : (fun α : Fin n → ℕ ↦ (∏ j, z.ofLp j ^ α j) • holomorphicTaylorCoeff g 0 α) =
+      fun _ ↦ 0 := by
+    ext α; rw [hcoeff_zero α, smul_zero]
+  rw [hterm] at hsum
+  exact hsum.unique hasSum_zero
+
+/-- Complete orthonormal monomial `HilbertBasis` $\{e_\alpha\}_{\alpha \in \mathbb{Z}_+^n}$ of
+`BallBergmanSpace n ν` for `-1 < ν`. -/
+def ballBergmanBasis (n : ℕ) {ν : ℝ} (hν : -1 < ν) :
+    HilbertBasis (Fin n → ℕ) ℂ (BallBergmanSpace n ν) :=
+  HilbertBasis.mkOfOrthogonalEqBot (orthonormal_ballBergmanMonomial hν)
+    (orthogonal_span_ballBergmanMonomial_eq_bot hν)
+
+@[simp, grind =]
+theorem ballBergmanBasis_apply {n : ℕ} {ν : ℝ} (hν : -1 < ν) (α : Fin n → ℕ) :
+    ballBergmanBasis n hν α = ballBergmanMonomial n ν α := by
+  rw [ballBergmanBasis, HilbertBasis.coe_mkOfOrthogonalEqBot]
+
+/-- The linear span of the normalized Bergman monomials is norm-dense in `BallBergmanSpace n ν`
+for `-1 < ν`. -/
+theorem dense_span_ballBergmanMonomial {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    (Submodule.span ℂ (Set.range (ballBergmanMonomial n ν))).topologicalClosure = ⊤ := by
+  simpa [ballBergmanBasis, HilbertBasis.coe_mkOfOrthogonalEqBot] using
+    (ballBergmanBasis n hν).dense_span
+
+/-- Unconditional Hilbert-space expansion of every `u : BallBergmanSpace n ν` along
+`ballBergmanBasis n hν`. -/
+theorem hasSum_ballBergmanBasis {n : ℕ} {ν : ℝ} (hν : -1 < ν) (u : BallBergmanSpace n ν) :
+    HasSum (fun α : Fin n → ℕ ↦ ⟪ballBergmanBasis n hν α, u⟫_ℂ • ballBergmanBasis n hν α) u := by
+  simpa only [HilbertBasis.repr_apply_apply] using (ballBergmanBasis n hν).hasSum_repr u
+
+/-- Pointwise expansion of `u.representative z` (`z ∈ Metric.ball 0 1`) along
+`ballBergmanBasis n hν`. -/
+theorem hasSum_representative_ballBergmanBasis {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (u : BallBergmanSpace n ν) {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) :
+    HasSum (fun α : Fin n → ℕ ↦
+      ⟪ballBergmanBasis n hν α, u⟫_ℂ * (ballBergmanBasis n hν α).representative z)
+      (u.representative z) := by
+  simpa [BallBergmanSpace.evalCLM_apply, BallBergmanSpace.representative_smul hν _ _ hz] using
+    (BallBergmanSpace.evalCLM hν z hz).hasSum (hasSum_ballBergmanBasis hν u)
+
+/-- Parseval `HasSum` identity for `ballBergmanBasis n hν`. -/
+theorem hasSum_norm_inner_ballBergmanBasis_sq {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (u : BallBergmanSpace n ν) :
+    HasSum (fun α : Fin n → ℕ ↦ ‖⟪ballBergmanBasis n hν α, u⟫_ℂ‖ ^ 2) (‖u‖ ^ 2) := by
+  have hs := Complex.reCLM.hasSum ((ballBergmanBasis n hν).hasSum_inner_mul_inner u u)
+  have h1 : Complex.reCLM ⟪u, u⟫_ℂ = ‖u‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) u
+  rw [h1] at hs
+  refine hs.congr_fun fun α ↦ ?_
+  have hsymm : ⟪u, ballBergmanBasis n hν α⟫_ℂ = starRingEnd ℂ ⟪ballBergmanBasis n hν α, u⟫_ℂ :=
+    (inner_conj_symm u (ballBergmanBasis n hν α)).symm
+  change _ = (⟪u, ballBergmanBasis n hν α⟫_ℂ * ⟪ballBergmanBasis n hν α, u⟫_ℂ).re
+  rw [hsymm, Complex.conj_mul']
+  norm_cast
+
+/-- Parseval `tsum` identity for `ballBergmanBasis n hν`. -/
+theorem tsum_norm_inner_ballBergmanBasis_sq {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (u : BallBergmanSpace n ν) :
+    ∑' α : Fin n → ℕ, ‖⟪ballBergmanBasis n hν α, u⟫_ℂ‖ ^ 2 = ‖u‖ ^ 2 :=
+  (hasSum_norm_inner_ballBergmanBasis_sq hν u).tsum_eq
+
+/-- For `-1 < ν`, `BallBergmanSpace n ν` is a separable topological space. -/
+theorem separableSpace_ballBergmanSpace {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    TopologicalSpace.SeparableSpace (BallBergmanSpace n ν) := by
+  have hsep_cl : TopologicalSpace.IsSeparable
+      (closure (Submodule.span ℂ (Set.range (ballBergmanMonomial n ν)) :
+        Set (BallBergmanSpace n ν))) :=
+    (Set.countable_range _).isSeparable.span.closure
+  have hcl_univ : closure (Submodule.span ℂ (Set.range (ballBergmanMonomial n ν)) :
+      Set (BallBergmanSpace n ν)) = Set.univ := by
+    change ((Submodule.span ℂ (Set.range (ballBergmanMonomial n ν))).topologicalClosure :
+      Set (BallBergmanSpace n ν)) = Set.univ
+    rw [dense_span_ballBergmanMonomial hν, Submodule.top_coe]
+  rw [hcl_univ] at hsep_cl
+  exact TopologicalSpace.isSeparable_univ_iff.mp hsep_cl
+
+namespace BallBergmanSpace
+
+private lemma differentiableOn_dilate_fun {n : ℕ} {ν r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (u : BallBergmanSpace n ν) :
+    DifferentiableOn ℂ (fun z : EuclideanSpace ℂ (Fin n) ↦ u.representative ((r : ℂ) • z))
+      (ball 0 1) :=
+  u.differentiableOn_representative.comp (differentiableOn_id.const_smul (r : ℂ)) fun z hz ↦ by
+    rw [mem_ball_zero_iff, norm_smul, Complex.norm_real, Real.norm_of_nonneg hr0]
+    exact (mul_le_of_le_one_right hr0 (mem_ball_zero_iff.mp hz).le).trans_lt hr1
+
+private lemma memLp_dilate_fun {n : ℕ} {ν : ℝ} (hν : -1 < ν) {r : ℝ}
+    (hr0 : 0 ≤ r) (hr1 : r < 1) (u : BallBergmanSpace n ν) :
+    MemLp (fun z : EuclideanSpace ℂ (Fin n) ↦ u.representative ((r : ℂ) • z)) 2
+      (ballBergmanMeasure n ν) := by
+  have := isProbabilityMeasure_ballBergmanMeasure (n := n) hν
+  obtain ⟨M, hM⟩ :=
+    (isCompact_closedBall (0 : EuclideanSpace ℂ (Fin n)) r).exists_bound_of_continuousOn
+      (u.differentiableOn_representative.continuousOn.mono (closedBall_subset_ball hr1))
+  refine MemLp.of_bound
+    (aestronglyMeasurable_ballBergmanMeasure_of_continuousOn
+      (differentiableOn_dilate_fun hr0 hr1 u).continuousOn) M
+    ((ae_mem_ball_ballBergmanMeasure n ν).mono fun z hz ↦ hM ((r : ℂ) • z) ?_)
+  rw [mem_closedBall_zero_iff, norm_smul, Complex.norm_real, Real.norm_of_nonneg hr0]
+  exact mul_le_of_le_one_right hr0 (mem_ball_zero_iff.mp hz).le
+
+/-- Radial dilation $(D_r u)(z) = u(r z)$ on `BallBergmanSpace n ν` for `-1 < ν` and
+`r ∈ [0, 1)` (defaulting to `0` outside that parameter range). -/
+def dilate {n : ℕ} {ν : ℝ} (r : ℝ) (u : BallBergmanSpace n ν) : BallBergmanSpace n ν := by
+  classical
+  exact if h : -1 < ν ∧ 0 ≤ r ∧ r < 1 ∧
+      DifferentiableOn ℂ (fun z ↦ u.representative ((r : ℂ) • z)) (ball 0 1) ∧
+      MemLp (fun z ↦ u.representative ((r : ℂ) • z)) 2 (ballBergmanMeasure n ν) then
+    (of (fun z ↦ u.representative ((r : ℂ) • z)) h.2.2.2.1 h.2.2.2.2)
+  else 0
+
+/-- Definitional unfolding of `BallBergmanSpace.dilate`. -/
+theorem dilate_def {n : ℕ} {ν : ℝ} (r : ℝ) (u : BallBergmanSpace n ν) :
+    u.dilate r = by
+      classical
+      exact if h : -1 < ν ∧ 0 ≤ r ∧ r < 1 ∧
+          DifferentiableOn ℂ (fun z ↦ u.representative ((r : ℂ) • z)) (ball 0 1) ∧
+          MemLp (fun z ↦ u.representative ((r : ℂ) • z)) 2 (ballBergmanMeasure n ν) then
+        (of (fun z ↦ u.representative ((r : ℂ) • z)) h.2.2.2.1 h.2.2.2.2)
+      else 0 := by rfl
+
+@[simp, grind =]
+theorem representative_dilate {n : ℕ} {ν : ℝ} (hν : -1 < ν) {r : ℝ}
+    (hr0 : 0 ≤ r) (hr1 : r < 1) (u : BallBergmanSpace n ν)
+    {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) :
+    (u.dilate r).representative z = u.representative ((r : ℂ) • z) := by
+  have hcond : -1 < ν ∧ 0 ≤ r ∧ r < 1 ∧
+      DifferentiableOn ℂ (fun w ↦ u.representative ((r : ℂ) • w)) (ball 0 1) ∧
+      MemLp (fun w ↦ u.representative ((r : ℂ) • w)) 2 (ballBergmanMeasure n ν) :=
+    ⟨hν, hr0, hr1, differentiableOn_dilate_fun hr0 hr1 u, memLp_dilate_fun hν hr0 hr1 u⟩
+  rw [dilate_def, dite_eq_left_of_eq_true (eq_true hcond)]
+  exact representative_of hν (fun w ↦ u.representative ((r : ℂ) • w))
+    hcond.2.2.2.1 hcond.2.2.2.2 hz
+
+/-- Monomial basis coefficients of the radial dilation `u.dilate r`:
+$\langle e_\alpha, D_r u \rangle_\nu = r^{|\alpha|} \langle e_\alpha, u \rangle_\nu$. -/
+theorem inner_ballBergmanBasis_dilate {n : ℕ} {ν : ℝ} (hν : -1 < ν) {r : ℝ}
+    (hr0 : 0 ≤ r) (hr1 : r < 1) (u : BallBergmanSpace n ν) (α : Fin n → ℕ) :
+    ⟪ballBergmanBasis n hν α, u.dilate r⟫_ℂ =
+      (r : ℂ) ^ (∑ i, α i) * ⟪ballBergmanBasis n hν α, u⟫_ℂ := by
+  rw [ballBergmanBasis_apply, inner_ballBergmanMonomial_eq_taylorCoeff hν,
+    inner_ballBergmanMonomial_eq_taylorCoeff hν]
+  let G : Set (Fin n → ℂ) := {w | ∑ i, ‖w i‖ ^ 2 < 1}
+  let g : (Fin n → ℂ) → ℂ := fun w ↦ u.representative (WithLp.toLp 2 w)
+  let g_r : (Fin n → ℂ) → ℂ := fun w ↦ (u.dilate r).representative (WithLp.toLp 2 w)
+  have hg_diff : DifferentiableOn ℂ g G :=
+    differentiableOn_comp_toLp u.differentiableOn_representative
+  have hgr_diff : DifferentiableOn ℂ g_r G :=
+    differentiableOn_comp_toLp (u.dilate r).differentiableOn_representative
+  have hgr_sum : ∀ w ∈ G,
+      HasSum (fun β : Fin n → ℕ ↦
+        (∏ j, w j ^ β j) • ((r : ℂ) ^ (∑ i, β i) * holomorphicTaylorCoeff g 0 β)) (g_r w) := by
+    intro w hw
+    have hw_ball : WithLp.toLp 2 w ∈ ball (0 : EuclideanSpace ℂ (Fin n)) 1 := by
+      rw [mem_ball_zero_iff, ← sq_lt_one_iff₀ (norm_nonneg _), EuclideanSpace.norm_sq_eq]; exact hw
+    have hrwG : (fun i ↦ (r : ℂ) * w i) ∈ G := by
+      change ∑ i, ‖(r : ℂ) * w i‖ ^ 2 < 1
+      refine (Finset.sum_le_sum fun i _ ↦ ?_).trans_lt hw
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0, mul_pow]
+      exact mul_le_of_le_one_left (sq_nonneg _) (pow_le_one₀ hr0 hr1.le)
+    have hs := hasSum_holomorphicTaylorCoeff_zero_of_isCompleteReinhardt (isOpen_pi_unitBall n)
+      (isCompleteReinhardt_pi_unitBall n) hg_diff hrwG
+    have heq_val : g (fun i ↦ (r : ℂ) * w i) = g_r w :=
+      (representative_dilate hν hr0 hr1 u hw_ball).symm
+    rw [heq_val] at hs
+    refine hs.congr_fun fun β ↦ ?_
+    simp only [smul_eq_mul, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]; ring
+  have huniq := (existsUnique_hasSum_monomial_of_isCompleteReinhardt ⟨0, by simp⟩
+    (isOpen_pi_unitBall n) (isCompleteReinhardt_pi_unitBall n) hgr_diff).unique
+    (fun _ hw ↦ hasSum_holomorphicTaylorCoeff_zero_of_isCompleteReinhardt (isOpen_pi_unitBall n)
+      (isCompleteReinhardt_pi_unitBall n) hgr_diff hw) hgr_sum
+  rw [congr_fun huniq α]; ring
+
+/-- Squared norm expansion of the radial dilation `u.dilate r` for `-1 < ν` and `r ∈ [0, 1)`. -/
+theorem norm_dilate_sq {n : ℕ} {ν : ℝ} (hν : -1 < ν) {r : ℝ}
+    (hr0 : 0 ≤ r) (hr1 : r < 1) (u : BallBergmanSpace n ν) :
+    ‖u.dilate r‖ ^ 2 =
+      ∑' α : Fin n → ℕ, r ^ (2 * ∑ i, α i) * ‖⟪ballBergmanBasis n hν α, u⟫_ℂ‖ ^ 2 := by
+  rw [← tsum_norm_inner_ballBergmanBasis_sq hν (u.dilate r)]
+  refine tsum_congr fun α ↦ ?_
+  rw [inner_ballBergmanBasis_dilate hν hr0 hr1 u α, norm_mul, norm_pow, Complex.norm_real,
+    Real.norm_of_nonneg hr0, mul_pow, ← pow_mul, mul_comm (∑ i, α i) 2]
+
+/-- Radial dilations `u.dilate r` (`r ∈ [0, 1)`) are norm-contractive on `BallBergmanSpace n ν`
+for `-1 < ν`. -/
+theorem norm_dilate_le {n : ℕ} {ν : ℝ} (hν : -1 < ν) {r : ℝ}
+    (hr0 : 0 ≤ r) (hr1 : r < 1) (u : BallBergmanSpace n ν) :
+    ‖u.dilate r‖ ≤ ‖u‖ := by
+  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), norm_dilate_sq hν hr0 hr1 u,
+    ← tsum_norm_inner_ballBergmanBasis_sq hν u]
+  have hsum_u := (hasSum_norm_inner_ballBergmanBasis_sq hν u).summable
+  exact Summable.tsum_le_tsum
+    (fun _ ↦ mul_le_of_le_one_left (sq_nonneg _) (pow_le_one₀ hr0 hr1.le))
+    (hsum_u.of_nonneg_of_le (fun _ ↦ by positivity) fun _ ↦
+      mul_le_of_le_one_left (sq_nonneg _) (pow_le_one₀ hr0 hr1.le))
+    hsum_u
+
+/-- Radial dilations `u.dilate r` converge in `BallBergmanSpace n ν`-norm to `u` as `r → 1⁻`. -/
+theorem tendsto_dilate_nhdsLT_one {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (u : BallBergmanSpace n ν) :
+    Tendsto (fun r : ℝ ↦ u.dilate r) (𝓝[<] (1 : ℝ)) (𝓝 u) := by
+  rw [Metric.tendsto_nhds]; intro ε hε
+  have hsum_u : Summable (fun α : Fin n → ℕ ↦ ‖⟪ballBergmanBasis n hν α, u⟫_ℂ‖ ^ 2) :=
+    (hasSum_norm_inner_ballBergmanBasis_sq hν u).summable
+  have hlim_tsum : Tendsto (fun r : ℝ ↦
+      ∑' α : Fin n → ℕ, (1 - r ^ (∑ i, α i)) ^ 2 * ‖⟪ballBergmanBasis n hν α, u⟫_ℂ‖ ^ 2)
+      (𝓝[<] (1 : ℝ)) (𝓝 0) := by
+    rw [show (0 : ℝ) = ∑' _ : Fin n → ℕ, (0 : ℝ) from tsum_zero.symm]
+    refine tendsto_tsum_of_dominated_convergence (g := fun _ ↦ (0 : ℝ)) hsum_u (fun α ↦ ?_) ?_
+    · have hcont : Continuous (fun r : ℝ ↦
+          (1 - r ^ (∑ i, α i)) ^ 2 * ‖⟪ballBergmanBasis n hν α, u⟫_ℂ‖ ^ 2) :=
+        ((continuous_const.sub (continuous_pow _)).pow 2).mul continuous_const
+      simpa using hcont.tendsto 1 |>.mono_left nhdsWithin_le_nhds
+    · filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with r hr α
+      rw [Real.norm_of_nonneg (by positivity)]
+      have h0 : 0 ≤ r ^ (∑ i, α i) := pow_nonneg hr.1.le _
+      have h1 : r ^ (∑ i, α i) ≤ 1 := pow_le_one₀ hr.1.le hr.2.le
+      exact mul_le_of_le_one_left (sq_nonneg _) (by nlinarith)
+  filter_upwards [Ioo_mem_nhdsLT zero_lt_one,
+    hlim_tsum.eventually (gt_mem_nhds (sq_pos_of_pos hε))] with r hr htsum_lt
+  rw [dist_eq_norm, ← sq_lt_sq₀ (norm_nonneg _) hε.le,
+    ← tsum_norm_inner_ballBergmanBasis_sq hν (u.dilate r - u)]
+  have hterm_eq (α : Fin n → ℕ) :
+      ‖⟪ballBergmanBasis n hν α, u.dilate r - u⟫_ℂ‖ ^ 2 =
+        (1 - r ^ (∑ i, α i)) ^ 2 * ‖⟪ballBergmanBasis n hν α, u⟫_ℂ‖ ^ 2 := by
+    rw [inner_sub_right, inner_ballBergmanBasis_dilate hν hr.1.le hr.2 u α,
+      show (r : ℂ) ^ (∑ i, α i) * ⟪ballBergmanBasis n hν α, u⟫_ℂ -
+          ⟪ballBergmanBasis n hν α, u⟫_ℂ =
+        (((r ^ (∑ i, α i) - 1 : ℝ) : ℂ)) * ⟪ballBergmanBasis n hν α, u⟫_ℂ by push_cast; ring,
+      norm_mul, Complex.norm_real, mul_pow, Real.norm_eq_abs, sq_abs]
+    ring
+  simp_rw [hterm_eq]; exact htsum_lt
+
+end BallBergmanSpace
+
+end MonomialBasis
+
+/-! ### Section 4: Unitary Representation of $\mathbf{U}(n)$ and Non-Vacuity Witnesses -/
+
+section UnitaryRepresentation
+
+/-- Unitary operator $\pi_\nu(U) f = f \circ U^{-1}$ on `BallWeightedL2 n ν` induced by a complex
+linear isometric equivalence `U` of `EuclideanSpace ℂ (Fin n)`. -/
+def ballWeightedL2UnitaryEquiv (n : ℕ) (ν : ℝ)
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    BallWeightedL2 n ν ≃ₗᵢ[ℂ] BallWeightedL2 n ν :=
+  let f := Lp.compMeasurePreservingₗᵢ ℂ U.symm (measurePreserving_ballBergmanMeasure U.symm ν)
+  let g := Lp.compMeasurePreservingₗᵢ ℂ U (measurePreserving_ballBergmanMeasure U ν)
+  LinearIsometryEquiv.ofLinearIsometry f g.toLinearMap
+    (LinearMap.ext fun v ↦ by
+      change Lp.compMeasurePreserving U.symm _ (Lp.compMeasurePreserving U _ v) = v
+      rw [← Lp.compMeasurePreserving_comp_apply]; simp [U.self_comp_symm])
+    (LinearMap.ext fun v ↦ by
+      change Lp.compMeasurePreserving U _ (Lp.compMeasurePreserving U.symm _ v) = v
+      rw [← Lp.compMeasurePreserving_comp_apply]; simp [U.symm_comp_self])
+
+/-- `ballWeightedL2UnitaryEquiv n ν U v` agrees almost everywhere with `v ∘ U.symm`. -/
+theorem coeFn_ballWeightedL2UnitaryEquiv {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) (v : BallWeightedL2 n ν) :
+    (ballWeightedL2UnitaryEquiv n ν U v : EuclideanSpace ℂ (Fin n) → ℂ) =ᵐ[ballBergmanMeasure n ν]
+      v ∘ U.symm :=
+  Lp.coeFn_compMeasurePreserving v (measurePreserving_ballBergmanMeasure U.symm ν)
+
+@[simp]
+theorem ballWeightedL2UnitaryEquiv_symm {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    (ballWeightedL2UnitaryEquiv n ν U).symm = ballWeightedL2UnitaryEquiv n ν U.symm := by
+  ext : 1; rfl
+
+private lemma mem_ballBergmanSubspace_ballWeightedL2UnitaryEquiv {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    {u : BallWeightedL2 n ν} (hu : u ∈ ballBergmanSubspace n ν) :
+    ballWeightedL2UnitaryEquiv n ν U u ∈ ballBergmanSubspace n ν := by
+  obtain ⟨f, hf, hae⟩ := hu
+  exact ⟨f ∘ U.symm, hf.comp U.symm.differentiable.differentiableOn fun z hz ↦ by
+      simpa [mem_ball_zero_iff] using hz,
+    (coeFn_ballWeightedL2UnitaryEquiv U u).trans
+      ((measurePreserving_ballBergmanMeasure U.symm ν).quasiMeasurePreserving.ae_eq_comp hae)⟩
+
+/-- Unitary representation $\pi_\nu(U) \colon \mathcal{A}_\nu^2(\mathbb{B}^n) \simeq_{\ell i}
+\mathcal{A}_\nu^2(\mathbb{B}^n)$, $(\pi_\nu(U) f)(z) = f(U^{-1} z)$, induced by a unitary
+transformation `U` of `EuclideanSpace ℂ (Fin n)`. -/
+def ballUnitaryEquiv (n : ℕ) (ν : ℝ)
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    BallBergmanSpace n ν ≃ₗᵢ[ℂ] BallBergmanSpace n ν where
+  toFun u := ⟨ballWeightedL2UnitaryEquiv n ν U u.1,
+    mem_ballBergmanSubspace_ballWeightedL2UnitaryEquiv U u.2⟩
+  invFun u := ⟨ballWeightedL2UnitaryEquiv n ν U.symm u.1,
+    mem_ballBergmanSubspace_ballWeightedL2UnitaryEquiv U.symm u.2⟩
+  map_add' u v := Subtype.ext (map_add (ballWeightedL2UnitaryEquiv n ν U) u.1 v.1)
+  map_smul' c u := Subtype.ext (map_smul (ballWeightedL2UnitaryEquiv n ν U) c u.1)
+  left_inv u := by
+    apply Subtype.ext
+    dsimp only
+    rw [← ballWeightedL2UnitaryEquiv_symm]
+    exact (ballWeightedL2UnitaryEquiv n ν U).symm_apply_apply u.1
+  right_inv u := by
+    apply Subtype.ext
+    dsimp only
+    rw [← ballWeightedL2UnitaryEquiv_symm]
+    exact (ballWeightedL2UnitaryEquiv n ν U).apply_symm_apply u.1
+  norm_map' u := (ballWeightedL2UnitaryEquiv n ν U).norm_map u.1
+
+/-- Definitional coercion formula for `Complex.ballUnitaryEquiv`. -/
+theorem coe_ballUnitaryEquiv_apply {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (u : BallBergmanSpace n ν) :
+    (ballUnitaryEquiv n ν U u).1 = ballWeightedL2UnitaryEquiv n ν U u.1 := by rfl
+
+@[simp, grind =]
+theorem representative_ballUnitaryEquiv {n : ℕ} {ν : ℝ} (hν : -1 < ν)
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (u : BallBergmanSpace n ν) {z : EuclideanSpace ℂ (Fin n)} (hz : z ∈ ball 0 1) :
+    (ballUnitaryEquiv n ν U u).representative z = u.representative (U.symm z) :=
+  BallBergmanSpace.eqOn_representative hν
+    (u.differentiableOn_representative.comp U.symm.differentiable.differentiableOn
+      fun w hw ↦ by simpa [mem_ball_zero_iff] using hw)
+    (by
+      rw [coe_ballUnitaryEquiv_apply]
+      exact (coeFn_ballWeightedL2UnitaryEquiv U u.1).trans
+        ((measurePreserving_ballBergmanMeasure U.symm ν).quasiMeasurePreserving.ae_eq_comp
+          u.coeFn_ae_eq_representative)) hz
+
+@[simp]
+theorem ballUnitaryEquiv_refl (n : ℕ) (ν : ℝ) :
+    ballUnitaryEquiv n ν (LinearIsometryEquiv.refl ℂ (EuclideanSpace ℂ (Fin n))) =
+      LinearIsometryEquiv.refl ℂ (BallBergmanSpace n ν) := by
+  ext u : 1; apply Subtype.ext
+  change Lp.compMeasurePreserving id _ u.1 = u.1; simp
+
+@[simp]
+theorem ballUnitaryEquiv_trans {n : ℕ} {ν : ℝ}
+    (U₁ U₂ : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    ballUnitaryEquiv n ν (U₁.trans U₂) =
+      (ballUnitaryEquiv n ν U₁).trans (ballUnitaryEquiv n ν U₂) := by
+  ext u : 1; apply Subtype.ext
+  change Lp.compMeasurePreserving (U₁.symm ∘ U₂.symm) _ u.1 =
+    Lp.compMeasurePreserving U₂.symm _ (Lp.compMeasurePreserving U₁.symm _ u.1)
+  rw [Lp.compMeasurePreserving_comp_apply]
+
+@[simp]
+theorem ballUnitaryEquiv_symm {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    (ballUnitaryEquiv n ν U).symm = ballUnitaryEquiv n ν U.symm := by
+  ext : 1; rfl
+
+/-- Hilbert-space adjoint of `ballUnitaryEquiv n ν U` as a bounded linear operator equals
+`ballUnitaryEquiv n ν U.symm`. -/
+@[simp]
+theorem adjoint_ballUnitaryEquiv_toContinuousLinearMap {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n)) :
+    ContinuousLinearMap.adjoint (ballUnitaryEquiv n ν U).toLinearIsometry.toContinuousLinearMap =
+      (ballUnitaryEquiv n ν U.symm).toLinearIsometry.toContinuousLinearMap := by
+  ext y : 1
+  refine ext_inner_right ℂ fun x ↦ ?_
+  rw [ContinuousLinearMap.adjoint_inner_left]
+  change ⟪y, ballUnitaryEquiv n ν U x⟫_ℂ = ⟪(ballUnitaryEquiv n ν U).symm y, x⟫_ℂ
+  exact ((ballUnitaryEquiv n ν U).symm.inner_map_eq_flip y x).symm
+
+/-- `ballBergmanProjection n ν` commutes with the unitary action of $\mathbf{U}(n)$. -/
+theorem ballBergmanProjection_ballWeightedL2UnitaryEquiv {n : ℕ} {ν : ℝ}
+    (U : EuclideanSpace ℂ (Fin n) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n))
+    (v : BallWeightedL2 n ν) :
+    ballBergmanProjection n ν (ballWeightedL2UnitaryEquiv n ν U v) =
+      ballUnitaryEquiv n ν U (ballBergmanProjection n ν v) := by
+  apply Subtype.ext
+  rw [ballBergmanProjection_def, Submodule.coe_orthogonalProjectionOnto_apply]
+  refine (ballBergmanSubspace n ν).eq_starProjection_of_mem_of_inner_eq_zero
+    (ballUnitaryEquiv n ν U (ballBergmanProjection n ν v)).2 fun w hw ↦ ?_
+  rw [coe_ballUnitaryEquiv_apply, ← map_sub]
+  have hw' : (ballWeightedL2UnitaryEquiv n ν U).symm w ∈ ballBergmanSubspace n ν := by
+    rw [ballWeightedL2UnitaryEquiv_symm]
+    exact mem_ballBergmanSubspace_ballWeightedL2UnitaryEquiv U.symm hw
+  rw [(ballWeightedL2UnitaryEquiv n ν U).inner_map_eq_flip,
+    Submodule.coe_orthogonalProjectionOnto_apply]
+  exact (ballBergmanSubspace n ν).starProjection_inner_eq_zero v _ hw'
+
+/-- Non-vacuity witness: the constant normalized monomial `ballBergmanMonomial n ν 0` is nonzero
+in `BallBergmanSpace n ν` for `-1 < ν`. -/
+theorem ballBergmanMonomial_zero_ne_zero {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    ballBergmanMonomial n ν 0 ≠ 0 := fun h0 ↦
+  zero_ne_one ((norm_zero (E := BallBergmanSpace n ν)).symm.trans
+    (h0 ▸ (orthonormal_ballBergmanMonomial hν).1 0))
+
+/-- For `-1 < ν`, `BallBergmanSpace n ν` is a nontrivial Hilbert space. -/
+theorem nontrivial_ballBergmanSpace {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    Nontrivial (BallBergmanSpace n ν) :=
+  ⟨⟨ballBergmanMonomial n ν 0, 0, ballBergmanMonomial_zero_ne_zero hν⟩⟩
+
+/-- Negative witness: for `-1 < ν`, the anti-holomorphic coordinate function
+$z \mapsto \overline{z_0}$ belongs to `BallWeightedL2 (n + 1) ν` but not to
+`ballBergmanSubspace (n + 1) ν`. -/
+theorem exists_notMem_ballBergmanSubspace {n : ℕ} {ν : ℝ} (hν : -1 < ν) :
+    ∃ u : BallWeightedL2 (n + 1) ν, u ∉ ballBergmanSubspace (n + 1) ν := by
+  have := isProbabilityMeasure_ballBergmanMeasure (n := n + 1) hν
+  let h : EuclideanSpace ℂ (Fin (n + 1)) → ℂ := fun z ↦ star (z 0)
+  have hh_cont : Continuous h :=
+    continuous_star.comp (PiLp.proj (𝕜 := ℂ) (p := 2) (β := fun _ : Fin (n + 1) ↦ ℂ) 0).continuous
+  have hh_mem : MemLp h 2 (ballBergmanMeasure (n + 1) ν) :=
+    MemLp.of_bound hh_cont.aestronglyMeasurable 1
+      ((ae_mem_ball_ballBergmanMeasure (n + 1) ν).mono fun z hz ↦ by
+        change ‖star (z 0)‖ ≤ 1; rw [norm_star]
+        exact (PiLp.norm_apply_le z 0).trans (mem_ball_zero_iff.mp hz).le)
+  refine ⟨hh_mem.toLp h, fun hu ↦ ?_⟩
+  obtain ⟨f, hf_hol, hfu⟩ := mem_ballBergmanSubspace_iff.mp hu
+  have heq : EqOn h f (ball 0 1) :=
+    BallBergmanSpace.eqOn_ball_of_ae_eq_of_const_pos (ballBergmanConst_pos hν)
+      hh_cont.continuousOn hf_hol.continuousOn (hh_mem.coeFn_toLp.symm.trans hfu)
+  have hh_hol : DifferentiableOn ℂ h (ball 0 1) := hf_hol.congr (fun _ hz ↦ heq hz)
+  let ι₀ : ℂ →L[ℂ] EuclideanSpace ℂ (Fin (n + 1)) :=
+    (ContinuousLinearMap.id ℂ ℂ).smulRight (EuclideanSpace.single 0 (1 : ℂ))
+  have hcomp : DifferentiableAt ℂ (fun w : ℂ ↦ star w) 0 :=
+    ((hh_hol.differentiableAt (isOpen_ball.mem_nhds (by simp [ι₀]))).comp 0
+      ι₀.differentiableAt).congr_of_eventuallyEq
+      (Eventually.of_forall fun w ↦ by dsimp [h, ι₀]; simp)
+  have huniq := (hcomp.hasFDerivAt.restrictScalars ℝ).unique Complex.conjCLE.hasFDerivAt
+  have h1 : fderiv ℂ (fun w : ℂ ↦ star w) 0 1 = 1 := by
+    simpa using congrArg (fun L : ℂ →L[ℝ] ℂ ↦ L 1) huniq
+  have hI : fderiv ℂ (fun w : ℂ ↦ star w) 0 Complex.I = -Complex.I := by
+    simpa using congrArg (fun L : ℂ →L[ℝ] ℂ ↦ L Complex.I) huniq
+  have hlin : fderiv ℂ (fun w : ℂ ↦ star w) 0 Complex.I = Complex.I := by
+    rw [← mul_one Complex.I, ← smul_eq_mul, map_smul, h1, smul_eq_mul, mul_one]
+  exact Complex.I_ne_zero (by linear_combination (hlin.symm.trans hI) / 2)
+
+end UnitaryRepresentation
+
+end Complex

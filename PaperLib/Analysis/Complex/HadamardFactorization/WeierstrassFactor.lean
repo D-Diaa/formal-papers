@@ -1,0 +1,929 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import Mathlib.Analysis.Meromorphic.Divisor
+public import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
+public import TauCeti.Analysis.Complex.CanonicalProduct.ElementaryFactor
+public import TauCeti.Analysis.Complex.GrowthOrder
+
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
+import TauCeti.Analysis.Meromorphic.Divisor
+import TauCeti.Analysis.Meromorphic.Order
+
+/-!
+# Arbitrary-Genus Weierstrass Elementary Factors and Canonical Products
+
+This module develops quantitative bounds and conjugation symmetry for the genus-`p` Weierstrass
+elementary factor `Complex.weierstrassFactor p` (from
+`TauCeti.Analysis.Complex.CanonicalProduct.ElementaryFactor`), canonical divisors
+`PaperLib.Complex.IsCanonicalDivisor`, nonzero zero divisors `PaperLib.Complex.nonzeroZeroDivisor`,
+genus-`p` divisor canonical products `PaperLib.Complex.divisorCanonicalProduct p D`, and
+entire-function canonical products `PaperLib.Complex.canonicalProduct p f`, proving locally uniform
+convergence, divisor matching, reflection equivariance, additivity, growth-order bounds, and the
+Dupuy--Levin minimum-modulus lower bound.
+
+## Main declarations
+
+* `PaperLib.Complex.weierstrassFactor_conj`,
+  `PaperLib.Complex.exp_neg_eight_mul_pow_le_norm_weierstrassFactor`,
+  `PaperLib.Complex.exists_norm_weierstrassFactor_le_exp_rpow`,
+  `PaperLib.Complex.exists_norm_weierstrassFactor_le_exp_rpow_of_pos`:
+  conjugation symmetry, near-origin lower bound, and global exponential-power upper bounds for
+  `Complex.weierstrassFactor`.
+* `PaperLib.Complex.IsCanonicalDivisor`, `PaperLib.Complex.nonzeroZeroDivisor`,
+  `PaperLib.Complex.isCanonicalDivisor_nonzeroZeroDivisor`,
+  `PaperLib.Complex.nonzeroZeroDivisor_eq_ite_analyticOrderNatAt`: canonical and nonzero zero
+  divisors.
+* `PaperLib.Complex.divisorCanonicalProduct`, `PaperLib.Complex.canonicalProduct`,
+  `PaperLib.Complex.differentiable_divisorCanonicalProduct`,
+  `PaperLib.Complex.analyticOrderNatAt_divisorCanonicalProduct`,
+  `PaperLib.Complex.orderLE_divisorCanonicalProduct`,
+  `PaperLib.Complex.exists_norm_divisorCanonicalProduct_ge_exp_neg_rpow`: canonical products and
+  lower bound.
+-/
+
+public section
+
+open Filter Metric Bornology Set Topology Asymptotics
+open scoped BigOperators
+
+namespace PaperLib.Complex
+
+/-! ### 1. Estimates and symmetry for genus-`p` Weierstrass elementary factors -/
+
+/-- Complex conjugation commutes with `Complex.weierstrassFactor p`. -/
+theorem weierstrassFactor_conj (p : ℕ) (z : ℂ) :
+    starRingEnd ℂ (Complex.weierstrassFactor p z) =
+      Complex.weierstrassFactor p (starRingEnd ℂ z) := by
+  rw [Complex.weierstrassFactor_eq_mul_exp_sum, Complex.weierstrassFactor_eq_mul_exp_sum, map_mul,
+    map_sub, map_one, ← Complex.exp_conj, map_sum]
+  congr 2
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [map_div₀, map_pow, map_add, map_natCast, map_one]
+
+private theorem exp_neg_two_mul_le_one_sub {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 1 / 2) :
+    Real.exp (-2 * u) ≤ 1 - u := by
+  have hpos : 0 < 1 + 2 * u := by linarith
+  have hinv : Real.exp (-2 * u) ≤ (1 + 2 * u)⁻¹ := by
+    rw [show -2 * u = -(2 * u) by ring, Real.exp_neg]
+    exact inv_anti₀ hpos (by simpa [add_comm] using Real.add_one_le_exp (2 * u))
+  exact hinv.trans ((inv_le_iff_one_le_mul₀' hpos).mpr (by nlinarith))
+
+/-- Near-origin lower bound:
+`exp (-8 * ‖z‖ ^ (p + 1)) ≤ ‖Complex.weierstrassFactor p z‖` on `‖z‖ ≤ 1 / 4`. -/
+theorem exp_neg_eight_mul_pow_le_norm_weierstrassFactor {p : ℕ} {z : ℂ} (hz : ‖z‖ ≤ 1 / 4) :
+    Real.exp (-8 * ‖z‖ ^ (p + 1)) ≤ ‖Complex.weierstrassFactor p z‖ := by
+  rcases p with _ | n
+  · rw [Complex.weierstrassFactor_zero_left, zero_add, pow_one]
+    have htri := norm_sub_norm_le (1 : ℂ) z
+    rw [norm_one] at htri
+    have h1 := exp_neg_two_mul_le_one_sub (norm_nonneg z) (hz.trans (by norm_num))
+    linarith [Real.exp_le_exp.mpr (by linarith [norm_nonneg z] : -8 * ‖z‖ ≤ -2 * ‖z‖)]
+  · have hsub := Complex.norm_weierstrassFactor_sub_one_le (n + 1) (hz.trans (by norm_num))
+    have htri := norm_sub_norm_le (1 : ℂ) (Complex.weierstrassFactor (n + 1) z)
+    rw [norm_one, norm_sub_rev] at htri
+    have hpow : ‖z‖ ^ (n + 2) ≤ (1 / 4 : ℝ) ^ 2 :=
+      (pow_le_pow_left₀ (norm_nonneg z) hz (n + 2)).trans
+        (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega))
+    have h1 := exp_neg_two_mul_le_one_sub (by positivity : 0 ≤ ‖z‖ ^ (n + 2)) (by linarith)
+    have hexp : Real.exp (-8 * ‖z‖ ^ (n + 1 + 1)) ≤ Real.exp (-2 * ‖z‖ ^ (n + 2)) :=
+      Real.exp_le_exp.mpr (by nlinarith [pow_nonneg (norm_nonneg z) (n + 2)])
+    linarith
+
+private theorem log_le_rpow_div_pos {x δ : ℝ} (hx : 0 < x) (hδ : 0 < δ) :
+    Real.log x ≤ x ^ δ / δ := by
+  have hlog := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hx δ)
+  rw [Real.log_rpow hx] at hlog
+  rw [le_div_iff₀ hδ]
+  linarith
+
+private theorem norm_weierstrassFactor_le_exp_rpow_explicit {p : ℕ} {r : ℝ}
+    (hr0 : 0 < r) (hr1 : (p : ℝ) ≤ r) (hr2 : r ≤ (p : ℝ) + 1) (z : ℂ) :
+    ‖Complex.weierstrassFactor p z‖ ≤
+      Real.exp (max 4 ((3 : ℝ) ^ (p + 1) / r + (p : ℝ) * (2 : ℝ) ^ (p + 1)) * ‖z‖ ^ r) := by
+  have hp1_cast : ((p : ℝ) + 1) = ((p + 1 : ℕ) : ℝ) := by push_cast; rfl
+  rcases le_or_gt ‖z‖ (1 / 2) with hz | hz
+  · have htri := norm_le_norm_add_norm_sub' (Complex.weierstrassFactor p z) 1
+    rw [norm_one] at htri
+    have hsub : ‖Complex.weierstrassFactor p z - 1‖ ≤ ‖z‖ ^ (p + 1) :=
+      Complex.norm_weierstrassFactor_sub_one_le p (hz.trans (by norm_num))
+    have h1 : ‖Complex.weierstrassFactor p z‖ ≤ Real.exp (4 * ‖z‖ ^ (p + 1)) := by
+      have hp_nn : (0 : ℝ) ≤ ‖z‖ ^ (p + 1) := by positivity
+      linarith [Real.add_one_le_exp (4 * ‖z‖ ^ (p + 1))]
+    refine h1.trans (Real.exp_le_exp.mpr ?_)
+    have hpow : ‖z‖ ^ (p + 1) ≤ ‖z‖ ^ r := by
+      rcases eq_or_ne z 0 with rfl | hz0
+      · simp [hr0.ne']
+      · rw [← Real.rpow_natCast ‖z‖ (p + 1), ← hp1_cast]
+        exact Real.rpow_le_rpow_of_exponent_ge (norm_pos_iff.mpr hz0) (hz.trans (by norm_num)) hr2
+    exact (mul_le_mul_of_nonneg_left hpow (by norm_num)).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg (norm_nonneg z) r))
+  · have hz_pos : 0 < ‖z‖ := by linarith
+    have h2z : 1 < 2 * ‖z‖ := by linarith
+    have h1z_le : ‖1 - z‖ ≤ Real.exp (((3 : ℝ) ^ (p + 1) / r) * ‖z‖ ^ r) := by
+      have htri : ‖1 - z‖ ≤ 1 + ‖z‖ := by simpa using norm_sub_le (1 : ℂ) z
+      have hrpow_le : (1 + ‖z‖) ^ r ≤ (3 : ℝ) ^ (p + 1) * ‖z‖ ^ r :=
+        (Real.rpow_le_rpow (by positivity) (by linarith : 1 + ‖z‖ ≤ 3 * ‖z‖) hr0.le).trans
+          ((Real.mul_rpow (by norm_num) hz_pos.le).trans_le ((mul_le_mul_of_nonneg_right
+            (Real.rpow_le_rpow_of_exponent_le (by norm_num) hr2)
+            (Real.rpow_nonneg hz_pos.le r)).trans_eq (by rw [hp1_cast, Real.rpow_natCast])))
+      rw [← Real.exp_log (by positivity : 0 < 1 + ‖z‖)] at htri
+      refine htri.trans (Real.exp_le_exp.mpr ((log_le_rpow_div_pos (by positivity) hr0).trans ?_))
+      rw [div_le_iff₀ hr0]
+      exact hrpow_le.trans_eq (by field_simp [hr0.ne'])
+    have hterm (k : ℕ) (hk : k ∈ Finset.range p) :
+        ‖z ^ (k + 1) / ((k : ℂ) + 1)‖ ≤ (2 : ℝ) ^ (p + 1) * ‖z‖ ^ r := by
+      have hk_lt : k < p := Finset.mem_range.mp hk
+      have hk_ge1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
+      have hkr : ((k + 1 : ℕ) : ℝ) ≤ r := (Nat.cast_le.mpr hk_lt).trans hr1
+      have hden : ‖(k : ℂ) + 1‖ = (k : ℝ) + 1 := by
+        have hcast : (k : ℂ) + 1 = (((k + 1 : ℕ) : ℝ) : ℂ) := by push_cast; rfl
+        rw [hcast, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+        push_cast; rfl
+      rw [norm_div, norm_pow, hden]
+      refine ((div_le_self (by positivity) hk_ge1).trans
+        (pow_le_pow_left₀ hz_pos.le (by linarith : ‖z‖ ≤ 2 * ‖z‖) (k + 1))).trans ?_
+      rw [← Real.rpow_natCast]
+      exact (Real.rpow_le_rpow_of_exponent_le h2z.le hkr).trans
+        ((Real.mul_rpow zero_le_two hz_pos.le).trans_le ((mul_le_mul_of_nonneg_right
+          (Real.rpow_le_rpow_of_exponent_le one_le_two hr2)
+          (Real.rpow_nonneg hz_pos.le r)).trans_eq (by rw [hp1_cast, Real.rpow_natCast])))
+    have hsum_re : (∑ k ∈ Finset.range p, z ^ (k + 1) / ((k : ℂ) + 1)).re ≤
+        ((p : ℝ) * (2 : ℝ) ^ (p + 1)) * ‖z‖ ^ r :=
+      (Complex.re_le_norm _).trans ((norm_sum_le _ _).trans
+        ((Finset.sum_le_sum hterm).trans_eq (by simp [Finset.sum_const, mul_assoc])))
+    rw [Complex.weierstrassFactor_eq_mul_exp_sum, norm_mul, Complex.norm_exp]
+    refine (mul_le_mul h1z_le (Real.exp_le_exp.mpr hsum_re) (Real.exp_pos _).le
+      (Real.exp_pos _).le).trans ?_
+    rw [← Real.exp_add, ← add_mul]
+    exact Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hz_pos.le r))
+
+/-- Global exponential-power upper bound for `Complex.weierstrassFactor p` when `r > 0` and
+`(p : ℝ) ≤ r ≤ p + 1`. -/
+theorem exists_norm_weierstrassFactor_le_exp_rpow {p : ℕ} {r : ℝ}
+    (hr0 : 0 < r) (hr1 : (p : ℝ) ≤ r) (hr2 : r ≤ (p : ℝ) + 1) :
+    ∃ C > 0, ∀ z : ℂ, ‖Complex.weierstrassFactor p z‖ ≤ Real.exp (C * ‖z‖ ^ r) :=
+  ⟨max 4 ((3 : ℝ) ^ (p + 1) / r + (p : ℝ) * (2 : ℝ) ^ (p + 1)),
+    lt_of_lt_of_le (by norm_num) (le_max_left _ _),
+    norm_weierstrassFactor_le_exp_rpow_explicit hr0 hr1 hr2⟩
+
+/-- Uniform global exponential-power upper bound for positive genus `p > 0`. -/
+theorem exists_norm_weierstrassFactor_le_exp_rpow_of_pos {p : ℕ} (hp : 0 < p) :
+    ∃ C_p > 0, ∀ {r : ℝ}, (p : ℝ) ≤ r → r ≤ (p : ℝ) + 1 →
+      ∀ z : ℂ, ‖Complex.weierstrassFactor p z‖ ≤ Real.exp (C_p * ‖z‖ ^ r) := by
+  refine ⟨max 4 ((3 : ℝ) ^ (p + 1) + (p : ℝ) * (2 : ℝ) ^ (p + 1)),
+    lt_of_lt_of_le (by norm_num) (le_max_left _ _), fun {r} hr1 hr2 z ↦ ?_⟩
+  have hr1' : (1 : ℝ) ≤ r := (by exact_mod_cast hp : (1 : ℝ) ≤ (p : ℝ)).trans hr1
+  refine (norm_weierstrassFactor_le_exp_rpow_explicit (zero_lt_one.trans_le hr1') hr1 hr2 z).trans
+    (Real.exp_le_exp.mpr ?_)
+  refine mul_le_mul_of_nonneg_right (max_le_max le_rfl ?_) (Real.rpow_nonneg (norm_nonneg z) r)
+  gcongr; exact div_le_self (by positivity) hr1'
+
+/-! ### 2. Canonical divisors and nonzero zero divisors -/
+
+/-- A function `D : ℂ → ℕ` is a canonical divisor if `D 0 = 0` and norm-bounded support slices
+are finite. -/
+def IsCanonicalDivisor (D : ℂ → ℕ) : Prop :=
+  D 0 = 0 ∧ ∀ R : ℝ, {ρ : ℂ | ρ ∈ Function.support D ∧ ‖ρ‖ ≤ R}.Finite
+
+/-- Definitional characterization of `PaperLib.Complex.IsCanonicalDivisor`. -/
+theorem isCanonicalDivisor_def (D : ℂ → ℕ) :
+    IsCanonicalDivisor D ↔ D 0 = 0 ∧ ∀ R : ℝ, {ρ : ℂ | ρ ∈ Function.support D ∧ ‖ρ‖ ≤ R}.Finite :=
+  Iff.rfl
+
+/-- Every canonical divisor vanishes at `0`. -/
+theorem IsCanonicalDivisor.apply_zero {D : ℂ → ℕ} (hD : IsCanonicalDivisor D) : D 0 = 0 := hD.1
+
+/-- Every support point of a canonical divisor is nonzero. -/
+theorem IsCanonicalDivisor.ne_zero_of_mem_support {D : ℂ → ℕ} (hD : IsCanonicalDivisor D)
+    {ρ : ℂ} (hρ : ρ ∈ Function.support D) : ρ ≠ 0 := fun h0 ↦ hρ (h0 ▸ hD.1)
+
+/-- Only finitely many elements of `Function.support D` have norm at most `R`. -/
+theorem IsCanonicalDivisor.finite_support_norm_le {D : ℂ → ℕ} (hD : IsCanonicalDivisor D)
+    (R : ℝ) : {ρ : Function.support D | ‖(ρ : ℂ)‖ ≤ R}.Finite := by
+  refine (Set.finite_image_iff (f := fun ρ : Function.support D ↦ (ρ : ℂ))
+    Subtype.coe_injective.injOn).mp ((hD.2 R).subset ?_)
+  rintro _ ⟨ρ, hρ, rfl⟩; exact ⟨ρ.2, hρ⟩
+
+/-- The identically zero map `0 : ℂ → ℕ` is a canonical divisor. -/
+theorem isCanonicalDivisor_zero : IsCanonicalDivisor 0 := ⟨rfl, fun _ ↦ by simp⟩
+
+/-- Canonical divisors are closed under pointwise addition. -/
+theorem IsCanonicalDivisor.add {D₁ D₂ : ℂ → ℕ} (h₁ : IsCanonicalDivisor D₁)
+    (h₂ : IsCanonicalDivisor D₂) : IsCanonicalDivisor (fun w ↦ D₁ w + D₂ w) :=
+  ⟨by simp [h₁.1, h₂.1], fun R ↦ ((h₁.2 R).union (h₂.2 R)).subset fun ρ ⟨hρ, hR⟩ ↦
+    (not_and_or.mp fun h : D₁ ρ = 0 ∧ D₂ ρ = 0 ↦ hρ (by simp [h.1, h.2])).imp (⟨·, hR⟩) (⟨·, hR⟩)⟩
+
+/-- Canonical divisors are closed under pointwise minimum with any function `D₂ : ℂ → ℕ`. -/
+theorem IsCanonicalDivisor.min {D₁ : ℂ → ℕ} (h₁ : IsCanonicalDivisor D₁) (D₂ : ℂ → ℕ) :
+    IsCanonicalDivisor (fun w ↦ min (D₁ w) (D₂ w)) :=
+  ⟨by dsimp; rw [h₁.1, min_eq_left (Nat.zero_le _)], fun R ↦ (h₁.2 R).subset fun ρ ⟨hρ, hR⟩ ↦
+    ⟨fun h0 ↦ hρ (by dsimp; rw [h0, min_eq_left (Nat.zero_le _)]), hR⟩⟩
+
+/-- Canonical divisors are closed under pointwise truncated subtraction on the right. -/
+theorem IsCanonicalDivisor.sub {D₁ : ℂ → ℕ} (h₁ : IsCanonicalDivisor D₁) (D₂ : ℂ → ℕ) :
+    IsCanonicalDivisor (fun w ↦ D₁ w - D₂ w) :=
+  ⟨by simp [h₁.1], fun R ↦ (h₁.2 R).subset fun ρ ⟨hρ, hR⟩ ↦ ⟨fun h0 ↦ hρ (by simp [h0]), hR⟩⟩
+
+private theorem IsCanonicalDivisor.comp_isometry_involution {D : ℂ → ℕ} (hD : IsCanonicalDivisor D)
+    {φ : ℂ → ℂ} (hφ0 : φ 0 = 0) (hφ_inv : Function.Involutive φ) (hφ_norm : ∀ w, ‖φ w‖ = ‖w‖) :
+    IsCanonicalDivisor (fun w ↦ D (φ w)) := by
+  refine ⟨by simp [hφ0, hD.1], fun R ↦ (Set.finite_image_iff (f := φ) hφ_inv.injective.injOn).mp
+    ((hD.2 R).subset ?_)⟩
+  rintro _ ⟨ρ, ⟨hρ, hR⟩, rfl⟩; exact ⟨hρ, (hφ_norm ρ).trans_le hR⟩
+
+/-- Canonical divisors are closed under imaginary-axis reflection `w ↦ -conj w`. -/
+theorem IsCanonicalDivisor.comp_neg_conj {D : ℂ → ℕ} (hD : IsCanonicalDivisor D) :
+    IsCanonicalDivisor (fun w ↦ D (-starRingEnd ℂ w)) :=
+  hD.comp_isometry_involution (by simp) (fun _ ↦ by simp) (fun _ ↦ by simp)
+
+/-- Canonical divisors are closed under real-axis conjugation `w ↦ conj w`. -/
+theorem IsCanonicalDivisor.comp_conj {D : ℂ → ℕ} (hD : IsCanonicalDivisor D) :
+    IsCanonicalDivisor (fun w ↦ D (starRingEnd ℂ w)) :=
+  hD.comp_isometry_involution (by simp) (fun _ ↦ by simp) (fun _ ↦ by simp)
+
+/-- Monotonicity of divisor-weighted reciprocal power summability in the exponent `r₁ ≤ r₂`. -/
+theorem IsCanonicalDivisor.summable_mul_norm_rpow_of_le {D : ℂ → ℕ} (hD : IsCanonicalDivisor D)
+    {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r₁))) :
+    Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r₂)) := by
+  refine Summable.of_norm_bounded_eventually hsum ?_
+  filter_upwards [(hD.finite_support_norm_le 1).eventually_cofinite_notMem] with ρ hρ
+  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_le (le_of_lt (lt_of_not_ge hρ)) (neg_le_neg hr))
+    (Nat.cast_nonneg _)
+
+/-- Summability of `(D ρ : ℝ) * ‖ρ‖ ^ (-r)` implies unweighted summability of `‖ρ‖ ^ (-r)`. -/
+theorem summable_norm_rpow_of_summable_divisor_mul {D : ℂ → ℕ} {r : ℝ}
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r))) :
+    Summable (fun ρ : Function.support D ↦ ‖(ρ : ℂ)‖ ^ (-r)) := by
+  refine hsum.of_nonneg_of_le (fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _) fun ρ ↦ ?_
+  have h1 : (1 : ℝ) ≤ (D ρ : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero ρ.2
+  simpa using mul_le_mul_of_nonneg_right h1 (Real.rpow_nonneg (norm_nonneg _) _)
+
+/-- The nonzero zero divisor of `f : ℂ → ℂ`, equal to `0` at `0` and `(divisor f univ w).toNat`
+for `w ≠ 0`. -/
+noncomputable def nonzeroZeroDivisor (f : ℂ → ℂ) (w : ℂ) : ℕ :=
+  if w = 0 then 0 else (MeromorphicOn.divisor f Set.univ w).toNat
+
+/-- Definitional formula for `PaperLib.Complex.nonzeroZeroDivisor`. -/
+theorem nonzeroZeroDivisor_def (f : ℂ → ℂ) (w : ℂ) :
+    nonzeroZeroDivisor f w = if w = 0 then 0 else (MeromorphicOn.divisor f Set.univ w).toNat := by
+  rfl
+
+@[simp, grind =] theorem nonzeroZeroDivisor_zero_right (f : ℂ → ℂ) :
+    nonzeroZeroDivisor f 0 = 0 := by simp [nonzeroZeroDivisor_def]
+
+@[simp, grind =] theorem nonzeroZeroDivisor_of_ne_zero (f : ℂ → ℂ) {w : ℂ} (hw : w ≠ 0) :
+    nonzeroZeroDivisor f w = (MeromorphicOn.divisor f Set.univ w).toNat := by
+  simp [nonzeroZeroDivisor_def, hw]
+
+@[simp] theorem nonzeroZeroDivisor_const (c : ℂ) : nonzeroZeroDivisor (fun _ : ℂ ↦ c) = 0 := by
+  ext w; simp [nonzeroZeroDivisor_def, MeromorphicOn.divisor_const]
+
+/-- For every function `f : ℂ → ℂ`, `PaperLib.Complex.nonzeroZeroDivisor f` is a canonical
+divisor. -/
+theorem isCanonicalDivisor_nonzeroZeroDivisor (f : ℂ → ℂ) :
+    IsCanonicalDivisor (nonzeroZeroDivisor f) := by
+  refine ⟨nonzeroZeroDivisor_zero_right f, fun R ↦ ?_⟩
+  refine ((MeromorphicOn.divisor_norm_sublevel_finite f R).image
+    (fun ρ : (MeromorphicOn.divisor f Set.univ).support ↦ (ρ : ℂ))).subset fun w ⟨hw_supp, hwR⟩ ↦ ?_
+  have hw0 : w ≠ 0 := fun h0 ↦ hw_supp (by simp [h0])
+  exact ⟨⟨w, fun hd0 ↦ hw_supp (by simp [hw0, hd0])⟩, hwR, rfl⟩
+
+/-- For entire `f`, `nonzeroZeroDivisor f w = if w = 0 then 0 else analyticOrderNatAt f w`. -/
+theorem nonzeroZeroDivisor_eq_ite_analyticOrderNatAt {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    (w : ℂ) : nonzeroZeroDivisor f w = if w = 0 then 0 else analyticOrderNatAt f w := by
+  by_cases hw : w = 0; · simp [hw]
+  have han : AnalyticOnNhd ℂ f Set.univ := fun z _ ↦ hf.analyticAt z
+  rw [nonzeroZeroDivisor_of_ne_zero f hw, ite_eq_right hw,
+    MeromorphicOn.divisor_eq_analyticOrderNatAt han.meromorphicOn (hf.analyticAt w) (mem_univ w),
+    Int.toNat_natCast]
+
+/-- For nonzero entire `f`, `w ∈ Function.support (nonzeroZeroDivisor f)` iff `w ≠ 0 ∧ f w = 0`. -/
+theorem mem_support_nonzeroZeroDivisor_iff {f : ℂ → ℂ} (hf : Differentiable ℂ f) (hf0 : f ≠ 0)
+    {w : ℂ} : w ∈ Function.support (nonzeroZeroDivisor f) ↔ w ≠ 0 ∧ f w = 0 := by
+  have hex : ∃ z₀ ∈ (Set.univ : Set ℂ), f z₀ ≠ 0 := by
+    by_contra! hall; exact hf0 (funext fun z ↦ hall z (mem_univ z))
+  have han : AnalyticOnNhd ℂ f Set.univ := fun z _ ↦ hf.analyticAt z
+  rw [Function.mem_support, nonzeroZeroDivisor_eq_ite_analyticOrderNatAt hf]
+  by_cases hw : w = 0; · simp [hw]
+  rw [ite_eq_right hw]
+  have hm := han.meromorphicOrderAt_ne_top_of_exists_ne_zero isConnected_univ hex (mem_univ w)
+  rw [(hf.analyticAt w).meromorphicOrderAt_eq] at hm
+  have hne_top : analyticOrderAt f w ≠ ⊤ := fun h ↦ hm (by simp [h])
+  rw [ne_eq, analyticOrderNatAt, ENat.toNat_eq_zero, or_iff_left hne_top,
+    (hf.analyticAt w).analyticOrderAt_eq_zero, not_not]
+  exact ⟨fun h ↦ ⟨hw, h⟩, fun h ↦ h.2⟩
+
+/-! ### 3. Genus-`p` canonical products -/
+
+/-- The genus-`p` canonical product associated to a divisor `D : ℂ → ℕ`. -/
+noncomputable def divisorCanonicalProduct (p : ℕ) (D : ℂ → ℕ) (z : ℂ) : ℂ :=
+  ∏' ρ : Function.support D, Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ D ρ
+
+/-- Definitional formula for `PaperLib.Complex.divisorCanonicalProduct`. -/
+theorem divisorCanonicalProduct_def (p : ℕ) (D : ℂ → ℕ) (z : ℂ) :
+    divisorCanonicalProduct p D z =
+      ∏' ρ : Function.support D, Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ D ρ := by rfl
+
+/-- At the origin, every genus-`p` divisor canonical product evaluates to `1`. -/
+@[simp, grind =]
+theorem divisorCanonicalProduct_zero (p : ℕ) (D : ℂ → ℕ) : divisorCanonicalProduct p D 0 = 1 := by
+  simp [divisorCanonicalProduct_def]
+
+/-- The genus-`p` divisor canonical product of the zero divisor is identically `1`. -/
+@[simp, grind =] theorem divisorCanonicalProduct_zero_divisor (p : ℕ) (z : ℂ) :
+    divisorCanonicalProduct p 0 z = 1 := by simp [divisorCanonicalProduct_def]
+
+/-- The genus-`p` canonical product of `f : ℂ → ℂ` over
+`PaperLib.Complex.nonzeroZeroDivisor f`. -/
+noncomputable def canonicalProduct (p : ℕ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
+  divisorCanonicalProduct p (nonzeroZeroDivisor f) z
+
+/-- Definitional formula for `PaperLib.Complex.canonicalProduct`. -/
+theorem canonicalProduct_def (p : ℕ) (f : ℂ → ℂ) (z : ℂ) :
+    canonicalProduct p f z = divisorCanonicalProduct p (nonzeroZeroDivisor f) z := by rfl
+
+/-- At the origin, `PaperLib.Complex.canonicalProduct p f 0 = 1`. -/
+@[simp, grind =]
+theorem canonicalProduct_zero (p : ℕ) (f : ℂ → ℂ) : canonicalProduct p f 0 = 1 := by
+  simp [canonicalProduct_def]
+
+/-- A constant function has identically trivial genus-`p` canonical product `1`. -/
+@[simp] theorem canonicalProduct_const (p : ℕ) (c : ℂ) (z : ℂ) :
+    canonicalProduct p (fun _ : ℂ ↦ c) z = 1 := by simp [canonicalProduct_def]
+
+private noncomputable def divisorTerm (p : ℕ) (D : ℂ → ℕ) (ρ : Function.support D) (z : ℂ) : ℂ :=
+  Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ D ρ
+
+private theorem differentiable_divisorTerm (p : ℕ) (D : ℂ → ℕ) (ρ : Function.support D) :
+    Differentiable ℂ (divisorTerm p D ρ) :=
+  ((Complex.differentiable_weierstrassFactor p).comp
+    (differentiable_id.div_const (ρ : ℂ))).pow (D ρ)
+
+private theorem norm_pow_sub_one_le_two_mul {u : ℂ} {m : ℕ} (hum : (m : ℝ) * ‖u‖ ≤ 1) :
+    ‖(1 + u) ^ m - 1‖ ≤ 2 * (m : ℝ) * ‖u‖ := by
+  have h1 : ‖(1 + u) ^ m - 1‖ ≤ Real.exp ((m : ℝ) * ‖u‖) - 1 := by
+    simpa [Finset.prod_const, Finset.sum_const, nsmul_eq_mul] using
+      Finset.norm_prod_one_add_sub_one_le (Finset.range m) (fun _ ↦ u)
+  have hnorm : ‖(((m : ℝ) * ‖u‖ : ℝ) : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact hum
+  have h2 := Complex.norm_exp_sub_one_le (x := (((m : ℝ) * ‖u‖ : ℝ) : ℂ)) hnorm
+  rw [← Complex.ofReal_exp, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
+    Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_nonneg (sub_nonneg.mpr (Real.one_le_exp (by positivity))),
+    abs_of_nonneg (by positivity)] at h2
+  linarith
+
+private theorem eventually_norm_divisorTerm_sub_one_le {p : ℕ} {D : ℂ → ℕ}
+    (hD : IsCanonicalDivisor D)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    (R : ℝ) : ∀ᶠ ρ : Function.support D in cofinite, ∀ z ∈ closedBall (0 : ℂ) R,
+      ‖divisorTerm p D ρ z - 1‖ ≤
+        8 * (max R 0) ^ (p + 1) * ((D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))) := by
+  set R' : ℝ := max R 0
+  have hp1_cast : -((p : ℝ) + 1) = -((p + 1 : ℕ) : ℝ) := by push_cast; rfl
+  have hsmall : ∀ᶠ ρ : Function.support D in cofinite,
+      4 * R' ^ (p + 1) * ((D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))) ≤ 1 := by
+    have ht := hsum.tendsto_cofinite_zero.const_mul (4 * R' ^ (p + 1))
+    rw [mul_zero] at ht
+    exact (ht.eventually (gt_mem_nhds zero_lt_one)).mono fun _ h ↦ h.le
+  filter_upwards [hsmall, (hD.finite_support_norm_le (2 * R')).eventually_cofinite_notMem]
+    with ρ hρ_small hρ_far z hz
+  have hρpos : 0 < ‖(ρ : ℂ)‖ := norm_pos_iff.mpr (hD.ne_zero_of_mem_support ρ.2)
+  have hρR : 2 * R' < ‖(ρ : ℂ)‖ := lt_of_not_ge hρ_far
+  have hzR' : ‖z‖ ≤ R' := (mem_closedBall_zero_iff.mp hz).trans (le_max_left R 0)
+  have hw_half : ‖z / (ρ : ℂ)‖ ≤ 1 / 2 := by
+    rw [norm_div, div_le_div_iff₀ hρpos zero_lt_two]
+    linarith
+  have hu : ‖Complex.weierstrassFactor p (z / (ρ : ℂ)) - 1‖ ≤
+      4 * R' ^ (p + 1) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ)) := by
+    have hpow_le : ‖z / (ρ : ℂ)‖ ^ (p + 1) ≤ 4 * ‖z / (ρ : ℂ)‖ ^ (p + 1) := by
+      have : 0 ≤ ‖z / (ρ : ℂ)‖ ^ (p + 1) := by positivity
+      linarith
+    calc ‖Complex.weierstrassFactor p (z / (ρ : ℂ)) - 1‖
+        ≤ ‖z / (ρ : ℂ)‖ ^ (p + 1) :=
+          Complex.norm_weierstrassFactor_sub_one_le p (hw_half.trans (by norm_num))
+      _ ≤ 4 * ‖z / (ρ : ℂ)‖ ^ (p + 1) := hpow_le
+      _ = 4 * ‖z‖ ^ (p + 1) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ)) := by
+          rw [norm_div, div_pow, hp1_cast, Real.rpow_neg hρpos.le, Real.rpow_natCast,
+            div_eq_mul_inv, mul_assoc]
+      _ ≤ 4 * R' ^ (p + 1) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ)) := by gcongr
+  have hum := mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg (D ρ))
+  have hstep := norm_pow_sub_one_le_two_mul (hum.trans (by linarith))
+  rw [add_sub_cancel] at hstep
+  change ‖Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ D ρ - 1‖ ≤ _
+  linarith
+
+private theorem hasProdLocallyUniformlyOn_sub {ι : Type*} {g : ι → ℂ → ℂ} {u : ι → ℝ} (R : ℝ)
+    (hu : Summable u) (hg_diff : ∀ i : ι, Differentiable ℂ (g i))
+    (hbd : ∀ᶠ i : ι in cofinite, ∀ z ∈ closedBall (0 : ℂ) R, ‖g i z - 1‖ ≤ u i) :
+    HasProdLocallyUniformlyOn g (fun z ↦ ∏' i : ι, g i z) (ball (0 : ℂ) R) := by
+  have hprod := Summable.hasProdLocallyUniformlyOn_one_add isOpen_ball hu
+    (hbd.mono fun _ h z hz ↦ h z (ball_subset_closedBall hz))
+    (fun i ↦ ((hg_diff i).continuous.sub continuous_const).continuousOn)
+  have h1 : (fun i z ↦ 1 + (g i z - 1)) = g := by ext i z; ring
+  have h2 : (fun z ↦ ∏' i : ι, (1 + (g i z - 1))) = fun z ↦ ∏' i : ι, g i z :=
+    funext fun _ ↦ tprod_congr fun _ ↦ by ring
+  rwa [h1, h2] at hprod
+
+private theorem differentiable_tprod_sub {ι : Type*} {g : ι → ℂ → ℂ}
+    (hg_diff : ∀ i : ι, Differentiable ℂ (g i))
+    (hloc : ∀ R : ℝ, HasProdLocallyUniformlyOn g (fun z ↦ ∏' i : ι, g i z) (ball (0 : ℂ) R)) :
+    Differentiable ℂ (fun z ↦ ∏' i : ι, g i z) := fun z ↦
+  ((hloc (‖z‖ + 1)).differentiableOn (Eventually.of_forall fun _ ↦
+    (Differentiable.fun_finsetProd fun i _ ↦ hg_diff i).differentiableOn)
+    isOpen_ball).differentiableAt (isOpen_ball.mem_nhds (by simp [mem_ball]))
+
+/-- Locally uniform convergence of `divisorCanonicalProduct p D` on open discs
+`Metric.ball 0 R`. -/
+theorem hasProdLocallyUniformlyOn_divisorCanonicalProduct {p : ℕ} {D : ℂ → ℕ}
+    (hD : IsCanonicalDivisor D)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    (R : ℝ) : HasProdLocallyUniformlyOn
+      (fun (ρ : Function.support D)
+        (z : ℂ) ↦ Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ D ρ)
+      (divisorCanonicalProduct p D) (ball (0 : ℂ) R) :=
+  hasProdLocallyUniformlyOn_sub R (hsum.mul_left (8 * (max R 0) ^ (p + 1)))
+    (differentiable_divisorTerm p D) (eventually_norm_divisorTerm_sub_one_le hD hsum R)
+
+private theorem summable_norm_divisorTerm_sub_one {p : ℕ} {D : ℂ → ℕ}
+    (hD : IsCanonicalDivisor D)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    (z : ℂ) : Summable (fun ρ : Function.support D ↦ ‖divisorTerm p D ρ z - 1‖) := by
+  refine (hsum.mul_left (8 * (max ‖z‖ 0) ^ (p + 1))).of_norm_bounded_eventually ?_
+  filter_upwards [eventually_norm_divisorTerm_sub_one_le hD hsum ‖z‖] with ρ hρ
+  simpa [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)] using
+    hρ z (mem_closedBall_zero_iff.mpr le_rfl)
+
+/-- Unconditional convergence of `divisorCanonicalProduct p D` at every `z : ℂ`. -/
+theorem multipliable_divisorCanonicalProduct {p : ℕ} {D : ℂ → ℕ}
+    (hD : IsCanonicalDivisor D)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    (z : ℂ) :
+    Multipliable (fun ρ : Function.support D ↦ Complex.weierstrassFactor p (z / (ρ : ℂ))
+      ^ D ρ) := by
+  simpa only [add_sub_cancel, divisorTerm] using
+    multipliable_one_add_of_summable (summable_norm_divisorTerm_sub_one hD hsum z)
+
+/-- Entirety of `divisorCanonicalProduct p D` under `(p + 1)`-summability. -/
+theorem differentiable_divisorCanonicalProduct {p : ℕ} {D : ℂ → ℕ}
+    (hD : IsCanonicalDivisor D)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ)))) :
+    Differentiable ℂ (divisorCanonicalProduct p D) :=
+  differentiable_tprod_sub (differentiable_divisorTerm p D)
+    (hasProdLocallyUniformlyOn_divisorCanonicalProduct hD hsum)
+
+private theorem divisorCanonicalProduct_eq_mul_compl {p : ℕ} {D : ℂ → ℕ}
+    (hD : IsCanonicalDivisor D)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    (w : Function.support D) :
+    ∃ P_w : ℂ → ℂ, Differentiable ℂ P_w ∧ P_w (w : ℂ) ≠ 0 ∧
+      ∀ z : ℂ, divisorCanonicalProduct p D z = divisorTerm p D w z * P_w z := by
+  let g : Function.support D → ℂ → ℂ := fun ρ z ↦ if ρ = w then 1 else divisorTerm p D ρ z
+  have hg_diff (ρ : Function.support D) : Differentiable ℂ (g ρ) := by
+    by_cases hρ : ρ = w; · subst hρ; simp [g]
+    · simpa [g, hρ] using differentiable_divisorTerm p D ρ
+  have hg_bd (R : ℝ) : ∀ᶠ ρ : Function.support D in cofinite, ∀ z ∈ closedBall (0 : ℂ) R,
+      ‖g ρ z - 1‖ ≤ 8 * (max R 0) ^ (p + 1) * ((D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))) := by
+    filter_upwards [eventually_norm_divisorTerm_sub_one_le hD hsum R] with ρ hρ z hz
+    by_cases hρw : ρ = w; · simp only [g, ite_eq_left hρw, sub_self, norm_zero]; positivity
+    · simpa [g, hρw] using hρ z hz
+  have hPw_diff : Differentiable ℂ (fun z ↦ ∏' ρ : Function.support D, g ρ z) :=
+    differentiable_tprod_sub hg_diff fun R ↦
+      hasProdLocallyUniformlyOn_sub R (hsum.mul_left (8 * (max R 0) ^ (p + 1))) hg_diff (hg_bd R)
+  have hg_norm_sum (z : ℂ) : Summable (fun ρ : Function.support D ↦ ‖g ρ z - 1‖) := by
+    refine (hsum.mul_left (8 * (max ‖z‖ 0) ^ (p + 1))).of_norm_bounded_eventually ?_
+    filter_upwards [hg_bd ‖z‖] with ρ hρ
+    simpa [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)] using
+      hρ z (mem_closedBall_zero_iff.mpr le_rfl)
+  have hne_all (ρ : Function.support D) : 1 + (g ρ (w : ℂ) - 1) ≠ 0 := by
+    rw [add_sub_cancel]; by_cases hρw : ρ = w; · simp [g, hρw]
+    simp only [g, ite_eq_right hρw, divisorTerm]
+    exact pow_ne_zero _ ((Complex.weierstrassFactor_eq_zero_iff p).not.mpr fun hdiv ↦
+      hρw (Subtype.ext ((div_eq_one_iff_eq (hD.ne_zero_of_mem_support ρ.2)).mp hdiv).symm))
+  have hPw_ne : (∏' ρ : Function.support D, g ρ (w : ℂ)) ≠ 0 := by
+    simpa only [add_sub_cancel] using tprod_one_add_ne_zero_of_summable hne_all (hg_norm_sum w)
+  refine ⟨fun z ↦ ∏' ρ : Function.support D, g ρ z, hPw_diff, hPw_ne, fun z ↦ ?_⟩
+  classical
+  have heq : Function.update (fun ρ : Function.support D ↦ divisorTerm p D ρ z) w 1 =
+      fun ρ : Function.support D ↦ 1 + (g ρ z - 1) := by
+    funext ρ; by_cases hρw : ρ = w <;> simp [Function.update, g, hρw]
+  exact Multipliable.tprod_eq_mul_tprod_ite' w
+    (heq ▸ multipliable_one_add_of_summable (hg_norm_sum z))
+
+/-- Vanishing locus characterization: `divisorCanonicalProduct p D z = 0 ↔ D z ≠ 0`. -/
+theorem divisorCanonicalProduct_eq_zero_iff {p : ℕ} {D : ℂ → ℕ} (hD : IsCanonicalDivisor D)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    {z : ℂ} : divisorCanonicalProduct p D z = 0 ↔ D z ≠ 0 := by
+  refine ⟨fun hz0 ↦ ?_, fun hDz ↦ ?_⟩
+  · by_contra hDz
+    have hne : divisorCanonicalProduct p D z ≠ 0 := by
+      simpa only [divisorCanonicalProduct_def, divisorTerm, add_sub_cancel] using
+        tprod_one_add_ne_zero_of_summable (fun ρ : Function.support D ↦ by
+          rw [add_sub_cancel, divisorTerm]
+          exact pow_ne_zero _ ((Complex.weierstrassFactor_eq_zero_iff p).not.mpr fun hdiv ↦
+            ρ.2 (((div_eq_one_iff_eq (hD.ne_zero_of_mem_support ρ.2)).mp hdiv) ▸ hDz)))
+          (summable_norm_divisorTerm_sub_one hD hsum z)
+    exact hne hz0
+  · obtain ⟨P_w, _, _, hfac⟩ := divisorCanonicalProduct_eq_mul_compl hD hsum ⟨z, hDz⟩
+    rw [hfac z, divisorTerm]
+    change Complex.weierstrassFactor p (z / z) ^ D z * P_w z = 0
+    rw [div_self (hD.ne_zero_of_mem_support hDz), Complex.weierstrassFactor_one, zero_pow hDz,
+      zero_mul]
+
+/-- Exact vanishing-order matching: `analyticOrderNatAt (divisorCanonicalProduct p D) z = D z`. -/
+theorem analyticOrderNatAt_divisorCanonicalProduct {p : ℕ} {D : ℂ → ℕ}
+    (hD : IsCanonicalDivisor D)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    (z : ℂ) : analyticOrderNatAt (divisorCanonicalProduct p D) z = D z := by
+  have hP_diff := differentiable_divisorCanonicalProduct hD hsum
+  by_cases hz : z ∈ Function.support D
+  · set w : Function.support D := ⟨z, hz⟩
+    obtain ⟨P_w, hPw_diff, hPw_ne, hfac⟩ := divisorCanonicalProduct_eq_mul_compl hD hsum w
+    have hw0 : (w : ℂ) ≠ 0 := hD.ne_zero_of_mem_support hz
+    have hlin : AnalyticAt ℂ (fun ζ : ℂ ↦ ζ / (w : ℂ)) (w : ℂ) := by fun_prop
+    have hwf_ord :
+        analyticOrderAt (fun ζ : ℂ ↦ Complex.weierstrassFactor p (ζ / (w : ℂ))) (w : ℂ) = 1 := by
+      have hcomp := analyticOrderAt_comp_of_deriv_ne_zero
+        (f := Complex.weierstrassFactor p)
+        (g := fun ζ : ℂ ↦ ζ / (w : ℂ)) hlin
+        (by rw [deriv_div_const, deriv_id'']; exact one_div_ne_zero hw0)
+      rwa [div_self hw0, Complex.analyticOrderAt_weierstrassFactor_one] at hcomp
+    have hcf_ord : analyticOrderAt (divisorTerm p D w) (w : ℂ) = (D z : ℕ∞) := by
+      change analyticOrderAt ((fun ζ : ℂ ↦ Complex.weierstrassFactor p (ζ / (w : ℂ)))
+        ^ D z) (w : ℂ) = _
+      rw [analyticOrderAt_pow (f := fun ζ : ℂ ↦ Complex.weierstrassFactor p (ζ / (w : ℂ)))
+        ((Complex.analyticAt_weierstrassFactor p _).comp hlin) (D z), hwf_ord,
+          nsmul_eq_mul, mul_one]
+    have htot : analyticOrderAt (divisorCanonicalProduct p D) (w : ℂ) = (D z : ℕ∞) := by
+      rw [show divisorCanonicalProduct p D = divisorTerm p D w * P_w from funext hfac,
+        analyticOrderAt_mul ((differentiable_divisorTerm p D w).analyticAt (w : ℂ))
+          (hPw_diff.analyticAt (w : ℂ)), hcf_ord,
+        (hPw_diff.analyticAt (w : ℂ)).analyticOrderAt_eq_zero.mpr hPw_ne, add_zero]
+    change analyticOrderNatAt (divisorCanonicalProduct p D) (w : ℂ) = D z
+    rw [analyticOrderNatAt, htot, ENat.toNat_natCast]
+  · have hDz : D z = 0 := Function.notMem_support.mp hz
+    have hPz := (divisorCanonicalProduct_eq_zero_iff hD hsum).not.mpr (not_not.mpr hDz)
+    rw [hDz, analyticOrderNatAt, (hP_diff.analyticAt z).analyticOrderAt_eq_zero.mpr hPz]
+    rfl
+
+private theorem conj_divisorCanonicalProduct_equiv (p : ℕ) (D : ℂ → ℕ) (φ : ℂ → ℂ)
+    (hφ_inv : Function.Involutive φ) (hφ_div : ∀ z w : ℂ, φ z / φ w = starRingEnd ℂ (z / w))
+    (z : ℂ) : starRingEnd ℂ (divisorCanonicalProduct p D (φ z)) =
+      divisorCanonicalProduct p (fun w ↦ D (φ w)) z := by
+  let g : Function.support D → ℂ :=
+    fun ρ ↦ Complex.weierstrassFactor p (φ z / (ρ : ℂ)) ^ D ρ
+  have hconj : starRingEnd ℂ (∏' i : Function.support D, g i) =
+      ∏' i : Function.support D, starRingEnd ℂ (g i) := by
+    by_cases hm : Multipliable g
+    · exact ((hm.hasProd.map (starRingEnd ℂ) Complex.continuous_conj).tprod_eq).symm
+    · have hm' : ¬ Multipliable (fun i ↦ starRingEnd ℂ (g i)) := fun h ↦
+        hm ⟨_, by simpa [Function.comp_def] using
+          h.hasProd.map (starRingEnd ℂ) Complex.continuous_conj⟩
+      rw [tprod_eq_one_of_not_multipliable hm, tprod_eq_one_of_not_multipliable hm', map_one]
+  rw [divisorCanonicalProduct_def, divisorCanonicalProduct_def]
+  change starRingEnd ℂ (∏' ρ : Function.support D, g ρ) = _
+  rw [hconj]
+  let e : Function.support (fun w ↦ D (φ w)) ≃ Function.support D :=
+    ⟨fun ρ ↦ ⟨φ (ρ : ℂ), ρ.2⟩,
+      fun ρ ↦ ⟨φ (ρ : ℂ), fun h0 ↦ ρ.2 (by dsimp at h0; rwa [hφ_inv (ρ : ℂ)] at h0)⟩,
+      fun ρ ↦ Subtype.ext (hφ_inv (ρ : ℂ)), fun ρ ↦ Subtype.ext (hφ_inv (ρ : ℂ))⟩
+  rw [← e.tprod_eq]
+  refine tprod_congr fun ρ ↦ ?_
+  dsimp [g, e]
+  rw [map_pow, hφ_div z ρ, weierstrassFactor_conj, RingHomCompTriple.comp_apply, RingHom.id_apply]
+
+/-- Imaginary-axis conjugation-reflection equivariance of
+`PaperLib.Complex.divisorCanonicalProduct`. -/
+theorem conj_divisorCanonicalProduct_neg_conj (p : ℕ) (D : ℂ → ℕ) (z : ℂ) :
+    starRingEnd ℂ (divisorCanonicalProduct p D (-starRingEnd ℂ z)) =
+      divisorCanonicalProduct p (fun w ↦ D (-starRingEnd ℂ w)) z :=
+  conj_divisorCanonicalProduct_equiv p D (fun w ↦ -starRingEnd ℂ w) (fun _ ↦ by simp)
+    (fun a b ↦ by rw [neg_div_neg_eq, map_div₀]) z
+
+/-- Real-axis conjugation equivariance of `PaperLib.Complex.divisorCanonicalProduct`. -/
+theorem conj_divisorCanonicalProduct_conj (p : ℕ) (D : ℂ → ℕ) (z : ℂ) :
+    starRingEnd ℂ (divisorCanonicalProduct p D (starRingEnd ℂ z)) =
+      divisorCanonicalProduct p (fun w ↦ D (starRingEnd ℂ w)) z :=
+  conj_divisorCanonicalProduct_equiv p D (starRingEnd ℂ) (fun _ ↦ by simp)
+    (fun a b ↦ (map_div₀ (starRingEnd ℂ) a b).symm) z
+
+/-- Product-additivity of `PaperLib.Complex.divisorCanonicalProduct` on canonical divisors. -/
+theorem divisorCanonicalProduct_add {p : ℕ} {D₁ D₂ : ℂ → ℕ}
+    (hD₁ : IsCanonicalDivisor D₁) (hD₂ : IsCanonicalDivisor D₂)
+    (hsum₁ : Summable (fun ρ : Function.support D₁ ↦ (D₁ ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    (hsum₂ : Summable (fun ρ : Function.support D₂ ↦ (D₂ ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+    (z : ℂ) : divisorCanonicalProduct p (fun w ↦ D₁ w + D₂ w) z =
+      divisorCanonicalProduct p D₁ z * divisorCanonicalProduct p D₂ z := by
+  set D := fun w ↦ D₁ w + D₂ w
+  have extend_eq (E : ℂ → ℕ) (hE : IsCanonicalDivisor E)
+      (hsumE : Summable (fun ρ : Function.support E ↦ (E ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-(p + 1 : ℝ))))
+      (hsub : ∀ w, E w ≠ 0 → D w ≠ 0) :
+      Multipliable (fun ρ : Function.support D ↦
+        Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ E (ρ : ℂ)) ∧
+        (∏' ρ : Function.support D,
+          Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ E (ρ : ℂ)) =
+          divisorCanonicalProduct p E z := by
+    let ι : Function.support E → Function.support D := fun ρ ↦ ⟨(ρ : ℂ), hsub (ρ : ℂ) ρ.2⟩
+    have hι : Function.Injective ι := fun a b hab ↦
+      Subtype.ext (congrArg (fun x : Function.support D ↦ (x : ℂ)) hab)
+    let g : Function.support D → ℂ :=
+      fun ρ ↦ Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ E (ρ : ℂ)
+    have hg_out : ∀ ρ ∉ Set.range ι, g ρ = 1 := fun ρ hρ ↦ by
+      by_cases hEρ : E (ρ : ℂ) = 0; · dsimp [g]; rw [hEρ, pow_zero]
+      · exact False.elim (hρ ⟨⟨(ρ : ℂ), hEρ⟩, rfl⟩)
+    have hhas : HasProd g (divisorCanonicalProduct p E z) := by
+      rw [divisorCanonicalProduct_def]
+      exact (Function.Injective.hasProd_iff hι hg_out).mp
+        (multipliable_divisorCanonicalProduct hE hsumE z).hasProd
+    exact ⟨hhas.multipliable, hhas.tprod_eq⟩
+  obtain ⟨hm₁, heq₁⟩ := extend_eq D₁ hD₁ hsum₁
+    (fun w hw h0 ↦ hw (Nat.eq_zero_of_add_eq_zero_right h0))
+  obtain ⟨hm₂, heq₂⟩ := extend_eq D₂ hD₂ hsum₂
+    (fun w hw h0 ↦ hw (Nat.eq_zero_of_add_eq_zero_left h0))
+  rw [divisorCanonicalProduct_def, ← heq₁, ← heq₂, ← hm₁.tprod_mul hm₂]
+  exact tprod_congr fun ρ ↦ pow_add _ (D₁ ρ) (D₂ ρ)
+
+private theorem norm_div_rpow (z w : ℂ) (r : ℝ) : ‖z / w‖ ^ r = ‖z‖ ^ r * ‖w‖ ^ (-r) := by
+  rw [norm_div, div_eq_mul_inv, Real.mul_rpow (norm_nonneg z) (inv_nonneg.mpr (norm_nonneg w)),
+    Real.inv_rpow (norm_nonneg w), Real.rpow_neg (norm_nonneg w)]
+
+/-- Growth-order bound: if `D` is a canonical divisor, `0 < r`, `(p : ℝ) ≤ r ≤ p + 1`, and
+`∑ ρ, D(ρ) * ‖ρ‖ ^ (-r) < ∞`, then `TauCeti.OrderLE (divisorCanonicalProduct p D) r`. -/
+theorem orderLE_divisorCanonicalProduct {p : ℕ} {D : ℂ → ℕ} (hD : IsCanonicalDivisor D)
+    {r : ℝ} (hr0 : 0 < r) (hr1 : (p : ℝ) ≤ r) (hr2 : r ≤ (p : ℝ) + 1)
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r))) :
+    TauCeti.OrderLE (divisorCanonicalProduct p D) r := by
+  have hsum_p1 := hD.summable_mul_norm_rpow_of_le hr2 hsum
+  obtain ⟨C, _, hC_le⟩ := exists_norm_weierstrassFactor_le_exp_rpow hr0 hr1 hr2
+  set M : ℝ := ∑' ρ : Function.support D, (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r)
+  have hbound (z : ℂ) : ‖divisorCanonicalProduct p D z‖ ≤ Real.exp ((C * M) * ‖z‖ ^ r) := by
+    have hprod_norm :
+        Tendsto (fun s : Finset (Function.support D) ↦ ∏ ρ ∈ s, ‖divisorTerm p D ρ z‖)
+          (SummationFilter.unconditional (Function.support D)).filter
+          (𝓝 ‖divisorCanonicalProduct p D z‖) := by
+      rw [divisorCanonicalProduct_def]
+      exact ((multipliable_divisorCanonicalProduct hD hsum_p1 z).hasProd.norm).congr
+        fun _ ↦ by simp [divisorTerm]
+    refine le_of_tendsto hprod_norm (Eventually.of_forall fun s ↦ ?_)
+    have hterm (ρ : Function.support D) :
+        ‖divisorTerm p D ρ z‖ ≤ Real.exp (C * ‖z‖ ^ r * ((D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r))) := by
+      simp only [divisorTerm, norm_pow]
+      refine (pow_le_pow_left₀ (norm_nonneg _) (hC_le (z / (ρ : ℂ))) (D ρ)).trans_eq ?_
+      rw [← Real.exp_nat_mul, norm_div_rpow]
+      congr 1; ring
+    refine (Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun ρ _ ↦ hterm ρ).trans ?_
+    rw [← Real.exp_sum, ← Finset.mul_sum, show (C * M) * ‖z‖ ^ r = C * ‖z‖ ^ r * M by ring]
+    exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left
+      (hsum.sum_le_tsum s fun _ _ ↦ by positivity) (by positivity))
+  rw [TauCeti.orderLE_def]
+  intro A' hA'
+  refine (IsBigO.of_bound 1 (Eventually.of_forall fun z ↦ ?_)).trans
+    (TauCeti.isBigO_exp_mul_norm_rpow (C * M) hA')
+  simpa only [one_mul, Real.norm_eq_abs, Real.abs_exp] using hbound z
+
+private theorem norm_divisorTerm_in_ge {p : ℕ} {D : ℂ → ℕ} (hD : IsCanonicalDivisor D)
+    {r : ℝ} (hr1 : (p : ℝ) ≤ r) {z : ℂ} (hz_pos : 0 < ‖z‖) (ρ : Function.support D)
+    (hρ_le : ‖(ρ : ℂ)‖ ≤ 4 * ‖z‖) (havoid : z ∉ Metric.ball (ρ : ℂ) (‖(ρ : ℂ)‖ ^ (-r))) :
+    Real.exp (-((D ρ : ℝ) * ((p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r) +
+      Real.log ((4 : ℝ) ^ (r + 1) * ‖z‖ ^ (r + 1))))) ≤ ‖divisorTerm p D ρ z‖ := by
+  set A_log : ℝ := (4 : ℝ) ^ (r + 1)
+  have hρ0 : (ρ : ℂ) ≠ 0 := hD.ne_zero_of_mem_support ρ.2
+  have hρpos : 0 < ‖(ρ : ℂ)‖ := norm_pos_iff.mpr hρ0
+  have hdist : ‖(ρ : ℂ)‖ ^ (-r) ≤ ‖z - (ρ : ℂ)‖ := by
+    rwa [Metric.mem_ball, dist_eq_norm, not_lt] at havoid
+  have h1sub : (A_log * ‖z‖ ^ (r + 1))⁻¹ ≤ ‖1 - z / (ρ : ℂ)‖ := by
+    rw [show (1 : ℂ) - z / (ρ : ℂ) = -(z - (ρ : ℂ)) / (ρ : ℂ) by field_simp [hρ0]; ring,
+      norm_div, norm_neg]
+    have h1 : (A_log * ‖z‖ ^ (r + 1))⁻¹ = (4 * ‖z‖) ^ (-(r + 1)) := by
+      dsimp [A_log]
+      rw [← Real.mul_rpow (by norm_num) hz_pos.le, Real.rpow_neg (by positivity)]
+    refine (le_of_eq h1).trans ((Real.rpow_le_rpow_of_nonpos hρpos hρ_le (by linarith)).trans ?_)
+    rw [show ‖(ρ : ℂ)‖ ^ (-(r + 1)) = ‖(ρ : ℂ)‖ ^ (-r) / ‖(ρ : ℂ)‖ by
+      rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hρpos]; congr 1; ring]
+    exact div_le_div_of_nonneg_right hdist hρpos.le
+  have hexp_ge : Real.exp (-((p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r))) ≤
+      Real.exp (∑ k ∈ Finset.range p, (z / (ρ : ℂ)) ^ (k + 1) / ((k : ℂ) + 1)).re := by
+    refine Real.exp_le_exp.mpr ?_
+    have hk_le (k : ℕ) (hk : k ∈ Finset.range p) :
+        ‖(z / (ρ : ℂ)) ^ (k + 1) / ((k : ℂ) + 1)‖ ≤
+          (4 : ℝ) ^ r * ‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r) := by
+      have hk_lt : k < p := Finset.mem_range.mp hk
+      have hk_ge1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
+      have hkr : ((k + 1 : ℕ) : ℝ) ≤ r := (Nat.cast_le.mpr hk_lt).trans hr1
+      have hden : ‖(k : ℂ) + 1‖ = (k : ℝ) + 1 := by
+        have hcast : (k : ℂ) + 1 = (((k + 1 : ℕ) : ℝ) : ℂ) := by push_cast; rfl
+        rw [hcast, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+        push_cast; rfl
+      have hpow1 : 1 ≤ (4 * ‖z‖ / ‖(ρ : ℂ)‖) ^ (r - ((k + 1 : ℕ) : ℝ)) :=
+        Real.one_le_rpow ((one_le_div hρpos).mpr hρ_le) (sub_nonneg.mpr hkr)
+      have hfac : (4 * ‖z‖ / ‖(ρ : ℂ)‖) ^ (r - ((k + 1 : ℕ) : ℝ)) =
+          (4 : ℝ) ^ (r - ((k + 1 : ℕ) : ℝ)) *
+            (‖z‖ ^ (r - ((k + 1 : ℕ) : ℝ)) * ‖(ρ : ℂ)‖ ^ (-(r - ((k + 1 : ℕ) : ℝ)))) := by
+        rw [mul_div_assoc, Real.mul_rpow (by norm_num) (by positivity), ← norm_div, norm_div_rpow]
+      have h4le : (4 : ℝ) ^ (r - ((k + 1 : ℕ) : ℝ)) ≤ (4 : ℝ) ^ r :=
+        Real.rpow_le_rpow_of_exponent_le (by norm_num)
+          (by linarith [Nat.cast_nonneg (α := ℝ) (k + 1)])
+      rw [norm_div, norm_pow, hden]
+      refine (div_le_self (by positivity) hk_ge1).trans ?_
+      rw [← Real.rpow_natCast, norm_div_rpow]
+      refine (le_mul_of_one_le_right (by positivity) hpow1).trans ?_
+      rw [hfac, show (‖z‖ ^ ((k + 1 : ℕ) : ℝ) * ‖(ρ : ℂ)‖ ^ (-((k + 1 : ℕ) : ℝ))) *
+          ((4 : ℝ) ^ (r - ((k + 1 : ℕ) : ℝ)) *
+            (‖z‖ ^ (r - ((k + 1 : ℕ) : ℝ)) * ‖(ρ : ℂ)‖ ^ (-(r - ((k + 1 : ℕ) : ℝ))))) =
+        (4 : ℝ) ^ (r - ((k + 1 : ℕ) : ℝ)) *
+            (‖z‖ ^ ((k + 1 : ℕ) : ℝ) * ‖z‖ ^ (r - ((k + 1 : ℕ) : ℝ))) *
+          (‖(ρ : ℂ)‖ ^ (-((k + 1 : ℕ) : ℝ)) * ‖(ρ : ℂ)‖ ^ (-(r - ((k + 1 : ℕ) : ℝ)))) by ring,
+        ← Real.rpow_add hz_pos, ← Real.rpow_add hρpos, add_sub_cancel,
+        show -((k + 1 : ℕ) : ℝ) + -(r - ((k + 1 : ℕ) : ℝ)) = -r by ring]
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right h4le (Real.rpow_nonneg hz_pos.le r))
+        (Real.rpow_nonneg hρpos.le (-r))
+    have hsum_norm : ‖∑ k ∈ Finset.range p, (z / (ρ : ℂ)) ^ (k + 1) / ((k : ℂ) + 1)‖ ≤
+        (p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r) :=
+      (norm_sum_le _ _).trans ((Finset.sum_le_sum hk_le).trans_eq
+        (by simp [Finset.sum_const]; ring))
+    linarith [neg_le_of_abs_le (Complex.abs_re_le_norm
+      (∑ k ∈ Finset.range p, (z / (ρ : ℂ)) ^ (k + 1) / ((k : ℂ) + 1)))]
+  have hwf : Real.exp (-((p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r) +
+        Real.log (A_log * ‖z‖ ^ (r + 1)))) ≤
+          ‖Complex.weierstrassFactor p (z / (ρ : ℂ))‖ := by
+    rw [Complex.weierstrassFactor_eq_mul_exp_sum, norm_mul, Complex.norm_exp,
+      show -((p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r) +
+          Real.log (A_log * ‖z‖ ^ (r + 1))) = -Real.log (A_log * ‖z‖ ^ (r + 1)) +
+        -((p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r)) by ring,
+      Real.exp_add, Real.exp_neg, Real.exp_log (by positivity)]
+    exact mul_le_mul h1sub hexp_ge (Real.exp_pos _).le (norm_nonneg _)
+  simp only [divisorTerm, norm_pow]
+  refine (le_of_eq ?_).trans (pow_le_pow_left₀ (Real.exp_nonneg _) hwf _)
+  rw [← Real.exp_nat_mul]; congr 1; ring
+
+private theorem norm_divisorTerm_out_ge {p : ℕ} {D : ℂ → ℕ} {r : ℝ} (hr2 : r ≤ (p : ℝ) + 1)
+    {z : ℂ} (hz_pos : 0 < ‖z‖) {ρ : Function.support D} (hρ_gt : 4 * ‖z‖ < ‖(ρ : ℂ)‖) :
+    Real.exp (-8 * ‖z‖ ^ r * ((D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r))) ≤ ‖divisorTerm p D ρ z‖ := by
+  have hρpos : 0 < ‖(ρ : ℂ)‖ := by linarith
+  have hw14 : ‖z / (ρ : ℂ)‖ ≤ 1 / 4 := by
+    rw [norm_div, div_le_div_iff₀ hρpos (by norm_num : (0 : ℝ) < 4)]; linarith
+  have hrpow_le : ‖z / (ρ : ℂ)‖ ^ (p + 1) ≤ ‖z / (ρ : ℂ)‖ ^ r := by
+    rw [← Real.rpow_natCast _ (p + 1), Nat.cast_add, Nat.cast_one]
+    exact Real.rpow_le_rpow_of_exponent_ge (by rw [norm_div]; exact div_pos hz_pos hρpos)
+      (hw14.trans (by norm_num)) hr2
+  have hwf : Real.exp (-8 * (‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r))) ≤
+    ‖Complex.weierstrassFactor p (z / (ρ : ℂ))‖ :=
+    (Real.exp_le_exp.mpr (by rw [← norm_div_rpow]; linarith)).trans
+      (exp_neg_eight_mul_pow_le_norm_weierstrassFactor hw14)
+  simp only [divisorTerm, norm_pow]
+  refine (le_of_eq ?_).trans (pow_le_pow_left₀ (Real.exp_nonneg _) hwf _)
+  rw [← Real.exp_nat_mul]; congr 1; ring
+
+/-- **Dupuy--Levin minimum-modulus lower bound for genus-`p` canonical products.** -/
+theorem exists_norm_divisorCanonicalProduct_ge_exp_neg_rpow {p : ℕ} {D : ℂ → ℕ}
+    (hD : IsCanonicalDivisor D) {r r' : ℝ}
+    (hr0 : 0 < r) (hr1 : (p : ℝ) ≤ r) (hr2 : r ≤ (p : ℝ) + 1) (hrr' : r < r')
+    (hsum : Summable (fun ρ : Function.support D ↦ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r))) :
+    ∃ c > 0, ∃ C > 0, ∀ z : ℂ,
+      (∀ ρ : Function.support D, z ∉ Metric.ball (ρ : ℂ) (‖(ρ : ℂ)‖ ^ (-r))) →
+      c * Real.exp (-C * ‖z‖ ^ r') ≤ ‖divisorCanonicalProduct p D z‖ := by
+  classical
+  set S := Function.support D
+  have hsum_p1 := hD.summable_mul_norm_rpow_of_le hr2 hsum
+  have hP_diff := differentiable_divisorCanonicalProduct hD hsum_p1
+  have hsum_nonneg (ρ : S) : 0 ≤ (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r) := by positivity
+  set M_r : ℝ := ∑' ρ : S, (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r)
+  have hMr_nn : 0 ≤ M_r := tsum_nonneg hsum_nonneg
+  set δ : ℝ := (r' - r) / (r + 1); have hδ : 0 < δ := div_pos (sub_pos.mpr hrr') (by linarith)
+  set A_log : ℝ := (4 : ℝ) ^ (r + 1); have hA_pos : 0 < A_log := by positivity
+  set C₁ : ℝ := 8 * M_r; set C₂ : ℝ := (p : ℝ) * (4 : ℝ) ^ r * M_r
+  set C₃ : ℝ := (4 : ℝ) ^ r * M_r * (A_log ^ δ / δ); set C : ℝ := C₁ + C₂ + C₃ + 1
+  have hC_pos : 0 < C := by positivity
+  set U : Set ℂ := ⋃ ρ : S, Metric.ball (ρ : ℂ) (‖(ρ : ℂ)‖ ^ (-r))
+  set K : Set ℂ := closedBall (0 : ℂ) 1 \ U
+  have hK_cpct : IsCompact K :=
+    (isCompact_closedBall (0 : ℂ) 1).diff (isOpen_iUnion fun _ ↦ Metric.isOpen_ball)
+  have hP_pos_on_K (z : ℂ) (hz : z ∈ K) : 0 < ‖divisorCanonicalProduct p D z‖ :=
+    norm_pos_iff.mpr fun hPz ↦ by
+      have hzS : z ∈ S := (divisorCanonicalProduct_eq_zero_iff hD hsum_p1).mp hPz
+      exact hz.2 (Set.mem_iUnion.mpr ⟨⟨z, hzS⟩, by
+        simp [Metric.mem_ball,
+          Real.rpow_pos_of_pos (norm_pos_iff.mpr (hD.ne_zero_of_mem_support hzS))]⟩)
+  obtain ⟨c₀, hc₀_pos, hc₀_le⟩ : ∃ c₀ > 0, ∀ z ∈ K, c₀ ≤ ‖divisorCanonicalProduct p D z‖ := by
+    by_cases hKne : K.Nonempty
+    · obtain ⟨z₀, hz₀K, hz₀min⟩ := hK_cpct.exists_isMinOn hKne hP_diff.continuous.norm.continuousOn
+      exact ⟨‖divisorCanonicalProduct p D z₀‖, hP_pos_on_K z₀ hz₀K, fun z hz ↦ hz₀min hz⟩
+    · exact ⟨1, zero_lt_one, fun z hz ↦ by simp [Set.not_nonempty_iff_eq_empty.mp hKne] at hz⟩
+  refine ⟨min c₀ 1, lt_min hc₀_pos zero_lt_one, C, hC_pos, fun z hz_avoid ↦ ?_⟩
+  rcases le_or_gt ‖z‖ 1 with hz1 | hz1
+  · have hzK : z ∈ K := ⟨mem_closedBall_zero_iff.mpr hz1, fun hzU ↦
+      let ⟨ρ, hρ⟩ := Set.mem_iUnion.mp hzU; hz_avoid ρ hρ⟩
+    have hexp_le : Real.exp (-C * ‖z‖ ^ r') ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by nlinarith [Real.rpow_nonneg (norm_nonneg z) r', hC_pos])
+    exact (mul_le_mul (min_le_left _ _) hexp_le (Real.exp_pos _).le hc₀_pos.le).trans
+      (by simpa using hc₀_le z hzK)
+  · have hz_pos : 0 < ‖z‖ := zero_lt_one.trans hz1
+    set S_in : Finset S := (hD.finite_support_norm_le (4 * ‖z‖)).toFinset
+    have hSin_mem {ρ : S} : ρ ∈ S_in ↔ ‖(ρ : ℂ)‖ ≤ 4 * ‖z‖ :=
+      (hD.finite_support_norm_le (4 * ‖z‖)).mem_toFinset
+    have hmult_out :
+        Multipliable ((fun ρ : S ↦ divisorTerm p D ρ z) ∘ (↑) : ↥(S_in : Set S)ᶜ → ℂ) := by
+      simpa only [Function.comp_def, add_sub_cancel] using multipliable_one_add_of_summable
+        ((summable_norm_divisorTerm_sub_one hD hsum_p1 z).subtype (· ∈ (S_in : Set S)ᶜ))
+    have hsplit : divisorCanonicalProduct p D z =
+        (∏ ρ ∈ S_in, divisorTerm p D ρ z) * (∏' ρ : ↥(S_in : Set S)ᶜ, divisorTerm p D ρ z) := by
+      have h := Multipliable.tprod_mul_tprod_compl (s := (S_in : Set S))
+        Multipliable.of_finite hmult_out
+      rw [S_in.tprod_subtype' (fun ρ ↦ divisorTerm p D ρ z)] at h
+      simpa only [divisorCanonicalProduct_def, divisorTerm] using h.symm
+    have hout : Real.exp (-C₁ * ‖z‖ ^ r) ≤ ‖∏' ρ : ↥(S_in : Set S)ᶜ, divisorTerm p D ρ z‖ := by
+      have hprod_norm :
+          Tendsto (fun t : Finset ↥(S_in : Set S)ᶜ ↦ ∏ ρ ∈ t, ‖divisorTerm p D (ρ : S) z‖)
+            (SummationFilter.unconditional ↥(S_in : Set S)ᶜ).filter
+            (𝓝 ‖∏' ρ : ↥(S_in : Set S)ᶜ, divisorTerm p D (ρ : S) z‖) :=
+        (hmult_out.hasProd.norm).congr fun t ↦ by simp
+      refine ge_of_tendsto hprod_norm (Eventually.of_forall fun t ↦ ?_)
+      have hsum_le : ∑ ρ ∈ t, (D (ρ : S) : ℝ) * ‖((ρ : S) : ℂ)‖ ^ (-r) ≤ M_r := by
+        simpa [Finset.sum_map] using
+          hsum.sum_le_tsum (t.map (Function.Embedding.subtype _)) fun ρ _ ↦ hsum_nonneg ρ
+      have hmul := mul_le_mul_of_nonneg_left hsum_le (by positivity : 0 ≤ 8 * ‖z‖ ^ r)
+      have hexp_out : Real.exp (-C₁ * ‖z‖ ^ r) ≤
+          Real.exp (-8 * ‖z‖ ^ r * ∑ ρ ∈ t, (D (ρ : S) : ℝ) * ‖((ρ : S) : ℂ)‖ ^ (-r)) :=
+        Real.exp_le_exp.mpr (by dsimp [C₁]; linarith)
+      refine hexp_out.trans ?_; rw [Finset.mul_sum, Real.exp_sum]
+      exact Finset.prod_le_prod₀ (fun _ _ ↦ Real.exp_nonneg _) fun ρ _ ↦
+        norm_divisorTerm_out_ge hr2 hz_pos (lt_of_not_ge fun hle ↦ ρ.2 (hSin_mem.mpr hle))
+    have hSin_m_le : ∑ ρ ∈ S_in, (D ρ : ℝ) ≤ (4 : ℝ) ^ r * M_r * ‖z‖ ^ r := by
+      have hterm (ρ : S) (hρ : ρ ∈ S_in) :
+          (D ρ : ℝ) ≤ (4 * ‖z‖) ^ r * ((D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r)) := by
+        have hρpos : 0 < ‖(ρ : ℂ)‖ := norm_pos_iff.mpr (hD.ne_zero_of_mem_support ρ.2)
+        have h1 : 1 ≤ (4 * ‖z‖) ^ r * ‖(ρ : ℂ)‖ ^ (-r) := by
+          rw [Real.rpow_neg hρpos.le, ← div_eq_mul_inv, one_le_div (Real.rpow_pos_of_pos hρpos r)]
+          exact Real.rpow_le_rpow hρpos.le (hSin_mem.mp hρ) hr0.le
+        linarith [mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (D ρ))]
+      exact (((Finset.sum_le_sum hterm).trans_eq (Finset.mul_sum _ _ _).symm).trans
+        (mul_le_mul_of_nonneg_left (hsum.sum_le_tsum S_in fun ρ _ ↦ hsum_nonneg ρ)
+          (by positivity))).trans_eq (by rw [Real.mul_rpow (by norm_num) hz_pos.le]; ring)
+    have hlog_bound : Real.log (A_log * ‖z‖ ^ (r + 1)) ≤ (A_log ^ δ / δ) * ‖z‖ ^ (r' - r) := by
+      have h1 := log_le_rpow_div_pos (by positivity : 0 < A_log * ‖z‖ ^ (r + 1)) hδ
+      rw [Real.mul_rpow hA_pos.le (Real.rpow_nonneg hz_pos.le _), ← Real.rpow_mul hz_pos.le,
+        show (r + 1) * δ = r' - r from mul_div_cancel₀ (r' - r) (by linarith),
+        mul_div_right_comm] at h1; exact h1
+    have hlog_ge0 : 0 ≤ Real.log (A_log * ‖z‖ ^ (r + 1)) := Real.log_nonneg <|
+      one_le_mul_of_one_le_of_one_le (Real.one_le_rpow (by norm_num) (by linarith))
+        (Real.one_le_rpow hz1.le (by linarith))
+    have hprod_log : (∑ ρ ∈ S_in, (D ρ : ℝ)) * Real.log (A_log * ‖z‖ ^ (r + 1)) ≤ C₃ * ‖z‖ ^ r' :=
+      (mul_le_mul hSin_m_le hlog_bound hlog_ge0 (by positivity)).trans_eq
+        (by rw [show ‖z‖ ^ r' = ‖z‖ ^ r * ‖z‖ ^ (r' - r) by
+          rw [← Real.rpow_add hz_pos, add_sub_cancel]]; dsimp [C₃]; ring)
+    have hin : Real.exp (-(C₂ * ‖z‖ ^ r + C₃ * ‖z‖ ^ r')) ≤ ∏ ρ ∈ S_in, ‖divisorTerm p D ρ z‖ := by
+      have h1 := mul_le_mul_of_nonneg_left (hsum.sum_le_tsum S_in fun ρ _ ↦ hsum_nonneg ρ)
+        (by positivity : 0 ≤ (p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r)
+      have hexp2 : Real.exp (-((p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r *
+            (∑ ρ ∈ S_in, (D ρ : ℝ) * ‖(ρ : ℂ)‖ ^ (-r)) +
+            (∑ ρ ∈ S_in, (D ρ : ℝ)) * Real.log (A_log * ‖z‖ ^ (r + 1)))) =
+          ∏ ρ ∈ S_in, Real.exp (-((D ρ : ℝ) * ((p : ℝ) * (4 : ℝ) ^ r * ‖z‖ ^ r * ‖(ρ : ℂ)‖ ^ (-r) +
+            Real.log (A_log * ‖z‖ ^ (r + 1))))) := by
+        rw [← Real.exp_sum]; congr 1
+        rw [Finset.sum_neg_distrib, neg_inj, Finset.mul_sum, Finset.sum_mul,
+          ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      exact (Real.exp_le_exp.mpr (by dsimp [C₂]; linarith)).trans ((le_of_eq hexp2).trans
+        (Finset.prod_le_prod₀ (fun _ _ ↦ Real.exp_nonneg _)
+          fun ρ hρ ↦ norm_divisorTerm_in_ge hD hr1 hz_pos ρ (hSin_mem.mp hρ) (hz_avoid ρ)))
+    have hzr_le : ‖z‖ ^ r ≤ ‖z‖ ^ r' := Real.rpow_le_rpow_of_exponent_le hz1.le hrr'.le
+    rw [hsplit, norm_mul, norm_prod]
+    refine (mul_le_of_le_one_left (Real.exp_pos _).le (min_le_right _ _)).trans
+      ((le_trans (Real.exp_le_exp.mpr ?_) (le_of_eq (Real.exp_add _ _))).trans
+        (mul_le_mul hin hout (Real.exp_pos _).le (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _)))
+    linarith [mul_le_mul_of_nonneg_left hzr_le (by positivity : 0 ≤ C₁),
+      mul_le_mul_of_nonneg_left hzr_le (by positivity : 0 ≤ C₂),
+      Real.rpow_nonneg (norm_nonneg z) r', show C = C₁ + C₂ + C₃ + 1 from rfl]
+
+/-! ### 4. Concrete benchmarks on point-mass divisors -/
+
+/-- A point-mass divisor supported at `a ≠ 0` with multiplicity `m : ℕ` is a canonical divisor. -/
+theorem isCanonicalDivisor_ite_eq {a : ℂ} (ha : a ≠ 0) (m : ℕ) :
+    IsCanonicalDivisor (fun w : ℂ ↦ if w = a then m else 0) :=
+  ⟨by simp [ha.symm], fun _ ↦ (Set.finite_singleton a).subset fun w ⟨hw, _⟩ ↦
+    Set.mem_singleton_iff.mpr (by by_contra hwa; simp [hwa] at hw)⟩
+
+/-- Point-mass product: `Π_p(w ↦ if w = a then m else 0)(z) = E_p(z / a) ^ m`. -/
+theorem divisorCanonicalProduct_ite_eq (p : ℕ) (a : ℂ) (m : ℕ) (z : ℂ) :
+    divisorCanonicalProduct p (fun w : ℂ ↦ if w = a then m else 0) z =
+      Complex.weierstrassFactor p (z / a) ^ m := by
+  rcases eq_or_ne m 0 with rfl | hm; · simp [divisorCanonicalProduct_def]
+  set D : ℂ → ℕ := fun w ↦ if w = a then m else 0
+  let e : Function.support D ≃ Unit :=
+    ⟨fun _ ↦ (), fun _ ↦ ⟨a, by simp [D, hm]⟩,
+      fun ρ ↦ Subtype.ext (by by_contra hne; exact ρ.2 (by simp [D, Ne.symm hne])), fun _ ↦ rfl⟩
+  rw [divisorCanonicalProduct_def, ← e.symm.tprod_eq, tprod_fintype]; simp [e, D]
+
+end PaperLib.Complex

@@ -1,0 +1,1366 @@
+module
+
+public import PaperLib.AlgebraicGeometry.Real.ConicCaratheodory
+public import PaperLib.Optimization.Conic.SecondOrderCone
+public import PaperLib.Optimization.Conic.SemidefiniteCone
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+
+import Mathlib.Analysis.Convex.Exposed
+import Mathlib.Analysis.Normed.Module.HahnBanach
+import TauCeti.Analysis.Convex.Intrinsic
+import TauCeti.Analysis.Matrix.EuclideanLin
+import TauCeti.Topology.Algebra.Module.ModuleTopology
+
+/-!
+# Rank-One Generated Semidefinite Cones and Contraction Block Inequalities
+
+This module develops finite-dimensional conical extreme-ray generation, rank-one generated (ROG)
+closed convex subcones of the positive semidefinite cone `ProperCone.psdCone n`, the Sturm–Zhang
+exact rank-`r` rank-one decomposition for positive semidefinite matrices orthogonal to a symmetric
+matrix, and Euclidean operator-norm contraction block linear matrix inequalities:
+
+1. **Finite-dimensional Minkowski theorem and Klee's conical Krein–Milman theorem**:
+   `Convex.convexHull_extremePoints_eq`, `ProperCone.IsExtremeRay`, conical hull generation
+   `ProperCone.IsSalient.hull_isExtremeRay_eq` and finite-sum decomposition
+   `ProperCone.IsSalient.exists_sum_isExtremeRay`, and local neighborhood extremality transfer
+   `ProperCone.IsExtremeRay.of_nhds_inter_subset`.
+2. **Rank-one generated semidefinite cones and homogeneous hyperplane faces**:
+   rank-one outer-product characterization `Matrix.SymmFrobenius.rank_eq_one_iff_exists_outerSelf`,
+   `ProperCone.IsRankOneGenerated`, conical hull equivalence
+   `ProperCone.isRankOneGenerated_iff_eq_hull_outerSelf` and finite-sum outer-product decomposition
+   `ProperCone.IsRankOneGenerated.exists_sum_outerSelf`, homogeneous hyperplane slices
+   `ProperCone.hyperplaneFace` with ROG preservation `ProperCone.IsRankOneGenerated.hyperplaneFace`,
+   and positive-level slice emptiness `ProperCone.hyperplaneSlice_eq_empty_of_pos`.
+3. **Sturm–Zhang single-quadratic rank-one decomposition**:
+   `Matrix.SymmFrobenius.exists_fin_rank_sum_outerSelf_inner_eq_zero`, ROG property of
+   `ProperCone.psdCone n` (`ProperCone.isRankOneGenerated_psdCone`), and ROG properties of
+   homogeneous single-quadratic hyperplane and halfspace slices of `ProperCone.psdCone n`.
+4. **Euclidean operator norm, trace dominance, and rectangular contraction block LMI**:
+   `Matrix.l2_opNorm_vecMulVec`, `Matrix.PosSemidef.sub_posSemidef_trace_smul_one`, and
+   `Matrix.posSemidef_fromBlocks_sq_smul_one_iff_l2_opNorm_le`, together with concrete `Fin 2` and
+   `Fin 3` positive and negative witnesses.
+
+## Main declarations
+
+- `Convex.convexHull_extremePoints_eq`, `ProperCone.IsExtremeRay`,
+  `ProperCone.IsSalient.hull_isExtremeRay_eq`, `ProperCone.IsSalient.exists_sum_isExtremeRay`,
+  `ProperCone.IsExtremeRay.of_nhds_inter_subset`.
+- `Matrix.SymmFrobenius.rank_eq_one_iff_exists_outerSelf`, `ProperCone.IsRankOneGenerated`,
+  `ProperCone.isRankOneGenerated_iff_eq_hull_outerSelf`,
+  `ProperCone.IsRankOneGenerated.exists_sum_outerSelf`, `ProperCone.hyperplaneFace`,
+  `ProperCone.IsRankOneGenerated.hyperplaneFace`, `ProperCone.hyperplaneSlice_eq_empty_of_pos`.
+- `Matrix.SymmFrobenius.exists_fin_rank_sum_outerSelf_inner_eq_zero`,
+  `ProperCone.isRankOneGenerated_psdCone`, `ProperCone.psdHalfspace`,
+  `ProperCone.isRankOneGenerated_psdCone_hyperplaneFace`,
+  `ProperCone.isRankOneGenerated_psdHalfspace`.
+- `Matrix.l2_opNorm_vecMulVec`, `Matrix.PosSemidef.sub_posSemidef_trace_smul_one`,
+  `Matrix.posSemidef_fromBlocks_sq_smul_one_iff_l2_opNorm_le`.
+-/
+
+@[expose] public section
+
+open Set Filter
+open scoped Topology Pointwise InnerProductSpace Matrix
+
+/-! ### 1. Finite-Dimensional Minkowski Hull and Klee's Conical Krein–Milman Theorem -/
+
+namespace Convex
+
+private lemma closure_intrinsicInterior_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {t : Set E} (htcomp : IsCompact t) (htconv : Convex ℝ t) {p : E}
+    (hp : p ∈ intrinsicInterior ℝ t) :
+    closure (intrinsicInterior ℝ t) = t := by
+  refine Subset.antisymm (closure_minimal intrinsicInterior_subset htcomp.isClosed) fun y hy ↦ ?_
+  rw [Metric.mem_closure_iff]
+  intro δ hδ
+  by_cases hyp : y = p
+  · subst hyp; exact ⟨y, hp, by simp [hδ]⟩
+  · have hnorm_pos : 0 < ‖p - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr (Ne.symm hyp))
+    let ε : ℝ := min (1 / 2) (δ / (2 * ‖p - y‖))
+    have hε_pos : 0 < ε := by positivity
+    have hε_lt : ε < 1 := (min_le_left _ _).trans_lt (by norm_num)
+    have hy_seg : (1 - ε) • y + ε • p ∈ intrinsicInterior ℝ t :=
+      htconv.openSegment_intrinsicInterior_intrinsicClosure_subset_intrinsicInterior
+        hp (subset_intrinsicClosure hy) ⟨ε, 1 - ε, hε_pos, sub_pos.mpr hε_lt, by ring, add_comm _ _⟩
+    refine ⟨(1 - ε) • y + ε • p, hy_seg, ?_⟩
+    rw [dist_comm, dist_eq_norm, show (1 - ε) • y + ε • p - y = ε • (p - y) by module,
+      norm_smul, Real.norm_of_nonneg hε_pos.le]
+    have hle := mul_le_mul_of_nonneg_right (min_le_right (1 / 2) (δ / (2 * ‖p - y‖))) hnorm_pos.le
+    have heq_half : (δ / (2 * ‖p - y‖)) * ‖p - y‖ = δ / 2 := by field_simp [hnorm_pos.ne']
+    linarith
+
+private lemma exists_supporting_exposed_face {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {t : Set E} (htcomp : IsCompact t) (htconv : Convex ℝ t)
+    (htne : t.Nonempty) {z : E} (hz : z ∈ intrinsicFrontier ℝ t) :
+    ∃ F : Set E, IsCompact F ∧ Convex ℝ F ∧ IsExtreme ℝ t F ∧ z ∈ F ∧
+      Module.finrank ℝ (vectorSpan ℝ F) < Module.finrank ℝ (vectorSpan ℝ t) := by
+  obtain ⟨p, hp⟩ := htne.intrinsicInterior htconv
+  have hz_t : z ∈ t := intrinsicFrontier_subset htcomp.isClosed hz
+  have hz_not_ri : z ∉ intrinsicInterior ℝ t := by
+    rw [← intrinsicClosure_sdiff_intrinsicInterior] at hz
+    exact hz.2
+  let A := affineSpan ℝ t
+  let V : Submodule ℝ E := A.direction
+  let U : Set V := {v : V | p + (v : E) ∈ intrinsicInterior ℝ t}
+  have hpA : p ∈ A := subset_affineSpan ℝ t (intrinsicInterior_subset hp)
+  have hzA : z ∈ A := subset_affineSpan ℝ t hz_t
+  have ⟨hU_open, hU_conv⟩ : IsOpen U ∧ Convex ℝ U := by
+    obtain ⟨y, _, rfl⟩ := hp
+    let : Nonempty A := ⟨y⟩
+    let e := Homeomorph.vaddConst y
+    have hpre : U = interior {u : V | (y : E) + (u : E) ∈ t} := by
+      have he_pre : e ⁻¹' (((↑) : A → E) ⁻¹' t) = {u : V | (y : E) + (u : E) ∈ t} := by
+        ext u; change (e u : E) ∈ t ↔ (y : E) + (u : E) ∈ t
+        rw [show (e u : E) = (y : E) + (u : E) by
+          simp [e, Homeomorph.vaddConst, vadd_eq_add, add_comm]]
+      rw [← he_pre, ← e.preimage_interior]; ext v; rw [mem_preimage]
+      change (y : E) + (v : E) ∈ intrinsicInterior ℝ t ↔ e v ∈ interior (((↑) : A → E) ⁻¹' t)
+      have hev_eq : (e v : E) = (y : E) + (v : E) := by
+        simp [e, Homeomorph.vaddConst, vadd_eq_add, add_comm]
+      rw [mem_intrinsicInterior]
+      exact ⟨fun ⟨w, hw, hweq⟩ ↦ Subtype.ext (hweq.trans hev_eq.symm) ▸ hw,
+        fun hv ↦ ⟨e v, hv, hev_eq⟩⟩
+    rw [hpre]
+    exact ⟨isOpen_interior, (TauCeti.convex_setOf_add_mem htconv).interior⟩
+  let v₀ : V := ⟨z - p, by simpa [V] using AffineSubspace.vsub_mem_direction hzA hpA⟩
+  have hv₀_not : v₀ ∉ U := fun hv₀ ↦ hz_not_ri (by simpa [U, v₀] using hv₀)
+  obtain ⟨fV, hfV⟩ := geometric_hahn_banach_open_point hU_conv hU_open hv₀_not
+  obtain ⟨g, hg_ext, -⟩ := exists_extension_norm_eq V fV
+  have hfg_lt : ∀ w ∈ intrinsicInterior ℝ t, g w < g z := fun w hw ↦ by
+    have hwA : w ∈ A := subset_affineSpan ℝ t (intrinsicInterior_subset hw)
+    let vw : V := ⟨w - p, by simpa [V] using AffineSubspace.vsub_mem_direction hwA hpA⟩
+    have hvw_U : vw ∈ U := by
+      change p + (w - p) ∈ intrinsicInterior ℝ t
+      rwa [add_sub_cancel]
+    have hlt := hfV vw hvw_U
+    rw [← hg_ext vw, ← hg_ext v₀] at hlt
+    change g (w - p) < g (z - p) at hlt
+    rw [map_sub, map_sub] at hlt; linarith
+  have hg_le : ∀ w ∈ t, g w ≤ g z := by
+    rw [← closure_intrinsicInterior_eq htcomp htconv hp]
+    exact closure_minimal (fun w hw ↦ (hfg_lt w hw).le) (isClosed_le g.continuous continuous_const)
+  let F : Set E := g.toExposed t
+  have hExp : IsExposed ℝ t F := ContinuousLinearMap.toExposed.isExposed
+  have hz_F : z ∈ F := ⟨hz_t, fun w hw ↦ hg_le w hw⟩
+  have hF_disj : Disjoint (intrinsicInterior ℝ F) (intrinsicInterior ℝ t) :=
+    Set.disjoint_left.mpr fun w hwF hwt ↦
+      not_lt_of_ge ((intrinsicInterior_subset hwF).2 z hz_t) (hfg_lt w hwt)
+  exact ⟨F, hExp.isCompact htcomp, hExp.convex htconv, hExp.isExtreme, hz_F,
+    TauCeti.finrank_vectorSpan_lt_of_disjoint_intrinsicInterior
+      (hExp.convex htconv) ⟨z, hz_F⟩ hExp.isExtreme.subset hF_disj⟩
+
+/-- **Finite-dimensional Minkowski theorem**: in a finite-dimensional real normed space, every
+compact convex set equals the convex hull of its extreme points. -/
+theorem convexHull_extremePoints_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {s : Set E} (hscomp : IsCompact s) (hsconv : Convex ℝ s) :
+    convexHull ℝ (s.extremePoints ℝ) = s := by
+  refine Subset.antisymm (convexHull_min extremePoints_subset hsconv) ?_
+  suffices hmain : ∀ d : ℕ, ∀ t : Set E, IsCompact t → Convex ℝ t →
+      Module.finrank ℝ (vectorSpan ℝ t) ≤ d → t ⊆ convexHull ℝ (t.extremePoints ℝ) from
+    hmain (Module.finrank ℝ (vectorSpan ℝ s)) s hscomp hsconv le_rfl
+  intro d
+  induction d using Nat.strong_induction_on with
+  | ind d ih =>
+    intro t htcomp htconv hdim
+    rcases t.eq_empty_or_nonempty with rfl | htne
+    · simp
+    have hfr : ∀ z ∈ intrinsicFrontier ℝ t, z ∈ convexHull ℝ (t.extremePoints ℝ) := fun z hz ↦ by
+      obtain ⟨F, hFc, hFcv, hFext, hzF, hlt⟩ :=
+        exists_supporting_exposed_face htcomp htconv htne hz
+      exact convexHull_mono hFext.extremePoints_subset_extremePoints
+        (ih _ (hlt.trans_le hdim) F hFc hFcv le_rfl hzF)
+    intro x hx
+    by_cases hxi : x ∈ intrinsicInterior ℝ t
+    · by_cases hsing : ∀ q ∈ t, q = x
+      · rw [Subset.antisymm (fun q hq ↦ hsing q hq) (singleton_subset_iff.mpr hx),
+          extremePoints_singleton, convexHull_singleton]
+        exact mem_singleton x
+      · push Not at hsing
+        obtain ⟨q, hqt, hqx⟩ := hsing
+        obtain ⟨T₁, hT₁, hz₁_fr⟩ := htcomp.exists_lineMap_mem_intrinsicFrontier hx hqt hqx
+        have hv : x - q ∈ (affineSpan ℝ t).direction :=
+          direction_affineSpan ℝ t ▸ vsub_mem_vectorSpan ℝ hx hqt
+        obtain ⟨ε, hεt, hεpos⟩ :=
+          (((TauCeti.eventually_add_smul_mem_of_mem_intrinsicInterior hxi hv).filter_mono
+            nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi 0))).exists
+        replace hεpos : 0 < ε := mem_Ioi.mp hεpos
+        have hrx : x + ε • (x - q) ≠ x := fun h0 ↦ by
+          have h1 : ε • (x - q) = 0 := by
+            have := congrArg (fun w ↦ w - x) h0
+            rwa [add_sub_cancel_left, sub_self] at this
+          rcases smul_eq_zero.mp h1 with hε0 | hxq0
+          · exact hεpos.ne' hε0
+          · exact hqx (sub_eq_zero.mp hxq0).symm
+        obtain ⟨T₂, hT₂, hz₂_fr⟩ := htcomp.exists_lineMap_mem_intrinsicFrontier hx hεt hrx
+        have hT₁_pos : 0 < T₁ := zero_lt_one.trans_le hT₁
+        have hεT₂_pos : 0 < ε * T₂ := mul_pos hεpos (zero_lt_one.trans_le hT₂)
+        let denom : ℝ := T₁ + ε * T₂
+        have hdenom : 0 < denom := add_pos hT₁_pos hεT₂_pos
+        have hx_combo :
+            (ε * T₂ / denom) • AffineMap.lineMap x q T₁ +
+              (T₁ / denom) • AffineMap.lineMap x (x + ε • (x - q)) T₂ = x := by
+          simp only [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add]
+          rw [show T₁ • (q - x) + x = x + T₁ • (q - x) by abel,
+            show T₂ • (x + ε • (x - q) - x) + x = x - (ε * T₂) • (q - x) by module]
+          match_scalars <;> { dsimp [denom]; field_simp [hdenom.ne']; ring }
+        rw [← hx_combo]
+        exact (convex_convexHull ℝ _) (hfr _ hz₁_fr) (hfr _ hz₂_fr)
+          (div_nonneg hεT₂_pos.le hdenom.le) (div_nonneg hT₁_pos.le hdenom.le)
+          (by dsimp [denom]; field_simp [hdenom.ne']; ring)
+    · have hxf : x ∈ intrinsicFrontier ℝ t := by
+        rw [← htcomp.isClosed.sdiff_intrinsicInterior]
+        exact ⟨hx, hxi⟩
+      exact hfr x hxf
+
+end Convex
+
+namespace ProperCone
+
+section ExtremeRaysNormed
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- A vector `x : E` generates an *extreme ray* of a proper cone `K : ProperCone ℝ E` if `x ∈ K`,
+`x ≠ 0`, and the ray `ℝ ∙₊ x` is a face of `K.toPointedCone`. -/
+def IsExtremeRay (K : ProperCone ℝ E) (x : E) : Prop :=
+  x ∈ K ∧ x ≠ 0 ∧ (ℝ ∙₊ x).IsFaceOf K.toPointedCone
+
+/-- Definitional unfolding of `ProperCone.IsExtremeRay`. -/
+lemma isExtremeRay_def (K : ProperCone ℝ E) (x : E) :
+    K.IsExtremeRay x = (x ∈ K ∧ x ≠ 0 ∧ (ℝ ∙₊ x).IsFaceOf K.toPointedCone) := rfl
+
+@[simp, grind =]
+lemma isExtremeRay_iff {K : ProperCone ℝ E} {x : E} :
+    K.IsExtremeRay x ↔ x ∈ K ∧ x ≠ 0 ∧ (ℝ ∙₊ x).IsFaceOf K.toPointedCone := .rfl
+
+/-- An extreme-ray generator of `K` belongs to `K`. -/
+theorem IsExtremeRay.mem {K : ProperCone ℝ E} {x : E} (hx : K.IsExtremeRay x) : x ∈ K := hx.1
+
+/-- An extreme-ray generator of `K` is nonzero. -/
+theorem IsExtremeRay.ne_zero {K : ProperCone ℝ E} {x : E} (hx : K.IsExtremeRay x) : x ≠ 0 :=
+  hx.2.1
+
+/-- The ray `ℝ ∙₊ x` generated by an extreme-ray generator `x` is a face of `K.toPointedCone`. -/
+theorem IsExtremeRay.isFaceOf {K : ProperCone ℝ E} {x : E} (hx : K.IsExtremeRay x) :
+    (ℝ ∙₊ x).IsFaceOf K.toPointedCone := hx.2.2
+
+/-- Scaling an extreme-ray generator by a strictly positive scalar preserves `IsExtremeRay`. -/
+theorem IsExtremeRay.smul {K : ProperCone ℝ E} {x : E} (hx : K.IsExtremeRay x) {c : ℝ}
+    (hc : 0 < c) : K.IsExtremeRay (c • x) := by
+  have hray : (ℝ ∙₊ (c • x)) = (ℝ ∙₊ x) := le_antisymm
+    (PointedCone.le_hull_singleton_iff.mpr fun y hy ↦ by
+      obtain ⟨r, hr, rfl⟩ := PointedCone.mem_hull_singleton.mp hy
+      exact ⟨r * c, mul_nonneg hr hc.le, mul_smul r c x⟩)
+    (PointedCone.le_hull_singleton_iff.mpr fun y hy ↦ by
+      obtain ⟨r, hr, rfl⟩ := PointedCone.mem_hull_singleton.mp hy
+      exact ⟨r * c⁻¹, mul_nonneg hr (inv_nonneg.mpr hc.le),
+        by rw [mul_smul, inv_smul_smul₀ hc.ne']⟩)
+  exact ⟨K.smul_mem hx.mem hc.le, smul_ne_zero hc.ne' hx.ne_zero, hray ▸ hx.isFaceOf⟩
+
+/-- Downward restriction of extreme rays: if `L ≤ K`, `x ∈ L`, and `K.IsExtremeRay x`, then
+`L.IsExtremeRay x`. -/
+theorem IsExtremeRay.mono {L K : ProperCone ℝ E} (hLK : L ≤ K) {x : E} (hxL : x ∈ L)
+    (hxK : K.IsExtremeRay x) : L.IsExtremeRay x :=
+  ⟨hxL, hxK.ne_zero, PointedCone.IsFaceOf.of_mem_of_add_mem_left
+    (Submodule.span_le.mpr (singleton_subset_iff.mpr hxL)) fun hu hv huv ↦
+      hxK.isFaceOf.mem_of_add_mem_left (hLK hu) (hLK hv) huv⟩
+
+/-- In a salient proper cone `K`, `x` generates an extreme ray if and only if `x ∈ K`, `x ≠ 0`, and
+every additive decomposition `u + v = x` with `u, v ∈ K` lies in the ray `ℝ ∙₊ x`. -/
+theorem isExtremeRay_iff_forall_add_eq {K : ProperCone ℝ E} (hK : K.IsSalient) {x : E} :
+    K.IsExtremeRay x ↔
+      x ∈ K ∧ x ≠ 0 ∧ ∀ ⦃u v : E⦄, u ∈ K → v ∈ K → u + v = x → u ∈ (ℝ ∙₊ x) ∧ v ∈ (ℝ ∙₊ x) := by
+  refine ⟨fun hx ↦ ⟨hx.mem, hx.ne_zero, fun u v hu hv huv ↦ ?_⟩, fun ⟨hxK, hx0, hadd⟩ ↦ ?_⟩
+  · have huv_mem : u + v ∈ (ℝ ∙₊ x) := by rw [huv]; exact PointedCone.subset_hull (mem_singleton x)
+    exact ⟨hx.isFaceOf.mem_of_add_mem_left hu hv huv_mem,
+      hx.isFaceOf.mem_of_add_mem_right hu hv huv_mem⟩
+  · refine ⟨hxK, hx0, PointedCone.IsFaceOf.of_mem_of_add_mem_left
+      (Submodule.span_le.mpr (singleton_subset_iff.mpr hxK)) fun {u v} hu hv huv ↦ ?_⟩
+    obtain ⟨c, hc, hcx⟩ := PointedCone.mem_hull_singleton.mp huv
+    rcases eq_or_lt_of_le hc with rfl | hc_pos
+    · rw [zero_smul] at hcx
+      have hnu : -u ∈ K := ((eq_neg_of_add_eq_zero_right hcx.symm).symm ▸ hv)
+      exact hK hu hnu ▸ (ℝ ∙₊ x).zero_mem
+    · have hscaled : c⁻¹ • u + c⁻¹ • v = x := by rw [← smul_add, ← hcx, inv_smul_smul₀ hc_pos.ne']
+      obtain ⟨hu_ray, -⟩ := hadd (K.smul_mem hu (inv_nonneg.mpr hc_pos.le))
+        (K.smul_mem hv (inv_nonneg.mpr hc_pos.le)) hscaled
+      obtain ⟨r, hr, hrx⟩ := PointedCone.mem_hull_singleton.mp hu_ray
+      exact PointedCone.mem_hull_singleton.mpr
+        ⟨c * r, mul_nonneg hc_pos.le hr, by rw [mul_smul, hrx, smul_inv_smul₀ hc_pos.ne']⟩
+
+/-- **Local neighborhood extremality transfer**: if `L, K : ProperCone ℝ E` satisfy `K.IsSalient`,
+`(L : Set E) ⊆ K`, `U ∈ 𝓝 z`, and `(K : Set E) ∩ U ⊆ L`, then any extreme-ray generator `z` of `L`
+is also an extreme-ray generator of `K`. -/
+theorem IsExtremeRay.of_nhds_inter_subset {L K : ProperCone ℝ E} (hK : K.IsSalient)
+    (hLK : (L : Set E) ⊆ K) {z : E} {U : Set E} (hU : U ∈ 𝓝 z) (hinter : (K : Set E) ∩ U ⊆ L)
+    (hz : L.IsExtremeRay z) : K.IsExtremeRay z := by
+  rw [isExtremeRay_iff_forall_add_eq hK]
+  refine ⟨hLK hz.mem, hz.ne_zero, ?_⟩
+  have hpart : ∀ ⦃u v : E⦄, u ∈ K → v ∈ K → u + v = z → u ∈ (ℝ ∙₊ z) := by
+    intro u v hu hv huv
+    have hev₁ : ∀ᶠ t : ℝ in 𝓝 0, (1 - t) • z + t • u ∈ U :=
+      ((by fun_prop : Continuous fun t : ℝ ↦ (1 - t) • z + t • u).tendsto' 0 z
+        (by simp)).eventually hU
+    have hev₂ : ∀ᶠ t : ℝ in 𝓝 0, (1 - t) • z + t • v ∈ U :=
+      ((by fun_prop : Continuous fun t : ℝ ↦ (1 - t) • z + t • v).tendsto' 0 z
+        (by simp)).eventually hU
+    obtain ⟨ε, ⟨⟨huU, hvU⟩, hε1⟩, hε0⟩ :=
+      ((((hev₁.and hev₂).and (Iio_mem_nhds zero_lt_one)).filter_mono nhdsWithin_le_nhds).and
+        (self_mem_nhdsWithin (s := Ioi 0))).exists
+    replace hε0 : 0 < ε := mem_Ioi.mp hε0
+    replace hε1 : ε < 1 := hε1
+    have h1ε : 0 ≤ 1 - ε := sub_nonneg.mpr hε1.le
+    let u' : E := (1 - ε) • z + ε • u
+    let v' : E := (1 - ε) • z + ε • v
+    have hu'L : u' ∈ L :=
+      hinter ⟨K.add_mem (K.smul_mem (hLK hz.mem) h1ε) (K.smul_mem hu hε0.le), huU⟩
+    have hv'L : v' ∈ L :=
+      hinter ⟨K.add_mem (K.smul_mem (hLK hz.mem) h1ε) (K.smul_mem hv hε0.le), hvU⟩
+    have hsum' : u' + v' ∈ (ℝ ∙₊ z) := PointedCone.mem_hull_singleton.mpr
+      ⟨2 - ε, by linarith, by dsimp [u', v']; rw [show (2 - ε) • z = (2 - 2 * ε) • z + ε • (u + v)
+        by rw [huv]; module]; module⟩
+    obtain ⟨μ, -, hμ⟩ := PointedCone.mem_hull_singleton.mp
+      (hz.isFaceOf.mem_of_add_mem_left hu'L hv'L hsum')
+    have hεu : ε • u = (μ - (1 - ε)) • z := by
+      dsimp [u'] at hμ
+      calc ε • u = ((1 - ε) • z + ε • u) - (1 - ε) • z := by abel
+        _ = μ • z - (1 - ε) • z := by rw [← hμ]
+        _ = (μ - (1 - ε)) • z := (sub_smul μ (1 - ε) z).symm
+    have hu_eq : u = (ε⁻¹ * (μ - (1 - ε))) • z := by
+      rw [mul_smul, ← hεu, inv_smul_smul₀ hε0.ne']
+    rcases le_or_gt 0 (μ - (1 - ε)) with hnonneg | hneg
+    · exact PointedCone.mem_hull_singleton.mpr
+        ⟨ε⁻¹ * (μ - (1 - ε)), mul_nonneg (inv_nonneg.mpr hε0.le) hnonneg, hu_eq.symm⟩
+    · have hnu : -u ∈ K := by
+        rw [hu_eq, ← neg_smul, neg_mul_eq_mul_neg, neg_sub]
+        exact K.smul_mem (hLK hz.mem)
+          (mul_nonneg (inv_nonneg.mpr hε0.le) (by linarith : 0 ≤ (1 - ε) - μ))
+      exact hK hu hnu ▸ (ℝ ∙₊ z).zero_mem
+  exact fun u v hu hv huv ↦ ⟨hpart hu hv huv, hpart hv hu ((add_comm v u).trans huv)⟩
+
+end ExtremeRaysNormed
+
+section ConicalKreinMilman
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **Klee's conical Krein–Milman theorem**: in a finite-dimensional real normed space, every
+salient proper cone equals the pointed conical hull of its extreme-ray generators. -/
+theorem IsSalient.hull_isExtremeRay_eq {K : ProperCone ℝ E} (hK : K.IsSalient) :
+    PointedCone.hull ℝ {x : E | K.IsExtremeRay x} = K.toPointedCone := by
+  refine le_antisymm (Submodule.span_le.mpr fun x hx ↦ hx.mem) fun x hx ↦ ?_
+  have : IsModuleTopology ℝ E := isModuleTopologyOfFiniteDimensional
+  obtain ⟨ℓ₀, -, hℓ₀_pos⟩ := PointedCone.exists_linearMap_vanishing_subspace_pos_on_salient_cone
+    K.toPointedCone ⊥ K.isClosed (isSalient_iff_salient_toConvexCone.mp hK) (fun v _ hv ↦ hv)
+  let ℓ : E →L[ℝ] ℝ := ⟨ℓ₀, LinearMap.continuous_of_finiteDimensional ℓ₀⟩
+  let B : Set E := (K : Set E) ∩ {y : E | ℓ y = 1}
+  have hB_closed : IsClosed B := K.isClosed.inter (isClosed_eq ℓ.continuous continuous_const)
+  have hB_conv : Convex ℝ B := K.convex.inter ((convex_singleton 1).linear_preimage ℓ.toLinearMap)
+  have hB_bdd : Bornology.IsBounded B := by
+    let S : Set E := (K : Set E) ∩ Metric.sphere 0 1
+    rcases S.eq_empty_or_nonempty with hS_empty | hS_ne
+    · suffices hBe : B = ∅ by rw [hBe]; exact Bornology.isBounded_empty
+      ext y; simp only [B, mem_inter_iff, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
+      intro hyK hly
+      have hn : 0 < ‖y‖ := norm_pos_iff.mpr fun h0 ↦ by simp [h0] at hly
+      have hmem : ‖y‖⁻¹ • y ∈ S :=
+        ⟨K.smul_mem hyK (inv_nonneg.mpr hn.le), by simp [norm_smul, inv_mul_cancel₀ hn.ne']⟩
+      rw [hS_empty] at hmem
+      exact hmem
+    · obtain ⟨u₀, hu₀S, hu₀_min⟩ := ((isCompact_sphere 0 1).inter_left K.isClosed).exists_isMinOn
+        hS_ne ℓ.continuous.continuousOn
+      have hδ_pos : 0 < ℓ u₀ := hℓ₀_pos u₀ hu₀S.1 fun h0 ↦ by have h1 := hu₀S.2; simp [h0] at h1
+      refine (Metric.isBounded_closedBall (x := (0 : E)) (r := (ℓ u₀)⁻¹)).subset fun y hy ↦ ?_
+      rw [Metric.mem_closedBall, dist_zero_right]
+      have hn : 0 < ‖y‖ := norm_pos_iff.mpr fun h0 ↦ by have h1 := hy.2; simp [h0] at h1
+      have hle : ℓ u₀ ≤ ℓ (‖y‖⁻¹ • y) := hu₀_min
+        ⟨K.smul_mem hy.1 (inv_nonneg.mpr hn.le), by simp [norm_smul, inv_mul_cancel₀ hn.ne']⟩
+      rw [map_smul, smul_eq_mul, hy.2, mul_one] at hle
+      exact (le_inv_comm₀ hδ_pos hn).mp hle
+  have hB_comp : IsCompact B := Metric.isCompact_of_isClosed_isBounded hB_closed hB_bdd
+  have hB_ext : ∀ b ∈ B.extremePoints ℝ, K.IsExtremeRay b := fun b hb ↦ by
+    obtain ⟨⟨hbK, hlb⟩, hb_seg⟩ := mem_extremePoints.mp hb
+    rw [isExtremeRay_iff_forall_add_eq hK]
+    refine ⟨hbK, fun h0 ↦ by simp [h0] at hlb, fun u v hu hv huv ↦ ?_⟩
+    by_cases hu0 : u = 0
+    · subst hu0; rw [zero_add] at huv; subst huv
+      exact ⟨(ℝ ∙₊ v).zero_mem, PointedCone.subset_hull (mem_singleton _)⟩
+    by_cases hv0 : v = 0
+    · subst hv0; rw [add_zero] at huv; subst huv
+      exact ⟨PointedCone.subset_hull (mem_singleton _), (ℝ ∙₊ u).zero_mem⟩
+    have hlu_pos : 0 < ℓ u := hℓ₀_pos u hu hu0
+    have hlv_pos : 0 < ℓ v := hℓ₀_pos v hv hv0
+    have hsum_l : ℓ u + ℓ v = 1 := by rw [← map_add, huv, hlb]
+    let u₁ : E := (ℓ u)⁻¹ • u
+    let v₁ : E := (ℓ v)⁻¹ • v
+    have hu₁B : u₁ ∈ B := ⟨K.smul_mem hu (inv_nonneg.mpr hlu_pos.le),
+      by simp [u₁, map_smul, inv_mul_cancel₀ hlu_pos.ne']⟩
+    have hv₁B : v₁ ∈ B := ⟨K.smul_mem hv (inv_nonneg.mpr hlv_pos.le),
+      by simp [v₁, map_smul, inv_mul_cancel₀ hlv_pos.ne']⟩
+    have hb_open : b ∈ openSegment ℝ u₁ v₁ := ⟨ℓ u, ℓ v, hlu_pos, hlv_pos, hsum_l,
+      by dsimp [u₁, v₁]; rw [smul_inv_smul₀ hlu_pos.ne', smul_inv_smul₀ hlv_pos.ne', huv]⟩
+    obtain ⟨hu₁_eq, hv₁_eq⟩ := hb_seg u₁ hu₁B v₁ hv₁B hb_open
+    exact ⟨PointedCone.mem_hull_singleton.mpr
+        ⟨ℓ u, hlu_pos.le, by rw [← hu₁_eq]; exact smul_inv_smul₀ hlu_pos.ne' u⟩,
+      PointedCone.mem_hull_singleton.mpr
+        ⟨ℓ v, hlv_pos.le, by rw [← hv₁_eq]; exact smul_inv_smul₀ hlv_pos.ne' v⟩⟩
+  rcases eq_or_ne x 0 with rfl | hx0
+  · exact (PointedCone.hull ℝ _).zero_mem
+  · have hlx_pos : 0 < ℓ x := hℓ₀_pos x hx hx0
+    have hyB : (ℓ x)⁻¹ • x ∈ B := ⟨K.smul_mem hx (inv_nonneg.mpr hlx_pos.le),
+      by simp [map_smul, inv_mul_cancel₀ hlx_pos.ne']⟩
+    rw [← hB_conv.convexHull_extremePoints_eq hB_comp] at hyB
+    have hy_hull : (ℓ x)⁻¹ • x ∈ PointedCone.hull ℝ {z : E | K.IsExtremeRay z} :=
+      convexHull_min (fun z hz ↦ PointedCone.subset_hull (hB_ext z hz))
+        (PointedCone.hull ℝ _).convex hyB
+    rw [← smul_inv_smul₀ hlx_pos.ne' x]
+    exact (PointedCone.hull ℝ _).smul_mem hlx_pos.le hy_hull
+
+/-- Every element of a salient proper cone in a finite-dimensional real normed space decomposes as
+a finite sum of extreme-ray generators (with at most `Module.finrank ℝ E` summands). -/
+theorem IsSalient.exists_sum_isExtremeRay {K : ProperCone ℝ E} (hK : K.IsSalient) {x : E}
+    (hx : x ∈ K) :
+    ∃ (m : ℕ) (_ : m ≤ Module.finrank ℝ E) (v : Fin m → E),
+      (∀ i, K.IsExtremeRay (v i)) ∧ ∑ i, v i = x := by
+  have hx_hull : x ∈ PointedCone.hull ℝ {z : E | K.IsExtremeRay z} :=
+    hK.hull_isExtremeRay_eq.symm ▸ hx
+  obtain ⟨m, hm, c, u, hc_pos, hu_ext, -, hsum⟩ :=
+    PointedCone.exists_linearIndependent_pos_sum_of_mem_hull hx_hull
+  exact ⟨m, hm, fun i ↦ c i • u i, fun i ↦ (hu_ext i).smul (hc_pos i), hsum⟩
+
+end ConicalKreinMilman
+
+end ProperCone
+
+/-! ### 2. Rank-One Generated Semidefinite Cones and Homogeneous Hyperplane Faces -/
+
+namespace Matrix.SymmFrobenius
+
+section RankOneAndSturmZhang
+
+variable {n : Type*} [Fintype n]
+
+private lemma spectral_sum_outerSelf {Z : SymmFrobenius n} (hZ : Z ∈ ProperCone.psdCone n) :
+    let _ := Classical.decEq n
+    Z = ∑ i : n, outerSelf (Real.sqrt (Z.isHermitian_toMatrix.eigenvalues i) •
+      Z.isHermitian_toMatrix.eigenvectorBasis i) := by
+  classical
+  let hH := Z.isHermitian_toMatrix
+  have hspec : Z.toMatrix =
+      (hH.eigenvectorUnitary : Matrix n n ℝ) * Matrix.diagonal hH.eigenvalues *
+        (hH.eigenvectorUnitary : Matrix n n ℝ)ᴴ := by
+    simpa [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] using
+      hH.spectral_theorem
+  ext a b
+  rw [map_sum, Matrix.sum_apply]; conv_lhs => rw [hspec]
+  rw [Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal, Matrix.conjTranspose_apply,
+    Matrix.IsHermitian.eigenvectorUnitary_apply, star_trivial,
+    toMatrix_outerSelf_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hnn : 0 ≤ hH.eigenvalues i := (ProperCone.mem_psdCone_iff.mp hZ).eigenvalues_nonneg i
+  calc (hH.eigenvectorBasis i).ofLp a * hH.eigenvalues i * (hH.eigenvectorBasis i).ofLp b
+    _ = (Real.sqrt (hH.eigenvalues i) ^ 2) *
+          ((hH.eigenvectorBasis i).ofLp a * (hH.eigenvectorBasis i).ofLp b) := by
+        rw [Real.sq_sqrt hnn]; ring
+    _ = (Real.sqrt (hH.eigenvalues i) * (hH.eigenvectorBasis i).ofLp a) *
+          (Real.sqrt (hH.eigenvalues i) * (hH.eigenvectorBasis i).ofLp b) := by ring
+
+private lemma rank_sum_outerSelf_orthogonal {k : ℕ} {v : Fin k → EuclideanSpace ℝ n}
+    (hne : ∀ i, v i ≠ 0) (horth : Pairwise fun i j ↦ inner ℝ (v i) (v j) = 0) :
+    (∑ i, outerSelf (v i)).toMatrix.rank = k := by
+  classical
+  let M : Matrix n n ℝ := (∑ i, outerSelf (v i)).toMatrix
+  have hM_apply : ∀ x : EuclideanSpace ℝ n, M.toEuclideanLin x = ∑ i, inner ℝ (v i) x • v i := by
+    intro x; ext a
+    change (M *ᵥ x.ofLp) a = (∑ i, inner ℝ (v i) x • v i).ofLp a
+    simp only [M, map_sum, Matrix.sum_mulVec, Finset.sum_apply, toMatrix_outerSelf,
+      Matrix.vecMulVec_mulVec, op_smul_eq_smul, WithLp.ofLp_sum, WithLp.ofLp_smul,
+      Pi.smul_apply, smul_eq_mul, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+    exact Finset.sum_congr rfl fun i _ ↦ by
+      rw [show (v i).ofLp ⬝ᵥ x.ofLp = ∑ j, x.ofLp j * (v i).ofLp j from
+        Finset.sum_congr rfl fun j _ ↦ mul_comm _ _]
+  have hrange : LinearMap.range M.toEuclideanLin = Submodule.span ℝ (Set.range v) := by
+    refine le_antisymm ?_ (Submodule.span_le.mpr ?_)
+    · rintro _ ⟨x, rfl⟩; rw [hM_apply]
+      exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+    · rintro _ ⟨i, rfl⟩
+      have hnorm : 0 < ‖v i‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr (hne i))
+      refine ⟨(‖v i‖ ^ 2)⁻¹ • v i, ?_⟩
+      rw [hM_apply, Finset.sum_eq_single i]
+      · rw [inner_smul_right, real_inner_self_eq_norm_sq, inv_mul_cancel₀ hnorm.ne', one_smul]
+      · intro j _ hji; rw [inner_smul_right, horth hji, mul_zero, zero_smul]
+      · intro hi; exact False.elim (hi (Finset.mem_univ i))
+  have hli : LinearIndependent ℝ v := linearIndependent_of_ne_zero_of_inner_eq_zero hne horth
+  change M.rank = k
+  rw [Matrix.rank_eq_finrank_range_toEuclideanLin, hrange, finrank_span_eq_card hli,
+    Fintype.card_fin]
+
+private lemma exists_fin_rank_orthogonal_outerSelf {Z : SymmFrobenius n}
+    (hZ : Z ∈ ProperCone.psdCone n) :
+    ∃ v : Fin Z.toMatrix.rank → EuclideanSpace ℝ n,
+      (∀ i, v i ≠ 0) ∧ (Pairwise fun i j ↦ inner ℝ (v i) (v j) = 0) ∧
+      Z = ∑ i, outerSelf (v i) := by
+  classical
+  let hH := Z.isHermitian_toMatrix
+  let S : Finset n := Finset.univ.filter fun i ↦ hH.eigenvalues i ≠ 0
+  have hcard : S.card = Z.toMatrix.rank := by
+    rw [hH.rank_eq_card_non_zero_eigs, Fintype.card_subtype]
+  let emb : Fin Z.toMatrix.rank ≃ S := (Fin.castOrderIso hcard.symm).toEquiv.trans S.equivFin.symm
+  let v : Fin Z.toMatrix.rank → EuclideanSpace ℝ n := fun k ↦
+    Real.sqrt (hH.eigenvalues (emb k).1) • hH.eigenvectorBasis (emb k).1
+  have hv_ne : ∀ k, v k ≠ 0 := fun k ↦ by
+    have hk_ne : hH.eigenvalues (emb k).1 ≠ 0 := (Finset.mem_filter.mp (emb k).2).2
+    have hk_pos : 0 < hH.eigenvalues (emb k).1 :=
+      lt_of_le_of_ne ((ProperCone.mem_psdCone_iff.mp hZ).eigenvalues_nonneg _) hk_ne.symm
+    exact smul_ne_zero (Real.sqrt_pos.mpr hk_pos).ne' (hH.eigenvectorBasis.orthonormal.ne_zero _)
+  have hv_orth : Pairwise fun i j ↦ inner ℝ (v i) (v j) = 0 := fun i j hij ↦ by
+    have hne_idx : (emb i).1 ≠ (emb j).1 := fun h ↦ hij (emb.injective (Subtype.ext h))
+    simp only [v, inner_smul_left, inner_smul_right, RCLike.conj_to_real,
+      hH.eigenvectorBasis.orthonormal.2 hne_idx, mul_zero]
+  refine ⟨v, hv_ne, hv_orth, ?_⟩
+  conv_lhs => rw [spectral_sum_outerSelf hZ]
+  have hfilter : ∑ i : n, outerSelf (Real.sqrt (hH.eigenvalues i) • hH.eigenvectorBasis i) =
+      ∑ i ∈ S, outerSelf (Real.sqrt (hH.eigenvalues i) • hH.eigenvectorBasis i) :=
+    (Finset.sum_subset (Finset.subset_univ S) fun i _ hiS ↦ by
+      have hi0 : hH.eigenvalues i = 0 := by simpa [S] using hiS
+      simp [hi0]).symm
+  rw [hfilter, ← Finset.sum_coe_sort S]
+  exact (Equiv.sum_comp emb fun s : S ↦
+    outerSelf (Real.sqrt (hH.eigenvalues s.1) • hH.eigenvectorBasis s.1)).symm
+
+/-- A positive semidefinite symmetric matrix `Z` has rank `1` if and only if `Z = outerSelf w` for
+some nonzero vector `w : EuclideanSpace ℝ n`. -/
+theorem rank_eq_one_iff_exists_outerSelf {Z : SymmFrobenius n} (hZ : Z ∈ ProperCone.psdCone n) :
+    Z.toMatrix.rank = 1 ↔ ∃ w : EuclideanSpace ℝ n, w ≠ 0 ∧ Z = outerSelf w := by
+  constructor
+  · intro hrk
+    obtain ⟨v, hv_ne, -, hsum⟩ := exists_fin_rank_orthogonal_outerSelf hZ
+    let i₀ : Fin Z.toMatrix.rank := ⟨0, by omega⟩
+    refine ⟨v i₀, hv_ne i₀, ?_⟩
+    rw [hsum, Finset.sum_eq_single i₀]
+    · intro j _ hji; omega
+    · intro hi₀; exact False.elim (hi₀ (Finset.mem_univ i₀))
+  · rintro ⟨w, hw, rfl⟩
+    simpa using rank_sum_outerSelf_orthogonal (v := fun _ : Fin 1 ↦ w)
+      (fun _ ↦ hw) (fun i j hij ↦ False.elim (hij (Subsingleton.elim i j)))
+
+omit [Fintype n] in
+private lemma planar_orthogonal_outerSelf_rot {v₁ v₂ : EuclideanSpace ℝ n} {t : ℝ} :
+    let d := Real.sqrt (1 + t ^ 2)
+    outerSelf (d⁻¹ • (v₁ + t • v₂)) + outerSelf (d⁻¹ • (v₂ - t • v₁)) =
+      outerSelf v₁ + outerSelf v₂ := by
+  intro d
+  have hd_pos : 0 < 1 + t ^ 2 := by positivity
+  have hd_sq : d ^ 2 = 1 + t ^ 2 := Real.sq_sqrt hd_pos.le
+  have hd_ne : 1 + t ^ 2 ≠ 0 := hd_pos.ne'
+  ext i j
+  simp only [map_add, Matrix.add_apply, toMatrix_outerSelf_apply, WithLp.ofLp_smul,
+    WithLp.ofLp_add, WithLp.ofLp_sub, Pi.smul_apply, Pi.add_apply, Pi.sub_apply, smul_eq_mul]
+  calc (d⁻¹ * (v₁.ofLp i + t * v₂.ofLp i)) * (d⁻¹ * (v₁.ofLp j + t * v₂.ofLp j)) +
+        (d⁻¹ * (v₂.ofLp i - t * v₁.ofLp i)) * (d⁻¹ * (v₂.ofLp j - t * v₁.ofLp j))
+    _ = (d ^ 2)⁻¹ * ((1 + t ^ 2) * (v₁.ofLp i * v₁.ofLp j + v₂.ofLp i * v₂.ofLp j)) := by ring
+    _ = v₁.ofLp i * v₁.ofLp j + v₂.ofLp i * v₂.ofLp j := by
+        rw [hd_sq, inv_mul_cancel_left₀ hd_ne]
+
+/-- **Sturm–Zhang single-quadratic rank-one decomposition**: for any symmetric matrix `A` and any
+positive semidefinite matrix `Z ∈ ProperCone.psdCone n` satisfying `inner ℝ A Z = 0`, `Z`
+decomposes into `Z.toMatrix.rank` nonzero rank-one outer products `outerSelf (w i)` each satisfying
+`inner ℝ A (outerSelf (w i)) = 0`. -/
+theorem exists_fin_rank_sum_outerSelf_inner_eq_zero (A Z : SymmFrobenius n)
+    (hZ : Z ∈ ProperCone.psdCone n) (hAZ : inner ℝ A Z = 0) :
+    ∃ w : Fin Z.toMatrix.rank → EuclideanSpace ℝ n,
+      (∀ i, w i ≠ 0) ∧ (∀ i, inner ℝ A (outerSelf (w i)) = 0) ∧
+      Z = ∑ i, outerSelf (w i) := by
+  suffices hrec : ∀ r : ℕ, ∀ Y : SymmFrobenius n, Y ∈ ProperCone.psdCone n →
+      inner ℝ A Y = 0 → Y.toMatrix.rank = r →
+      ∃ w : Fin r → EuclideanSpace ℝ n,
+        (∀ i, w i ≠ 0) ∧ (∀ i, inner ℝ A (outerSelf (w i)) = 0) ∧
+        Y = ∑ i, outerSelf (w i) from hrec Z.toMatrix.rank Z hZ hAZ rfl
+  intro r
+  induction r with
+  | zero =>
+    intro Y hY _ hr0
+    obtain ⟨v, -, -, hsum⟩ := exists_fin_rank_orthogonal_outerSelf hY
+    refine ⟨Fin.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0, ?_⟩
+    rw [hsum]
+    have hempty : IsEmpty (Fin Y.toMatrix.rank) := by rw [hr0]; infer_instance
+    simp
+  | succ m ih =>
+    intro Y hY hAY hr
+    obtain ⟨v₀, hv₀_ne, hv₀_orth, hv₀_sum⟩ := exists_fin_rank_orthogonal_outerSelf hY
+    let e : Fin (m + 1) ≃ Fin Y.toMatrix.rank := (Fin.castOrderIso hr.symm).toEquiv
+    let v : Fin (m + 1) → EuclideanSpace ℝ n := v₀ ∘ e
+    have hv_ne : ∀ i, v i ≠ 0 := fun i ↦ hv₀_ne (e i)
+    have hv_orth : Pairwise fun i j ↦ inner ℝ (v i) (v j) = 0 :=
+      fun _ _ hij ↦ hv₀_orth (e.injective.ne hij)
+    have hv_sum : Y = ∑ i : Fin (m + 1), outerSelf (v i) :=
+      hv₀_sum.trans (Equiv.sum_comp e fun k ↦ outerSelf (v₀ k)).symm
+    let q : Fin (m + 1) → ℝ := fun i ↦ inner ℝ A (outerSelf (v i))
+    have hq_sum : ∑ i, q i = 0 := by rw [← inner_sum, ← hv_sum, hAY]
+    by_cases hall : ∀ i, q i = 0
+    · exact ⟨v, hv_ne, hall, hv_sum⟩
+    · push Not at hall
+      obtain ⟨i₀, hi₀⟩ := hall
+      have hex_sign : ∃ a b : Fin (m + 1), a ≠ b ∧ 0 < q a ∧ q b < 0 := by
+        rcases lt_or_gt_of_ne hi₀ with hneg | hpos
+        · have hex_pos : ∃ a, 0 < q a := by
+            by_contra! hle
+            have hlt : ∑ i, q i < ∑ _i : Fin (m + 1), (0 : ℝ) :=
+              Finset.sum_lt_sum (fun i _ ↦ hle i) ⟨i₀, Finset.mem_univ i₀, hneg⟩
+            simp [hq_sum] at hlt
+          obtain ⟨a, ha⟩ := hex_pos
+          exact ⟨a, i₀, fun h ↦ by linarith [h ▸ ha], ha, hneg⟩
+        · have hex_neg : ∃ b, q b < 0 := by
+            by_contra! hge
+            have hgt : 0 < ∑ i, q i := Finset.sum_pos' (fun i _ ↦ hge i)
+              ⟨i₀, Finset.mem_univ i₀, hpos⟩
+            linarith
+          obtain ⟨b, hb⟩ := hex_neg
+          exact ⟨i₀, b, fun h ↦ by linarith [h ▸ hb], hpos, hb⟩
+      obtain ⟨a, b, hab, hqa, hqb⟩ := hex_sign
+      let β : ℝ := (v a).ofLp ⬝ᵥ (A.toMatrix *ᵥ (v b).ofLp)
+      have hdisc : 0 < β ^ 2 - q a * q b := by nlinarith
+      let t₀ : ℝ := (-β + Real.sqrt (β ^ 2 - q a * q b)) / q b
+      let d : ℝ := Real.sqrt (1 + t₀ ^ 2)
+      have hd_pos : 0 < d := Real.sqrt_pos.mpr (by positivity)
+      let u₁ : EuclideanSpace ℝ n := d⁻¹ • (v a + t₀ • v b)
+      let u₂ : EuclideanSpace ℝ n := d⁻¹ • (v b - t₀ • v a)
+      have hquad_u₁ : inner ℝ A (outerSelf (v a + t₀ • v b)) =
+          q b * t₀ ^ 2 + 2 * β * t₀ + q a := by
+        rw [inner_outerSelf_right]
+        have hqa_eq : q a = (v a).ofLp ⬝ᵥ (A.toMatrix *ᵥ (v a).ofLp) :=
+          inner_outerSelf_right A (v a)
+        have hqb_eq : q b = (v b).ofLp ⬝ᵥ (A.toMatrix *ᵥ (v b).ofLp) :=
+          inner_outerSelf_right A (v b)
+        have hsymm_ab : (v b).ofLp ⬝ᵥ (A.toMatrix *ᵥ (v a).ofLp) = β := by
+          calc (v b).ofLp ⬝ᵥ (A.toMatrix *ᵥ (v a).ofLp)
+            _ = ((v b).ofLp ᵥ* A.toMatrix) ⬝ᵥ (v a).ofLp := Matrix.dotProduct_mulVec _ _ _
+            _ = (A.toMatrixᵀ *ᵥ (v b).ofLp) ⬝ᵥ (v a).ofLp := by rw [Matrix.mulVec_transpose]
+            _ = (v a).ofLp ⬝ᵥ (A.toMatrix *ᵥ (v b).ofLp) := by
+                rw [A.transpose_toMatrix, dotProduct_comm]
+        change ((v a).ofLp + t₀ • (v b).ofLp) ⬝ᵥ
+          (A.toMatrix *ᵥ ((v a).ofLp + t₀ • (v b).ofLp)) = _
+        rw [Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add, add_dotProduct, add_dotProduct,
+          dotProduct_smul, smul_dotProduct, smul_dotProduct, dotProduct_smul,
+          smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, ← hqa_eq, ← hqb_eq, hsymm_ab]
+        ring
+      have hroot : q b * t₀ ^ 2 + 2 * β * t₀ + q a = 0 := by
+        set r := Real.sqrt (β ^ 2 - q a * q b)
+        have hr_sq : r ^ 2 = β ^ 2 - q a * q b := Real.sq_sqrt hdisc.le
+        have hnum : (-β + r) ^ 2 + 2 * β * (-β + r) + q a * q b = 0 := by
+          calc (-β + r) ^ 2 + 2 * β * (-β + r) + q a * q b
+            _ = r ^ 2 - β ^ 2 + q a * q b := by ring
+            _ = 0 := by rw [hr_sq]; ring
+        dsimp [t₀]
+        calc q b * ((-β + r) / q b) ^ 2 + 2 * β * ((-β + r) / q b) + q a
+          _ = ((-β + r) ^ 2 + 2 * β * (-β + r) + q a * q b) / q b := by
+              field_simp [hqb.ne]
+          _ = 0 := by rw [hnum, zero_div]
+      have hAu₁ : inner ℝ A (outerSelf u₁) = 0 := by
+        dsimp [u₁]
+        rw [outerSelf_smul, inner_smul_right, hquad_u₁, hroot, mul_zero]
+      have hu₁_ne : u₁ ≠ 0 := by
+        have hnorm_sq : ‖v a + t₀ • v b‖ ^ 2 = ‖v a‖ ^ 2 + t₀ ^ 2 * ‖v b‖ ^ 2 := by
+          rw [norm_add_sq_real, inner_smul_right, hv_orth hab, mul_zero, mul_zero, add_zero,
+            norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
+        have hva_pos : 0 < ‖v a‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr (hv_ne a))
+        have hv_ab_ne : v a + t₀ • v b ≠ 0 :=
+          norm_pos_iff.mp (by nlinarith [norm_nonneg (v a + t₀ • v b), sq_nonneg (t₀ * ‖v b‖)])
+        exact smul_ne_zero (inv_ne_zero hd_pos.ne') hv_ab_ne
+      have hu₂_ne : u₂ ≠ 0 := by
+        have hnorm_sq : ‖v b - t₀ • v a‖ ^ 2 = ‖v b‖ ^ 2 + t₀ ^ 2 * ‖v a‖ ^ 2 := by
+          rw [norm_sub_sq_real, inner_smul_right, hv_orth hab.symm, mul_zero, mul_zero, sub_zero,
+            norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
+        have hvb_pos : 0 < ‖v b‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr (hv_ne b))
+        have hv_ba_ne : v b - t₀ • v a ≠ 0 :=
+          norm_pos_iff.mp (by nlinarith [norm_nonneg (v b - t₀ • v a), sq_nonneg (t₀ * ‖v a‖)])
+        exact smul_ne_zero (inv_ne_zero hd_pos.ne') hv_ba_ne
+      let R : Finset (Fin (m + 1)) := (Finset.univ.erase a).erase b
+      have hcard_R : R.card = m - 1 := by
+        have hb_mem : b ∈ Finset.univ.erase a := Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩
+        rw [Finset.card_erase_of_mem hb_mem, Finset.card_erase_of_mem (Finset.mem_univ a),
+          Finset.card_fin]
+        omega
+      have hm_pos : 1 ≤ m := by
+        by_contra hm0
+        have hm_zero : m = 0 := by omega
+        subst hm_zero
+        exact hab (Fin.ext (by omega))
+      let eR : Fin (m - 1) ≃ R := (Fin.castOrderIso hcard_R.symm).toEquiv.trans R.equivFin.symm
+      let wCons : Fin ((m - 1) + 1) → EuclideanSpace ℝ n :=
+        Fin.cons u₂ (fun k : Fin (m - 1) ↦ v (eR k).1)
+      let eCast : Fin m ≃ Fin ((m - 1) + 1) :=
+        (Fin.castOrderIso (by omega : m = (m - 1) + 1)).toEquiv
+      let v' : Fin m → EuclideanSpace ℝ n := wCons ∘ eCast
+      have hv'_ne : ∀ j : Fin m, v' j ≠ 0 := by
+        intro j
+        change wCons (eCast j) ≠ 0
+        refine Fin.cases hu₂_ne (fun k ↦ hv_ne (eR k).1) (eCast j)
+      have hv'_orth : Pairwise fun j₁ j₂ : Fin m ↦ inner ℝ (v' j₁) (v' j₂) = 0 := by
+        intro j₁ j₂ hj12
+        change inner ℝ (wCons (eCast j₁)) (wCons (eCast j₂)) = 0
+        have hk12 : eCast j₁ ≠ eCast j₂ := eCast.injective.ne hj12
+        generalize eCast j₁ = k₁, eCast j₂ = k₂ at hk12 ⊢
+        revert hk12
+        refine Fin.cases ?_ (fun r₁ ↦ ?_) k₁
+        · refine Fin.cases (fun h ↦ False.elim (h rfl)) (fun r₂ _ ↦ ?_) k₂
+          have hr₂_mem := (eR r₂).2
+          have hr₂_b : (eR r₂).1 ≠ b := (Finset.mem_erase.mp hr₂_mem).1
+          have hr₂_a : (eR r₂).1 ≠ a := (Finset.mem_erase.mp (Finset.mem_erase.mp hr₂_mem).2).1
+          simp only [wCons, Fin.cons_zero, Fin.cons_succ, u₂, inner_smul_left, inner_sub_left,
+            RCLike.conj_to_real, hv_orth hr₂_b.symm, hv_orth hr₂_a.symm, mul_zero, sub_zero]
+        · refine Fin.cases (fun _ ↦ ?_) (fun r₂ hne_r ↦ ?_) k₂
+          · have hr₁_mem := (eR r₁).2
+            have hr₁_b : (eR r₁).1 ≠ b := (Finset.mem_erase.mp hr₁_mem).1
+            have hr₁_a : (eR r₁).1 ≠ a := (Finset.mem_erase.mp (Finset.mem_erase.mp hr₁_mem).2).1
+            simp only [wCons, Fin.cons_succ, Fin.cons_zero, u₂, inner_smul_right, inner_sub_right,
+              hv_orth hr₁_b, hv_orth hr₁_a, mul_zero, sub_zero]
+          · have hr_ne : r₁ ≠ r₂ := fun h ↦ hne_r (congrArg Fin.succ h)
+            have hidx_ne : (eR r₁).1 ≠ (eR r₂).1 :=
+              fun h ↦ hr_ne (eR.injective (Subtype.ext h))
+            simp only [wCons, Fin.cons_succ, hv_orth hidx_ne]
+      let Y' : SymmFrobenius n := ∑ j : Fin m, outerSelf (v' j)
+      have hY'_psd : Y' ∈ ProperCone.psdCone n :=
+        Submodule.sum_mem (ProperCone.psdCone n).toPointedCone fun j _ ↦
+          ProperCone.outerSelf_mem_psdCone (v' j)
+      have hY'_rk : Y'.toMatrix.rank = m := rank_sum_outerSelf_orthogonal hv'_ne hv'_orth
+      have hY_split : Y = outerSelf u₁ + Y' := by
+        have hsum_v' : Y' = outerSelf u₂ + ∑ i ∈ R, outerSelf (v i) := by
+          dsimp [Y', v']
+          rw [Equiv.sum_comp eCast (fun j ↦ outerSelf (wCons j)), Fin.sum_univ_succ]
+          simp only [wCons, Fin.cons_zero, Fin.cons_succ]
+          congr 1
+          rw [← Finset.sum_coe_sort R]
+          exact Equiv.sum_comp eR fun s : R ↦ outerSelf (v s.1)
+        have hb_er : b ∈ Finset.univ.erase a := Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩
+        have hsum_univ : ∑ i : Fin (m + 1), outerSelf (v i) =
+            outerSelf (v a) + outerSelf (v b) + ∑ i ∈ R, outerSelf (v i) := by
+          rw [← Finset.add_sum_erase Finset.univ (fun i ↦ outerSelf (v i)) (Finset.mem_univ a),
+            ← Finset.add_sum_erase (Finset.univ.erase a) (fun i ↦ outerSelf (v i)) hb_er,
+            add_assoc]
+        rw [hv_sum, hsum_univ, hsum_v', ← add_assoc, ← planar_orthogonal_outerSelf_rot]
+      have hAY' : inner ℝ A Y' = 0 := by
+        have h1 : inner ℝ A Y = inner ℝ A (outerSelf u₁) + inner ℝ A Y' := by
+          rw [hY_split, inner_add_right]
+        linarith
+      obtain ⟨w', hw'_ne, hw'_zero, hw'_sum⟩ := ih Y' hY'_psd hAY' hY'_rk
+      refine ⟨Fin.cons u₁ w', Fin.cases hu₁_ne hw'_ne, Fin.cases hAu₁ hw'_zero, ?_⟩
+      rw [Fin.sum_univ_succ, Fin.cons_zero]
+      simp only [Fin.cons_succ, ← hw'_sum, hY_split]
+
+end RankOneAndSturmZhang
+
+end Matrix.SymmFrobenius
+
+namespace ProperCone
+
+section RankOneGenerated
+
+variable {n : Type*} [Fintype n]
+
+/-- Every nonzero rank-one outer product `outerSelf w` belonging to a subcone `K` of `psdCone n`
+generates an extreme ray of `K`. -/
+theorem isExtremeRay_outerSelf {K : ProperCone ℝ (Matrix.SymmFrobenius n)}
+    (hK : (K : Set (Matrix.SymmFrobenius n)) ⊆ psdCone n) {w : EuclideanSpace ℝ n}
+    (hw0 : w ≠ 0) (hwK : Matrix.SymmFrobenius.outerSelf w ∈ K) :
+    K.IsExtremeRay (Matrix.SymmFrobenius.outerSelf w) := by
+  have hsal : K.IsSalient := (isSalient_psdCone n).anti hK
+  rw [isExtremeRay_iff_forall_add_eq hsal]
+  refine ⟨hwK, Matrix.SymmFrobenius.outerSelf_eq_zero_iff.not.mpr hw0, ?_⟩
+  have hleft : ∀ ⦃U V : Matrix.SymmFrobenius n⦄,
+      U ∈ K → V ∈ K → U + V = Matrix.SymmFrobenius.outerSelf w →
+        U ∈ (ℝ ∙₊ Matrix.SymmFrobenius.outerSelf w) := by
+    intro U V hUK hVK hUV
+    have hUpsd : U.toMatrix.PosSemidef := hK hUK
+    have hVpsd : V.toMatrix.PosSemidef := hK hVK
+    have hker : ∀ y : EuclideanSpace ℝ n, inner ℝ w y = 0 → U.toMatrix *ᵥ y.ofLp = 0 := by
+      intro y hy
+      have hquad : y.ofLp ⬝ᵥ ((U + V).toMatrix *ᵥ y.ofLp) = (inner ℝ w y) ^ 2 := by
+        rw [hUV, ← Matrix.SymmFrobenius.inner_outerSelf_right,
+          Matrix.SymmFrobenius.inner_outerSelf_left,
+          Matrix.SymmFrobenius.toMatrix_outerSelf, Matrix.vecMulVec_mulVec,
+          op_smul_eq_smul, dotProduct_smul, smul_eq_mul]
+        have hdot : y.ofLp ⬝ᵥ w.ofLp = inner ℝ w y := by
+          rw [PiLp.inner_apply, dotProduct]; exact Finset.sum_congr rfl fun _ _ ↦ rfl
+        rw [dotProduct_comm w.ofLp y.ofLp, hdot, sq]
+      rw [hy, zero_pow two_ne_zero, map_add, Matrix.add_mulVec, dotProduct_add] at hquad
+      have hUnn : 0 ≤ y.ofLp ⬝ᵥ (U.toMatrix *ᵥ y.ofLp) := by
+        simpa only [star_trivial] using hUpsd.dotProduct_mulVec_nonneg y.ofLp
+      have hVnn : 0 ≤ y.ofLp ⬝ᵥ (V.toMatrix *ᵥ y.ofLp) := by
+        simpa only [star_trivial] using hVpsd.dotProduct_mulVec_nonneg y.ofLp
+      exact hUpsd.dotProduct_mulVec_zero_iff.mp (by rw [star_trivial]; linarith)
+    have hnorm_pos : 0 < ‖w‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hw0)
+    let c : ℝ := (w.ofLp ⬝ᵥ (U.toMatrix *ᵥ w.ofLp)) / (‖w‖ ^ 2) ^ 2
+    have hc_nonneg : 0 ≤ c := div_nonneg
+      (by simpa only [star_trivial] using hUpsd.dotProduct_mulVec_nonneg w.ofLp) (sq_nonneg _)
+    refine PointedCone.mem_hull_singleton.mpr ⟨c, hc_nonneg, ?_⟩
+    suffices hmat : ∀ x : EuclideanSpace ℝ n,
+        U.toMatrix *ᵥ x.ofLp = (c • Matrix.SymmFrobenius.outerSelf w).toMatrix *ᵥ x.ofLp by
+      classical
+      apply Matrix.SymmFrobenius.toMatrix_injective
+      ext i j
+      simpa [EuclideanSpace.single, PiLp.ofLp_single, Matrix.mulVec_single_one] using
+        (congrFun (hmat (EuclideanSpace.single j 1)) i).symm
+    intro x
+    let α : ℝ := inner ℝ w x / ‖w‖ ^ 2
+    let y : EuclideanSpace ℝ n := x - α • w
+    have hy_orth : inner ℝ w y = 0 := by
+      dsimp [y, α]
+      rw [inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq,
+        div_mul_cancel₀ _ hnorm_pos.ne', sub_self]
+    have hx_split : x.ofLp = y.ofLp + α • w.ofLp := by
+      change x.ofLp = (x - α • w).ofLp + α • w.ofLp; simp [sub_add_cancel]
+    have hUw_orth : ∀ z : EuclideanSpace ℝ n, inner ℝ w z = 0 →
+        z.ofLp ⬝ᵥ (U.toMatrix *ᵥ w.ofLp) = 0 := fun z hz ↦ by
+      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, U.transpose_toMatrix,
+        hker z hz, zero_dotProduct]
+    have hUw_ofLp : U.toMatrix *ᵥ w.ofLp = (c * ‖w‖ ^ 2) • w.ofLp := by
+      let u : EuclideanSpace ℝ n := WithLp.toLp 2 (U.toMatrix *ᵥ w.ofLp)
+      let β : ℝ := inner ℝ w u / ‖w‖ ^ 2
+      have hw_u0 : inner ℝ w (u - β • w) = 0 := by
+        dsimp [β]
+        rw [inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq,
+          div_mul_cancel₀ _ hnorm_pos.ne', sub_self]
+      have hu_u0 : inner ℝ u (u - β • w) = 0 := by
+        rw [← hUw_orth (u - β • w) hw_u0, PiLp.inner_apply, dotProduct]
+        exact Finset.sum_congr rfl fun _ _ ↦ rfl
+      have hu_orth : inner ℝ (u - β • w) (u - β • w) = 0 := by
+        rw [inner_sub_left, hu_u0, inner_smul_left, RCLike.conj_to_real, hw_u0, mul_zero, sub_zero]
+      have hu_eq : u = (c * ‖w‖ ^ 2) • w :=
+        (sub_eq_zero.mp (inner_self_eq_zero.mp hu_orth)).trans <| by
+          congr 1; dsimp [β, c, u]
+          rw [← Matrix.SymmFrobenius.inner_outerSelf_eq_inner_toLp,
+            Matrix.SymmFrobenius.inner_outerSelf_left]
+          field_simp [hnorm_pos.ne']
+      exact congrArg WithLp.ofLp hu_eq
+    rw [hx_split, Matrix.mulVec_add, hker y hy_orth, zero_add, Matrix.mulVec_smul, hUw_ofLp,
+      map_smul, Matrix.SymmFrobenius.toMatrix_outerSelf, Matrix.smul_mulVec,
+      Matrix.vecMulVec_mulVec, op_smul_eq_smul]
+    have hwx_dot : w.ofLp ⬝ᵥ (y.ofLp + α • w.ofLp) = inner ℝ w x := by
+      rw [← hx_split, PiLp.inner_apply, dotProduct]
+      exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+    rw [hwx_dot]; dsimp [α]; rw [smul_smul, smul_smul]
+    congr 1; field_simp [hnorm_pos.ne']
+  exact fun U V hUK hVK hUV ↦ ⟨hleft hUK hVK hUV, hleft hVK hUK ((add_comm V U).trans hUV)⟩
+
+/-- A proper cone `K` in `Matrix.SymmFrobenius n` is *rank-one generated* (ROG) if `K` is a subcone
+of `ProperCone.psdCone n` and every extreme-ray generator of `K` has matrix rank `1`. -/
+def IsRankOneGenerated (K : ProperCone ℝ (Matrix.SymmFrobenius n)) : Prop :=
+  (K : Set (Matrix.SymmFrobenius n)) ⊆ psdCone n ∧ ∀ Z, K.IsExtremeRay Z → Z.toMatrix.rank = 1
+
+/-- Definitional unfolding of `ProperCone.IsRankOneGenerated`. -/
+lemma isRankOneGenerated_def (K : ProperCone ℝ (Matrix.SymmFrobenius n)) :
+    K.IsRankOneGenerated =
+      ((K : Set (Matrix.SymmFrobenius n)) ⊆ psdCone n ∧
+        ∀ Z, K.IsExtremeRay Z → Z.toMatrix.rank = 1) := rfl
+
+@[simp, grind =]
+lemma isRankOneGenerated_iff {K : ProperCone ℝ (Matrix.SymmFrobenius n)} :
+    K.IsRankOneGenerated ↔
+      (K : Set (Matrix.SymmFrobenius n)) ⊆ psdCone n ∧
+        ∀ Z, K.IsExtremeRay Z → Z.toMatrix.rank = 1 := .rfl
+
+/-- **Rank-one conical hull equivalence**: a proper subcone `K ⊆ psdCone n` is rank-one generated
+if and only if `K.toPointedCone` equals the pointed conical hull of the rank-one outer products
+lying in `K`. -/
+theorem isRankOneGenerated_iff_eq_hull_outerSelf {K : ProperCone ℝ (Matrix.SymmFrobenius n)}
+    (hK : (K : Set (Matrix.SymmFrobenius n)) ⊆ psdCone n) :
+    K.IsRankOneGenerated ↔
+      K.toPointedCone =
+        PointedCone.hull ℝ
+          {Z : Matrix.SymmFrobenius n |
+            Z ∈ K ∧ ∃ w : EuclideanSpace ℝ n, Z = Matrix.SymmFrobenius.outerSelf w} := by
+  have hsal : K.IsSalient := (isSalient_psdCone n).anti hK
+  constructor
+  · intro ⟨_, hrog⟩
+    refine le_antisymm ?_ (Submodule.span_le.mpr fun Z hZ ↦ hZ.1)
+    rw [← hsal.hull_isExtremeRay_eq]
+    refine Submodule.span_mono fun Z hZ ↦ ⟨hZ.mem, ?_⟩
+    obtain ⟨w, _, rfl⟩ :=
+      (Matrix.SymmFrobenius.rank_eq_one_iff_exists_outerSelf (hK hZ.mem)).mp (hrog Z hZ)
+    exact ⟨w, rfl⟩
+  · intro hhull
+    refine ⟨hK, fun Z hZ ↦ ?_⟩
+    have hZ_mem : Z ∈ PointedCone.hull ℝ
+        {X : Matrix.SymmFrobenius n |
+          X ∈ K ∧ ∃ w : EuclideanSpace ℝ n, X = Matrix.SymmFrobenius.outerSelf w} :=
+      hhull ▸ hZ.mem
+    obtain ⟨m, -, c, v, hc_pos, hv_mem, hli, hsum⟩ :=
+      PointedCone.exists_linearIndependent_pos_sum_of_mem_hull hZ_mem
+    have hm_pos : 0 < m := Nat.pos_of_ne_zero fun hm0 ↦ by
+      subst hm0; simp only [Finset.univ_eq_empty, Finset.sum_empty] at hsum
+      exact hZ.ne_zero hsum.symm
+    let i₀ : Fin m := ⟨0, hm_pos⟩
+    have hvi₀_ray : v i₀ ∈ (ℝ ∙₊ Z) :=
+      hZ.isFaceOf.mem_of_sum_smul_mem (fun i ↦ (hv_mem i).1) (fun i ↦ (hc_pos i).le)
+        (hsum.symm ▸ PointedCone.subset_hull (mem_singleton Z)) i₀ (hc_pos i₀)
+    obtain ⟨μ, hμ_nn, hμZ⟩ := PointedCone.mem_hull_singleton.mp hvi₀_ray
+    have hμ_pos : 0 < μ := hμ_nn.lt_of_ne' fun h0 ↦
+      hli.ne_zero i₀ (by rw [h0, zero_smul] at hμZ; exact hμZ.symm)
+    obtain ⟨w, hw_eq⟩ := (hv_mem i₀).2
+    have hZ_eq : Z = Matrix.SymmFrobenius.outerSelf (Real.sqrt μ⁻¹ • w) := by
+      rw [Matrix.SymmFrobenius.outerSelf_smul, Real.sq_sqrt (inv_nonneg.mpr hμ_pos.le), ← hw_eq,
+        ← hμZ, inv_smul_smul₀ hμ_pos.ne']
+    exact (Matrix.SymmFrobenius.rank_eq_one_iff_exists_outerSelf (hK hZ.mem)).mpr
+      ⟨Real.sqrt μ⁻¹ • w, fun h0 ↦ hZ.ne_zero (by rw [h0] at hZ_eq; simpa using hZ_eq), hZ_eq⟩
+
+/-- Every matrix `Z` in a rank-one generated proper cone `K` decomposes as a finite sum of rank-one
+outer products `outerSelf (w i)` belonging to `K`. -/
+theorem IsRankOneGenerated.exists_sum_outerSelf {K : ProperCone ℝ (Matrix.SymmFrobenius n)}
+    (hK : K.IsRankOneGenerated) {Z : Matrix.SymmFrobenius n} (hZ : Z ∈ K) :
+    ∃ (m : ℕ) (w : Fin m → EuclideanSpace ℝ n),
+      (∀ i, Matrix.SymmFrobenius.outerSelf (w i) ∈ K) ∧
+      ∑ i, Matrix.SymmFrobenius.outerSelf (w i) = Z := by
+  obtain ⟨m, -, v, hv_ext, hsum⟩ := ((isSalient_psdCone n).anti hK.1).exists_sum_isExtremeRay hZ
+  have hex : ∀ i : Fin m, ∃ w : EuclideanSpace ℝ n, v i = Matrix.SymmFrobenius.outerSelf w :=
+    fun i ↦ by
+      obtain ⟨w, -, hw⟩ :=
+        (Matrix.SymmFrobenius.rank_eq_one_iff_exists_outerSelf
+          (hK.1 (hv_ext i).mem)).mp (hK.2 (v i) (hv_ext i))
+      exact ⟨w, hw⟩
+  choose w hw using hex
+  exact ⟨m, w, fun i ↦ hw i ▸ (hv_ext i).mem,
+    (Finset.sum_congr rfl fun i _ ↦ (hw i).symm).trans hsum⟩
+
+end RankOneGenerated
+
+section HyperplaneFace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The homogeneous hyperplane slice `{ξ ∈ K | inner ℝ α ξ = 0}` of a proper cone `K` by a normal
+vector `α : E`, bundled as a `ProperCone ℝ E`. -/
+def hyperplaneFace (K : ProperCone ℝ E) (α : E) : ProperCone ℝ E where
+  carrier := {ξ | ξ ∈ K ∧ inner ℝ α ξ = 0}
+  add_mem' {x y} hx hy := ⟨K.add_mem hx.1 hy.1, by rw [inner_add_right, hx.2, hy.2, add_zero]⟩
+  zero_mem' := ⟨K.zero_mem, inner_zero_right α⟩
+  smul_mem' c {x} hx := ⟨K.smul_mem hx.1 c.2, by
+    change inner ℝ α ((c : ℝ) • x) = 0
+    rw [inner_smul_right, hx.2, mul_zero]⟩
+  isClosed' := K.isClosed.inter
+    (isClosed_eq (continuous_const.inner continuous_id) continuous_const)
+
+/-- Definitional carrier equality for `ProperCone.hyperplaneFace`. -/
+lemma hyperplaneFace_def (K : ProperCone ℝ E) (α : E) :
+    (K.hyperplaneFace α : Set E) = {ξ | ξ ∈ K ∧ inner ℝ α ξ = 0} := rfl
+
+@[simp, grind =]
+lemma mem_hyperplaneFace_iff {K : ProperCone ℝ E} {α ξ : E} :
+    ξ ∈ K.hyperplaneFace α ↔ ξ ∈ K ∧ inner ℝ α ξ = 0 := .rfl
+
+/-- If `inner ℝ α ξ ≤ 0` for all `ξ ∈ K`, then `(K.hyperplaneFace α).toPointedCone` is a face of
+`K.toPointedCone`. -/
+theorem isFaceOf_hyperplaneFace {K : ProperCone ℝ E} {α : E}
+    (hα : ∀ ξ ∈ K, inner ℝ α ξ ≤ 0) :
+    (K.hyperplaneFace α).toPointedCone.IsFaceOf K.toPointedCone := by
+  refine PointedCone.IsFaceOf.of_mem_of_add_mem_left (fun _ hξ ↦ hξ.1) fun {u v} hu hv huv ↦ ?_
+  refine ⟨hu, ?_⟩
+  have hsum : inner ℝ α u + inner ℝ α v = 0 := by
+    rw [← inner_add_right]; exact huv.2
+  linarith [hα u hu, hα v hv]
+
+/-- **Sharpness for inhomogeneous hyperplane slices of cones**: if `inner ℝ α ξ ≤ β` holds for all
+`ξ` in a pointed cone `K` and `0 < β`, then `{ξ ∈ K | inner ℝ α ξ = β} = ∅`. -/
+theorem hyperplaneSlice_eq_empty_of_pos {K : ProperCone ℝ E} {α : E} {β : ℝ}
+    (hvalid : ∀ ξ ∈ K, inner ℝ α ξ ≤ β) (hβ : 0 < β) :
+    {ξ : E | ξ ∈ K ∧ inner ℝ α ξ = β} = ∅ := by
+  ext ξ
+  simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
+  intro hξK hξβ
+  have h2 : inner ℝ α ((2 : ℝ) • ξ) ≤ β := hvalid ((2 : ℝ) • ξ) (K.smul_mem hξK zero_le_two)
+  rw [inner_smul_right, hξβ] at h2
+  linarith
+
+end HyperplaneFace
+
+section SturmZhangCones
+
+variable {n : Type*} [Fintype n]
+
+/-- Intersecting a rank-one generated cone `K` with a homogeneous supporting hyperplane
+`{ξ | inner ℝ α ξ = 0}` (`∀ ξ ∈ K, inner ℝ α ξ ≤ 0`) preserves `IsRankOneGenerated`. -/
+theorem IsRankOneGenerated.hyperplaneFace {K : ProperCone ℝ (Matrix.SymmFrobenius n)}
+    (hK : K.IsRankOneGenerated) {α : Matrix.SymmFrobenius n}
+    (hα : ∀ ξ ∈ K, inner ℝ α ξ ≤ 0) :
+    (K.hyperplaneFace α).IsRankOneGenerated :=
+  ⟨fun _ hξ ↦ hK.1 hξ.1, fun Z hZ ↦
+    hK.2 Z ⟨hZ.mem.1, hZ.ne_zero, hZ.isFaceOf.trans (isFaceOf_hyperplaneFace hα)⟩⟩
+
+variable (n) in
+/-- The positive semidefinite cone `ProperCone.psdCone n` is rank-one generated. -/
+theorem isRankOneGenerated_psdCone :
+    (psdCone n).IsRankOneGenerated := by
+  rw [isRankOneGenerated_iff_eq_hull_outerSelf Subset.rfl]
+  refine le_antisymm ?_ (Submodule.span_le.mpr fun _ hZ ↦ hZ.1)
+  intro Z hZ
+  obtain ⟨w, -, -, hZ_eq⟩ :=
+    Matrix.SymmFrobenius.exists_fin_rank_sum_outerSelf_inner_eq_zero 0 Z hZ (inner_zero_left Z)
+  rw [hZ_eq]
+  exact Submodule.sum_mem _ fun i _ ↦
+    PointedCone.subset_hull ⟨outerSelf_mem_psdCone (w i), w i, rfl⟩
+
+/-- For any symmetric matrix `A : Matrix.SymmFrobenius n`, the homogeneous single-quadratic
+hyperplane slice `(psdCone n).hyperplaneFace A = {Z ∈ psdCone n | inner ℝ A Z = 0}` is rank-one
+generated. -/
+theorem isRankOneGenerated_psdCone_hyperplaneFace (A : Matrix.SymmFrobenius n) :
+    ((psdCone n).hyperplaneFace A).IsRankOneGenerated := by
+  rw [isRankOneGenerated_iff_eq_hull_outerSelf
+    (fun _ (hZ : _ ∈ (psdCone n).hyperplaneFace A) ↦ hZ.1)]
+  refine le_antisymm ?_ (Submodule.span_le.mpr fun _ hZ ↦ hZ.1)
+  intro Z hZ
+  obtain ⟨w, -, hwA, hZ_eq⟩ :=
+    Matrix.SymmFrobenius.exists_fin_rank_sum_outerSelf_inner_eq_zero A Z hZ.1 hZ.2
+  rw [hZ_eq]
+  exact Submodule.sum_mem _ fun i _ ↦
+    PointedCone.subset_hull ⟨⟨outerSelf_mem_psdCone (w i), hwA i⟩, w i, rfl⟩
+
+/-- The homogeneous single-quadratic halfspace slice `{Z ∈ psdCone n | 0 ≤ inner ℝ A Z}` of
+`ProperCone.psdCone n` by `A : Matrix.SymmFrobenius n`, bundled as a `ProperCone`. -/
+noncomputable def psdHalfspace (A : Matrix.SymmFrobenius n) :
+    ProperCone ℝ (Matrix.SymmFrobenius n) where
+  carrier := {Z | Z ∈ psdCone n ∧ 0 ≤ inner ℝ A Z}
+  add_mem' {X Y} hX hY := ⟨(psdCone n).add_mem hX.1 hY.1,
+    by rw [inner_add_right]; exact add_nonneg hX.2 hY.2⟩
+  zero_mem' := ⟨(psdCone n).zero_mem, by rw [inner_zero_right]⟩
+  smul_mem' c {X} hX := ⟨(psdCone n).smul_mem hX.1 c.2, by
+    change 0 ≤ inner ℝ A ((c : ℝ) • X)
+    rw [inner_smul_right]; exact mul_nonneg c.2 hX.2⟩
+  isClosed' := (psdCone n).isClosed.inter
+    (isClosed_le (f := fun _ : Matrix.SymmFrobenius n ↦ (0 : ℝ)) continuous_const
+      (continuous_const.inner continuous_id))
+
+/-- Definitional carrier equality for `ProperCone.psdHalfspace`. -/
+lemma psdHalfspace_def (A : Matrix.SymmFrobenius n) :
+    (psdHalfspace A : Set (Matrix.SymmFrobenius n)) = {Z | Z ∈ psdCone n ∧ 0 ≤ inner ℝ A Z} := rfl
+
+@[simp, grind =]
+lemma mem_psdHalfspace_iff {A Z : Matrix.SymmFrobenius n} :
+    Z ∈ psdHalfspace A ↔ Z ∈ psdCone n ∧ 0 ≤ inner ℝ A Z := .rfl
+
+/-- **Sturm–Zhang single-quadratic halfspace ROG theorem**: for every symmetric matrix
+`A : Matrix.SymmFrobenius n`, the halfspace slice `ProperCone.psdHalfspace A` is rank-one
+generated. -/
+theorem isRankOneGenerated_psdHalfspace (A : Matrix.SymmFrobenius n) :
+    (psdHalfspace A).IsRankOneGenerated := by
+  refine ⟨fun _ hZ ↦ hZ.1, fun Z hZ ↦ ?_⟩
+  rcases eq_or_lt_of_le hZ.mem.2 with hAZ0 | hAZ_pos
+  · have hZ_face : Z ∈ (psdCone n).hyperplaneFace A := ⟨hZ.mem.1, hAZ0.symm⟩
+    have hle : (psdCone n).hyperplaneFace A ≤ psdHalfspace A :=
+      fun _ hX ↦ ⟨hX.1, hX.2.ge⟩
+    exact (isRankOneGenerated_psdCone_hyperplaneFace A).2 Z (hZ.mono hle hZ_face)
+  · let U : Set (Matrix.SymmFrobenius n) := {X | 0 < inner ℝ A X}
+    have hU_open : IsOpen U := isOpen_lt continuous_const (continuous_const.inner continuous_id)
+    have hU_nhds : U ∈ 𝓝 Z := hU_open.mem_nhds hAZ_pos
+    have hinter : (psdCone n : Set (Matrix.SymmFrobenius n)) ∩ U ⊆ psdHalfspace A :=
+      fun _ ⟨hX1, hX2⟩ ↦ ⟨hX1, le_of_lt hX2⟩
+    have hsub : (psdHalfspace A : Set (Matrix.SymmFrobenius n)) ⊆ psdCone n :=
+      fun _ hX ↦ hX.1
+    exact (isRankOneGenerated_psdCone n).2 Z
+      (hZ.of_nhds_inter_subset (isSalient_psdCone n) hsub hU_nhds hinter)
+
+end SturmZhangCones
+
+end ProperCone
+
+/-! ### 4. Euclidean Operator Norm, Trace Dominance, and Rectangular Contraction Block LMI -/
+
+namespace Matrix
+
+section ContractionBlockLMI
+
+open scoped Matrix.Norms.L2Operator
+
+/-- Under `Matrix.Norms.L2Operator`, the Euclidean operator norm of a rank-one outer product
+`vecMulVec u.ofLp v.ofLp` equals `‖u‖ * ‖v‖` (including when `m` or `n` is empty). -/
+theorem l2_opNorm_vecMulVec {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (u : EuclideanSpace ℝ m) (v : EuclideanSpace ℝ n) :
+    ‖Matrix.vecMulVec u.ofLp v.ofLp‖ = ‖u‖ * ‖v‖ := by
+  let T := (Matrix.toEuclideanLin (𝕜 := ℝ) (m := m) (n := n)).trans
+    LinearMap.toContinuousLinearMap (Matrix.vecMulVec u.ofLp v.ofLp)
+  have hT_apply : ∀ y : EuclideanSpace ℝ n, T y = inner ℝ v y • u := by
+    intro y; ext i
+    change ((Matrix.vecMulVec u.ofLp v.ofLp) *ᵥ y.ofLp) i = (inner ℝ v y • u).ofLp i
+    rw [Matrix.vecMulVec_mulVec, op_smul_eq_smul]
+    simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, PiLp.inner_apply,
+      RCLike.inner_apply, conj_trivial, dotProduct]
+    congr 1
+    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+  change ‖T‖ = ‖u‖ * ‖v‖
+  refine le_antisymm ?_ ?_
+  · refine T.opNorm_le_bound (mul_nonneg (norm_nonneg u) (norm_nonneg v)) fun y ↦ ?_
+    rw [hT_apply, norm_smul, Real.norm_eq_abs]
+    calc |inner ℝ v y| * ‖u‖
+      _ ≤ (‖v‖ * ‖y‖) * ‖u‖ :=
+          mul_le_mul_of_nonneg_right (abs_real_inner_le_norm v y) (norm_nonneg u)
+      _ = ‖u‖ * ‖v‖ * ‖y‖ := by ring
+  · rcases eq_or_ne v 0 with rfl | hv0
+    · simp
+    · have hvn : 0 < ‖v‖ := norm_pos_iff.mpr hv0
+      let y : EuclideanSpace ℝ n := ‖v‖⁻¹ • v
+      have hy_norm : ‖y‖ = 1 := by
+        rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hvn.le), inv_mul_cancel₀ hvn.ne']
+      have hTy : ‖T y‖ = ‖u‖ * ‖v‖ := by
+        rw [hT_apply, inner_smul_right, real_inner_self_eq_norm_sq, sq, ← mul_assoc,
+          inv_mul_cancel₀ hvn.ne', one_mul, norm_smul, Real.norm_of_nonneg hvn.le, mul_comm]
+      calc ‖u‖ * ‖v‖ = ‖T y‖ := hTy.symm
+        _ ≤ ‖T‖ * ‖y‖ := T.le_opNorm y
+        _ = ‖T‖ := by rw [hy_norm, mul_one]
+
+/-- **PSD trace dominance**: for every real positive semidefinite matrix `M : Matrix n n ℝ`,
+`M.trace • 1 - M` is positive semidefinite. -/
+theorem PosSemidef.sub_posSemidef_trace_smul_one {n : Type*} [Fintype n] [DecidableEq n]
+    {M : Matrix n n ℝ} (hM : M.PosSemidef) :
+    (M.trace • (1 : Matrix n n ℝ) - M).PosSemidef := by
+  let hH := hM.isHermitian
+  let U : Matrix n n ℝ := hH.eigenvectorUnitary
+  have hspec : M = U * Matrix.diagonal hH.eigenvalues * Uᴴ := by
+    simpa [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] using
+      hH.spectral_theorem
+  have hU : U * Uᴴ = 1 := by
+    simpa [U, Matrix.star_eq_conjTranspose] using Unitary.coe_mul_star_self hH.eigenvectorUnitary
+  have htr : M.trace = ∑ j : n, hH.eigenvalues j := by
+    simpa using hH.trace_eq_sum_eigenvalues
+  have hdiff : M.trace • (1 : Matrix n n ℝ) - M =
+      U * Matrix.diagonal (fun i ↦ M.trace - hH.eigenvalues i) * Uᴴ := by
+    conv_lhs => rhs; rw [hspec]
+    have h1 : M.trace • (1 : Matrix n n ℝ) =
+        U * Matrix.diagonal (fun _ : n ↦ M.trace) * Uᴴ := by
+      have hd : Matrix.diagonal (fun _ : n ↦ M.trace) = M.trace • (1 : Matrix n n ℝ) := by
+        ext i j; by_cases hij : i = j <;> simp [hij]
+      rw [hd, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hU]
+    rw [h1, ← Matrix.sub_mul, ← Matrix.mul_sub, ← Matrix.diagonal_sub]
+  rw [hdiff]
+  refine PosSemidef.mul_mul_conjTranspose_same (posSemidef_diagonal_iff.mpr fun i ↦ ?_) U
+  rw [sub_nonneg, htr]
+  exact Finset.single_le_sum (fun j _ ↦ hM.eigenvalues_nonneg j) (Finset.mem_univ i)
+
+/-- **Rectangular contraction block LMI**: for nonnegative scalars `0 ≤ r₁`, `0 ≤ r₂` and any
+rectangular real matrix `B : Matrix m n ℝ`, the symmetric `(m ⊕ n) × (m ⊕ n)` block matrix
+`fromBlocks (r₁ ^ 2 • 1) B Bᵀ (r₂ ^ 2 • 1)` is positive semidefinite if and only if
+`‖B‖ ≤ r₁ * r₂` in `Matrix.Norms.L2Operator`. -/
+theorem posSemidef_fromBlocks_sq_smul_one_iff_l2_opNorm_le {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n] {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
+    (B : Matrix m n ℝ) :
+    (Matrix.fromBlocks (r₁ ^ 2 • (1 : Matrix m m ℝ)) B Bᵀ
+      (r₂ ^ 2 • (1 : Matrix n n ℝ))).PosSemidef ↔ ‖B‖ ≤ r₁ * r₂ := by
+  let T := (Matrix.toEuclideanLin (𝕜 := ℝ) (m := m) (n := n)).trans
+    LinearMap.toContinuousLinearMap B
+  have hT_eq : ∀ y : EuclideanSpace ℝ n, (T y).ofLp = B *ᵥ y.ofLp := fun _ ↦ rfl
+  have hquad : ∀ (x : m → ℝ) (y : n → ℝ),
+      Sum.elim x y ⬝ᵥ
+        Matrix.fromBlocks (r₁ ^ 2 • (1 : Matrix m m ℝ)) B Bᵀ (r₂ ^ 2 • (1 : Matrix n n ℝ)) *ᵥ
+          Sum.elim x y =
+        r₁ ^ 2 * ‖(WithLp.toLp 2 x : EuclideanSpace ℝ m)‖ ^ 2 +
+          2 * inner ℝ (WithLp.toLp 2 x : EuclideanSpace ℝ m) (T (WithLp.toLp 2 y)) +
+          r₂ ^ 2 * ‖(WithLp.toLp 2 y : EuclideanSpace ℝ n)‖ ^ 2 := by
+    intro x y
+    rw [Matrix.fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr]
+    simp only [dotProduct, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Matrix.smul_mulVec,
+      Matrix.one_mulVec, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib,
+      EuclideanSpace.norm_sq_eq, Real.norm_eq_abs, sq_abs, PiLp.inner_apply, RCLike.inner_apply,
+      conj_trivial, hT_eq]
+    have hcross : ∑ j : n, y j * (Bᵀ *ᵥ x) j = ∑ i : m, x i * (B *ᵥ y) i := by
+      simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hsum₁ : ∑ i : m, x i * (r₁ ^ 2 * x i) = r₁ ^ 2 * ∑ i : m, x i ^ 2 := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hsum₂ : ∑ j : n, y j * (r₂ ^ 2 * y j) = r₂ ^ 2 * ∑ j : n, y j ^ 2 := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hcomm : ∑ i : m, (B *ᵥ y) i * x i = ∑ i : m, x i * (B *ᵥ y) i :=
+      Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+    linarith
+  have hHerm : (Matrix.fromBlocks (r₁ ^ 2 • (1 : Matrix m m ℝ)) B Bᵀ
+      (r₂ ^ 2 • (1 : Matrix n n ℝ))).IsHermitian := by
+    ext (i | i) (j | j) <;> simp [Matrix.one_apply, eq_comm]
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec, Matrix.l2_opNorm_def]
+  refine ⟨fun ⟨_, hpsd⟩ ↦ ?_, fun hnorm ↦ ⟨hHerm, fun w ↦ ?_⟩⟩
+  · refine T.opNorm_le_bound (mul_nonneg hr₁ hr₂) fun y ↦ ?_
+    rcases eq_or_lt_of_le hr₁ with rfl | hr₁_pos
+    · have hBy0 : ‖T y‖ ^ 2 = 0 := by
+        by_contra hne
+        have hpos : 0 < ‖T y‖ ^ 2 := (sq_nonneg _).lt_of_ne' hne
+        let t : ℝ := (r₂ ^ 2 * ‖y‖ ^ 2 + 1) / (2 * ‖T y‖ ^ 2)
+        have h0 := hpsd (Sum.elim (-(t • (T y).ofLp)) y.ofLp)
+        rw [star_trivial, hquad] at h0
+        have hx_lp : (WithLp.toLp 2 (-(t • (T y).ofLp)) : EuclideanSpace ℝ m) = -(t • T y) := rfl
+        rw [hx_lp, WithLp.toLp_ofLp, inner_neg_left, inner_smul_left, RCLike.conj_to_real,
+          real_inner_self_eq_norm_sq] at h0
+        have hcalc : 2 * -(t * ‖T y‖ ^ 2) + r₂ ^ 2 * ‖y‖ ^ 2 = -1 := by
+          dsimp [t]
+          have h2pos : 2 * ‖T y‖ ^ 2 ≠ 0 := mul_ne_zero two_ne_zero hpos.ne'
+          calc 2 * -((r₂ ^ 2 * ‖y‖ ^ 2 + 1) / (2 * ‖T y‖ ^ 2) * ‖T y‖ ^ 2) + r₂ ^ 2 * ‖y‖ ^ 2
+            _ = -((r₂ ^ 2 * ‖y‖ ^ 2 + 1) / (2 * ‖T y‖ ^ 2) * (2 * ‖T y‖ ^ 2)) +
+                  r₂ ^ 2 * ‖y‖ ^ 2 := by ring
+            _ = -(r₂ ^ 2 * ‖y‖ ^ 2 + 1) + r₂ ^ 2 * ‖y‖ ^ 2 := by rw [div_mul_cancel₀ _ h2pos]
+            _ = -1 := by ring
+        nlinarith
+      have h0 : ‖T y‖ = 0 := sq_eq_zero_iff.mp hBy0
+      simp [h0]
+    · have hr₁_sq_pos : 0 < r₁ ^ 2 := sq_pos_of_pos hr₁_pos
+      let c : ℝ := (r₁ ^ 2)⁻¹
+      have h0 := hpsd (Sum.elim (-(c • (T y).ofLp)) y.ofLp)
+      rw [star_trivial, hquad] at h0
+      have hx_lp : (WithLp.toLp 2 (-(c • (T y).ofLp)) : EuclideanSpace ℝ m) = -(c • T y) := rfl
+      rw [hx_lp, WithLp.toLp_ofLp, norm_neg, norm_smul,
+        Real.norm_of_nonneg (inv_nonneg.mpr hr₁_sq_pos.le), inner_neg_left, inner_smul_left,
+        RCLike.conj_to_real, real_inner_self_eq_norm_sq] at h0
+      have hsimp : r₁ ^ 2 * (c * ‖T y‖) ^ 2 + 2 * -(c * ‖T y‖ ^ 2) = -c * ‖T y‖ ^ 2 := by
+        dsimp [c]; field_simp [hr₁_sq_pos.ne']; ring
+      have hle_sq : ‖T y‖ ^ 2 ≤ (r₁ * r₂ * ‖y‖) ^ 2 := by
+        have h1 : c * ‖T y‖ ^ 2 ≤ r₂ ^ 2 * ‖y‖ ^ 2 := by linarith
+        dsimp [c] at h1
+        have h2 := mul_le_mul_of_nonneg_left h1 hr₁_sq_pos.le
+        rw [mul_inv_cancel_left₀ hr₁_sq_pos.ne'] at h2
+        linarith [show r₁ ^ 2 * (r₂ ^ 2 * ‖y‖ ^ 2) = (r₁ * r₂ * ‖y‖) ^ 2 by ring]
+      exact le_of_sq_le_sq hle_sq (by positivity)
+  · rw [star_trivial, ← Sum.elim_comp_inl_inr w, hquad]
+    set u : EuclideanSpace ℝ m := WithLp.toLp 2 (w ∘ Sum.inl)
+    set v : EuclideanSpace ℝ n := WithLp.toLp 2 (w ∘ Sum.inr)
+    have hcs : |inner ℝ u (T v)| ≤ (r₁ * ‖u‖) * (r₂ * ‖v‖) := by
+      calc |inner ℝ u (T v)| ≤ ‖u‖ * ‖T v‖ := abs_real_inner_le_norm u (T v)
+        _ ≤ ‖u‖ * (‖T‖ * ‖v‖) := mul_le_mul_of_nonneg_left (T.le_opNorm v) (norm_nonneg u)
+        _ ≤ ‖u‖ * ((r₁ * r₂) * ‖v‖) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right hnorm (norm_nonneg v)) (norm_nonneg u)
+        _ = (r₁ * ‖u‖) * (r₂ * ‖v‖) := by ring
+    have hlow : -((r₁ * ‖u‖) * (r₂ * ‖v‖)) ≤ inner ℝ u (T v) := (abs_le.mp hcs).1
+    nlinarith [sq_nonneg (r₁ * ‖u‖ - r₂ * ‖v‖)]
+
+end ContractionBlockLMI
+
+end Matrix
+
+/-! ### 5. Concrete Nontrivial Positive and Negative Benchmark Witnesses -/
+
+namespace ProperCone
+
+/-- **Negative ROG witness on `Fin 3`**: the subcone of `ProperCone.psdCone (Fin 3)` consisting of
+diagonal matrices `diag(t, t, 0)` (`t ≥ 0`) is salient and closed inside `psdCone (Fin 3)`, yet
+fails `IsRankOneGenerated` because its unique extreme ray is spanned by `diag(1, 1, 0)` of rank `2`.
+-/
+theorem not_isRankOneGenerated_secondOrder_embed_fin_three :
+    ∃ K : ProperCone ℝ (Matrix.SymmFrobenius (Fin 3)),
+      (K : Set (Matrix.SymmFrobenius (Fin 3))) ⊆ psdCone (Fin 3) ∧
+      (K : Set (Matrix.SymmFrobenius (Fin 3))) ≠ {0} ∧
+      ¬ K.IsRankOneGenerated := by
+  let Z₀ : Matrix.SymmFrobenius (Fin 3) :=
+    Matrix.SymmFrobenius.symmSingle 0 0 + Matrix.SymmFrobenius.symmSingle 1 1
+  have hZ₀_psd : Z₀ ∈ psdCone (Fin 3) :=
+    (psdCone (Fin 3)).add_mem (symmSingle_self_mem_psdCone 0) (symmSingle_self_mem_psdCone 1)
+  have hZ₀_rk : Z₀.toMatrix.rank = 2 := by
+    let v : Fin 2 → EuclideanSpace ℝ (Fin 3) :=
+      ![EuclideanSpace.single (0 : Fin 3) (1 : ℝ), EuclideanSpace.single (1 : Fin 3) (1 : ℝ)]
+    have hv_ne : ∀ i, v i ≠ 0 := fun i ↦ by
+      fin_cases i
+      · intro h
+        have h0 := congrFun (congrArg WithLp.ofLp h) (0 : Fin 3)
+        simp [v, EuclideanSpace.single] at h0
+      · intro h
+        have h1 := congrFun (congrArg WithLp.ofLp h) (1 : Fin 3)
+        simp [v, EuclideanSpace.single] at h1
+    have hv_orth : Pairwise fun i j ↦ inner ℝ (v i) (v j) = 0 := by
+      intro i j hij
+      fin_cases i <;> fin_cases j <;> simp at hij ⊢
+      · simp [v, PiLp.inner_apply, EuclideanSpace.single]
+      · simp [v, PiLp.inner_apply, EuclideanSpace.single]
+    have hZ₀_eq : Z₀ = ∑ i : Fin 2, Matrix.SymmFrobenius.outerSelf (v i) := by
+      apply Matrix.SymmFrobenius.toMatrix_injective
+      ext a b
+      change (Matrix.SymmFrobenius.symmSingle (0 : Fin 3) (0 : Fin 3) +
+        Matrix.SymmFrobenius.symmSingle (1 : Fin 3) (1 : Fin 3)).toMatrix a b =
+        (∑ i : Fin 2, Matrix.SymmFrobenius.outerSelf (v i)).toMatrix a b
+      rw [Fin.sum_univ_two, map_add, map_add, Matrix.add_apply, Matrix.add_apply]
+      fin_cases a <;> fin_cases b <;>
+        simp [v, Matrix.SymmFrobenius.toMatrix_symmSingle_apply, EuclideanSpace.single]
+    rw [hZ₀_eq]
+    exact Matrix.SymmFrobenius.rank_sum_outerSelf_orthogonal hv_ne hv_orth
+  have hZ₀_ne : Z₀ ≠ 0 := fun h0 ↦ by
+    rw [h0, map_zero, Matrix.rank_zero] at hZ₀_rk
+    omega
+  let R₀ : PointedCone ℝ (Matrix.SymmFrobenius (Fin 3)) := ℝ ∙₊ Z₀
+  have hray_closed : IsClosed (R₀ : Set (Matrix.SymmFrobenius (Fin 3))) := by
+    have : IsModuleTopology ℝ (Matrix.SymmFrobenius (Fin 3)) :=
+      isModuleTopologyOfFiniteDimensional
+    let Φ : ℝ → Matrix.SymmFrobenius (Fin 3) := fun t ↦ (t ^ 2) • Z₀
+    have hrange : (R₀ : Set (Matrix.SymmFrobenius (Fin 3))) = PointedCone.quadSumSet Φ 1 := by
+      ext X
+      simp only [R₀, SetLike.mem_coe, PointedCone.mem_hull_singleton,
+        PointedCone.mem_quadSumSet_iff, Fin.sum_univ_one]
+      refine ⟨fun ⟨r, hr, hrx⟩ ↦ ⟨fun _ ↦ Real.sqrt r, ?_⟩,
+        fun ⟨u, hu⟩ ↦ ⟨(u 0) ^ 2, sq_nonneg _, hu⟩⟩
+      dsimp [Φ]; rw [Real.sq_sqrt hr, hrx]
+    have hsal_Φ : ((PointedCone.hull ℝ (Set.range Φ)).toConvexCone).Salient := by
+      refine (isSalient_iff_salient_toConvexCone.mp (isSalient_psdCone (Fin 3))).anti ?_
+      change (PointedCone.hull ℝ (Set.range Φ) : Set (Matrix.SymmFrobenius (Fin 3))) ⊆
+        (psdCone (Fin 3) : Set (Matrix.SymmFrobenius (Fin 3)))
+      exact Submodule.span_le.mpr (by
+        rintro _ ⟨t, rfl⟩
+        exact (psdCone (Fin 3)).smul_mem hZ₀_psd (sq_nonneg t))
+    rw [hrange]
+    exact PointedCone.isClosed_quadSumSet_of_salient (by fun_prop)
+      (fun t v ↦ by dsimp [Φ]; rw [mul_pow, mul_smul])
+      (fun t ht ↦ sq_eq_zero_iff.mp ((smul_eq_zero.mp ht).resolve_right hZ₀_ne)) hsal_Φ 1
+  let K : ProperCone ℝ (Matrix.SymmFrobenius (Fin 3)) :=
+    { toSubmodule := R₀
+      isClosed' := hray_closed }
+  have hK_sub : (K : Set (Matrix.SymmFrobenius (Fin 3))) ⊆ psdCone (Fin 3) := by
+    change (R₀ : Set (Matrix.SymmFrobenius (Fin 3))) ⊆ psdCone (Fin 3)
+    exact Submodule.span_le.mpr (singleton_subset_iff.mpr hZ₀_psd)
+  have hZ₀_ext : K.IsExtremeRay Z₀ :=
+    ⟨PointedCone.subset_hull (mem_singleton Z₀), hZ₀_ne, PointedCone.IsFaceOf.refl _⟩
+  refine ⟨K, hK_sub, ?_, fun hrog ↦ ?_⟩
+  · intro hbot
+    have hmem : Z₀ ∈ ({0} : Set (Matrix.SymmFrobenius (Fin 3))) :=
+      hbot ▸ PointedCone.subset_hull (mem_singleton Z₀)
+    exact hZ₀_ne hmem
+  · have hr1 := hrog.2 Z₀ hZ₀_ext
+    omega
+
+end ProperCone
+
+namespace Matrix
+
+open scoped Matrix.Norms.L2Operator in
+/-- **Positive and negative `Fin 2` witnesses for the contraction block LMI and trace dominance**:
+for `u = (3, 4)` and `v = (1, 0)` in `EuclideanSpace ℝ (Fin 2)`, `B = vecMulVec u v` has exact
+operator norm `‖B‖ = 5`, so the block contraction matrix with `(r₁, r₂) = (5, 1)` is positive
+semidefinite while the block matrix with `(r₁, r₂) = (2, 2)` (`r₁ * r₂ = 4 < 5`) is not positive
+semidefinite; moreover `(Bᵀ * B).trace • 1 - Bᵀ * B` is positive semidefinite. -/
+theorem exists_contraction_block_lmi_witnesses_fin_two :
+    ∃ (u v : EuclideanSpace ℝ (Fin 2)),
+      let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.vecMulVec u.ofLp v.ofLp
+      ‖B‖ = 5 ∧
+      (Matrix.fromBlocks ((5 : ℝ) ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) B Bᵀ
+        ((1 : ℝ) ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ))).PosSemidef ∧
+      ¬ (Matrix.fromBlocks ((2 : ℝ) ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) B Bᵀ
+        ((2 : ℝ) ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ))).PosSemidef ∧
+      ((Bᵀ * B).trace • (1 : Matrix (Fin 2) (Fin 2) ℝ) - Bᵀ * B).PosSemidef := by
+  let u : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3, 4]
+  let v : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+  have hu : ‖u‖ = 5 := by
+    have hsq : ‖u‖ ^ 2 = 5 ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [u]; norm_num
+    exact (sq_eq_sq₀ (norm_nonneg u) (by norm_num)).mp hsq
+  have hv : ‖v‖ = 1 := by
+    have hsq : ‖v‖ ^ 2 = 1 ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [v]
+    exact (sq_eq_sq₀ (norm_nonneg v) (by norm_num)).mp hsq
+  let B : Matrix (Fin 2) (Fin 2) ℝ := Matrix.vecMulVec u.ofLp v.ofLp
+  have hB_norm : ‖B‖ = 5 := by
+    dsimp [B]; rw [l2_opNorm_vecMulVec, hu, hv, mul_one]
+  have hpos : (Matrix.fromBlocks ((5 : ℝ) ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) B Bᵀ
+      ((1 : ℝ) ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ))).PosSemidef := by
+    rw [posSemidef_fromBlocks_sq_smul_one_iff_l2_opNorm_le (by norm_num) (by norm_num), hB_norm]
+    norm_num
+  have hneg : ¬ (Matrix.fromBlocks ((2 : ℝ) ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ)) B Bᵀ
+      ((2 : ℝ) ^ 2 • (1 : Matrix (Fin 2) (Fin 2) ℝ))).PosSemidef := by
+    rw [posSemidef_fromBlocks_sq_smul_one_iff_l2_opNorm_le (by norm_num) (by norm_num), hB_norm]
+    norm_num
+  have hBB : (Bᵀ * B).PosSemidef := by
+    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
+      Matrix.posSemidef_conjTranspose_mul_self B
+  exact ⟨u, v, hB_norm, hpos, hneg, hBB.sub_posSemidef_trace_smul_one⟩
+
+end Matrix

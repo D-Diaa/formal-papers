@@ -1,0 +1,1191 @@
+module
+
+public import PaperLib.GroupTheory.GeometricGroupTheory.CayleyGraph
+public import Mathlib.Algebra.Order.Group.Action.End
+public import Mathlib.Algebra.Order.Group.End
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.GroupTheory.Complement
+public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.SemidirectProduct
+
+import Mathlib.GroupTheory.Perm.Sign
+
+/-!
+# Normal Cayley Graphs and Automorphism Normalizer Decomposition
+
+This module develops Xu's and Godsil's characterization of normal Cayley graphs on arbitrary
+(possibly infinite, not necessarily finitely generated) groups $H$ via the right-action simple
+Cayley graph `SimpleGraph.rightCayley S`:
+
+1. **Right regular representation**: `SimpleGraph.rightCayleyRightRegHom` embeds $H$ into
+   `rightCayley S ≃g rightCayley S` via $\gamma \mapsto (x \mapsto x \gamma^{-1})$, with image
+   `SimpleGraph.rightCayleyRightRegSubgroup S`.
+2. **Setwise-stabilizing group automorphisms**: `MulAut.stabilizingSetSubgroup S` consists of all
+   $f \in \mathrm{Aut}(H)$ satisfying $f(S) = S$, embedding via `MulAut.stabilizingSetHom S` onto
+   `SimpleGraph.rightCayleyAutSetSubgroup S`. Conjugating `rightCayleyRightRegHom S γ` by
+   `stabilizingSetHom S f` produces `rightCayleyRightRegHom S (f γ)`, placing both subgroups in
+   the normalizer of `rightCayleyRightRegSubgroup S` with trivial intersection; when $S^{-1} = S$,
+   `rightCayleyAutSetSubgroup S` equals the intersection of the stabilizer of $1_H$ with the
+   normalizer of `rightCayleyRightRegSubgroup S`.
+3. **Normality and semidirect-product decompositions**: `SimpleGraph.IsNormalCayley S` holds when
+   `rightCayleyRightRegSubgroup S` is normal in `rightCayley S ≃g rightCayley S`. Whenever
+   $S^{-1} = S$, the normalizer of `rightCayleyRightRegSubgroup S` decomposes constructively as
+   the internal semidirect product of `rightCayleyRightRegSubgroup S` and
+   `rightCayleyAutSetSubgroup S`, and is computably isomorphic to
+   $H \rtimes \mathrm{Aut}(H, S)$ (`SimpleGraph.normalizerMulEquivSemidirectProduct`), yielding
+   equivalent criteria and the full automorphism isomorphism
+   `SimpleGraph.mulEquivSemidirectProductOfIsNormalCayley` when `IsNormalCayley S` holds.
+4. **Concrete and sharpness witnesses**: on `Equiv.Perm (Fin 3)`, the $2$-transposition generating
+   set $\{ (0\; 1), (1\; 2) \}$ gives a normal Cayley graph ($C_6$) on a non-abelian group,
+   whereas all $3$ transpositions yield a non-normal symmetric generating set ($K_{3,3}$); on
+   `Multiplicative (ZMod 3)` with $S = \{1\}$, $S^{-1} \neq S$ and inversion witnesses strict
+   failure of the normalizer decomposition without symmetry.
+
+## Main declarations
+
+* `SimpleGraph.rightCayleyRightRegHom`, `SimpleGraph.rightCayleyRightRegHom_def`,
+  `SimpleGraph.rightCayleyRightRegHom_apply`, `SimpleGraph.rightCayleyRightRegHom_symm_apply`,
+  `SimpleGraph.rightCayleyRightRegHom_injective`, `SimpleGraph.rightCayleyRightRegSubgroup`,
+  `SimpleGraph.rightCayleyRightRegSubgroup_def`,
+  `SimpleGraph.mem_rightCayleyRightRegSubgroup_iff`.
+* `MulAut.stabilizingSetSubgroup`, `MulAut.stabilizingSetSubgroup_def`,
+  `MulAut.mem_stabilizingSetSubgroup_iff`, `MulAut.stabilizingSetHom`,
+  `MulAut.stabilizingSetHom_def`, `MulAut.stabilizingSetHom_apply`,
+  `MulAut.stabilizingSetHom_apply_one`, `MulAut.stabilizingSetHom_symm_apply`,
+  `MulAut.stabilizingSetHom_injective`.
+* `SimpleGraph.rightCayleyAutSetSubgroup`, `SimpleGraph.rightCayleyAutSetSubgroup_def`,
+  `SimpleGraph.mem_rightCayleyAutSetSubgroup_iff`,
+  `SimpleGraph.mem_rightCayleyAutSetSubgroup_of_fix_one_mulAut`,
+  `SimpleGraph.stabilizingSetHom_mul_rightCayleyRightRegHom_mul_inv`,
+  `SimpleGraph.rightCayleyRightRegSubgroup_le_normalizer`,
+  `SimpleGraph.rightCayleyAutSetSubgroup_le_normalizer`,
+  `SimpleGraph.disjoint_rightCayleyRightRegSubgroup_autSetSubgroup`,
+  `SimpleGraph.rightCayleyAutSetSubgroup_eq_stabilizer_inf_normalizer`.
+* `SimpleGraph.IsNormalCayley`, `SimpleGraph.isNormalCayley_def`, `SimpleGraph.isNormalCayley_iff`,
+  `SimpleGraph.normalizer_rightCayleyRightRegSubgroup`,
+  `SimpleGraph.isComplement'_normalizer_rightCayleyRightRegSubgroup`,
+  `SimpleGraph.existsUnique_mem_normalizer_eq_mul`,
+  `SimpleGraph.normalizerMulEquivSemidirectProduct`,
+  `SimpleGraph.isNormalCayley_iff_sup_eq_top`, `SimpleGraph.isNormalCayley_iff_isComplement'`,
+  `SimpleGraph.mulEquivSemidirectProductOfIsNormalCayley`,
+  `SimpleGraph.card_aut_rightCayley_of_isNormalCayley`.
+* `SimpleGraph.isSymmetricGeneratingSet_perm_fin_three_path`,
+  `SimpleGraph.isNormalCayley_perm_fin_three_path`,
+  `SimpleGraph.isSymmetricGeneratingSet_perm_fin_three_isSwap`,
+  `SimpleGraph.not_isNormalCayley_perm_fin_three_isSwap`,
+  `SimpleGraph.zmod_three_singleton_one_hSymm_sharpness`.
+-/
+
+public section
+
+open scoped Pointwise
+
+namespace SimpleGraph
+
+section RightRegular
+variable {H : Type*} [Group H]
+
+/-- Right-regular representation $\gamma \mapsto \rho_{\gamma^{-1}}$ sending $\gamma \in H$ to the
+graph automorphism $x \mapsto x \gamma^{-1}$ of `SimpleGraph.rightCayley S`. Inverting $\gamma$
+makes this a group homomorphism under left-composed `RelIso` multiplication
+`(e₁ * e₂) x = e₁ (e₂ x)`. -/
+@[expose] def rightCayleyRightRegHom (S : Set H) :
+    H →* (rightCayley S ≃g rightCayley S) where
+  toFun γ := rightCayleyMulRightIso S γ⁻¹
+  map_one' := RelIso.ext fun x ↦ by
+    rw [inv_one, rightCayleyMulRightIso_apply, mul_one, RelIso.one_apply]
+  map_mul' γ₁ γ₂ := RelIso.ext fun x ↦ by
+    rw [RelIso.mul_apply, rightCayleyMulRightIso_apply, rightCayleyMulRightIso_apply,
+      rightCayleyMulRightIso_apply, mul_inv_rev, mul_assoc]
+
+/-- Definitional unfolding of `SimpleGraph.rightCayleyRightRegHom`. -/
+lemma rightCayleyRightRegHom_def (S : Set H) (γ : H) :
+    rightCayleyRightRegHom S γ = rightCayleyMulRightIso S γ⁻¹ := rfl
+
+/-- Evaluation of `SimpleGraph.rightCayleyRightRegHom` at $x \in H$. -/
+@[simp, grind =] lemma rightCayleyRightRegHom_apply (S : Set H) (γ x : H) :
+    rightCayleyRightRegHom S γ x = x * γ⁻¹ :=
+  rightCayleyMulRightIso_apply S γ⁻¹ x
+
+/-- Inverse evaluation of `SimpleGraph.rightCayleyRightRegHom` at $x \in H$. -/
+@[simp, grind =] lemma rightCayleyRightRegHom_symm_apply (S : Set H) (γ x : H) :
+    (rightCayleyRightRegHom S γ).symm x = x * γ := by
+  rw [rightCayleyRightRegHom_def, rightCayleyMulRightIso_symm_apply, inv_inv]
+
+/-- The right-regular representation `SimpleGraph.rightCayleyRightRegHom S` is injective. -/
+theorem rightCayleyRightRegHom_injective (S : Set H) :
+    Function.Injective (rightCayleyRightRegHom S) := by
+  intro a b hab
+  have h1 := congrArg (· (1 : H)) hab
+  rw [rightCayleyRightRegHom_apply, rightCayleyRightRegHom_apply, one_mul, one_mul] at h1
+  exact inv_inj.mp h1
+
+/-- The right-regular translation subgroup $R(H) \le \mathrm{Aut}(\mathrm{Cay}(H, S))$. -/
+@[expose] def rightCayleyRightRegSubgroup (S : Set H) :
+    Subgroup (rightCayley S ≃g rightCayley S) :=
+  (rightCayleyRightRegHom S).range
+
+/-- Definitional unfolding of `SimpleGraph.rightCayleyRightRegSubgroup`. -/
+lemma rightCayleyRightRegSubgroup_def (S : Set H) :
+    rightCayleyRightRegSubgroup S = (rightCayleyRightRegHom S).range := rfl
+
+/-- Membership characterization for `SimpleGraph.rightCayleyRightRegSubgroup`. -/
+theorem mem_rightCayleyRightRegSubgroup_iff {S : Set H}
+    {φ : rightCayley S ≃g rightCayley S} :
+    φ ∈ rightCayleyRightRegSubgroup S ↔ ∃ γ : H, rightCayleyRightRegHom S γ = φ :=
+  Iff.rfl
+
+end RightRegular
+
+end SimpleGraph
+
+namespace MulAut
+
+section StabilizingSet
+variable {H : Type*} [Group H]
+
+/-- The subgroup $\mathrm{Aut}(H, S) \le \mathrm{Aut}(H)$ of multiplicative group automorphisms
+preserving a subset $S \subseteq H$ setwise ($f(S) = S$). -/
+@[expose] def stabilizingSetSubgroup (S : Set H) : Subgroup (MulAut H) where
+  carrier := {f : MulAut H | f '' S = S}
+  one_mem' := by simp
+  mul_mem' {f g} hf hg := by
+    change ((f * g : MulAut H) : H → H) '' S = S
+    rw [MulAut.coe_mul, Set.image_comp, hg, hf]
+  inv_mem' {f} hf := by
+    have h : (f⁻¹ : MulAut H) '' S = S := by
+      conv_lhs => rw [← hf]
+      rw [MulAut.coe_inv, ← Set.image_comp]
+      have hcomp : (f.symm ∘ f) = id := funext f.symm_apply_apply
+      rw [hcomp, Set.image_id]
+    exact h
+
+/-- Definitional carrier unfolding of `MulAut.stabilizingSetSubgroup`. -/
+lemma stabilizingSetSubgroup_def (S : Set H) :
+    (stabilizingSetSubgroup S : Set (MulAut H)) = {f : MulAut H | f '' S = S} := rfl
+
+/-- Membership characterization for `MulAut.stabilizingSetSubgroup`. -/
+@[simp, grind =] lemma mem_stabilizingSetSubgroup_iff {S : Set H} {f : MulAut H} :
+    f ∈ stabilizingSetSubgroup S ↔ f '' S = S := Iff.rfl
+
+/-- Canonical embedding of $\mathrm{Aut}(H, S)$ into the graph automorphism group
+`SimpleGraph.rightCayley S ≃g SimpleGraph.rightCayley S`. -/
+@[expose] def stabilizingSetHom (S : Set H) :
+    stabilizingSetSubgroup S →*
+      (SimpleGraph.rightCayley S ≃g SimpleGraph.rightCayley S) where
+  toFun f :=
+    { toEquiv := f.1.toEquiv
+      map_rel_iff' {u v} := by
+        change (SimpleGraph.rightCayley S).Adj (f.1 u) (f.1 v) ↔
+          (SimpleGraph.rightCayley S).Adj u v
+        rw [SimpleGraph.rightCayley_adj_iff_mul_inv, SimpleGraph.rightCayley_adj_iff_mul_inv,
+          f.1.injective.ne_iff]
+        refine and_congr_right' ?_
+        let g : MulAut H := f.1
+        have hg : g '' S = S := f.2
+        have himg : ∀ x : H, g x ∈ S ↔ x ∈ S := fun x ↦ by
+          conv_lhs => rw [← hg]
+          exact g.injective.mem_set_image
+        rw [← map_inv, ← map_mul, ← map_inv, ← map_mul]
+        exact or_congr (himg _) (himg _) }
+  map_one' := RelIso.ext fun _ ↦ rfl
+  map_mul' _ _ := RelIso.ext fun _ ↦ rfl
+
+/-- Underlying equivalence of `MulAut.stabilizingSetHom S f`. -/
+lemma stabilizingSetHom_def (S : Set H) (f : stabilizingSetSubgroup S) :
+    (stabilizingSetHom S f).toEquiv = f.1.toEquiv := rfl
+
+/-- Forward evaluation of `MulAut.stabilizingSetHom` at $x \in H$. -/
+@[simp, grind =] lemma stabilizingSetHom_apply (S : Set H)
+    (f : stabilizingSetSubgroup S) (x : H) :
+    stabilizingSetHom S f x = f.1 x := rfl
+
+/-- Every automorphism in the image of `MulAut.stabilizingSetHom` fixes $1 \in H$. -/
+lemma stabilizingSetHom_apply_one (S : Set H) (f : stabilizingSetSubgroup S) :
+    stabilizingSetHom S f 1 = 1 := map_one f.1
+
+/-- Inverse evaluation of `MulAut.stabilizingSetHom` at $x \in H$. -/
+@[simp, grind =] lemma stabilizingSetHom_symm_apply (S : Set H)
+    (f : stabilizingSetSubgroup S) (x : H) :
+    (stabilizingSetHom S f).symm x = f.1.symm x := rfl
+
+/-- The embedding `MulAut.stabilizingSetHom S` is injective. -/
+theorem stabilizingSetHom_injective (S : Set H) :
+    Function.Injective (stabilizingSetHom S) := by
+  intro f g hfg
+  apply Subtype.ext
+  apply MulEquiv.ext
+  intro x
+  exact congrArg (· x) hfg
+
+end StabilizingSet
+
+end MulAut
+
+namespace SimpleGraph
+
+section AutSetAndNormalizer
+variable {H : Type*} [Group H]
+
+/-- Subgroup of graph automorphisms of `SimpleGraph.rightCayley S` induced by setwise-stabilizing
+group automorphisms $\mathrm{Aut}(H, S)$. -/
+@[expose] def rightCayleyAutSetSubgroup (S : Set H) :
+    Subgroup (rightCayley S ≃g rightCayley S) :=
+  (MulAut.stabilizingSetHom S).range
+
+/-- Definitional unfolding of `SimpleGraph.rightCayleyAutSetSubgroup`. -/
+lemma rightCayleyAutSetSubgroup_def (S : Set H) :
+    rightCayleyAutSetSubgroup S = (MulAut.stabilizingSetHom S).range := rfl
+
+/-- Membership characterization for `SimpleGraph.rightCayleyAutSetSubgroup`. -/
+theorem mem_rightCayleyAutSetSubgroup_iff {S : Set H}
+    {φ : rightCayley S ≃g rightCayley S} :
+    φ ∈ rightCayleyAutSetSubgroup S ↔
+      ∃ f : MulAut.stabilizingSetSubgroup S, MulAut.stabilizingSetHom S f = φ :=
+  Iff.rfl
+
+private def stabilizingSetAutOfFixOneMulAut {S : Set H} {φ : rightCayley S ≃g rightCayley S}
+    (hMul : ∀ x y : H, φ (x * y) = φ x * φ y) : MulAut H :=
+  { toEquiv := φ.toEquiv
+    map_mul' := hMul }
+
+private lemma stabilizingSetAutOfFixOneMulAut_image {S : Set H} (hSymm : S⁻¹ = S)
+    {φ : rightCayley S ≃g rightCayley S} (hFix : φ 1 = 1)
+    (hMul : ∀ x y : H, φ (x * y) = φ x * φ y) :
+    stabilizingSetAutOfFixOneMulAut hMul '' S = S := by
+  let f := stabilizingSetAutOfFixOneMulAut hMul
+  have hf_mem : ∀ x : H, f x ∈ S ↔ x ∈ S := by
+    intro x
+    by_cases hx1 : x = 1
+    · subst hx1
+      have h1 : f 1 = 1 := hFix
+      rw [h1]
+    · have hfx1 : f x ≠ 1 := fun hfx ↦ hx1 (f.injective (hfx.trans (map_one f).symm))
+      have hadj : (rightCayley S).Adj (φ 1) (φ x) ↔ (rightCayley S).Adj 1 x := φ.map_adj_iff
+      rw [hFix, rightCayley_adj_of_symm hSymm, rightCayley_adj_of_symm hSymm] at hadj
+      change (1 ≠ f x ∧ f x * 1⁻¹ ∈ S) ↔ (1 ≠ x ∧ x * 1⁻¹ ∈ S) at hadj
+      simpa [Ne.symm hfx1, Ne.symm hx1] using hadj
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact (hf_mem x).mpr hx
+  · intro hy
+    exact ⟨f.symm y, (hf_mem (f.symm y)).mp (by simpa using hy), f.apply_symm_apply y⟩
+
+private def stabilizingSetOfFixOneMulAut {S : Set H} (hSymm : S⁻¹ = S)
+    {φ : rightCayley S ≃g rightCayley S} (hFix : φ 1 = 1)
+    (hMul : ∀ x y : H, φ (x * y) = φ x * φ y) :
+    MulAut.stabilizingSetSubgroup S :=
+  ⟨stabilizingSetAutOfFixOneMulAut hMul, stabilizingSetAutOfFixOneMulAut_image hSymm hFix hMul⟩
+
+private lemma stabilizingSetHom_stabilizingSetOfFixOneMulAut {S : Set H} (hSymm : S⁻¹ = S)
+    {φ : rightCayley S ≃g rightCayley S} (hFix : φ 1 = 1)
+    (hMul : ∀ x y : H, φ (x * y) = φ x * φ y) :
+    MulAut.stabilizingSetHom S (stabilizingSetOfFixOneMulAut hSymm hFix hMul) = φ :=
+  RelIso.ext fun _ ↦ rfl
+
+/-- Over a symmetric subset $S \subseteq H$ ($S^{-1} = S$), any graph automorphism of
+`SimpleGraph.rightCayley S` fixing $1_H$ and preserving group multiplication lies in
+`SimpleGraph.rightCayleyAutSetSubgroup S`. -/
+theorem mem_rightCayleyAutSetSubgroup_of_fix_one_mulAut {S : Set H} (hSymm : S⁻¹ = S)
+    {φ : rightCayley S ≃g rightCayley S} (hFix : φ 1 = 1)
+    (hMul : ∀ x y : H, φ (x * y) = φ x * φ y) :
+    φ ∈ rightCayleyAutSetSubgroup S :=
+  ⟨stabilizingSetOfFixOneMulAut hSymm hFix hMul,
+    stabilizingSetHom_stabilizingSetOfFixOneMulAut hSymm hFix hMul⟩
+
+/-- Conjugating a right-regular translation by a setwise-stabilizing group automorphism applies
+the automorphism to the translation parameter:
+$\widetilde{f} \rho_{\gamma^{-1}} \widetilde{f}^{-1} = \rho_{f(\gamma)^{-1}}$. -/
+theorem stabilizingSetHom_mul_rightCayleyRightRegHom_mul_inv (S : Set H)
+    (f : MulAut.stabilizingSetSubgroup S) (γ : H) :
+    MulAut.stabilizingSetHom S f * rightCayleyRightRegHom S γ *
+        (MulAut.stabilizingSetHom S f)⁻¹ =
+      rightCayleyRightRegHom S (f.1 γ) := by
+  apply RelIso.ext
+  intro x
+  rw [RelIso.mul_apply, RelIso.mul_apply, MulAut.stabilizingSetHom_apply,
+    rightCayleyRightRegHom_apply, rightCayleyRightRegHom_apply]
+  change f.1 ((MulAut.stabilizingSetHom S f).symm x * γ⁻¹) = x * (f.1 γ)⁻¹
+  rw [MulAut.stabilizingSetHom_symm_apply, map_mul, f.1.apply_symm_apply, map_inv]
+
+/-- Every subgroup is contained in its own normalizer: $R(H) \le N_{\mathrm{Aut}}(R(H))$. -/
+theorem rightCayleyRightRegSubgroup_le_normalizer (S : Set H) :
+    rightCayleyRightRegSubgroup S ≤
+      Subgroup.normalizer (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) :=
+  Subgroup.le_normalizer
+
+/-- Setwise-stabilizing automorphisms normalize $R(H)$ for every subset $S \subseteq H$:
+$\mathrm{Aut}(H, S) \le N_{\mathrm{Aut}}(R(H))$. -/
+theorem rightCayleyAutSetSubgroup_le_normalizer (S : Set H) :
+    rightCayleyAutSetSubgroup S ≤
+      Subgroup.normalizer
+        (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) := by
+  rintro _ ⟨f, rfl⟩
+  rw [Subgroup.mem_normalizer_iff]
+  intro ψ
+  constructor
+  · rintro ⟨γ, rfl⟩
+    exact ⟨f.1 γ, (stabilizingSetHom_mul_rightCayleyRightRegHom_mul_inv S f γ).symm⟩
+  · rintro ⟨γ, hγ⟩
+    refine ⟨f⁻¹.1 γ, ?_⟩
+    have hconj := stabilizingSetHom_mul_rightCayleyRightRegHom_mul_inv S f⁻¹ γ
+    rw [map_inv, inv_inv] at hconj
+    calc
+      rightCayleyRightRegHom S (f⁻¹.1 γ)
+          = (MulAut.stabilizingSetHom S f)⁻¹ * rightCayleyRightRegHom S γ *
+              MulAut.stabilizingSetHom S f := hconj.symm
+      _ = (MulAut.stabilizingSetHom S f)⁻¹ *
+            (MulAut.stabilizingSetHom S f * ψ * (MulAut.stabilizingSetHom S f)⁻¹) *
+              MulAut.stabilizingSetHom S f := by rw [hγ]
+      _ = ψ := by simp [mul_assoc]
+
+/-- The right-regular subgroup and setwise-stabilizing automorphism subgroup intersect trivially
+for every subset $S \subseteq H$. -/
+theorem disjoint_rightCayleyRightRegSubgroup_autSetSubgroup (S : Set H) :
+    Disjoint (rightCayleyRightRegSubgroup S) (rightCayleyAutSetSubgroup S) := by
+  rw [Subgroup.disjoint_def]
+  rintro _ ⟨γ, rfl⟩ ⟨f, hf⟩
+  have h1 : rightCayleyRightRegHom S γ 1 = MulAut.stabilizingSetHom S f 1 :=
+    congrArg (· (1 : H)) hf.symm
+  rw [rightCayleyRightRegHom_apply, one_mul, MulAut.stabilizingSetHom_apply_one,
+    inv_eq_one] at h1
+  rw [h1, map_one]
+
+private lemma mul_eq_of_mem_normalizer_of_apply_one {S : Set H}
+    {φ : rightCayley S ≃g rightCayley S}
+    (hNorm : φ ∈ Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)))
+    (hFix : φ 1 = 1) (x y : H) : φ (x * y) = φ x * φ y := by
+  obtain ⟨δ, hδ⟩ := (Subgroup.mem_normalizer_iff.mp hNorm (rightCayleyRightRegHom S y⁻¹)).mp
+    ⟨y⁻¹, rfl⟩
+  have h1 : φ y = δ⁻¹ := by
+    have hval := congrArg (· (1 : H)) hδ
+    have hφinv1 : φ⁻¹ 1 = 1 := by
+      conv_lhs => rw [← hFix]
+      exact RelIso.inv_apply_self φ 1
+    simp only [RelIso.mul_apply, hφinv1, rightCayleyRightRegHom_apply, one_mul, inv_inv] at hval
+    exact hval.symm
+  have hx := congrArg (· (φ x)) hδ
+  simp only [RelIso.mul_apply, RelIso.inv_apply_self, rightCayleyRightRegHom_apply, inv_inv,
+    ← h1] at hx
+  exact hx.symm
+
+/-- Over a symmetric subset $S \subseteq H$ ($S^{-1} = S$),
+`SimpleGraph.rightCayleyAutSetSubgroup S` is precisely the intersection of the vertex stabilizer of
+$1_H$ and the normalizer of `SimpleGraph.rightCayleyRightRegSubgroup S`. -/
+theorem rightCayleyAutSetSubgroup_eq_stabilizer_inf_normalizer {S : Set H} (hSymm : S⁻¹ = S) :
+    rightCayleyAutSetSubgroup S =
+      MulAction.stabilizer (rightCayley S ≃g rightCayley S) (1 : H) ⊓
+        Subgroup.normalizer
+          (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) := by
+  apply le_antisymm
+  · refine le_inf ?_ (rightCayleyAutSetSubgroup_le_normalizer S)
+    rintro _ ⟨f, rfl⟩
+    exact MulAut.stabilizingSetHom_apply_one S f
+  · rintro φ ⟨hFix, hNorm⟩
+    exact mem_rightCayleyAutSetSubgroup_of_fix_one_mulAut hSymm hFix
+      (mul_eq_of_mem_normalizer_of_apply_one hNorm hFix)
+
+end AutSetAndNormalizer
+
+section NormalCayley
+variable {H : Type*} [Group H]
+
+/-- A Cayley graph `SimpleGraph.rightCayley S` is **normal** if the right-regular translation
+subgroup `SimpleGraph.rightCayleyRightRegSubgroup S` is a normal subgroup of the full graph
+automorphism group `rightCayley S ≃g rightCayley S`. -/
+@[expose] def IsNormalCayley (S : Set H) : Prop :=
+  (rightCayleyRightRegSubgroup S).Normal
+
+/-- Definitional unfolding of `SimpleGraph.IsNormalCayley`. -/
+lemma isNormalCayley_def (S : Set H) :
+    IsNormalCayley S = (rightCayleyRightRegSubgroup S).Normal := rfl
+
+/-- Logical characterization of `SimpleGraph.IsNormalCayley`. -/
+@[simp, grind =] lemma isNormalCayley_iff {S : Set H} :
+    IsNormalCayley S ↔ (rightCayleyRightRegSubgroup S).Normal := Iff.rfl
+
+private def normalizerAutOfSymm {S : Set H} (hSymm : S⁻¹ = S)
+    (φ : Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S))) :
+    MulAut.stabilizingSetSubgroup S :=
+  let ψ : rightCayley S ≃g rightCayley S := rightCayleyRightRegHom S (φ.1 1) * φ.1
+  have hψFix : ψ 1 = 1 := by
+    rw [RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel]
+  have hψNorm : ψ ∈ Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) :=
+    (Subgroup.normalizer _).mul_mem (rightCayleyRightRegSubgroup_le_normalizer S ⟨φ.1 1, rfl⟩) φ.2
+  stabilizingSetOfFixOneMulAut hSymm hψFix (mul_eq_of_mem_normalizer_of_apply_one hψNorm hψFix)
+
+private lemma normalizerAutOfSymm_apply {S : Set H} (hSymm : S⁻¹ = S)
+    (φ : Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)))
+    (x : H) :
+    (normalizerAutOfSymm hSymm φ).1 x = φ.1 x * (φ.1 1)⁻¹ :=
+  rightCayleyRightRegHom_apply S (φ.1 1) (φ.1 x)
+
+private lemma rightCayleyRightRegHom_mul_stabilizingSetHom_normalizerAutOfSymm {S : Set H}
+    (hSymm : S⁻¹ = S)
+    (φ : Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S))) :
+    rightCayleyRightRegHom S (φ.1 1)⁻¹ *
+        MulAut.stabilizingSetHom S (normalizerAutOfSymm hSymm φ) =
+      φ.1 := by
+  apply RelIso.ext
+  intro x
+  rw [RelIso.mul_apply, MulAut.stabilizingSetHom_apply, normalizerAutOfSymm_apply,
+    rightCayleyRightRegHom_apply, inv_inv, mul_assoc, inv_mul_cancel, mul_one]
+
+/-- Over a symmetric subset $S \subseteq H$ ($S^{-1} = S$), the normalizer of
+`SimpleGraph.rightCayleyRightRegSubgroup S` in `rightCayley S ≃g rightCayley S` equals the
+internal product $R(H) \sqcup \mathrm{Aut}(H, S)$. -/
+theorem normalizer_rightCayleyRightRegSubgroup {S : Set H} (hSymm : S⁻¹ = S) :
+    Subgroup.normalizer (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) =
+      rightCayleyRightRegSubgroup S ⊔ rightCayleyAutSetSubgroup S := by
+  apply le_antisymm
+  · intro φ hφ
+    have hdecomp : rightCayleyRightRegHom S (φ 1)⁻¹ *
+        MulAut.stabilizingSetHom S (normalizerAutOfSymm hSymm ⟨φ, hφ⟩) = φ :=
+      rightCayleyRightRegHom_mul_stabilizingSetHom_normalizerAutOfSymm hSymm ⟨φ, hφ⟩
+    rw [← hdecomp]
+    exact Subgroup.mul_mem_sup ⟨(φ 1)⁻¹, rfl⟩ ⟨normalizerAutOfSymm hSymm ⟨φ, hφ⟩, rfl⟩
+  · exact sup_le (rightCayleyRightRegSubgroup_le_normalizer S)
+      (rightCayleyAutSetSubgroup_le_normalizer S)
+
+/-- Over a symmetric subset $S \subseteq H$ ($S^{-1} = S$), the subgroups
+`SimpleGraph.rightCayleyRightRegSubgroup S` and `SimpleGraph.rightCayleyAutSetSubgroup S` are
+complementary inside `Subgroup.normalizer (rightCayleyRightRegSubgroup S : Set _)`. -/
+theorem isComplement'_normalizer_rightCayleyRightRegSubgroup {S : Set H} (hSymm : S⁻¹ = S) :
+    ((rightCayleyRightRegSubgroup S).subgroupOf
+      (Subgroup.normalizer
+        (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)))).IsComplement'
+      ((rightCayleyAutSetSubgroup S).subgroupOf
+        (Subgroup.normalizer
+          (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)))) := by
+  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
+  · rw [Subgroup.disjoint_def]
+    intro x hxR hxA
+    apply Subtype.ext
+    exact (Subgroup.disjoint_def.mp (disjoint_rightCayleyRightRegSubgroup_autSetSubgroup S))
+      hxR hxA
+  · rw [Set.eq_univ_iff_forall]
+    intro φ
+    let f := normalizerAutOfSymm hSymm φ
+    refine ⟨⟨rightCayleyRightRegHom S (φ.1 1)⁻¹,
+        rightCayleyRightRegSubgroup_le_normalizer S ⟨(φ.1 1)⁻¹, rfl⟩⟩,
+      ⟨(φ.1 1)⁻¹, rfl⟩,
+      ⟨MulAut.stabilizingSetHom S f, rightCayleyAutSetSubgroup_le_normalizer S ⟨f, rfl⟩⟩,
+      ⟨f, rfl⟩, Subtype.ext ?_⟩
+    exact rightCayleyRightRegHom_mul_stabilizingSetHom_normalizerAutOfSymm hSymm φ
+
+/-- Unique factorization in the normalizer over a symmetric subset $S \subseteq H$ ($S^{-1} = S$):
+every $\varphi \in N_{\mathrm{Aut}}(\mathrm{R}(H))$ decomposes uniquely as
+`rightCayleyRightRegHom S γ * MulAut.stabilizingSetHom S f`. -/
+theorem existsUnique_mem_normalizer_eq_mul {S : Set H} (hSymm : S⁻¹ = S)
+    {φ : rightCayley S ≃g rightCayley S}
+    (hφ : φ ∈ Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S))) :
+    ∃! p : H × MulAut.stabilizingSetSubgroup S,
+      rightCayleyRightRegHom S p.1 * MulAut.stabilizingSetHom S p.2 = φ := by
+  refine ⟨⟨(φ 1)⁻¹, normalizerAutOfSymm hSymm ⟨φ, hφ⟩⟩,
+    rightCayleyRightRegHom_mul_stabilizingSetHom_normalizerAutOfSymm hSymm ⟨φ, hφ⟩, ?_⟩
+  rintro ⟨γ, f⟩ hgf
+  have h1 : γ = (φ 1)⁻¹ := by
+    have hv := congrArg (· (1 : H)) hgf
+    rw [RelIso.mul_apply, MulAut.stabilizingSetHom_apply_one, rightCayleyRightRegHom_apply,
+      one_mul] at hv
+    exact (inv_eq_iff_eq_inv.mpr hv.symm).symm
+  have hf : f = normalizerAutOfSymm hSymm ⟨φ, hφ⟩ := by
+    apply Subtype.ext
+    apply MulEquiv.ext
+    intro x
+    have hv := congrArg (· x) hgf
+    rw [RelIso.mul_apply, MulAut.stabilizingSetHom_apply, rightCayleyRightRegHom_apply,
+      h1, inv_inv] at hv
+    rw [normalizerAutOfSymm_apply]
+    exact eq_mul_inv_of_mul_eq hv
+  exact Prod.ext h1 hf
+
+/-- Constructive group isomorphism between `Subgroup.normalizer (rightCayleyRightRegSubgroup S)`
+and the external semidirect product $H \rtimes \mathrm{Aut}(H, S)$ whenever $S^{-1} = S$. -/
+@[expose] def normalizerMulEquivSemidirectProduct {S : Set H} (hSymm : S⁻¹ = S) :
+    Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) ≃*
+        H ⋊[(MulAut.stabilizingSetSubgroup S).subtype] MulAut.stabilizingSetSubgroup S where
+  toFun φ :=
+    ⟨(φ.1 1)⁻¹,
+      ⟨{ toEquiv := φ.1.toEquiv.trans (Equiv.mulRight (φ.1 1)⁻¹)
+         map_mul' x y := by
+           let ψ : rightCayley S ≃g rightCayley S := rightCayleyRightRegHom S (φ.1 1) * φ.1
+           have hψFix : ψ 1 = 1 := by
+             rw [RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel]
+           have hψNorm : ψ ∈ Subgroup.normalizer
+               (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) :=
+             (Subgroup.normalizer _).mul_mem
+               (rightCayleyRightRegSubgroup_le_normalizer S ⟨φ.1 1, rfl⟩) φ.2
+           exact mul_eq_of_mem_normalizer_of_apply_one hψNorm hψFix x y },
+       by
+         let ψ : rightCayley S ≃g rightCayley S := rightCayleyRightRegHom S (φ.1 1) * φ.1
+         have hψFix : ψ 1 = 1 := by
+           rw [RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel]
+         have hψNorm : ψ ∈ Subgroup.normalizer
+             (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) :=
+           (Subgroup.normalizer _).mul_mem
+             (rightCayleyRightRegSubgroup_le_normalizer S ⟨φ.1 1, rfl⟩) φ.2
+         have hψMul : ∀ x y : H, ψ (x * y) = ψ x * ψ y :=
+           mul_eq_of_mem_normalizer_of_apply_one hψNorm hψFix
+         exact stabilizingSetAutOfFixOneMulAut_image hSymm hψFix hψMul⟩⟩
+  invFun z :=
+    ⟨rightCayleyRightRegHom S z.left * MulAut.stabilizingSetHom S z.right,
+      (Subgroup.normalizer _).mul_mem
+        (rightCayleyRightRegSubgroup_le_normalizer S ⟨z.left, rfl⟩)
+        (rightCayleyAutSetSubgroup_le_normalizer S ⟨z.right, rfl⟩)⟩
+  left_inv φ := by
+    apply Subtype.ext
+    apply RelIso.ext
+    intro x
+    rw [RelIso.mul_apply, MulAut.stabilizingSetHom_apply, rightCayleyRightRegHom_apply]
+    change (φ.1 x * (φ.1 1)⁻¹) * (φ.1 1)⁻¹⁻¹ = φ.1 x
+    rw [inv_inv, mul_assoc, inv_mul_cancel, mul_one]
+  right_inv z := by
+    refine SemidirectProduct.ext ?_ (Subtype.ext (MulEquiv.ext fun x ↦ ?_))
+    · simp [RelIso.mul_apply]
+    · change (rightCayleyRightRegHom S z.left * MulAut.stabilizingSetHom S z.right) x *
+          ((rightCayleyRightRegHom S z.left * MulAut.stabilizingSetHom S z.right) 1)⁻¹ =
+        z.right.1 x
+      rw [RelIso.mul_apply, RelIso.mul_apply, MulAut.stabilizingSetHom_apply_one,
+        MulAut.stabilizingSetHom_apply, rightCayleyRightRegHom_apply,
+        rightCayleyRightRegHom_apply, one_mul, inv_inv, mul_assoc, inv_mul_cancel, mul_one]
+  map_mul' φ₁ φ₂ := by
+    refine SemidirectProduct.ext ?_ (Subtype.ext (MulEquiv.ext fun x ↦ ?_))
+    · change ((φ₁.1 * φ₂.1) 1)⁻¹ = (φ₁.1 1)⁻¹ * (φ₁.1 (φ₂.1 1)⁻¹ * (φ₁.1 1)⁻¹)
+      rw [RelIso.mul_apply]
+      have hmul := mul_eq_of_mem_normalizer_of_apply_one
+        ((Subgroup.normalizer _).mul_mem
+          (rightCayleyRightRegSubgroup_le_normalizer S ⟨φ₁.1 1, rfl⟩) φ₁.2)
+        (by rw [RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel] :
+          (rightCayleyRightRegHom S (φ₁.1 1) * φ₁.1) 1 = 1)
+        (φ₂.1 1) (φ₂.1 1)⁻¹
+      have heq1 : (rightCayleyRightRegHom S (φ₁.1 1) * φ₁.1) (φ₂.1 1) *
+          (rightCayleyRightRegHom S (φ₁.1 1) * φ₁.1) (φ₂.1 1)⁻¹ = 1 := by
+        rw [← hmul, mul_inv_cancel, RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel]
+      have hinv : (φ₁.1 (φ₂.1 1)⁻¹ * (φ₁.1 1)⁻¹) = (φ₁.1 (φ₂.1 1) * (φ₁.1 1)⁻¹)⁻¹ :=
+        eq_inv_of_mul_eq_one_right heq1
+      rw [hinv, mul_inv_rev, inv_inv, ← mul_assoc, inv_mul_cancel, one_mul]
+    · change (φ₁.1 * φ₂.1) x * ((φ₁.1 * φ₂.1) 1)⁻¹ =
+        φ₁.1 (φ₂.1 x * (φ₂.1 1)⁻¹) * (φ₁.1 1)⁻¹
+      have hmul := mul_eq_of_mem_normalizer_of_apply_one
+        ((Subgroup.normalizer _).mul_mem
+          (rightCayleyRightRegSubgroup_le_normalizer S ⟨φ₁.1 1, rfl⟩) φ₁.2)
+        (by rw [RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel] :
+          (rightCayleyRightRegHom S (φ₁.1 1) * φ₁.1) 1 = 1)
+        (φ₂.1 x) (φ₂.1 1)⁻¹
+      have hmul1 := mul_eq_of_mem_normalizer_of_apply_one
+        ((Subgroup.normalizer _).mul_mem
+          (rightCayleyRightRegSubgroup_le_normalizer S ⟨φ₁.1 1, rfl⟩) φ₁.2)
+        (by rw [RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel] :
+          (rightCayleyRightRegHom S (φ₁.1 1) * φ₁.1) 1 = 1)
+        (φ₂.1 1) (φ₂.1 1)⁻¹
+      have heq1 : (rightCayleyRightRegHom S (φ₁.1 1) * φ₁.1) (φ₂.1 1) *
+          (rightCayleyRightRegHom S (φ₁.1 1) * φ₁.1) (φ₂.1 1)⁻¹ = 1 := by
+        rw [← hmul1, mul_inv_cancel, RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel]
+      have hinv : (φ₁.1 (φ₂.1 1)⁻¹ * (φ₁.1 1)⁻¹) = (φ₁.1 (φ₂.1 1) * (φ₁.1 1)⁻¹)⁻¹ :=
+        eq_inv_of_mul_eq_one_right heq1
+      change φ₁.1 (φ₂.1 x * (φ₂.1 1)⁻¹) * (φ₁.1 1)⁻¹ =
+        (φ₁.1 (φ₂.1 x) * (φ₁.1 1)⁻¹) * (φ₁.1 (φ₂.1 1)⁻¹ * (φ₁.1 1)⁻¹) at hmul
+      rw [RelIso.mul_apply, RelIso.mul_apply, hmul, hinv, mul_inv_rev, inv_inv,
+        mul_assoc (φ₁.1 (φ₂.1 x)), ← mul_assoc (φ₁.1 1)⁻¹, inv_mul_cancel, one_mul]
+
+/-- Left coordinate of `SimpleGraph.normalizerMulEquivSemidirectProduct`. -/
+@[simp, grind =] lemma normalizerMulEquivSemidirectProduct_apply_left {S : Set H}
+    (hSymm : S⁻¹ = S)
+    (φ : Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S))) :
+    (normalizerMulEquivSemidirectProduct hSymm φ).left = (φ.1 1)⁻¹ := rfl
+
+/-- Action of the right coordinate of `SimpleGraph.normalizerMulEquivSemidirectProduct` on
+$x \in H$. -/
+@[simp, grind =] lemma normalizerMulEquivSemidirectProduct_apply_right_apply {S : Set H}
+    (hSymm : S⁻¹ = S)
+    (φ : Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)))
+    (x : H) :
+    (normalizerMulEquivSemidirectProduct hSymm φ).right.1 x = φ.1 x * (φ.1 1)⁻¹ := rfl
+
+/-- Underlying graph automorphism of the inverse of
+`SimpleGraph.normalizerMulEquivSemidirectProduct`. -/
+@[simp, grind =] lemma normalizerMulEquivSemidirectProduct_symm_apply_coe {S : Set H}
+    (hSymm : S⁻¹ = S)
+    (z : H ⋊[(MulAut.stabilizingSetSubgroup S).subtype] MulAut.stabilizingSetSubgroup S) :
+    (((normalizerMulEquivSemidirectProduct hSymm).symm z :
+      Subgroup.normalizer
+        (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S))) :
+      rightCayley S ≃g rightCayley S) =
+      rightCayleyRightRegHom S z.left * MulAut.stabilizingSetHom S z.right := rfl
+
+/-- Over a symmetric subset $S \subseteq H$ ($S^{-1} = S$), `SimpleGraph.rightCayley S` is normal
+iff `rightCayleyRightRegSubgroup S ⊔ rightCayleyAutSetSubgroup S = ⊤`. -/
+theorem isNormalCayley_iff_sup_eq_top {S : Set H} (hSymm : S⁻¹ = S) :
+    IsNormalCayley S ↔ rightCayleyRightRegSubgroup S ⊔ rightCayleyAutSetSubgroup S = ⊤ := by
+  rw [isNormalCayley_iff, ← Subgroup.normalizer_eq_top_iff,
+    normalizer_rightCayleyRightRegSubgroup hSymm]
+
+/-- Over a symmetric subset $S \subseteq H$ ($S^{-1} = S$), `SimpleGraph.rightCayley S` is normal
+iff `SimpleGraph.rightCayleyRightRegSubgroup S` and `SimpleGraph.rightCayleyAutSetSubgroup S` are
+complementary subgroups of `rightCayley S ≃g rightCayley S`. -/
+theorem isNormalCayley_iff_isComplement' {S : Set H} (hSymm : S⁻¹ = S) :
+    IsNormalCayley S ↔
+      (rightCayleyRightRegSubgroup S).IsComplement' (rightCayleyAutSetSubgroup S) := by
+  constructor
+  · intro hNorm
+    have htop : Subgroup.normalizer
+        (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) = ⊤ :=
+      @Subgroup.normalizer_eq_top _ _ (rightCayleyRightRegSubgroup S) hNorm
+    refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ
+      (disjoint_rightCayleyRightRegSubgroup_autSetSubgroup S) ?_
+    rw [Set.eq_univ_iff_forall]
+    intro φ
+    have hφ : φ ∈ Subgroup.normalizer
+        (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) := by
+      rw [htop]; trivial
+    exact ⟨rightCayleyRightRegHom S (φ 1)⁻¹, ⟨(φ 1)⁻¹, rfl⟩,
+      MulAut.stabilizingSetHom S (normalizerAutOfSymm hSymm ⟨φ, hφ⟩),
+      ⟨normalizerAutOfSymm hSymm ⟨φ, hφ⟩, rfl⟩,
+      rightCayleyRightRegHom_mul_stabilizingSetHom_normalizerAutOfSymm hSymm ⟨φ, hφ⟩⟩
+  · intro hComp
+    exact (isNormalCayley_iff_sup_eq_top hSymm).mpr hComp.sup_eq_top
+
+/-- Constructive group isomorphism `(rightCayley S ≃g rightCayley S) ≃* H ⋊ Aut(H, S)` when
+$S^{-1} = S$ and `SimpleGraph.rightCayley S` is normal. -/
+@[expose] def mulEquivSemidirectProductOfIsNormalCayley {S : Set H} (hSymm : S⁻¹ = S)
+    (hNorm : IsNormalCayley S) :
+    (rightCayley S ≃g rightCayley S) ≃*
+      H ⋊[(MulAut.stabilizingSetSubgroup S).subtype] MulAut.stabilizingSetSubgroup S :=
+  (Subgroup.topEquiv.symm.trans
+    (MulEquiv.subgroupCongr
+      (@Subgroup.normalizer_eq_top _ _ (rightCayleyRightRegSubgroup S) hNorm).symm)).trans
+    (normalizerMulEquivSemidirectProduct hSymm)
+
+/-- Left coordinate of `SimpleGraph.mulEquivSemidirectProductOfIsNormalCayley`. -/
+@[simp, grind =] lemma mulEquivSemidirectProductOfIsNormalCayley_apply_left {S : Set H}
+    (hSymm : S⁻¹ = S) (hNorm : IsNormalCayley S) (φ : rightCayley S ≃g rightCayley S) :
+    (mulEquivSemidirectProductOfIsNormalCayley hSymm hNorm φ).left = (φ 1)⁻¹ := rfl
+
+/-- Action of the right coordinate of `SimpleGraph.mulEquivSemidirectProductOfIsNormalCayley` on
+$x \in H$. -/
+@[simp, grind =] lemma mulEquivSemidirectProductOfIsNormalCayley_apply_right_apply {S : Set H}
+    (hSymm : S⁻¹ = S) (hNorm : IsNormalCayley S) (φ : rightCayley S ≃g rightCayley S) (x : H) :
+    (mulEquivSemidirectProductOfIsNormalCayley hSymm hNorm φ).right.1 x = φ x * (φ 1)⁻¹ := rfl
+
+/-- Inverse of `SimpleGraph.mulEquivSemidirectProductOfIsNormalCayley`. -/
+@[simp, grind =] lemma mulEquivSemidirectProductOfIsNormalCayley_symm_apply {S : Set H}
+    (hSymm : S⁻¹ = S) (hNorm : IsNormalCayley S)
+    (z : H ⋊[(MulAut.stabilizingSetSubgroup S).subtype] MulAut.stabilizingSetSubgroup S) :
+    (mulEquivSemidirectProductOfIsNormalCayley hSymm hNorm).symm z =
+      rightCayleyRightRegHom S z.left * MulAut.stabilizingSetHom S z.right := rfl
+
+/-- Cardinality decomposition $|\mathrm{Aut}(\mathrm{Cay}(H, S))| = |H| \cdot |\mathrm{Aut}(H, S)|$
+for any normal symmetric Cayley graph. -/
+theorem card_aut_rightCayley_of_isNormalCayley {S : Set H} (hSymm : S⁻¹ = S)
+    (hNorm : IsNormalCayley S) :
+    Nat.card (rightCayley S ≃g rightCayley S) =
+      Nat.card H * Nat.card (MulAut.stabilizingSetSubgroup S) :=
+  (Nat.card_congr (mulEquivSemidirectProductOfIsNormalCayley hSymm hNorm).toEquiv).trans
+    SemidirectProduct.card
+
+end NormalCayley
+
+section Witnesses
+
+private lemma fin_three_cases : ∀ k : Fin 3, k = 0 ∨ k = 1 ∨ k = 2
+  | ⟨0, _⟩ => Or.inl rfl
+  | ⟨1, _⟩ => Or.inr (Or.inl rfl)
+  | ⟨2, _⟩ => Or.inr (Or.inr rfl)
+
+private lemma perm_fin_three_ext {x y : Equiv.Perm (Fin 3)} (h0 : x 0 = y 0)
+    (h1 : x 1 = y 1) (h2 : x 2 = y 2) : x = y :=
+  Equiv.ext fun k ↦ by rcases fin_three_cases k with rfl | rfl | rfl <;> assumption
+
+private lemma perm_fin_three_cases (x : Equiv.Perm (Fin 3)) :
+    x = 1 ∨ x = Equiv.swap 0 1 ∨ x = Equiv.swap 1 2 ∨
+      x = Equiv.swap 1 2 * Equiv.swap 0 1 ∨ x = Equiv.swap 0 1 * Equiv.swap 1 2 ∨
+      x = Equiv.swap 0 2 := by
+  rcases fin_three_cases (x 0) with h0 | h0 | h0 <;>
+    rcases fin_three_cases (x 1) with h1 | h1 | h1 <;>
+    rcases fin_three_cases (x 2) with h2 | h2 | h2
+  all_goals
+    first
+    | exact absurd (x.injective (h0.trans h1.symm)) (by decide)
+    | exact absurd (x.injective (h0.trans h2.symm)) (by decide)
+    | exact absurd (x.injective (h1.trans h2.symm)) (by decide)
+    | exact Or.inl (perm_fin_three_ext (h0.trans (by decide)) (h1.trans (by decide))
+        (h2.trans (by decide)))
+    | exact Or.inr (Or.inl (perm_fin_three_ext (h0.trans (by decide)) (h1.trans (by decide))
+        (h2.trans (by decide))))
+    | exact Or.inr (Or.inr (Or.inl (perm_fin_three_ext (h0.trans (by decide))
+        (h1.trans (by decide)) (h2.trans (by decide)))))
+    | exact Or.inr (Or.inr (Or.inr (Or.inl (perm_fin_three_ext (h0.trans (by decide))
+        (h1.trans (by decide)) (h2.trans (by decide))))))
+    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (perm_fin_three_ext (h0.trans (by decide))
+        (h1.trans (by decide)) (h2.trans (by decide)))))))
+    | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (perm_fin_three_ext (h0.trans (by decide))
+        (h1.trans (by decide)) (h2.trans (by decide)))))))
+
+private lemma inv_perm_fin_three_path_aux :
+    ({Equiv.swap (0 : Fin 3) 1, Equiv.swap (1 : Fin 3) 2} :
+        Set (Equiv.Perm (Fin 3)))⁻¹ =
+      {Equiv.swap (0 : Fin 3) 1, Equiv.swap (1 : Fin 3) 2} := by
+  ext σ
+  simp only [Set.mem_inv, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro (h | h)
+    · left; rw [← inv_inv σ, h, Equiv.swap_inv]
+    · right; rw [← inv_inv σ, h, Equiv.swap_inv]
+  · rintro (rfl | rfl)
+    · left; exact Equiv.swap_inv _ _
+    · right; exact Equiv.swap_inv _ _
+
+private lemma adj_perm_fin_three_path_iff {u v : Equiv.Perm (Fin 3)} :
+    (rightCayley ({Equiv.swap (0 : Fin 3) 1, Equiv.swap (1 : Fin 3) 2} :
+        Set (Equiv.Perm (Fin 3)))).Adj u v ↔
+      v = Equiv.swap 0 1 * u ∨ v = Equiv.swap 1 2 * u := by
+  rw [rightCayley_adj_of_symm inv_perm_fin_three_path_aux]
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨_, h | h⟩
+    · left; rw [← h, inv_mul_cancel_right]
+    · right; rw [← h, inv_mul_cancel_right]
+  · rintro (rfl | rfl)
+    · refine ⟨fun h ↦ ?_, Or.inl (mul_inv_cancel_right _ _)⟩
+      have h1 : (Equiv.swap (0 : Fin 3) 1) = 1 := mul_right_cancel (h.symm.trans (one_mul u).symm)
+      exact absurd h1 (by decide)
+    · refine ⟨fun h ↦ ?_, Or.inr (mul_inv_cancel_right _ _)⟩
+      have h1 : (Equiv.swap (1 : Fin 3) 2) = 1 := mul_right_cancel (h.symm.trans (one_mul u).symm)
+      exact absurd h1 (by decide)
+
+/-- Positive witness on the non-abelian finite group `Equiv.Perm (Fin 3)`:
+`S = {Equiv.swap 0 1, Equiv.swap 1 2}` is a symmetric generating set and `Equiv.Perm (Fin 3)` is
+non-abelian. -/
+theorem isSymmetricGeneratingSet_perm_fin_three_path :
+    Group.IsSymmetricGeneratingSet
+        ({Equiv.swap (0 : Fin 3) 1, Equiv.swap (1 : Fin 3) 2} : Set (Equiv.Perm (Fin 3))) ∧
+      ¬ IsMulCommutative (Equiv.Perm (Fin 3)) := by
+  refine ⟨⟨inv_perm_fin_three_path_aux, ?_⟩, ?_⟩
+  · rw [Subgroup.eq_top_iff']
+    intro x
+    let S : Set (Equiv.Perm (Fin 3)) := {Equiv.swap 0 1, Equiv.swap 1 2}
+    have ha : Equiv.swap (0 : Fin 3) 1 ∈ Subgroup.closure S :=
+      Subgroup.subset_closure (by simp [S])
+    have hb : Equiv.swap (1 : Fin 3) 2 ∈ Subgroup.closure S :=
+      Subgroup.subset_closure (by simp [S])
+    have hc : Equiv.swap (0 : Fin 3) 2 =
+        Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 * Equiv.swap 0 1 := by decide
+    rcases perm_fin_three_cases x with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Subgroup.one_mem _
+    · exact ha
+    · exact hb
+    · exact Subgroup.mul_mem _ hb ha
+    · exact Subgroup.mul_mem _ ha hb
+    · rw [hc]; exact Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb) ha
+  · intro hComm
+    have heq : Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 =
+        Equiv.swap 1 2 * Equiv.swap 0 1 :=
+      hComm.is_comm.comm _ _
+    exact absurd heq (by decide)
+
+/-- Positive witness on a non-abelian finite group: for `Equiv.Perm (Fin 3)` with
+$S = \{(0\; 1), (1\; 2)\}$ (whose Cayley graph is the $6$-cycle $C_6$), every graph automorphism
+normalizes the right-regular translation subgroup, so `SimpleGraph.IsNormalCayley S` holds. -/
+theorem isNormalCayley_perm_fin_three_path :
+    IsNormalCayley
+      ({Equiv.swap (0 : Fin 3) 1, Equiv.swap (1 : Fin 3) 2} : Set (Equiv.Perm (Fin 3))) := by
+  let S : Set (Equiv.Perm (Fin 3)) := {Equiv.swap 0 1, Equiv.swap 1 2}
+  let a : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+  let b : Equiv.Perm (Fin 3) := Equiv.swap 1 2
+  let c : Equiv.Perm (Fin 3) := Equiv.swap 0 2
+  rw [isNormalCayley_iff_sup_eq_top inv_perm_fin_three_path_aux, eq_top_iff]
+  intro φ _
+  let ψ : rightCayley S ≃g rightCayley S := rightCayleyRightRegHom S (φ 1) * φ
+  have hψ1 : ψ 1 = 1 := by
+    rw [RelIso.mul_apply, rightCayleyRightRegHom_apply, mul_inv_cancel]
+  have hadj1a : (rightCayley S).Adj 1 a :=
+    adj_perm_fin_three_path_iff.mpr (Or.inl (mul_one a).symm)
+  have hadj1b : (rightCayley S).Adj 1 b :=
+    adj_perm_fin_three_path_iff.mpr (Or.inr (mul_one b).symm)
+  have hψa_or : ψ a = a ∨ ψ a = b := by
+    have h := adj_perm_fin_three_path_iff.mp (hψ1 ▸ ψ.map_adj_iff.mpr hadj1a)
+    simpa [a, b] using h
+  have hψb_or : ψ b = a ∨ ψ b = b := by
+    have h := adj_perm_fin_three_path_iff.mp (hψ1 ▸ ψ.map_adj_iff.mpr hadj1b)
+    simpa [a, b] using h
+  have hadj_a_ba : (rightCayley S).Adj a (b * a) :=
+    adj_perm_fin_three_path_iff.mpr (Or.inr rfl)
+  have hadj_b_ab : (rightCayley S).Adj b (a * b) :=
+    adj_perm_fin_three_path_iff.mpr (Or.inl rfl)
+  have hadj_ba_c : (rightCayley S).Adj (b * a) c :=
+    adj_perm_fin_three_path_iff.mpr (Or.inl (by decide))
+  have hψ_mem : ψ ∈ rightCayleyAutSetSubgroup S := by
+    rcases hψa_or with hψa | hψa <;> rcases hψb_or with hψb | hψb
+    · exact absurd (ψ.injective (hψa.trans hψb.symm)) (by decide)
+    · have hba_or := adj_perm_fin_three_path_iff.mp (hψa ▸ ψ.map_adj_iff.mpr hadj_a_ba)
+      have hba : ψ (b * a) = b * a := by
+        rcases hba_or with h | h
+        · have haa : a * a = 1 := by decide
+          rw [haa, ← hψ1] at h
+          exact absurd (ψ.injective h) (by decide)
+        · exact h
+      have hab_or := adj_perm_fin_three_path_iff.mp (hψb ▸ ψ.map_adj_iff.mpr hadj_b_ab)
+      have hab : ψ (a * b) = a * b := by
+        rcases hab_or with h | h
+        · exact h
+        · have hbb : b * b = 1 := by decide
+          rw [hbb, ← hψ1] at h
+          exact absurd (ψ.injective h) (by decide)
+      have hc_or := adj_perm_fin_three_path_iff.mp (hba ▸ ψ.map_adj_iff.mpr hadj_ba_c)
+      have hc : ψ c = c := by
+        rcases hc_or with h | h
+        · have h_eq : a * (b * a) = c := by decide
+          exact h.trans h_eq
+        · have h_eq : b * (b * a) = a := by decide
+          rw [h_eq, ← hψa] at h
+          exact absurd (ψ.injective h) (by decide)
+      have hψ_one : ψ = 1 := by
+        apply RelIso.ext
+        intro x
+        rcases perm_fin_three_cases x with rfl | rfl | rfl | rfl | rfl | rfl
+        · exact hψ1
+        · exact hψa
+        · exact hψb
+        · exact hba
+        · exact hab
+        · exact hc
+      rw [hψ_one]
+      exact (rightCayleyAutSetSubgroup S).one_mem
+    · have hba_or := adj_perm_fin_three_path_iff.mp (hψa ▸ ψ.map_adj_iff.mpr hadj_a_ba)
+      have hba : ψ (b * a) = a * b := by
+        rcases hba_or with h | h
+        · exact h
+        · have hbb : b * b = 1 := by decide
+          rw [hbb, ← hψ1] at h
+          exact absurd (ψ.injective h) (by decide)
+      have hab_or := adj_perm_fin_three_path_iff.mp (hψb ▸ ψ.map_adj_iff.mpr hadj_b_ab)
+      have hab : ψ (a * b) = b * a := by
+        rcases hab_or with h | h
+        · have haa : a * a = 1 := by decide
+          rw [haa, ← hψ1] at h
+          exact absurd (ψ.injective h) (by decide)
+        · exact h
+      have hc_or := adj_perm_fin_three_path_iff.mp (hba ▸ ψ.map_adj_iff.mpr hadj_ba_c)
+      have hc : ψ c = c := by
+        rcases hc_or with h | h
+        · have h_eq : a * (a * b) = b := by decide
+          rw [h_eq, ← hψa] at h
+          exact absurd (ψ.injective h) (by decide)
+        · have h_eq : b * (a * b) = c := by decide
+          exact h.trans h_eq
+      let f : MulAut (Equiv.Perm (Fin 3)) := MulAut.conj c
+      have hfS : f '' S = S := by
+        have hfa : f a = b := by decide
+        have hfb : f b = a := by decide
+        ext y
+        simp only [Set.mem_image, Set.mem_insert_iff, Set.mem_singleton_iff, S]
+        constructor
+        · rintro ⟨x, rfl | rfl, rfl⟩
+          · exact Or.inr hfa
+          · exact Or.inl hfb
+        · rintro (rfl | rfl)
+          · exact ⟨b, Or.inr rfl, hfb⟩
+          · exact ⟨a, Or.inl rfl, hfa⟩
+      refine ⟨⟨f, hfS⟩, RelIso.ext fun x ↦ ?_⟩
+      rw [MulAut.stabilizingSetHom_apply]
+      rcases perm_fin_three_cases x with rfl | rfl | rfl | rfl | rfl | rfl
+      · exact (map_one f).trans hψ1.symm
+      · exact (by decide : f a = b).trans hψa.symm
+      · exact (by decide : f b = a).trans hψb.symm
+      · exact (by decide : f (b * a) = a * b).trans hba.symm
+      · exact (by decide : f (a * b) = b * a).trans hab.symm
+      · exact (by decide : f c = c).trans hc.symm
+    · exact absurd (ψ.injective (hψa.trans hψb.symm)) (by decide)
+  have hdecomp : rightCayleyRightRegHom S (φ 1)⁻¹ * ψ = φ := by
+    simp [ψ]
+  rw [← hdecomp]
+  exact Subgroup.mul_mem_sup ⟨(φ 1)⁻¹, rfl⟩ hψ_mem
+
+private lemma isSwap_inv_iff {σ : Equiv.Perm (Fin 3)} : σ⁻¹.IsSwap ↔ σ.IsSwap := by
+  constructor <;> rintro ⟨x, y, hne, h⟩
+  · refine ⟨x, y, hne, ?_⟩
+    rw [← inv_inv σ, h, Equiv.swap_inv]
+  · refine ⟨x, y, hne, ?_⟩
+    rw [h, Equiv.swap_inv]
+
+private lemma inv_perm_fin_three_isSwap_aux :
+    ({σ : Equiv.Perm (Fin 3) | σ.IsSwap} : Set (Equiv.Perm (Fin 3)))⁻¹ =
+      {σ : Equiv.Perm (Fin 3) | σ.IsSwap} := by
+  ext σ
+  change σ⁻¹.IsSwap ↔ σ.IsSwap
+  exact isSwap_inv_iff
+
+/-- The set of all transpositions in `Equiv.Perm (Fin 3)` is a symmetric generating set. -/
+theorem isSymmetricGeneratingSet_perm_fin_three_isSwap :
+    Group.IsSymmetricGeneratingSet
+      ({σ : Equiv.Perm (Fin 3) | σ.IsSwap} : Set (Equiv.Perm (Fin 3))) :=
+  ⟨inv_perm_fin_three_isSwap_aux, Equiv.Perm.closure_isSwap⟩
+
+private lemma isSwap_of_sign_neg_one_fin_three {σ : Equiv.Perm (Fin 3)}
+    (hsign : Equiv.Perm.sign σ = -1) : σ.IsSwap := by
+  rcases perm_fin_three_cases σ with rfl | rfl | rfl | rfl | rfl | rfl
+  · simp at hsign
+  · exact ⟨0, 1, by decide, rfl⟩
+  · exact ⟨1, 2, by decide, rfl⟩
+  · have h : Equiv.Perm.sign (Equiv.swap (1 : Fin 3) 2 * Equiv.swap 0 1) = 1 := by
+      rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
+        Equiv.Perm.sign_swap (by decide)]
+      decide
+    rw [h] at hsign
+    exact absurd hsign (by decide)
+  · have h : Equiv.Perm.sign (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) = 1 := by
+      rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
+        Equiv.Perm.sign_swap (by decide)]
+      decide
+    rw [h] at hsign
+    exact absurd hsign (by decide)
+  · exact ⟨0, 2, by decide, rfl⟩
+
+/-- Negative witness on `Equiv.Perm (Fin 3)`: taking $S$ to be all $3$ transpositions gives a
+symmetric generating set whose Cayley graph ($K_{3,3}$) is **not** normal, because swapping the
+two $3$-cycles while fixing $1$ and all transpositions is a graph automorphism not normalizing
+$R(S_3)$. -/
+theorem not_isNormalCayley_perm_fin_three_isSwap :
+    ¬ IsNormalCayley ({σ : Equiv.Perm (Fin 3) | σ.IsSwap} : Set (Equiv.Perm (Fin 3))) := by
+  let S : Set (Equiv.Perm (Fin 3)) := {σ : Equiv.Perm (Fin 3) | σ.IsSwap}
+  let c₁ : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
+  let c₂ : Equiv.Perm (Fin 3) := Equiv.swap 1 2 * Equiv.swap 0 1
+  have hc₁_sign : Equiv.Perm.sign c₁ = 1 := by
+    rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
+      Equiv.Perm.sign_swap (by decide)]
+    decide
+  have hc₂_sign : Equiv.Perm.sign c₂ = 1 := by
+    rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
+      Equiv.Perm.sign_swap (by decide)]
+    decide
+  have hadj_iff : ∀ u v : Equiv.Perm (Fin 3),
+      (rightCayley S).Adj u v ↔ Equiv.Perm.sign u ≠ Equiv.Perm.sign v := by
+    intro u v
+    rw [rightCayley_adj_of_symm inv_perm_fin_three_isSwap_aux]
+    constructor
+    · rintro ⟨_, hv⟩
+      have hswap : (v * u⁻¹).IsSwap := hv
+      have hneg := hswap.sign_eq
+      rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_inv] at hneg
+      intro heq
+      rw [heq, Int.units_mul_self] at hneg
+      exact absurd hneg (by decide)
+    · intro hne
+      have huv : u ≠ v := fun h ↦ hne (congrArg Equiv.Perm.sign h)
+      refine ⟨huv, isSwap_of_sign_neg_one_fin_three ?_⟩
+      rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_inv]
+      rcases Int.units_eq_one_or (Equiv.Perm.sign u) with hu | hu <;>
+        rcases Int.units_eq_one_or (Equiv.Perm.sign v) with hv | hv
+      · exact absurd (hu.trans hv.symm) hne
+      · simp [hu, hv]
+      · simp [hu, hv]
+      · exact absurd (hu.trans hv.symm) hne
+  let τ : rightCayley S ≃g rightCayley S :=
+    { toEquiv := Equiv.swap c₁ c₂
+      map_rel_iff' {u v} := by
+        change (rightCayley S).Adj (Equiv.swap c₁ c₂ u) (Equiv.swap c₁ c₂ v) ↔
+          (rightCayley S).Adj u v
+        have hsign_τ : ∀ x : Equiv.Perm (Fin 3),
+            Equiv.Perm.sign (Equiv.swap c₁ c₂ x) = Equiv.Perm.sign x := by
+          intro x
+          rw [Equiv.swap_apply_def]
+          split_ifs with h1 h2
+          · rw [h1, hc₁_sign, hc₂_sign]
+          · rw [h2, hc₁_sign, hc₂_sign]
+          · rfl
+        rw [hadj_iff, hadj_iff, hsign_τ u, hsign_τ v] }
+  intro hNorm
+  have hconj : τ * rightCayleyRightRegHom S c₁⁻¹ * τ⁻¹ ∈ rightCayleyRightRegSubgroup S :=
+    hNorm.conj_mem _ ⟨c₁⁻¹, rfl⟩ τ
+  obtain ⟨δ, hδ⟩ := hconj
+  have hc₁_ne1 : c₁ ≠ 1 := by decide
+  have hc₂_ne1 : c₂ ≠ 1 := by decide
+  have hτ1 : τ 1 = 1 := Equiv.swap_apply_of_ne_of_ne hc₁_ne1.symm hc₂_ne1.symm
+  have hτinv1 : τ⁻¹ 1 = 1 := by
+    conv_lhs => rw [← hτ1]
+    exact RelIso.inv_apply_self τ 1
+  have h1 : c₂ = δ⁻¹ := by
+    have hv := congrArg (· (1 : Equiv.Perm (Fin 3))) hδ
+    simp only [RelIso.mul_apply, hτinv1, rightCayleyRightRegHom_apply, one_mul, inv_inv] at hv
+    have hτc₁ : τ c₁ = c₂ := Equiv.swap_apply_left c₁ c₂
+    rw [hτc₁] at hv
+    exact hv.symm
+  let a : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+  have ha_ne1 : a ≠ c₁ := by decide
+  have ha_ne2 : a ≠ c₂ := by decide
+  have hτa : τ a = a := Equiv.swap_apply_of_ne_of_ne ha_ne1 ha_ne2
+  have hτinva : τ⁻¹ a = a := by
+    conv_lhs => rw [← hτa]
+    exact RelIso.inv_apply_self τ a
+  have hac_ne1 : a * c₁ ≠ c₁ := by decide
+  have hac_ne2 : a * c₁ ≠ c₂ := by decide
+  have hτac : τ (a * c₁) = a * c₁ := Equiv.swap_apply_of_ne_of_ne hac_ne1 hac_ne2
+  have hva := congrArg (· a) hδ
+  simp only [RelIso.mul_apply, hτinva, rightCayleyRightRegHom_apply, inv_inv, hτac, ← h1] at hva
+  exact absurd (mul_left_cancel hva) (by decide)
+
+private lemma zmod_three_cases : ∀ a : ZMod 3, a = 0 ∨ a = 1 ∨ a = 2 :=
+  fin_three_cases
+
+private lemma zmod_three_sum_eq_zero {x y z : ZMod 3} (hxy : x ≠ y) (hxz : x ≠ z)
+    (hyz : y ≠ z) : x + y + z = 0 := by
+  rcases zmod_three_cases x with rfl | rfl | rfl <;>
+    rcases zmod_three_cases y with rfl | rfl | rfl <;>
+    rcases zmod_three_cases z with rfl | rfl | rfl <;>
+    first
+    | exact absurd rfl hxy
+    | exact absurd rfl hxz
+    | exact absurd rfl hyz
+    | decide
+
+private lemma zmod_three_rightCayley_eq_top :
+    rightCayley ({Multiplicative.ofAdd (1 : ZMod 3)} : Set (Multiplicative (ZMod 3))) = ⊤ := by
+  ext u v
+  rw [rightCayley_adj_iff_mul_inv, top_adj, and_iff_left_iff_imp]
+  intro hne
+  have hd_ne : (v * u⁻¹).toAdd ≠ 0 := by
+    intro h0
+    have h1 : v * u⁻¹ = 1 := Multiplicative.ext h0
+    exact hne (mul_inv_eq_one.mp h1).symm
+  rcases zmod_three_cases (v * u⁻¹).toAdd with h0 | h1 | h2
+  · exact absurd h0 hd_ne
+  · exact Or.inl (Multiplicative.ext h1)
+  · right
+    have hinv : (u * v⁻¹).toAdd = -(v * u⁻¹).toAdd := by
+      rw [← toAdd_inv, mul_inv_rev, inv_inv]
+    apply Multiplicative.ext
+    rw [hinv, h2]
+    decide
+
+/-- Sharpness witness for the symmetry hypothesis $S^{-1} = S$: on `Multiplicative (ZMod 3)`
+with $S = \{1\}$, one has $S^{-1} \neq S$ and `SimpleGraph.IsNormalCayley S` holds, yet the
+inversion graph automorphism fixes $1$ and normalizes $R(H)$ while lying outside both
+`rightCayleyAutSetSubgroup S` and `rightCayleyRightRegSubgroup S ⊔ rightCayleyAutSetSubgroup S`. -/
+theorem zmod_three_singleton_one_hSymm_sharpness :
+    let S : Set (Multiplicative (ZMod 3)) := {Multiplicative.ofAdd (1 : ZMod 3)}
+    S⁻¹ ≠ S ∧ IsNormalCayley S ∧
+      ∃ φ : rightCayley S ≃g rightCayley S,
+        φ ∈ MulAction.stabilizer (rightCayley S ≃g rightCayley S) (1 : Multiplicative (ZMod 3)) ∧
+        φ ∈ Subgroup.normalizer
+          (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) ∧
+        φ ∉ rightCayleyAutSetSubgroup S ∧
+        φ ∉ rightCayleyRightRegSubgroup S ⊔ rightCayleyAutSetSubgroup S := by
+  intro S
+  have hnotSymm : S⁻¹ ≠ S := by
+    intro heq
+    have hmem : (Multiplicative.ofAdd (1 : ZMod 3))⁻¹ ∈ S := by
+      rw [← heq]
+      exact Set.inv_mem_inv.mpr rfl
+    have hadd : (-1 : ZMod 3) = 1 := congrArg Multiplicative.toAdd hmem
+    exact absurd hadd (by decide)
+  have hAut_bot : rightCayleyAutSetSubgroup S = ⊥ := by
+    rw [eq_bot_iff]
+    rintro _ ⟨f, rfl⟩
+    have hf1 : f.1 (Multiplicative.ofAdd (1 : ZMod 3)) = Multiplicative.ofAdd (1 : ZMod 3) :=
+      f.2.subset (Set.mem_image_of_mem f.1 rfl)
+    have hf_eq : f = 1 := by
+      apply Subtype.ext
+      apply MulEquiv.ext
+      intro x
+      rcases zmod_three_cases x.toAdd with hx0 | hx1 | hx2
+      · have hx : x = 1 := Multiplicative.ext hx0
+        rw [hx, map_one, Subgroup.coe_one, MulAut.one_apply]
+      · have hx : x = Multiplicative.ofAdd (1 : ZMod 3) := Multiplicative.ext hx1
+        rw [hx, hf1, Subgroup.coe_one, MulAut.one_apply]
+      · have hx : x = Multiplicative.ofAdd (1 : ZMod 3) * Multiplicative.ofAdd 1 := by
+          apply Multiplicative.ext
+          rw [toAdd_mul, hx2]
+          decide
+        rw [hx, map_mul, hf1, Subgroup.coe_one, MulAut.one_apply]
+    rw [hf_eq, map_one]
+    exact Subgroup.one_mem _
+  have hNorm : IsNormalCayley S := by
+    rw [isNormalCayley_iff]
+    refine ⟨?_⟩
+    rintro _ ⟨γ, rfl⟩ φ
+    let g : ZMod 3 → ZMod 3 := fun x ↦ (φ (Multiplicative.ofAdd x)).toAdd
+    have hbij : Function.Bijective g :=
+      (Multiplicative.toAdd.bijective.comp φ.toEquiv.bijective).comp
+        Multiplicative.ofAdd.bijective
+    let a : ZMod 3 := g 1 - g 0
+    have h01 : g 0 ≠ g 1 := fun h ↦ absurd (hbij.injective h) (by decide)
+    have h02 : g 0 ≠ g 2 := fun h ↦ absurd (hbij.injective h) (by decide)
+    have h12 : g 1 ≠ g 2 := fun h ↦ absurd (hbij.injective h) (by decide)
+    have hsum : g 0 + g 1 + g 2 = 0 := zmod_three_sum_eq_zero h01 h02 h12
+    have h3 : ∀ z : ZMod 3, (3 : ZMod 3) * z = 0 := by
+      intro z
+      rcases zmod_three_cases z with rfl | rfl | rfl <;> decide
+    have hg_formula : ∀ x : ZMod 3, g x = a * x + g 0 := by
+      intro x
+      rcases zmod_three_cases x with rfl | rfl | rfl
+      · simp
+      · simp [a]
+      · have hdiff : a * 2 + g 0 + (g 0 + g 1) = 0 := by
+          calc
+            a * 2 + g 0 + (g 0 + g 1) = (g 1 - g 0) * 2 + g 0 + (g 0 + g 1) := rfl
+            _ = (3 : ZMod 3) * g 1 := by ring
+            _ = 0 := h3 (g 1)
+        calc
+          g 2 = -(g 0 + g 1) := eq_neg_of_add_eq_zero_right (by simpa [add_assoc] using hsum)
+          _ = a * 2 + g 0 := (eq_neg_of_add_eq_zero_left hdiff).symm
+    have hφ_formula : ∀ x : Multiplicative (ZMod 3),
+        φ x = Multiplicative.ofAdd (a * x.toAdd + g 0) :=
+      fun x ↦ Multiplicative.ext (hg_formula x.toAdd)
+    refine ⟨Multiplicative.ofAdd (a * γ.toAdd), RelIso.ext fun y ↦ ?_⟩
+    let u : Multiplicative (ZMod 3) := φ⁻¹ y
+    have hφu : φ u = y := RelIso.apply_inv_self φ y
+    have hy : y.toAdd = a * u.toAdd + g 0 := by
+      have h := congrArg Multiplicative.toAdd hφu
+      rw [hφ_formula] at h
+      exact h.symm
+    rw [RelIso.mul_apply, RelIso.mul_apply, rightCayleyRightRegHom_apply,
+      rightCayleyRightRegHom_apply, hφ_formula (u * γ⁻¹)]
+    apply Multiplicative.ext
+    simp only [toAdd_mul, toAdd_inv, toAdd_ofAdd, hy]
+    ring
+  let invIso : rightCayley S ≃g rightCayley S :=
+    { toEquiv := Equiv.inv (Multiplicative (ZMod 3))
+      map_rel_iff' {u v} := by
+        change (rightCayley S).Adj u⁻¹ v⁻¹ ↔ (rightCayley S).Adj u v
+        rw [zmod_three_rightCayley_eq_top, top_adj, top_adj, inv_injective.ne_iff] }
+  have hinv_fix : invIso ∈
+      MulAction.stabilizer (rightCayley S ≃g rightCayley S) (1 : Multiplicative (ZMod 3)) := by
+    change (1 : Multiplicative (ZMod 3))⁻¹ = 1
+    exact inv_one
+  have hinv_norm : invIso ∈ Subgroup.normalizer
+      (rightCayleyRightRegSubgroup S : Set (rightCayley S ≃g rightCayley S)) :=
+    (@Subgroup.normalizer_eq_top _ _ (rightCayleyRightRegSubgroup S) hNorm).symm ▸
+      Subgroup.mem_top invIso
+  have hinv_notMem_aut : invIso ∉ rightCayleyAutSetSubgroup S := by
+    rw [hAut_bot, Subgroup.mem_bot]
+    intro h1
+    have hv := congrArg (· (Multiplicative.ofAdd (1 : ZMod 3))) h1
+    change (Multiplicative.ofAdd (1 : ZMod 3))⁻¹ = Multiplicative.ofAdd (1 : ZMod 3) at hv
+    have hadd : (-1 : ZMod 3) = 1 := congrArg Multiplicative.toAdd hv
+    exact absurd hadd (by decide)
+  have hinv_notMem_sup : invIso ∉ rightCayleyRightRegSubgroup S ⊔ rightCayleyAutSetSubgroup S := by
+    rw [hAut_bot, sup_bot_eq]
+    rintro ⟨γ, hγ⟩
+    have hγ1 : γ = 1 := by
+      have hv := congrArg (· (1 : Multiplicative (ZMod 3))) hγ
+      rw [rightCayleyRightRegHom_apply, one_mul] at hv
+      change γ⁻¹ = (1 : Multiplicative (ZMod 3))⁻¹ at hv
+      exact inv_inj.mp hv
+    rw [hγ1, map_one] at hγ
+    exact hinv_notMem_aut (hγ ▸ (rightCayleyAutSetSubgroup S).one_mem)
+  exact ⟨hnotSymm, hNorm, invIso, hinv_fix, hinv_norm, hinv_notMem_aut, hinv_notMem_sup⟩
+
+end Witnesses
+
+end SimpleGraph

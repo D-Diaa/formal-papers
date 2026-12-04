@@ -1,0 +1,1283 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Analysis.Matrix.TracelessSymmetric
+public import PaperLib.Analysis.SpecialFunctions.SphericalHarmonics.SurfaceMeasure
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+
+/-!
+# Canonical $\mathbb{S}^2$ Surface Measure and Boltzmann Moment Duality on $Q$-Tensors
+
+Canonical $O(3)$-invariant surface measure `Matrix.sphereAreaMeasure` of total mass $4\pi$ on
+$\mathbb{S}^2 \subset \mathbb{R}^3$, together with the Boltzmann partition function
+`Matrix.boltzmannPartition`, smooth log-partition function `Matrix.boltzmannLogPartition`,
+first-moment gradient `Matrix.boltzmannGrad`, positive-definite covariance Hessian
+`Matrix.boltzmannHess`, global bijectivity of `boltzmannGrad` onto `Matrix.physicalQTensorSet`, and
+smooth inverse multiplier `Matrix.ballMajumdarGrad`.
+
+## Main declarations
+
+* `Matrix.sphereAreaMeasure`, `Matrix.sphereAreaMeasure_univ`, `Matrix.sphereAreaMeasure_real_univ`,
+  `Matrix.orthEquiv`, `Matrix.rankOneQTensor_orthEquiv`,
+  `Matrix.measurePreserving_orthEquiv_sphereAreaMeasure`,
+  `Matrix.integral_sphereAreaMeasure_spherical`: canonical $O(3)$-invariant surface measure of total
+  mass $4\pi$ on $\mathbb{S}^2 \subset \mathbb{R}^3$.
+* `Matrix.boltzmannPartition`, `Matrix.boltzmannLogPartition`, `Matrix.boltzmannGrad`,
+  `Matrix.boltzmannHess`: Boltzmann partition function $Z(\Lambda)$, log-partition function
+  $\log Z(\Lambda)$, moment gradient $\nabla \log Z(\Lambda)$, and covariance Hessian
+  $D^2(\log Z)(\Lambda)$.
+* `Matrix.contDiff_boltzmannLogPartition`, `Matrix.contDiff_boltzmannGrad`,
+  `Matrix.hasGradientAt_boltzmannLogPartition`, `Matrix.hasFDerivAt_boltzmannGrad`,
+  `Matrix.boltzmannHess_pos`, `Matrix.boltzmannGrad_mem_physicalQTensorSet`,
+  `Matrix.existsUnique_boltzmannGrad_eq`: $C^\infty$ regularity, positive-definite covariance
+  Hessian, and global bijectivity of `boltzmannGrad` onto `physicalQTensorSet`.
+* `Matrix.ballMajumdarGrad`, `Matrix.boltzmannGrad_ballMajumdarGrad`,
+  `Matrix.ballMajumdarGrad_boltzmannGrad`, `Matrix.contDiffOn_ballMajumdarGrad`,
+  `Matrix.ballMajumdarGrad_strictMono`, `Matrix.ballMajumdarGrad_mono`: smooth inverse Boltzmann
+  multiplier on `physicalQTensorSet`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory Metric Set Topology
+open scoped ContDiff ENNReal InnerProductSpace Matrix NNReal Pointwise Real
+
+namespace Matrix
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+local notation "S2" => Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
+
+/-! ### 1. Canonical $O(3)$-Invariant Surface Measure on $\mathbb{S}^2$ -/
+
+section SphereAreaMeasure
+
+/-- Canonical $O(3)$-invariant surface area measure on $\mathbb{S}^2 \subset \mathbb{R}^3$ of
+total mass $4\pi$, obtained by pushing `(volume : Measure E3).toSphere` forward along `Subtype.val`.
+-/
+def sphereAreaMeasure : Measure E3 :=
+  (volume : Measure E3).toSphere.map (Subtype.val : S2 → E3)
+
+/-- Definitional formula for `Matrix.sphereAreaMeasure`. -/
+theorem sphereAreaMeasure_def :
+    sphereAreaMeasure = (volume : Measure E3).toSphere.map (Subtype.val : S2 → E3) := rfl
+
+/-- Total mass of `sphereAreaMeasure` is `4 * π`. -/
+theorem sphereAreaMeasure_univ : sphereAreaMeasure Set.univ = ENNReal.ofReal (4 * Real.pi) := by
+  rw [sphereAreaMeasure_def, Measure.map_apply measurable_subtype_coe MeasurableSet.univ,
+    Set.preimage_univ, PaperLib.SphericalHarmonic.toSphere_volume_fin_three_univ]
+
+/-- Real-valued total mass of `sphereAreaMeasure` is `4 * π`. -/
+theorem sphereAreaMeasure_real_univ : sphereAreaMeasure.real Set.univ = 4 * Real.pi := by
+  rw [Measure.real, sphereAreaMeasure_univ, ENNReal.toReal_ofReal (by positivity)]
+
+/-- `sphereAreaMeasure` is a finite measure. -/
+instance instIsFiniteMeasure_sphereAreaMeasure : IsFiniteMeasure sphereAreaMeasure :=
+  ⟨by rw [sphereAreaMeasure_univ]; exact ENNReal.ofReal_lt_top⟩
+
+/-- `sphereAreaMeasure` is concentrated on the unit sphere $\mathbb{S}^2$. -/
+theorem sphereAreaMeasure_compl_sphere : sphereAreaMeasure S2ᶜ = 0 := by
+  rw [sphereAreaMeasure_def,
+    Measure.map_apply measurable_subtype_coe isClosed_sphere.measurableSet.compl]
+  have hpre : ((Subtype.val : S2 → E3) ⁻¹' S2ᶜ) = ∅ := by
+    ext x; simp
+  rw [hpre, measure_empty]
+
+/-- Almost every point with respect to `sphereAreaMeasure` has Euclidean norm `1`. -/
+theorem ae_norm_eq_one_sphereAreaMeasure : ∀ᵐ p ∂sphereAreaMeasure, ‖p‖ = 1 := by
+  rw [ae_iff]
+  have hsub : {p : E3 | ¬ ‖p‖ = 1} = S2ᶜ := by ext p; simp
+  rw [hsub]
+  exact sphereAreaMeasure_compl_sphere
+
+/-- Bochner integration against `sphereAreaMeasure` coincides with integration against
+`(volume : Measure E3).toSphere` on the subtype `S2`. -/
+theorem integral_sphereAreaMeasure_eq_toSphere {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (f : E3 → F) :
+    ∫ p, f p ∂sphereAreaMeasure = ∫ x : S2, f (x : E3) ∂(volume : Measure E3).toSphere := by
+  rw [sphereAreaMeasure_def]
+  exact (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet).integral_map f
+
+/-- Continuity implies integrability with respect to `sphereAreaMeasure`. -/
+theorem integrable_sphereAreaMeasure_of_continuous {F : Type*} [NormedAddCommGroup F]
+    {f : E3 → F} (hf : Continuous f) : Integrable f sphereAreaMeasure := by
+  rw [sphereAreaMeasure_def]
+  refine (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet).integrable_map_iff.mpr ?_
+  exact (hf.comp continuous_subtype_val).integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)
+
+/-- Iterated spherical-coordinate integral formula for `sphereAreaMeasure`. -/
+theorem integral_sphereAreaMeasure_spherical {f : E3 → ℝ} (hf : Integrable f sphereAreaMeasure) :
+    ∫ p, f p ∂sphereAreaMeasure =
+      ∫ φ in (-Real.pi / 2)..(Real.pi / 2),
+        Real.cos φ *
+          ∫ θ in (-Real.pi)..Real.pi, f (PaperLib.SphericalHarmonic.sphereParam θ φ) := by
+  rw [integral_sphereAreaMeasure_eq_toSphere]
+  refine PaperLib.SphericalHarmonic.integral_toSphere_fin_three_real ?_
+  rw [sphereAreaMeasure_def] at hf
+  exact (MeasurableEmbedding.subtype_coe isClosed_sphere.measurableSet).integrable_map_iff.mp hf
+
+/-- A continuous nonnegative function on $\mathbb{S}^2$ that is strictly positive at some point of
+$\mathbb{S}^2$ has strictly positive integral against `sphereAreaMeasure`. -/
+theorem integral_sphereAreaMeasure_pos_of_continuous {f : E3 → ℝ} (hf : Continuous f)
+    (hnn : ∀ p ∈ S2, 0 ≤ f p) {p₀ : E3} (hp₀ : p₀ ∈ S2) (hpos : 0 < f p₀) :
+    0 < ∫ p, f p ∂sphereAreaMeasure := by
+  rw [integral_sphereAreaMeasure_eq_toSphere]
+  have hf_sub : Continuous (fun x : S2 ↦ f (x : E3)) := hf.comp continuous_subtype_val
+  have hhint : Integrable (fun x : S2 ↦ f (x : E3)) (volume : Measure E3).toSphere :=
+    hf_sub.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hopen : IsOpen {x : S2 | f p₀ / 2 < f (x : E3)} := isOpen_lt continuous_const hf_sub
+  have hmem : (⟨p₀, hp₀⟩ : S2) ∈ {x : S2 | f p₀ / 2 < f (x : E3)} := by
+    simp [half_lt_self hpos]
+  have hmeas_pos : 0 < (volume : Measure E3).toSphere {x : S2 | f p₀ / 2 < f (x : E3)} :=
+    hopen.measure_pos (volume : Measure E3).toSphere ⟨⟨p₀, hp₀⟩, hmem⟩
+  have hreal_pos : 0 < (volume : Measure E3).toSphere.real {x : S2 | f p₀ / 2 < f (x : E3)} :=
+    ENNReal.toReal_pos hmeas_pos.ne' (measure_ne_top _ _)
+  let U : Set S2 := {x : S2 | f p₀ / 2 < f (x : E3)}
+  have hle : (f p₀ / 2) * (volume : Measure E3).toSphere.real U ≤
+      ∫ x : S2, f (x : E3) ∂(volume : Measure E3).toSphere := by
+    calc (f p₀ / 2) * (volume : Measure E3).toSphere.real U
+        = ∫ x in U, (f p₀ / 2) ∂(volume : Measure E3).toSphere := by
+          rw [setIntegral_const, smul_eq_mul, mul_comm]
+      _ ≤ ∫ x in U, f (x : E3) ∂(volume : Measure E3).toSphere :=
+          setIntegral_mono_on (integrableOn_const (measure_ne_top _ _)) hhint.integrableOn
+            hopen.measurableSet fun x hx ↦ hx.le
+      _ ≤ ∫ x : S2, f (x : E3) ∂(volume : Measure E3).toSphere :=
+          setIntegral_le_integral hhint (Eventually.of_forall fun x ↦ hnn x x.2)
+  exact lt_of_lt_of_le (mul_pos (half_pos hpos) hreal_pos) hle
+
+/-- Action of an orthogonal matrix `U ∈ O(3)` as a linear isometry equivalence on `E3`. -/
+def orthEquiv (U : Matrix.orthogonalGroup (Fin 3) ℝ) : E3 ≃ₗᵢ[ℝ] E3 where
+  toLinearEquiv :=
+    { toFun v := WithLp.toLp 2 (U.1 *ᵥ v.ofLp)
+      invFun v := WithLp.toLp 2 (U.1ᵀ *ᵥ v.ofLp)
+      map_add' v w := by ext i; simp [Matrix.mulVec_add]
+      map_smul' c v := by ext i; simp [Matrix.mulVec_smul]
+      left_inv v := by
+        ext i
+        have hUtU : U.1ᵀ * U.1 = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
+        change (U.1ᵀ *ᵥ (U.1 *ᵥ v.ofLp)) i = v i
+        rw [Matrix.mulVec_mulVec, hUtU, Matrix.one_mulVec]
+      right_inv v := by
+        ext i
+        have hUUt : U.1 * U.1ᵀ = 1 := Matrix.mem_unitaryGroup_iff.mp U.2
+        change (U.1 *ᵥ (U.1ᵀ *ᵥ v.ofLp)) i = v i
+        rw [Matrix.mulVec_mulVec, hUUt, Matrix.one_mulVec] }
+  norm_map' v := by
+    have hUtU : U.1ᵀ * U.1 = 1 := Matrix.mem_unitaryGroup_iff'.mp U.2
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.norm_sq_eq,
+      EuclideanSpace.norm_sq_eq]
+    have hsq : ∀ w : E3, (∑ i : Fin 3, ‖w i‖ ^ 2) = w.ofLp ⬝ᵥ w.ofLp := fun w ↦
+      Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs, sq]
+    rw [hsq, hsq]
+    change (U.1 *ᵥ v.ofLp) ⬝ᵥ (U.1 *ᵥ v.ofLp) = v.ofLp ⬝ᵥ v.ofLp
+    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hUtU,
+      Matrix.one_mulVec]
+
+theorem orthEquiv_def (U : Matrix.orthogonalGroup (Fin 3) ℝ) (v : E3) :
+    orthEquiv U v = WithLp.toLp 2 (U.1 *ᵥ v.ofLp) := rfl
+
+@[simp, grind =]
+theorem orthEquiv_apply (U : Matrix.orthogonalGroup (Fin 3) ℝ) (v : E3) (i : Fin 3) :
+    orthEquiv U v i = (U.1 *ᵥ v.ofLp) i := rfl
+
+@[simp]
+theorem orthEquiv_symm (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    (orthEquiv U).symm = orthEquiv U⁻¹ := by
+  ext v i; rfl
+
+/-- Equivariance of `rankOneQTensor` under orthogonal rotations:
+`rankOneQTensor (orthEquiv U p) = (rankOneQTensor p).conj U`. -/
+theorem rankOneQTensor_orthEquiv (U : Matrix.orthogonalGroup (Fin 3) ℝ) (p : E3) :
+    rankOneQTensor (orthEquiv U p) = (rankOneQTensor p).conj U := by
+  have hUUt : U.1 * U.1ᵀ = 1 := Matrix.mem_unitaryGroup_iff.mp U.2
+  ext i j
+  rw [rankOneQTensor_val_apply, QTensorSpace.conj_val, LinearIsometryEquiv.norm_map]
+  simp only [orthEquiv_apply, Matrix.mul_apply, Matrix.transpose_apply, rankOneQTensor_val_apply,
+    Matrix.mulVec, dotProduct]
+  have h1 : (∑ x : Fin 3, (∑ y : Fin 3, U.1 i y *
+        (p y * p x - if y = x then ‖p‖ ^ 2 / 3 else 0)) * U.1 j x) =
+      (∑ x : Fin 3, (∑ y : Fin 3, U.1 i y * (p y * p x)) * U.1 j x) -
+        (‖p‖ ^ 2 / 3) * (U.1 * U.1ᵀ) i j := by
+    simp only [mul_sub, Finset.sum_sub_distrib, sub_mul, mul_ite, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Matrix.mul_apply, Matrix.transpose_apply]
+    congr 1
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  rw [h1, hUUt, Matrix.one_apply]
+  congr 1
+  · simp only [Fin.sum_univ_three]
+    ring
+  · split_ifs <;> ring
+
+/-- Every orthogonal transformation `orthEquiv U` preserves `sphereAreaMeasure`. -/
+theorem measurePreserving_orthEquiv_sphereAreaMeasure (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    MeasurePreserving (orthEquiv U) sphereAreaMeasure sphereAreaMeasure := by
+  refine ⟨(orthEquiv U).continuous.measurable, ?_⟩
+  ext s hs
+  rw [Measure.map_apply (orthEquiv U).continuous.measurable hs, sphereAreaMeasure_def,
+    Measure.map_apply measurable_subtype_coe ((orthEquiv U).continuous.measurable hs),
+    Measure.map_apply measurable_subtype_coe hs,
+    Measure.toSphere_apply' _ (measurable_subtype_coe ((orthEquiv U).continuous.measurable hs)),
+    Measure.toSphere_apply' _ (measurable_subtype_coe hs)]
+  congr 1
+  have hpre : (orthEquiv U) ⁻¹' (Set.Ioo (0 : ℝ) 1 • ((Subtype.val : S2 → E3) ''
+        (Subtype.val ⁻¹' s))) =
+      Set.Ioo (0 : ℝ) 1 • ((Subtype.val : S2 → E3) ''
+        (Subtype.val ⁻¹' ((orthEquiv U) ⁻¹' s))) := by
+    ext x
+    constructor
+    · rintro ⟨r, hr, _, ⟨⟨y, hyS⟩, hys, rfl⟩, hxy⟩
+      change r • y = orthEquiv U x at hxy
+      refine ⟨r, hr, (orthEquiv U).symm y,
+        ⟨⟨(orthEquiv U).symm y, by simpa [mem_sphere_zero_iff_norm] using hyS⟩, ?_, rfl⟩, ?_⟩
+      · change orthEquiv U ((orthEquiv U).symm y) ∈ s
+        rw [LinearIsometryEquiv.apply_symm_apply]; exact hys
+      · change r • (orthEquiv U).symm y = x
+        rw [← map_smul, hxy, LinearIsometryEquiv.symm_apply_apply]
+    · rintro ⟨r, hr, _, ⟨⟨y, hyS⟩, hys, rfl⟩, hxy⟩
+      change r • y = x at hxy
+      refine ⟨r, hr, orthEquiv U y,
+        ⟨⟨orthEquiv U y, by simpa [mem_sphere_zero_iff_norm] using hyS⟩, hys, rfl⟩, ?_⟩
+      change r • orthEquiv U y = orthEquiv U x
+      rw [← map_smul, hxy]
+  have hmeas_cone : MeasurableSet (Set.Ioo (0 : ℝ) 1 • ((Subtype.val : S2 → E3) ''
+      (Subtype.val ⁻¹' s))) := by
+    have heq : Set.Ioo (0 : ℝ) 1 • ((Subtype.val : S2 → E3) '' (Subtype.val ⁻¹' s)) =
+        (Metric.ball (0 : E3) 1 \ {0}) ∩ (fun x : E3 ↦ (‖x‖⁻¹ • x)) ⁻¹' s := by
+      ext x
+      constructor
+      · rintro ⟨r, ⟨hr0, hr1⟩, _, ⟨⟨y, hyS⟩, hys, rfl⟩, rfl⟩
+        change r • y ∈ _
+        have hy1 : ‖y‖ = 1 := mem_sphere_zero_iff_norm.mp hyS
+        have hnorm : ‖r • y‖ = r := by rw [norm_smul, Real.norm_of_nonneg hr0.le, hy1, mul_one]
+        refine ⟨⟨?_, ?_⟩, ?_⟩
+        · simp [hnorm, hr1]
+        · intro h0; rw [Set.mem_singleton_iff.mp h0, norm_zero] at hnorm; linarith
+        · change (‖r • y‖⁻¹ • (r • y)) ∈ s
+          rw [hnorm, inv_smul_smul₀ hr0.ne']; exact hys
+      · rintro ⟨⟨hx_ball, hx_ne⟩, hxs⟩
+        have hx1 : ‖x‖ < 1 := by simpa using hx_ball
+        have hnx : 0 < ‖x‖ := norm_pos_iff.mpr hx_ne
+        have hmemS : ‖x‖⁻¹ • x ∈ S2 := by
+          rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hnx.le),
+            inv_mul_cancel₀ hnx.ne']
+        refine ⟨‖x‖, ⟨hnx, hx1⟩, ‖x‖⁻¹ • x, ⟨⟨‖x‖⁻¹ • x, hmemS⟩, hxs, rfl⟩, ?_⟩
+        exact smul_inv_smul₀ hnx.ne' x
+    rw [heq]
+    exact (isOpen_ball.measurableSet.diff (measurableSet_singleton 0)).inter
+      ((continuous_norm.measurable.inv.smul measurable_id) hs)
+  rw [← hpre]
+  exact (LinearIsometryEquiv.measurePreserving (orthEquiv U)).measure_preimage
+    hmeas_cone.nullMeasurableSet
+
+/-- Bochner integral invariance under `orthEquiv U` on `sphereAreaMeasure`. -/
+theorem integral_orthEquiv_sphereAreaMeasure {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (U : Matrix.orthogonalGroup (Fin 3) ℝ) (f : E3 → F) :
+    ∫ p, f (orthEquiv U p) ∂sphereAreaMeasure = ∫ p, f p ∂sphereAreaMeasure := by
+  have hemb : MeasurableEmbedding (orthEquiv U : E3 → E3) :=
+    (orthEquiv U).toHomeomorph.isClosedEmbedding.measurableEmbedding
+  have hmp := measurePreserving_orthEquiv_sphereAreaMeasure U
+  nth_rw 2 [← hmp.map_eq]
+  exact (hemb.integral_map f).symm
+
+/-- `rankOneQTensor` is continuous on `E3`. -/
+@[fun_prop]
+theorem continuous_rankOneQTensor : Continuous rankOneQTensor := by
+  have hcoord (k : Fin 3) : Continuous (fun p : E3 ↦ p k) :=
+    PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) k
+  have hentry (i j : Fin 3) : Continuous (fun p : E3 ↦ (rankOneQTensor p).val i j) := by
+    simp only [rankOneQTensor_val_apply]
+    by_cases hij : i = j
+    · simp only [hij, ↓reduceIte]
+      exact ((hcoord j).mul (hcoord j)).sub ((continuous_norm.pow 2).div_const 3)
+    · simp only [hij, ↓reduceIte, sub_zero]; exact (hcoord i).mul (hcoord j)
+  have heq : rankOneQTensor = QTensorSpace.equivEuclideanFive.symm ∘
+      (EuclideanSpace.equiv (Fin 5) ℝ).symm ∘ fun p : E3 ↦
+        ![((rankOneQTensor p).val 0 0 - (rankOneQTensor p).val 1 1) / Real.sqrt 2,
+          (3 / Real.sqrt 6) * (rankOneQTensor p).val 2 2,
+          Real.sqrt 2 * (rankOneQTensor p).val 0 1,
+          Real.sqrt 2 * (rankOneQTensor p).val 0 2,
+          Real.sqrt 2 * (rankOneQTensor p).val 1 2] := by
+    ext p a b
+    change (rankOneQTensor p).val a b =
+      (QTensorSpace.equivEuclideanFive.symm
+        (QTensorSpace.equivEuclideanFive (rankOneQTensor p))).val a b
+    rw [LinearIsometryEquiv.symm_apply_apply]
+  rw [heq]
+  refine QTensorSpace.equivEuclideanFive.symm.continuous.comp
+    ((EuclideanSpace.equiv (Fin 5) ℝ).symm.continuous.comp (continuous_pi fun k ↦ ?_))
+  fin_cases k
+  · exact ((hentry 0 0).sub (hentry 1 1)).div_const _
+  · exact continuous_const.mul (hentry 2 2)
+  · exact continuous_const.mul (hentry 0 1)
+  · exact continuous_const.mul (hentry 0 2)
+  · exact continuous_const.mul (hentry 1 2)
+
+/-- Pairing `⟪rankOneQTensor p, rankOneQTensor v⟫_ℝ` equals `⟪p, v⟫_ℝ ^ 2 - ‖p‖² ‖v‖² / 3`. -/
+theorem inner_rankOneQTensor_rankOneQTensor (p v : E3) :
+    ⟪rankOneQTensor p, rankOneQTensor v⟫_ℝ = ⟪p, v⟫_ℝ ^ 2 - ‖p‖ ^ 2 * ‖v‖ ^ 2 / 3 := by
+  rw [inner_rankOneQTensor]
+  have hv_sq : (∑ i : Fin 3, v i ^ 2) = ‖v‖ ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    exact Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs]
+  have hinner : (∑ i : Fin 3, p i * v i) = ⟪p, v⟫_ℝ := by
+    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
+    exact Finset.sum_congr rfl fun _ _ ↦ by simp [mul_comm]
+  have hrow : ∀ i : Fin 3, (∑ j : Fin 3, (rankOneQTensor p).val i j * v i * v j) =
+      (p i * v i) * (∑ j : Fin 3, p j * v j) - (‖p‖ ^ 2 / 3) * v i ^ 2 := fun i ↦ by
+    simp only [rankOneQTensor_val_apply, sub_mul, Finset.sum_sub_distrib, ite_mul, zero_mul,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
+    congr 1
+    · exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    · ring
+  simp only [hrow, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hv_sq, hinner]
+  ring
+
+/-- Frobenius norm of `rankOneQTensor p` for `p ∈ S²` is `√(2 / 3)`. -/
+theorem norm_rankOneQTensor_of_mem_sphere {p : E3} (hp : p ∈ S2) :
+    ‖rankOneQTensor p‖ = Real.sqrt (2 / 3) := by
+  rw [norm_rankOneQTensor, mem_sphere_zero_iff_norm.mp hp, one_pow, mul_one]
+
+end SphereAreaMeasure
+
+/-! ### 2. Boltzmann Partition Function, Smooth Moments, and Strict Convexity -/
+
+section BoltzmannDuality
+
+/-- Boltzmann partition function `Z(Λ) = ∫_{S²} exp ⟪Λ, p ⊗ p - I/3⟫ dσ(p)`. -/
+def boltzmannPartition (Λ : QTensorSpace 3) : ℝ :=
+  ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure
+
+theorem boltzmannPartition_def (Λ : QTensorSpace 3) :
+    boltzmannPartition Λ = ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure := rfl
+
+/-- Boltzmann log-partition function `Λ ↦ log Z(Λ)`. -/
+def boltzmannLogPartition (Λ : QTensorSpace 3) : ℝ :=
+  Real.log (boltzmannPartition Λ)
+
+theorem boltzmannLogPartition_def (Λ : QTensorSpace 3) :
+    boltzmannLogPartition Λ = Real.log (boltzmannPartition Λ) := rfl
+
+/-- First-moment Boltzmann expectation `∇ log Z(Λ) = Z(Λ)⁻¹ ∫ exp ⟪Λ, R(p)⟫ R(p) dσ(p)`. -/
+def boltzmannGrad (Λ : QTensorSpace 3) : QTensorSpace 3 :=
+  (boltzmannPartition Λ)⁻¹ •
+    ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure
+
+theorem boltzmannGrad_def (Λ : QTensorSpace 3) :
+    boltzmannGrad Λ = (boltzmannPartition Λ)⁻¹ •
+      ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure := rfl
+
+/-- Boltzmann covariance operator (Hessian of `boltzmannLogPartition` at `Λ`). -/
+def boltzmannHess (Λ : QTensorSpace 3) : QTensorSpace 3 →L[ℝ] QTensorSpace 3 :=
+  (boltzmannPartition Λ)⁻¹ •
+    (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+        ((innerSL ℝ (rankOneQTensor p)).smulRight (rankOneQTensor p)) ∂sphereAreaMeasure) -
+    (innerSL ℝ (boltzmannGrad Λ)).smulRight (boltzmannGrad Λ)
+
+theorem boltzmannHess_def (Λ : QTensorSpace 3) :
+    boltzmannHess Λ = (boltzmannPartition Λ)⁻¹ •
+      (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+          ((innerSL ℝ (rankOneQTensor p)).smulRight (rankOneQTensor p)) ∂sphereAreaMeasure) -
+      (innerSL ℝ (boltzmannGrad Λ)).smulRight (boltzmannGrad Λ) := rfl
+
+/-- Strict positivity of `boltzmannPartition Λ`. -/
+theorem boltzmannPartition_pos (Λ : QTensorSpace 3) : 0 < boltzmannPartition Λ := by
+  rw [boltzmannPartition_def]
+  have hcont : Continuous (fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ) :=
+    Real.continuous_exp.comp (continuous_const.inner continuous_rankOneQTensor)
+  have he0 : WithLp.toLp 2 (![1, 0, 0] : Fin 3 → ℝ) ∈ S2 := by
+    rw [mem_sphere_zero_iff_norm, ← sq_eq_sq₀ (norm_nonneg _) zero_le_one,
+      EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+    norm_num
+  exact integral_sphereAreaMeasure_pos_of_continuous hcont (fun p _ ↦ (Real.exp_pos _).le)
+    he0 (Real.exp_pos _)
+
+/-- Value of `boltzmannPartition` at `0` is `4 * π`. -/
+@[simp]
+theorem boltzmannPartition_zero : boltzmannPartition 0 = 4 * Real.pi := by
+  rw [boltzmannPartition_def]
+  simp [sphereAreaMeasure_real_univ]
+
+/-- Value of `boltzmannLogPartition` at `0` is `log (4 * π)`. -/
+@[simp]
+theorem boltzmannLogPartition_zero : boltzmannLogPartition 0 = Real.log (4 * Real.pi) := by
+  rw [boltzmannLogPartition_def, boltzmannPartition_zero]
+
+/-- $O(3)$-invariance of `boltzmannPartition`. -/
+theorem boltzmannPartition_conj (Λ : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    boltzmannPartition (Λ.conj U) = boltzmannPartition Λ := by
+  rw [boltzmannPartition_def, boltzmannPartition_def,
+    ← integral_orthEquiv_sphereAreaMeasure U (fun p ↦ Real.exp ⟪Λ.conj U, rankOneQTensor p⟫_ℝ)]
+  refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+  dsimp only
+  rw [rankOneQTensor_orthEquiv, QTensorSpace.inner_conj]
+
+/-- $O(3)$-invariance of `boltzmannLogPartition`. -/
+theorem boltzmannLogPartition_conj (Λ : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    boltzmannLogPartition (Λ.conj U) = boltzmannLogPartition Λ := by
+  rw [boltzmannLogPartition_def, boltzmannLogPartition_def, boltzmannPartition_conj]
+
+/-- $O(3)$-equivariance of `boltzmannGrad`. -/
+theorem boltzmannGrad_conj (Λ : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    boltzmannGrad (Λ.conj U) = (boltzmannGrad Λ).conj U := by
+  rw [boltzmannGrad_def, boltzmannGrad_def, boltzmannPartition_conj]
+  let L : QTensorSpace 3 →L[ℝ] QTensorSpace 3 :=
+    (QTensorSpace.conjLIE U).toContinuousLinearEquiv.toContinuousLinearMap
+  have hcont_mom : Continuous (fun p : E3 ↦
+      Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p) :=
+    (Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+      continuous_rankOneQTensor)).smul continuous_rankOneQTensor
+  have hlin : L (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure) =
+      ∫ p, L (Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p) ∂sphereAreaMeasure :=
+    (ContinuousLinearMap.integral_comp_comm L
+      (integrable_sphereAreaMeasure_of_continuous hcont_mom)).symm
+  change _ = L ((boltzmannPartition Λ)⁻¹ • _)
+  rw [map_smul, hlin]
+  congr 1
+  rw [← integral_orthEquiv_sphereAreaMeasure U
+    (fun p ↦ Real.exp ⟪Λ.conj U, rankOneQTensor p⟫_ℝ • rankOneQTensor p)]
+  refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+  dsimp only
+  rw [rankOneQTensor_orthEquiv, QTensorSpace.inner_conj, map_smul]
+  rfl
+
+/-- `boltzmannGrad 0 = 0` by $O(3)$-equivariance. -/
+@[simp]
+theorem boltzmannGrad_zero : boltzmannGrad 0 = 0 := by
+  have hconj (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+      (boltzmannGrad 0).conj U = boltzmannGrad 0 := by
+    have h0 : (0 : QTensorSpace 3).conj U = 0 := by ext i j; simp
+    rw [← boltzmannGrad_conj, h0]
+  have hdiag (k : Fin 3) :
+      let D : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal fun i ↦ if i = k then -1 else 1
+      D ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+    intro D; rw [Matrix.mem_orthogonalGroup_iff]; ext i j
+    by_cases hij : i = j
+    · subst hij; by_cases hik : i = k <;> simp [D, hik]
+    · simp [D, hij]
+  have hoff : ∀ i j : Fin 3, i ≠ j → (boltzmannGrad 0).val i j = 0 := by
+    intro i j hij
+    let U : Matrix.orthogonalGroup (Fin 3) ℝ := ⟨_, hdiag i⟩
+    have h := congrArg (fun Q : QTensorSpace 3 ↦ Q.val i j) (hconj U)
+    simp only [QTensorSpace.conj_val, U, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.diagonal_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
+      mul_ite, mul_zero, hij.symm, neg_one_mul, mul_one] at h
+    linarith
+  have hswap (a b : Fin 3) :
+      let P : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦
+        if i = Equiv.swap a b j then 1 else 0
+      P ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+    intro P; rw [Matrix.mem_orthogonalGroup_iff]; ext i j
+    simp only [P, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, mul_ite, mul_one,
+      mul_zero, Matrix.one_apply]
+    rw [Finset.sum_eq_single (Equiv.swap a b j)]
+    · simp
+    · intro x _ hx
+      rw [ite_eq_right fun h ↦ hx ((Equiv.swap a b).injective (by simpa using h.symm))]
+    · intro hi; exact absurd (Finset.mem_univ _) hi
+  have hdiag_eq : ∀ a b : Fin 3, (boltzmannGrad 0).val a a = (boltzmannGrad 0).val b b := by
+    intro a b
+    let U : Matrix.orthogonalGroup (Fin 3) ℝ := ⟨_, hswap a b⟩
+    have h := congrArg (fun Q : QTensorSpace 3 ↦ Q.val a a) (hconj U)
+    simp only [QTensorSpace.conj_val, U, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
+      ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero] at h
+    rw [Finset.sum_eq_single (Equiv.swap a b a)] at h
+    · rw [Finset.sum_eq_single (Equiv.swap a b a)] at h
+      · simpa using h.symm
+      · intro x _ hx
+        rw [ite_eq_right fun h' ↦ hx (by simpa [eq_comm] using congrArg (Equiv.swap a b) h')]
+      · intro hi; exact absurd (Finset.mem_univ _) hi
+    · intro x _ hx
+      rw [ite_eq_right fun h' ↦ hx (by simpa [eq_comm] using congrArg (Equiv.swap a b) h')]
+    · intro hi; exact absurd (Finset.mem_univ _) hi
+  have htr :
+      (boltzmannGrad 0).val 0 0 + (boltzmannGrad 0).val 1 1 + (boltzmannGrad 0).val 2 2 = 0 := by
+    simpa [Matrix.trace, Matrix.diag, Fin.sum_univ_three] using (boltzmannGrad 0).trace_eq_zero
+  have h01 := hdiag_eq 0 1
+  have h02 := hdiag_eq 0 2
+  ext i j
+  by_cases hij : i = j
+  · subst hij; fin_cases i <;> simp <;> linarith
+  · simp [hoff i j hij]
+
+private lemma continuous_smulRight_innerSL {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {F : E3 → V} (hF : Continuous F) :
+    Continuous (fun p : E3 ↦ (innerSL ℝ (rankOneQTensor p)).smulRight (F p)) := by
+  have h1 : Continuous (fun p : E3 ↦ innerSL ℝ (rankOneQTensor p)) :=
+    (InnerProductSpace.toDual ℝ (QTensorSpace 3)).continuous.comp continuous_rankOneQTensor
+  exact (ContinuousLinearMap.smulRightL ℝ (QTensorSpace 3) V).continuous₂.comp (h1.prodMk hF)
+
+private lemma hasFDerivAt_boltzmannMoment {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {F : E3 → V} (hF : Continuous F) (Λ₀ : QTensorSpace 3) :
+    HasFDerivAt
+      (fun Λ : QTensorSpace 3 ↦ ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • F p ∂sphereAreaMeasure)
+      (∫ p, Real.exp ⟪Λ₀, rankOneQTensor p⟫_ℝ •
+        ((innerSL ℝ (rankOneQTensor p)).smulRight (F p)) ∂sphereAreaMeasure) Λ₀ := by
+  have hF_bd : ∃ M : ℝ, 0 ≤ M ∧ ∀ p ∈ S2, ‖F p‖ ≤ M := by
+    obtain ⟨M, hM⟩ := isCompact_sphere (0 : E3) 1 |>.exists_bound_of_continuousOn hF.continuousOn
+    exact ⟨max M 0, le_max_right _ _, fun p hp ↦ (hM p hp).trans (le_max_left _ _)⟩
+  obtain ⟨M, _, hM⟩ := hF_bd
+  let C : ℝ := Real.exp ((‖Λ₀‖ + 1) * Real.sqrt (2 / 3)) * Real.sqrt (2 / 3) * M
+  have hmeas_f : ∀ᶠ Λ in 𝓝 Λ₀, AEStronglyMeasurable
+      (fun p ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • F p) sphereAreaMeasure :=
+    Eventually.of_forall fun Λ ↦
+      ((Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+        continuous_rankOneQTensor)).smul hF).aestronglyMeasurable
+  have hint_f : Integrable (fun p ↦ Real.exp ⟪Λ₀, rankOneQTensor p⟫_ℝ • F p) sphereAreaMeasure :=
+    integrable_sphereAreaMeasure_of_continuous
+      ((Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ₀).inner
+        continuous_rankOneQTensor)).smul hF)
+  have hF'_cont : Continuous (fun p : E3 ↦
+      Real.exp ⟪Λ₀, rankOneQTensor p⟫_ℝ • ((innerSL ℝ (rankOneQTensor p)).smulRight (F p))) :=
+    (Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ₀).inner
+      continuous_rankOneQTensor)).smul (continuous_smulRight_innerSL hF)
+  have hmeas_f' : AEStronglyMeasurable
+      (fun p ↦ Real.exp ⟪Λ₀, rankOneQTensor p⟫_ℝ •
+        ((innerSL ℝ (rankOneQTensor p)).smulRight (F p))) sphereAreaMeasure :=
+    hF'_cont.aestronglyMeasurable
+  have hbound : ∀ᵐ p ∂sphereAreaMeasure, ∀ Λ ∈ Metric.ball Λ₀ 1,
+      ‖Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+        ((innerSL ℝ (rankOneQTensor p)).smulRight (F p))‖ ≤ C := by
+    filter_upwards [ae_norm_eq_one_sphereAreaMeasure] with p hp Λ hΛ
+    have hpS : p ∈ S2 := mem_sphere_zero_iff_norm.mpr hp
+    have hR : ‖rankOneQTensor p‖ = Real.sqrt (2 / 3) := norm_rankOneQTensor_of_mem_sphere hpS
+    have hΛ_norm : ‖Λ‖ ≤ ‖Λ₀‖ + 1 := by
+      have := (Metric.mem_ball.mp hΛ).le
+      rw [dist_eq_norm] at this
+      linarith [norm_sub_norm_le Λ Λ₀]
+    have hexp : Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ ≤ Real.exp ((‖Λ₀‖ + 1) * Real.sqrt (2 / 3)) := by
+      refine Real.exp_le_exp.mpr ?_
+      calc ⟪Λ, rankOneQTensor p⟫_ℝ ≤ ‖Λ‖ * ‖rankOneQTensor p‖ := real_inner_le_norm _ _
+        _ ≤ (‖Λ₀‖ + 1) * Real.sqrt (2 / 3) := by rw [hR]; gcongr
+    rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le,
+      ContinuousLinearMap.norm_smulRight_apply]
+    have hinner_norm : ‖innerSL ℝ (rankOneQTensor p)‖ ≤ Real.sqrt (2 / 3) := by
+      rw [← hR]
+      exact (InnerProductSpace.toDual ℝ (QTensorSpace 3)).norm_map (rankOneQTensor p) |>.le
+    calc Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (‖innerSL ℝ (rankOneQTensor p)‖ * ‖F p‖)
+        ≤ Real.exp ((‖Λ₀‖ + 1) * Real.sqrt (2 / 3)) * (Real.sqrt (2 / 3) * M) := by
+          gcongr; exact hM p hpS
+      _ = C := by dsimp [C]; ring
+  have hderiv : ∀ᵐ p ∂sphereAreaMeasure, ∀ Λ ∈ Metric.ball Λ₀ 1,
+      HasFDerivAt (fun Λ' ↦ Real.exp ⟪Λ', rankOneQTensor p⟫_ℝ • F p)
+        (Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+          ((innerSL ℝ (rankOneQTensor p)).smulRight (F p))) Λ := by
+    refine Eventually.of_forall fun p Λ _ ↦ ?_
+    have h1 : HasFDerivAt (fun Λ' : QTensorSpace 3 ↦ ⟪Λ', rankOneQTensor p⟫_ℝ)
+        (innerSL ℝ (rankOneQTensor p)) Λ := by
+      have h := (innerSL ℝ (rankOneQTensor p)).hasFDerivAt (x := Λ)
+      refine h.congr_of_eventuallyEq (Eventually.of_forall fun x ↦ ?_)
+      change ⟪x, rankOneQTensor p⟫_ℝ = ⟪rankOneQTensor p, x⟫_ℝ
+      exact real_inner_comm _ _
+    have h2 : HasFDerivAt (fun Λ' ↦ Real.exp ⟪Λ', rankOneQTensor p⟫_ℝ)
+        (Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • innerSL ℝ (rankOneQTensor p)) Λ :=
+      (Real.hasDerivAt_exp _).comp_hasFDerivAt Λ h1
+    refine (h2.smul_const (F p)).congr_fderiv ?_
+    ext H; simp [smul_smul]
+  exact hasFDerivAt_integral_of_dominated_of_fderiv_le (Metric.ball_mem_nhds Λ₀ zero_lt_one)
+    hmeas_f hint_f hmeas_f' hbound (integrable_const C) hderiv
+
+private lemma contDiff_boltzmannMoment_nat (n : ℕ) :
+    ∀ (V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V] (F : E3 → V),
+      Continuous F →
+      ContDiff ℝ (n : WithTop ℕ∞)
+        (fun Λ : QTensorSpace 3 ↦
+          ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • F p ∂sphereAreaMeasure) := by
+  induction n with
+  | zero =>
+    intro V _ _ _ F hF
+    change ContDiff ℝ 0 _
+    rw [contDiff_zero]
+    exact continuous_iff_continuousAt.mpr fun Λ₀ ↦
+      (hasFDerivAt_boltzmannMoment hF Λ₀).continuousAt
+  | succ n ih =>
+    intro V _ _ _ F hF
+    change ContDiff ℝ ((n : ℕ∞) + 1) _
+    rw [contDiff_succ_iff_fderiv]
+    refine ⟨fun Λ ↦ (hasFDerivAt_boltzmannMoment hF Λ).differentiableAt, ?_, ?_⟩
+    · simp
+    · have hfderiv_eq : fderiv ℝ (fun Λ : QTensorSpace 3 ↦
+            ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • F p ∂sphereAreaMeasure) =
+          fun Λ ↦ ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+            ((innerSL ℝ (rankOneQTensor p)).smulRight (F p)) ∂sphereAreaMeasure :=
+        funext fun Λ ↦ (hasFDerivAt_boltzmannMoment hF Λ).fderiv
+      rw [hfderiv_eq]
+      exact ih (QTensorSpace 3 →L[ℝ] V) _ (continuous_smulRight_innerSL hF)
+
+/-- The Boltzmann partition function `boltzmannPartition` is `C^∞` on `QTensorSpace 3`. -/
+theorem contDiff_boltzmannPartition : ContDiff ℝ (⊤ : ℕ∞) boltzmannPartition := by
+  rw [contDiff_infty]
+  intro n
+  have h : ContDiff ℝ (n : WithTop ℕ∞) (fun Λ : QTensorSpace 3 ↦
+      ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • (1 : ℝ) ∂sphereAreaMeasure) :=
+    contDiff_boltzmannMoment_nat n ℝ (fun _ ↦ (1 : ℝ)) continuous_const
+  have hfun : boltzmannPartition = fun Λ : QTensorSpace 3 ↦
+      ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • (1 : ℝ) ∂sphereAreaMeasure := by
+    ext Λ; simp [boltzmannPartition_def]
+  rwa [← hfun] at h
+
+/-- The Boltzmann log-partition function `boltzmannLogPartition` is `C^∞` on `QTensorSpace 3`. -/
+theorem contDiff_boltzmannLogPartition : ContDiff ℝ (⊤ : ℕ∞) boltzmannLogPartition :=
+  contDiff_boltzmannPartition.log fun Λ ↦ (boltzmannPartition_pos Λ).ne'
+
+/-- The Boltzmann gradient `boltzmannGrad` is `C^∞` on `QTensorSpace 3`. -/
+theorem contDiff_boltzmannGrad : ContDiff ℝ (⊤ : ℕ∞) boltzmannGrad := by
+  have hmom : ContDiff ℝ (⊤ : ℕ∞) (fun Λ : QTensorSpace 3 ↦
+      ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure) := by
+    rw [contDiff_infty]
+    intro n
+    exact contDiff_boltzmannMoment_nat n (QTensorSpace 3) rankOneQTensor continuous_rankOneQTensor
+  exact (contDiff_boltzmannPartition.inv fun Λ ↦ (boltzmannPartition_pos Λ).ne').smul hmom
+
+/-- Exact Fréchet derivative of `boltzmannPartition`. -/
+theorem hasFDerivAt_boltzmannPartition (Λ : QTensorSpace 3) :
+    HasFDerivAt boltzmannPartition
+      (innerSL ℝ
+        (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure)) Λ := by
+  have h := hasFDerivAt_boltzmannMoment (F := fun _ : E3 ↦ (1 : ℝ)) continuous_const Λ
+  have hcont_mom : Continuous (fun p : E3 ↦
+      Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p) :=
+    (Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+      continuous_rankOneQTensor)).smul continuous_rankOneQTensor
+  have heq : (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+        ((innerSL ℝ (rankOneQTensor p)).smulRight (1 : ℝ)) ∂sphereAreaMeasure) =
+      innerSL ℝ (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure) := by
+    ext H
+    rw [ContinuousLinearMap.integral_apply]
+    · simp only [smul_apply, ContinuousLinearMap.smulRight_apply,
+        innerSL_apply_apply, smul_eq_mul, mul_one]
+      have hcomm := ContinuousLinearMap.integral_comp_comm (innerSL ℝ H)
+        (integrable_sphereAreaMeasure_of_continuous hcont_mom)
+      simp only [innerSL_apply_apply] at hcomm
+      have hcomm' :
+          ⟪∫ p : E3, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure, H⟫_ℝ =
+          ∫ x : E3, ⟪H, Real.exp ⟪Λ, rankOneQTensor x⟫_ℝ • rankOneQTensor x⟫_ℝ ∂sphereAreaMeasure :=
+        (real_inner_comm _ _).trans hcomm.symm
+      rw [hcomm']
+      refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+      dsimp only
+      rw [real_inner_smul_right, real_inner_comm (rankOneQTensor p) H]
+    · exact integrable_sphereAreaMeasure_of_continuous
+        ((Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+          continuous_rankOneQTensor)).smul (continuous_smulRight_innerSL continuous_const))
+  rw [heq] at h
+  exact h.congr_of_eventuallyEq (Eventually.of_forall fun Λ' ↦ by simp [boltzmannPartition_def])
+
+/-- Exact Fréchet derivative of `boltzmannLogPartition`. -/
+theorem hasFDerivAt_boltzmannLogPartition (Λ : QTensorSpace 3) :
+    HasFDerivAt boltzmannLogPartition (innerSL ℝ (boltzmannGrad Λ)) Λ := by
+  have h := (hasFDerivAt_boltzmannPartition Λ).log (boltzmannPartition_pos Λ).ne'
+  refine h.congr_fderiv ?_
+  ext H
+  simp [boltzmannGrad_def]
+
+/-- Exact Hilbert gradient of `boltzmannLogPartition`. -/
+theorem hasGradientAt_boltzmannLogPartition (Λ : QTensorSpace 3) :
+    HasGradientAt boltzmannLogPartition (boltzmannGrad Λ) Λ := by
+  rw [hasGradientAt_iff_hasFDerivAt]
+  exact (hasFDerivAt_boltzmannLogPartition Λ).congr_fderiv (by ext H; simp)
+
+/-- Exact Fréchet derivative of `boltzmannGrad`. -/
+theorem hasFDerivAt_boltzmannGrad (Λ : QTensorSpace 3) :
+    HasFDerivAt boltzmannGrad (boltzmannHess Λ) Λ := by
+  let M_vec : QTensorSpace 3 :=
+    ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure
+  have hZ : HasFDerivAt (fun Λ' ↦ (boltzmannPartition Λ')⁻¹)
+      (-((boltzmannPartition Λ) ^ 2)⁻¹ • innerSL ℝ M_vec) Λ := by
+    have h := (hasDerivAt_inv (boltzmannPartition_pos Λ).ne').comp_hasFDerivAt Λ
+      (hasFDerivAt_boltzmannPartition Λ)
+    refine h.congr_fderiv ?_
+    ext H; simp [M_vec, smul_eq_mul]
+  have hM := hasFDerivAt_boltzmannMoment continuous_rankOneQTensor Λ
+  have hprod := hZ.smul hM
+  refine hprod.congr_fderiv ?_
+  ext H i j
+  simp only [boltzmannHess_def, sub_apply, smul_apply, add_apply,
+    ContinuousLinearMap.smulRight_apply, innerSL_apply_apply,
+    boltzmannGrad_def, QTensorSpace.val_sub, QTensorSpace.val_add, QTensorSpace.val_smul,
+    Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  have hZ_ne : boltzmannPartition Λ ≠ 0 := (boltzmannPartition_pos Λ).ne'
+  let K_op : QTensorSpace 3 →L[ℝ] QTensorSpace 3 :=
+    ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+      ((innerSL ℝ (rankOneQTensor p)).smulRight (rankOneQTensor p)) ∂sphereAreaMeasure
+  change (boltzmannPartition Λ)⁻¹ * (K_op H).val i j +
+      (-(boltzmannPartition Λ ^ 2)⁻¹ * ⟪M_vec, H⟫_ℝ) * M_vec.val i j =
+    (boltzmannPartition Λ)⁻¹ * (K_op H).val i j -
+      ⟪(boltzmannPartition Λ)⁻¹ • M_vec, H⟫_ℝ * ((boltzmannPartition Λ)⁻¹ * M_vec.val i j)
+  rw [real_inner_smul_left]
+  field_simp [hZ_ne]
+  ring
+
+/-- Exact variance identity for the quadratic form of `boltzmannHess Λ`. -/
+theorem inner_boltzmannHess_self (Λ H : QTensorSpace 3) :
+    ⟪boltzmannHess Λ H, H⟫_ℝ =
+      (boltzmannPartition Λ)⁻¹ *
+        ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+          (⟪H, rankOneQTensor p⟫_ℝ - ⟪H, boltzmannGrad Λ⟫_ℝ) ^ 2 ∂sphereAreaMeasure := by
+  have hcont_w : Continuous (fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ) :=
+    Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+      continuous_rankOneQTensor)
+  have hcont_q : Continuous (fun p : E3 ↦ ⟪H, rankOneQTensor p⟫_ℝ) :=
+    (continuous_const : Continuous fun _ : E3 ↦ H).inner continuous_rankOneQTensor
+  have hint_op : Integrable (fun p : E3 ↦
+      Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+        ((innerSL ℝ (rankOneQTensor p)).smulRight (rankOneQTensor p))) sphereAreaMeasure :=
+    integrable_sphereAreaMeasure_of_continuous
+      (hcont_w.smul (continuous_smulRight_innerSL continuous_rankOneQTensor))
+  have hint_vec : Integrable (fun p : E3 ↦
+      Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+        (⟪rankOneQTensor p, H⟫_ℝ • rankOneQTensor p)) sphereAreaMeasure := by
+    refine integrable_sphereAreaMeasure_of_continuous (hcont_w.smul ?_)
+    have hinner_cont : Continuous (fun p : E3 ↦ ⟪rankOneQTensor p, H⟫_ℝ) :=
+      continuous_rankOneQTensor.inner (continuous_const : Continuous fun _ : E3 ↦ H)
+    exact hinner_cont.smul continuous_rankOneQTensor
+  have hterm1 : ⟪(∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ •
+        ((innerSL ℝ (rankOneQTensor p)).smulRight (rankOneQTensor p)) ∂sphereAreaMeasure) H, H⟫_ℝ =
+      ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪H, rankOneQTensor p⟫_ℝ ^ 2 ∂sphereAreaMeasure := by
+    rw [ContinuousLinearMap.integral_apply hint_op H]
+    simp only [smul_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply]
+    rw [real_inner_comm]
+    have hcomm := ContinuousLinearMap.integral_comp_comm (innerSL ℝ H) hint_vec
+    simp only [innerSL_apply_apply] at hcomm
+    rw [← hcomm]
+    refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+    dsimp only
+    rw [real_inner_smul_right, real_inner_smul_right, real_inner_comm (rankOneQTensor p) H, sq]
+  have hterm2 :
+      ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪H, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure =
+        boltzmannPartition Λ * ⟪H, boltzmannGrad Λ⟫_ℝ := by
+    rw [boltzmannGrad_def, real_inner_smul_right,
+      mul_inv_cancel_left₀ (boltzmannPartition_pos Λ).ne']
+    have hcomm := ContinuousLinearMap.integral_comp_comm (innerSL ℝ H)
+      (integrable_sphereAreaMeasure_of_continuous
+        (f := fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p)
+        (hcont_w.smul continuous_rankOneQTensor))
+    simp only [innerSL_apply_apply] at hcomm
+    rw [← hcomm]
+    refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+    dsimp only
+    exact (real_inner_smul_right _ _ _).symm
+  have hexp_int : ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+        (⟪H, rankOneQTensor p⟫_ℝ - ⟪H, boltzmannGrad Λ⟫_ℝ) ^ 2 ∂sphereAreaMeasure =
+      (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪H, rankOneQTensor p⟫_ℝ ^ 2 ∂sphereAreaMeasure) -
+        2 * ⟪H, boltzmannGrad Λ⟫_ℝ *
+          (∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪H, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure) +
+        ⟪H, boltzmannGrad Λ⟫_ℝ ^ 2 * boltzmannPartition Λ := by
+    let f1 : E3 → ℝ := fun p ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪H, rankOneQTensor p⟫_ℝ ^ 2
+    let f2 : E3 → ℝ := fun p ↦
+      (2 * ⟪H, boltzmannGrad Λ⟫_ℝ) * (Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪H, rankOneQTensor p⟫_ℝ)
+    let f3 : E3 → ℝ := fun p ↦ ⟪H, boltzmannGrad Λ⟫_ℝ ^ 2 * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ
+    have hf1 : Integrable f1 sphereAreaMeasure :=
+      integrable_sphereAreaMeasure_of_continuous (hcont_w.mul (hcont_q.pow 2))
+    have hf2 : Integrable f2 sphereAreaMeasure :=
+      integrable_sphereAreaMeasure_of_continuous (continuous_const.mul (hcont_w.mul hcont_q))
+    have hf3 : Integrable f3 sphereAreaMeasure :=
+      integrable_sphereAreaMeasure_of_continuous (continuous_const.mul hcont_w)
+    have hfun : ∀ p : E3, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+          (⟪H, rankOneQTensor p⟫_ℝ - ⟪H, boltzmannGrad Λ⟫_ℝ) ^ 2 =
+        (f1 p - f2 p) + f3 p := fun p ↦ by dsimp [f1, f2, f3]; ring
+    simp_rw [hfun]
+    change ∫ p, (f1 - f2) p + f3 p ∂sphereAreaMeasure = _
+    rw [integral_add (hf1.sub hf2) hf3]
+    change (∫ p, f1 p - f2 p ∂sphereAreaMeasure) + ∫ p, f3 p ∂sphereAreaMeasure = _
+    rw [integral_sub hf1 hf2]
+    dsimp [f1, f2, f3]
+    rw [integral_const_mul, integral_const_mul, ← boltzmannPartition_def]
+  rw [boltzmannHess_def, sub_apply, smul_apply,
+    ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, inner_sub_left, real_inner_smul_left,
+    real_inner_smul_left, hterm1, hexp_int, hterm2, real_inner_comm (boltzmannGrad Λ) H]
+  have hZ_ne : boltzmannPartition Λ ≠ 0 := (boltzmannPartition_pos Λ).ne'
+  field_simp [hZ_ne]
+  ring
+
+/-- Strict positive-definiteness of `boltzmannHess Λ` on `QTensorSpace 3`. -/
+theorem boltzmannHess_pos (Λ : QTensorSpace 3) {H : QTensorSpace 3} (hH : H ≠ 0) :
+    0 < ⟪boltzmannHess Λ H, H⟫_ℝ := by
+  rw [inner_boltzmannHess_self]
+  refine mul_pos (inv_pos.mpr (boltzmannPartition_pos Λ)) ?_
+  have hlt : H.eigenvalue 0 < H.eigenvalue 2 := by
+    have h01 := H.eigenvalue_mono (show (0 : Fin 3) ≤ 1 by decide)
+    have h12 := H.eigenvalue_mono (show (1 : Fin 3) ≤ 2 by decide)
+    have hsum : H.eigenvalue 0 + H.eigenvalue 1 + H.eigenvalue 2 = 0 := by
+      simpa [Fin.sum_univ_three] using H.sum_eigenvalue
+    by_contra hle
+    push Not at hle
+    have heq0 : H.eigenvalue 0 = 0 := by linarith
+    have heq1 : H.eigenvalue 1 = 0 := by linarith
+    have heq2 : H.eigenvalue 2 = 0 := by linarith
+    have hnsq : ‖H‖ ^ 2 = 0 := by
+      rw [← H.sum_sq_eigenvalue, Fin.sum_univ_three, heq0, heq1, heq2]; norm_num
+    exact hH (norm_eq_zero.mp (sq_eq_zero_iff.mp hnsq))
+  obtain ⟨v₀, hv₀, _, hq₀⟩ := H.exists_unit_eigenvector 0
+  obtain ⟨v₂, hv₂, _, hq₂⟩ := H.exists_unit_eigenvector 2
+  have hi₀ : ⟪H, rankOneQTensor v₀⟫_ℝ = H.eigenvalue 0 := by rw [inner_rankOneQTensor, hq₀]
+  have hi₂ : ⟪H, rankOneQTensor v₂⟫_ℝ = H.eigenvalue 2 := by rw [inner_rankOneQTensor, hq₂]
+  have hex : ∃ p₀ ∈ S2, ⟪H, rankOneQTensor p₀⟫_ℝ - ⟪H, boltzmannGrad Λ⟫_ℝ ≠ 0 := by
+    by_cases h0 : ⟪H, rankOneQTensor v₀⟫_ℝ - ⟪H, boltzmannGrad Λ⟫_ℝ ≠ 0
+    · exact ⟨v₀, mem_sphere_zero_iff_norm.mpr hv₀, h0⟩
+    · push Not at h0
+      exact ⟨v₂, mem_sphere_zero_iff_norm.mpr hv₂, by linarith⟩
+  obtain ⟨p₀, hp₀, hne⟩ := hex
+  have hcont : Continuous (fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+      (⟪H, rankOneQTensor p⟫_ℝ - ⟪H, boltzmannGrad Λ⟫_ℝ) ^ 2) :=
+    (Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+      continuous_rankOneQTensor)).mul
+      ((((continuous_const : Continuous fun _ : E3 ↦ H).inner continuous_rankOneQTensor).sub
+        continuous_const).pow 2)
+  exact integral_sphereAreaMeasure_pos_of_continuous hcont
+    (fun p _ ↦ mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) hp₀
+    (mul_pos (Real.exp_pos _) (sq_pos_of_ne_zero hne))
+
+/-- `boltzmannHess Λ` is a continuous linear equivalence on `QTensorSpace 3`. -/
+def boltzmannHessEquiv (Λ : QTensorSpace 3) : QTensorSpace 3 ≃L[ℝ] QTensorSpace 3 :=
+  have hinj : Function.Injective (boltzmannHess Λ).toLinearMap := by
+    intro H₁ H₂ heq
+    by_contra hne
+    have hsub : H₁ - H₂ ≠ 0 := sub_ne_zero.mpr hne
+    have hpos := boltzmannHess_pos Λ hsub
+    have h0 : boltzmannHess Λ (H₁ - H₂) = 0 := by
+      change (boltzmannHess Λ).toLinearMap (H₁ - H₂) = 0
+      rw [map_sub, heq, sub_self]
+    rw [h0, inner_zero_left] at hpos
+    exact lt_irrefl 0 hpos
+  (LinearEquiv.ofBijective (boltzmannHess Λ).toLinearMap
+    ⟨hinj, LinearMap.injective_iff_surjective.mp hinj⟩).toContinuousLinearEquiv
+
+@[simp]
+theorem coe_boltzmannHessEquiv (Λ : QTensorSpace 3) :
+    (boltzmannHessEquiv Λ : QTensorSpace 3 →L[ℝ] QTensorSpace 3) = boltzmannHess Λ := by
+  ext H; rfl
+
+/-- Strict monotonicity of `boltzmannGrad`: for `Λ₁ ≠ Λ₂`,
+`0 < ⟪boltzmannGrad Λ₁ - boltzmannGrad Λ₂, Λ₁ - Λ₂⟫_ℝ`. -/
+theorem boltzmannGrad_strictMono {Λ₁ Λ₂ : QTensorSpace 3} (hne : Λ₁ ≠ Λ₂) :
+    0 < ⟪boltzmannGrad Λ₁ - boltzmannGrad Λ₂, Λ₁ - Λ₂⟫_ℝ := by
+  let H : QTensorSpace 3 := Λ₁ - Λ₂
+  have hH : H ≠ 0 := sub_ne_zero.mpr hne
+  let g : ℝ → ℝ := fun t ↦ ⟪boltzmannGrad (Λ₂ + t • H), H⟫_ℝ
+  have hderiv : ∀ t : ℝ, HasDerivAt g ⟪boltzmannHess (Λ₂ + t • H) H, H⟫_ℝ t := fun t ↦ by
+    have hline : HasDerivAt (fun s : ℝ ↦ Λ₂ + s • H) H t := by
+      simpa using (hasDerivAt_id t).smul_const H |>.const_add Λ₂
+    have hcomp := (hasFDerivAt_boltzmannGrad (Λ₂ + t • H)).comp_hasDerivAt t hline
+    have hpair := (innerSL ℝ H).hasFDerivAt.comp_hasDerivAt t hcomp
+    exact hpair.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ by
+      simp [g, real_inner_comm]) |>.congr_deriv (by simp [real_inner_comm])
+  have hstrict : StrictMono g :=
+    strictMono_of_deriv_pos fun t ↦ by rw [(hderiv t).deriv]; exact boltzmannHess_pos _ hH
+  have hlt := hstrict zero_lt_one
+  have hdiff : g 1 - g 0 = ⟪boltzmannGrad Λ₁ - boltzmannGrad Λ₂, Λ₁ - Λ₂⟫_ℝ := by
+    simp only [g, one_smul, zero_smul, add_zero, H, add_sub_cancel, inner_sub_left]
+  linarith
+
+/-- `boltzmannGrad` is injective on `QTensorSpace 3`. -/
+theorem boltzmannGrad_injective : Function.Injective boltzmannGrad := by
+  intro Λ₁ Λ₂ heq
+  by_contra hne
+  have hpos := boltzmannGrad_strictMono hne
+  rw [heq, sub_self, inner_zero_left] at hpos
+  exact lt_irrefl 0 hpos
+
+/-- Every image `boltzmannGrad Λ` lies in the open physical domain `physicalQTensorSet`. -/
+theorem boltzmannGrad_mem_physicalQTensorSet (Λ : QTensorSpace 3) :
+    boltzmannGrad Λ ∈ physicalQTensorSet := by
+  rw [mem_physicalQTensorSet_iff_neg_one_third_lt]
+  obtain ⟨v, hv, _, hq⟩ := (boltzmannGrad Λ).exists_unit_eigenvector 0
+  have hcont_w : Continuous (fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ) :=
+    Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+      continuous_rankOneQTensor)
+  have hinner : (boltzmannGrad Λ).eigenvalue 0 + 1 / 3 =
+      (boltzmannPartition Λ)⁻¹ *
+        ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪p, v⟫_ℝ ^ 2 ∂sphereAreaMeasure := by
+    have h1 : (boltzmannGrad Λ).eigenvalue 0 = ⟪boltzmannGrad Λ, rankOneQTensor v⟫_ℝ := by
+      rw [inner_rankOneQTensor, hq]
+    have hcomm := ContinuousLinearMap.integral_comp_comm (innerSL ℝ (rankOneQTensor v))
+      (integrable_sphereAreaMeasure_of_continuous
+        (f := fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p)
+        (hcont_w.smul continuous_rankOneQTensor))
+    simp only [innerSL_apply_apply] at hcomm
+    have hcomm' : ⟪rankOneQTensor v,
+          ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ • rankOneQTensor p ∂sphereAreaMeasure⟫_ℝ =
+        ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ *
+          ⟪rankOneQTensor v, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure := by
+      rw [← hcomm]
+      refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+      dsimp only
+      exact real_inner_smul_right _ _ _
+    rw [h1, boltzmannGrad_def, real_inner_smul_left, real_inner_comm, hcomm']
+    have hZ_ne : boltzmannPartition Λ ≠ 0 := (boltzmannPartition_pos Λ).ne'
+    have hadd : (1 / 3 : ℝ) = (boltzmannPartition Λ)⁻¹ *
+        ∫ p, Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (1 / 3 : ℝ) ∂sphereAreaMeasure := by
+      rw [integral_mul_const, ← boltzmannPartition_def, inv_mul_cancel_left₀ hZ_ne]
+    rw [hadd, ← mul_add, ← integral_add]
+    · congr 1
+      refine integral_congr_ae ?_
+      filter_upwards [ae_norm_eq_one_sphereAreaMeasure] with p hp
+      change Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪rankOneQTensor v, rankOneQTensor p⟫_ℝ +
+          Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * (1 / 3) =
+        Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪p, v⟫_ℝ ^ 2
+      have hinner_pv := inner_rankOneQTensor_rankOneQTensor v p
+      rw [hp, hv] at hinner_pv
+      rw [hinner_pv, real_inner_comm v p]
+      ring
+    · exact integrable_sphereAreaMeasure_of_continuous
+        (hcont_w.mul ((continuous_const : Continuous fun _ : E3 ↦ rankOneQTensor v).inner
+          continuous_rankOneQTensor))
+    · exact integrable_sphereAreaMeasure_of_continuous (hcont_w.mul continuous_const)
+  have hpos : 0 < (boltzmannGrad Λ).eigenvalue 0 + 1 / 3 := by
+    rw [hinner]
+    refine mul_pos (inv_pos.mpr (boltzmannPartition_pos Λ)) ?_
+    have hcont : Continuous (fun p : E3 ↦ Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ * ⟪p, v⟫_ℝ ^ 2) :=
+      hcont_w.mul ((continuous_id.inner (continuous_const : Continuous fun _ : E3 ↦ v)).pow 2)
+    have hvv : ⟪v, v⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hv, one_pow]
+    exact integral_sphereAreaMeasure_pos_of_continuous hcont
+      (fun p _ ↦ mul_nonneg (Real.exp_pos _).le (sq_nonneg _))
+      (mem_sphere_zero_iff_norm.mpr hv) (by rw [hvv, one_pow, mul_one]; exact Real.exp_pos _)
+  linarith
+
+end BoltzmannDuality
+
+/-! ### 3. Surjectivity of `boltzmannGrad` and Smooth Inverse `ballMajumdarGrad` -/
+
+section InverseMultiplier
+
+private lemma inner_le_one_sub_three_margin_mul_eigenvalue_two (Λ Q : QTensorSpace 3) :
+    ⟪Λ, Q⟫_ℝ ≤ (1 - 3 * (Q.eigenvalue 0 + 1 / 3)) * Λ.eigenvalue 2 := by
+  obtain ⟨U, hU⟩ := Q.exists_orthogonal_diag
+  let D : QTensorSpace 3 := Λ.conj U
+  have htr : ∑ k : Fin 3, D.val k k = 0 := D.trace_eq_zero
+  have hdiag_le : ∀ k : Fin 3, D.val k k ≤ Λ.eigenvalue 2 := fun k ↦ by
+    let ek : E3 := EuclideanSpace.single k (1 : ℝ)
+    have hek : ‖ek‖ = 1 := by simp [ek]
+    have hquad : (∑ i : Fin 3, ∑ j : Fin 3, D.val i j * ek i * ek j) = D.val k k := by
+      simp [ek, EuclideanSpace.single]
+    have hle := D.quadForm_le_eigenvalue_two hek
+    rw [hquad, QTensorSpace.eigenvalue_conj] at hle
+    exact hle
+  have hinner : ⟪Λ, Q⟫_ℝ = ∑ k : Fin 3, D.val k k * (Q.eigenvalue k - Q.eigenvalue 0) := by
+    rw [← QTensorSpace.inner_conj U Λ Q, QTensorSpace.inner_def, hU]
+    have h1 : (∑ i : Fin 3, ∑ j : Fin 3, D.val i j * Matrix.diagonal Q.eigenvalue i j) =
+        ∑ k : Fin 3, D.val k k * Q.eigenvalue k :=
+      Finset.sum_congr rfl fun i _ ↦ by simp [Matrix.diagonal_apply]
+    rw [h1]
+    have h2 : (∑ k : Fin 3, D.val k k * (Q.eigenvalue k - Q.eigenvalue 0)) =
+        (∑ k : Fin 3, D.val k k * Q.eigenvalue k) -
+          (∑ k : Fin 3, D.val k k) * Q.eigenvalue 0 := by
+      simp only [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
+    rw [h2, htr, zero_mul, sub_zero]
+  have hsum_diff : (∑ k : Fin 3, (Q.eigenvalue k - Q.eigenvalue 0)) =
+      1 - 3 * (Q.eigenvalue 0 + 1 / 3) := by
+    rw [Finset.sum_sub_distrib, Q.sum_eigenvalue, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
+    ring
+  rw [hinner, ← hsum_diff, Finset.sum_mul]
+  exact Finset.sum_le_sum fun k _ ↦ by
+    rw [mul_comm (Q.eigenvalue k - Q.eigenvalue 0)]
+    exact mul_le_mul_of_nonneg_right (hdiag_le k)
+      (sub_nonneg.mpr (Q.eigenvalue_mono (Fin.zero_le k)))
+
+private lemma norm_div_sqrt_six_le_eigenvalue_two (Λ : QTensorSpace 3) :
+    ‖Λ‖ / Real.sqrt 6 ≤ Λ.eigenvalue 2 := by
+  have h01 := Λ.eigenvalue_mono (show (0 : Fin 3) ≤ 1 by decide)
+  have h12 := Λ.eigenvalue_mono (show (1 : Fin 3) ≤ 2 by decide)
+  have hsum : Λ.eigenvalue 0 + Λ.eigenvalue 1 + Λ.eigenvalue 2 = 0 := by
+    simpa [Fin.sum_univ_three] using Λ.sum_eigenvalue
+  have h2_nn : 0 ≤ Λ.eigenvalue 2 := by linarith
+  have hsq : ‖Λ‖ ^ 2 ≤ 6 * Λ.eigenvalue 2 ^ 2 := by
+    rw [← Λ.sum_sq_eigenvalue, Fin.sum_univ_three]
+    have h0_eq : Λ.eigenvalue 0 = -(Λ.eigenvalue 1 + Λ.eigenvalue 2) := by linarith
+    rw [h0_eq]
+    nlinarith [sq_nonneg (Λ.eigenvalue 1 + Λ.eigenvalue 2 / 2)]
+  rw [div_le_iff₀ (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 6))]
+  refine (sq_le_sq₀ (norm_nonneg Λ) (mul_nonneg h2_nn (Real.sqrt_nonneg 6))).mp ?_
+  rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 6)]
+  linarith
+
+private lemma boltzmannLogPartition_lower_bound {m : ℝ} (hm : 0 < m) :
+    ∃ c : ℝ, ∀ Λ' : QTensorSpace 3, c + (1 - m) * Λ'.eigenvalue 2 ≤ boltzmannLogPartition Λ' := by
+  let r : ℝ := m / (2 * Real.sqrt 6)
+  have hr : 0 < r := by positivity
+  let e2 : E3 := EuclideanSpace.single 2 (1 : ℝ)
+  have he2 : e2 ∈ S2 := by simp [e2]
+  let cap : Set S2 := {x : S2 | dist (x : E3) e2 < r}
+  have hcap_open : IsOpen cap :=
+    isOpen_lt (continuous_subtype_val.dist continuous_const) continuous_const
+  have hcap_ne : cap.Nonempty := ⟨⟨e2, he2⟩, by simp [cap, hr]⟩
+  have hcap_pos : 0 < (volume : Measure E3).toSphere.real cap :=
+    ENNReal.toReal_pos (hcap_open.measure_pos _ hcap_ne).ne' (measure_ne_top _ _)
+  refine ⟨Real.log ((volume : Measure E3).toSphere.real cap), fun Λ' ↦ ?_⟩
+  obtain ⟨U, hU⟩ := Λ'.exists_orthogonal_diag
+  let D : QTensorSpace 3 := Λ'.conj U
+  have hD_norm : ‖D‖ ≤ Real.sqrt 6 * Λ'.eigenvalue 2 := by
+    have h := norm_div_sqrt_six_le_eigenvalue_two Λ'
+    rw [div_le_iff₀ (Real.sqrt_pos.mpr (by norm_num))] at h
+    simpa [D, mul_comm] using h
+  have hlower_cap : ∀ x ∈ cap,
+      Real.exp ((1 - m) * Λ'.eigenvalue 2) ≤ Real.exp ⟪D, rankOneQTensor (x : E3)⟫_ℝ := by
+    intro x hx
+    refine Real.exp_le_exp.mpr ?_
+    have hx1 : ‖(x : E3)‖ = 1 := mem_sphere_zero_iff_norm.mp x.2
+    have hquad_e2 : ⟪D, rankOneQTensor e2⟫_ℝ = Λ'.eigenvalue 2 := by
+      rw [inner_rankOneQTensor, hU]
+      simp [e2, Matrix.diagonal_apply, EuclideanSpace.single]
+    have hdiff_le : |⟪D, rankOneQTensor (x : E3)⟫_ℝ - ⟪D, rankOneQTensor e2⟫_ℝ| ≤
+        2 * ‖D‖ * dist (x : E3) e2 := by
+      have hrew : ⟪D, rankOneQTensor (x : E3)⟫_ℝ - ⟪D, rankOneQTensor e2⟫_ℝ =
+          ∑ i : Fin 3, Λ'.eigenvalue i * ((x : E3) i - e2 i) * ((x : E3) i + e2 i) := by
+        rw [inner_rankOneQTensor, inner_rankOneQTensor, hU]
+        simp only [Matrix.diagonal_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+          ↓reduceIte]
+        rw [← Finset.sum_sub_distrib]
+        exact Finset.sum_congr rfl fun i _ ↦ by ring
+      rw [hrew]
+      have heig_le : ∀ i : Fin 3, |Λ'.eigenvalue i| ≤ ‖D‖ := fun i ↦ by
+        have h1 := QTensorSpace.abs_val_apply_le_norm D i i
+        have h2 : D.val i i = Λ'.eigenvalue i := by
+          change (Λ'.conj U).val i i = _; rw [hU]; simp
+        rwa [h2] at h1
+      calc |∑ i : Fin 3, Λ'.eigenvalue i * ((x : E3) i - e2 i) * ((x : E3) i + e2 i)|
+          ≤ ∑ i : Fin 3, |Λ'.eigenvalue i * ((x : E3) i - e2 i) * ((x : E3) i + e2 i)| :=
+            Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ i : Fin 3, ‖D‖ * (|(x : E3) i - e2 i| * |(x : E3) i + e2 i|) := by
+            refine Finset.sum_le_sum fun i _ ↦ ?_
+            rw [abs_mul, abs_mul, mul_assoc]
+            exact mul_le_mul_of_nonneg_right (heig_le i)
+              (mul_nonneg (abs_nonneg _) (abs_nonneg _))
+        _ = ‖D‖ * ∑ i : Fin 3, |(x : E3) i - e2 i| * |(x : E3) i + e2 i| :=
+            (Finset.mul_sum _ _ _).symm
+        _ ≤ ‖D‖ * (‖(x : E3) - e2‖ * ‖(x : E3) + e2‖) := by
+            refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg D)
+            have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
+              (fun i : Fin 3 ↦ |(x : E3) i - e2 i|) (fun i : Fin 3 ↦ |(x : E3) i + e2 i|)
+            have hn1 : (∑ i : Fin 3, |(x : E3) i - e2 i| ^ 2) = ‖(x : E3) - e2‖ ^ 2 := by
+              rw [EuclideanSpace.norm_sq_eq]
+              exact Finset.sum_congr rfl fun i _ ↦ by simp [Real.norm_eq_abs]
+            have hn2 : (∑ i : Fin 3, |(x : E3) i + e2 i| ^ 2) = ‖(x : E3) + e2‖ ^ 2 := by
+              rw [EuclideanSpace.norm_sq_eq]
+              exact Finset.sum_congr rfl fun i _ ↦ by simp [Real.norm_eq_abs]
+            rw [hn1, hn2] at hcs
+            exact (sq_le_sq₀
+              (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (abs_nonneg _) (abs_nonneg _))
+              (mul_nonneg (norm_nonneg _) (norm_nonneg _))).mp
+              (by linarith [mul_pow ‖(x : E3) - e2‖ ‖(x : E3) + e2‖ 2])
+        _ ≤ ‖D‖ * (dist (x : E3) e2 * 2) := by
+            rw [dist_eq_norm]
+            have hsum2 : ‖(x : E3) + e2‖ ≤ 2 :=
+              (norm_add_le (x : E3) e2).trans
+                (by rw [hx1, mem_sphere_zero_iff_norm.mp he2]; norm_num)
+            exact mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hsum2 (norm_nonneg _)) (norm_nonneg D)
+        _ = 2 * ‖D‖ * dist (x : E3) e2 := by ring
+    have hdist_le : dist (x : E3) e2 ≤ r := (hx : dist (x : E3) e2 < r).le
+    have hprod : 2 * ‖D‖ * dist (x : E3) e2 ≤ m * Λ'.eigenvalue 2 := by
+      calc 2 * ‖D‖ * dist (x : E3) e2
+          ≤ 2 * (Real.sqrt 6 * Λ'.eigenvalue 2) * r := by
+            have h2_nn : 0 ≤ Λ'.eigenvalue 2 :=
+              le_trans (div_nonneg (norm_nonneg _) (Real.sqrt_nonneg 6))
+                (norm_div_sqrt_six_le_eigenvalue_two Λ')
+            gcongr
+        _ = m * Λ'.eigenvalue 2 := by
+            dsimp [r]
+            have hrt6 : Real.sqrt 6 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+            field_simp [hrt6]
+    have habs := (abs_le.mp hdiff_le).1
+    linarith
+  have hpart_ge : (volume : Measure E3).toSphere.real cap *
+      Real.exp ((1 - m) * Λ'.eigenvalue 2) ≤ boltzmannPartition Λ' := by
+    rw [← boltzmannPartition_conj Λ' U, boltzmannPartition_def,
+      integral_sphereAreaMeasure_eq_toSphere]
+    have hint : Integrable (fun x : S2 ↦ Real.exp ⟪D, rankOneQTensor (x : E3)⟫_ℝ)
+        (volume : Measure E3).toSphere :=
+      ((Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ D).inner
+        continuous_rankOneQTensor)).comp
+        continuous_subtype_val).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+    calc (volume : Measure E3).toSphere.real cap * Real.exp ((1 - m) * Λ'.eigenvalue 2)
+        = ∫ _x in cap, Real.exp ((1 - m) * Λ'.eigenvalue 2) ∂(volume : Measure E3).toSphere := by
+          rw [setIntegral_const, smul_eq_mul]
+      _ ≤ ∫ x in cap, Real.exp ⟪D, rankOneQTensor (x : E3)⟫_ℝ ∂(volume : Measure E3).toSphere :=
+          setIntegral_mono_on (integrableOn_const (measure_ne_top _ _)) hint.integrableOn
+            hcap_open.measurableSet hlower_cap
+      _ ≤ ∫ x : S2, Real.exp ⟪D, rankOneQTensor (x : E3)⟫_ℝ ∂(volume : Measure E3).toSphere :=
+          setIntegral_le_integral hint (Eventually.of_forall fun _ ↦ (Real.exp_pos _).le)
+  rw [boltzmannLogPartition_def]
+  calc Real.log ((volume : Measure E3).toSphere.real cap) + (1 - m) * Λ'.eigenvalue 2
+      = Real.log ((volume : Measure E3).toSphere.real cap *
+          Real.exp ((1 - m) * Λ'.eigenvalue 2)) := by
+        rw [Real.log_mul hcap_pos.ne' (Real.exp_pos _).ne', Real.log_exp]
+    _ ≤ Real.log (boltzmannPartition Λ') :=
+        Real.log_le_log (mul_pos hcap_pos (Real.exp_pos _)) hpart_ge
+
+/-- **Bijectivity of `boltzmannGrad` onto `physicalQTensorSet`**: for every
+`Q ∈ physicalQTensorSet`, there exists a unique `Λ : QTensorSpace 3` such that
+`boltzmannGrad Λ = Q`. -/
+theorem existsUnique_boltzmannGrad_eq {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet) :
+    ∃! Λ : QTensorSpace 3, boltzmannGrad Λ = Q := by
+  let m : ℝ := Q.eigenvalue 0 + 1 / 3
+  have hm : 0 < m := by
+    have := (mem_physicalQTensorSet_iff_neg_one_third_lt Q).mp hQ
+    dsimp [m]; linarith
+  obtain ⟨c, hlog_lb⟩ := boltzmannLogPartition_lower_bound hm
+  let F : QTensorSpace 3 → ℝ := fun Λ ↦ boltzmannLogPartition Λ - ⟪Λ, Q⟫_ℝ
+  have hF_coerc : ∀ Λ : QTensorSpace 3, c + (2 * m / Real.sqrt 6) * ‖Λ‖ ≤ F Λ := fun Λ ↦ by
+    have h1 : c + (1 - m) * Λ.eigenvalue 2 ≤ boltzmannLogPartition Λ := hlog_lb Λ
+    have h2 : ⟪Λ, Q⟫_ℝ ≤ (1 - 3 * m) * Λ.eigenvalue 2 :=
+      inner_le_one_sub_three_margin_mul_eigenvalue_two Λ Q
+    have h3 : (2 * m / Real.sqrt 6) * ‖Λ‖ ≤ 2 * m * Λ.eigenvalue 2 := by
+      have hmul := mul_le_mul_of_nonneg_left (norm_div_sqrt_six_le_eigenvalue_two Λ)
+        (by positivity : 0 ≤ 2 * m)
+      calc (2 * m / Real.sqrt 6) * ‖Λ‖ = 2 * m * (‖Λ‖ / Real.sqrt 6) := by ring
+        _ ≤ 2 * m * Λ.eigenvalue 2 := hmul
+    change c + (2 * m / Real.sqrt 6) * ‖Λ‖ ≤ boltzmannLogPartition Λ - ⟪Λ, Q⟫_ℝ
+    linarith
+  have hF_cont : Continuous F :=
+    contDiff_boltzmannLogPartition.continuous.sub (continuous_id.inner continuous_const)
+  let R : ℝ := max 1 ((F 0 - c + 1) * Real.sqrt 6 / (2 * m))
+  have hR_pos : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  have hball_ne : (Metric.closedBall (0 : QTensorSpace 3) R).Nonempty :=
+    ⟨0, Metric.mem_closedBall_self hR_pos.le⟩
+  obtain ⟨Λmin, _, hΛmin_min⟩ :=
+    (isCompact_closedBall (0 : QTensorSpace 3) R).exists_isMinOn hball_ne hF_cont.continuousOn
+  have hF_min_univ : IsMinOn F Set.univ Λmin := by
+    intro Λ _
+    by_cases hle : ‖Λ‖ ≤ R
+    · exact hΛmin_min (by simpa [Metric.mem_closedBall, dist_zero_right] using hle)
+    · push Not at hle
+      have h0 : F Λmin ≤ F 0 := hΛmin_min (Metric.mem_closedBall_self hR_pos.le)
+      have hgeR : (F 0 - c + 1) * Real.sqrt 6 / (2 * m) ≤ R := le_max_right _ _
+      have hrt6 : 0 < Real.sqrt 6 := Real.sqrt_pos.mpr (by norm_num)
+      have hFΛ : F 0 + 1 < F Λ := by
+        have hcoef : 0 < 2 * m / Real.sqrt 6 := by positivity
+        have hmul : (2 * m / Real.sqrt 6) * ((F 0 - c + 1) * Real.sqrt 6 / (2 * m)) <
+            (2 * m / Real.sqrt 6) * ‖Λ‖ :=
+          mul_lt_mul_of_pos_left (hgeR.trans_lt hle) hcoef
+        have hsimp : (2 * m / Real.sqrt 6) * ((F 0 - c + 1) * Real.sqrt 6 / (2 * m)) =
+            F 0 - c + 1 := by field_simp [hm.ne', hrt6.ne']
+        linarith [hF_coerc Λ]
+      exact h0.trans (by linarith)
+  have hF_deriv : HasFDerivAt F (innerSL ℝ (boltzmannGrad Λmin - Q)) Λmin := by
+    have h1 := hasFDerivAt_boltzmannLogPartition Λmin
+    have h2 : HasFDerivAt (fun Λ : QTensorSpace 3 ↦ ⟪Λ, Q⟫_ℝ) (innerSL ℝ Q) Λmin := by
+      refine (innerSL ℝ Q).hasFDerivAt.congr_of_eventuallyEq (Eventually.of_forall fun Λ ↦ ?_)
+      change ⟪Λ, Q⟫_ℝ = ⟪Q, Λ⟫_ℝ
+      exact real_inner_comm _ _
+    exact (h1.sub h2).congr_fderiv (by ext H; simp)
+  have hzero : innerSL ℝ (boltzmannGrad Λmin - Q) = 0 :=
+    (hF_min_univ.isLocalMin Filter.univ_mem).hasFDerivAt_eq_zero hF_deriv
+  have heq : boltzmannGrad Λmin = Q := by
+    have hself := congrArg (fun L : QTensorSpace 3 →L[ℝ] ℝ ↦ L (boltzmannGrad Λmin - Q)) hzero
+    simp only [innerSL_apply_apply, real_inner_self_eq_norm_sq, zero_apply,
+      sq_eq_zero_iff, norm_eq_zero, sub_eq_zero] at hself
+    exact hself
+  exact ⟨Λmin, heq, fun Λ hΛ ↦ boltzmannGrad_injective (hΛ.trans heq.symm)⟩
+
+/-- Inverse Boltzmann multiplier `Λ(Q) = (boltzmannGrad)⁻¹(Q)` on `physicalQTensorSet`, extended
+by `0` outside `physicalQTensorSet`. -/
+def ballMajumdarGrad (Q : QTensorSpace 3) : QTensorSpace 3 := by
+  classical
+  exact if h : Q ∈ physicalQTensorSet then (existsUnique_boltzmannGrad_eq h).exists.choose else 0
+
+theorem ballMajumdarGrad_def (Q : QTensorSpace 3) :
+    ballMajumdarGrad Q =
+      @dite (QTensorSpace 3) (Q ∈ physicalQTensorSet) (Classical.propDecidable _)
+        (fun h ↦ (existsUnique_boltzmannGrad_eq h).exists.choose) (fun _ ↦ 0) :=
+  rfl
+
+/-- Right-inverse identity: `boltzmannGrad (ballMajumdarGrad Q) = Q` on `physicalQTensorSet`. -/
+theorem boltzmannGrad_ballMajumdarGrad {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet) :
+    boltzmannGrad (ballMajumdarGrad Q) = Q := by
+  rw [ballMajumdarGrad_def, dite_eq_left hQ]
+  exact (existsUnique_boltzmannGrad_eq hQ).exists.choose_spec
+
+/-- Left-inverse identity: `ballMajumdarGrad (boltzmannGrad Λ) = Λ` for all `Λ`. -/
+@[simp]
+theorem ballMajumdarGrad_boltzmannGrad (Λ : QTensorSpace 3) :
+    ballMajumdarGrad (boltzmannGrad Λ) = Λ :=
+  boltzmannGrad_injective (boltzmannGrad_ballMajumdarGrad (boltzmannGrad_mem_physicalQTensorSet Λ))
+
+/-- `ballMajumdarGrad 0 = 0`. -/
+@[simp]
+theorem ballMajumdarGrad_zero : ballMajumdarGrad 0 = 0 := by
+  have h := ballMajumdarGrad_boltzmannGrad 0
+  rwa [boltzmannGrad_zero] at h
+
+/-- $O(3)$-equivariance of `ballMajumdarGrad` on `QTensorSpace 3`. -/
+theorem ballMajumdarGrad_conj (Q : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    ballMajumdarGrad (Q.conj U) = (ballMajumdarGrad Q).conj U := by
+  by_cases hQ : Q ∈ physicalQTensorSet
+  · refine boltzmannGrad_injective ?_
+    rw [boltzmannGrad_ballMajumdarGrad (conj_mem_physicalQTensorSet U hQ), boltzmannGrad_conj,
+      boltzmannGrad_ballMajumdarGrad hQ]
+  · have hQU : Q.conj U ∉ physicalQTensorSet := fun h ↦ by
+      have := conj_mem_physicalQTensorSet U⁻¹ h
+      rw [QTensorSpace.conj_inv_conj] at this
+      exact hQ this
+    rw [ballMajumdarGrad_def, dite_eq_right hQU, ballMajumdarGrad_def, dite_eq_right hQ]
+    ext i j; simp
+
+/-- Smoothness (`ContDiffOn ℝ ⊤`) of `ballMajumdarGrad` on `physicalQTensorSet`. -/
+theorem contDiffOn_ballMajumdarGrad :
+    ContDiffOn ℝ (⊤ : ℕ∞) ballMajumdarGrad physicalQTensorSet := by
+  intro Q₀ hQ₀
+  let Λ₀ : QTensorSpace 3 := ballMajumdarGrad Q₀
+  have hcd : ContDiffAt ℝ (⊤ : ℕ∞) boltzmannGrad Λ₀ := contDiff_boltzmannGrad.contDiffAt
+  have hf' : HasFDerivAt boltzmannGrad
+      (boltzmannHessEquiv Λ₀ : QTensorSpace 3 →L[ℝ] QTensorSpace 3) Λ₀ := by
+    rw [coe_boltzmannHessEquiv]; exact hasFDerivAt_boltzmannGrad Λ₀
+  have htop : ((⊤ : ℕ∞) : WithTop ℕ∞) ≠ 0 := by simp
+  let e : OpenPartialHomeomorph (QTensorSpace 3) (QTensorSpace 3) :=
+    hcd.toOpenPartialHomeomorph boltzmannGrad hf' htop
+  have hinv_cd : ContDiffAt ℝ (⊤ : ℕ∞) (hcd.localInverse hf' htop) Q₀ := by
+    simpa [Λ₀, boltzmannGrad_ballMajumdarGrad hQ₀] using hcd.to_localInverse hf' htop
+  have hQ₀_tgt : Q₀ ∈ e.target := by
+    simpa [e, Λ₀, boltzmannGrad_ballMajumdarGrad hQ₀] using
+      hcd.image_mem_toOpenPartialHomeomorph_target hf' htop
+  have hev : ballMajumdarGrad =ᶠ[𝓝 Q₀] hcd.localInverse hf' htop := by
+    filter_upwards [e.open_target.mem_nhds hQ₀_tgt] with Q hQ
+    have hright : boltzmannGrad (hcd.localInverse hf' htop Q) = Q := by
+      change e (e.symm Q) = Q
+      exact e.right_inv hQ
+    have h1 := congrArg ballMajumdarGrad hright
+    rwa [ballMajumdarGrad_boltzmannGrad, eq_comm] at h1
+  exact (hinv_cd.congr_of_eventuallyEq hev).contDiffWithinAt
+
+/-- Strict monotonicity of `ballMajumdarGrad` on `physicalQTensorSet`. -/
+theorem ballMajumdarGrad_strictMono {P Q : QTensorSpace 3} (hP : P ∈ physicalQTensorSet)
+    (hQ : Q ∈ physicalQTensorSet) (hne : P ≠ Q) :
+    0 < ⟪ballMajumdarGrad P - ballMajumdarGrad Q, P - Q⟫_ℝ := by
+  have hΛ_ne : ballMajumdarGrad P ≠ ballMajumdarGrad Q := fun h ↦
+    hne (by rw [← boltzmannGrad_ballMajumdarGrad hP, ← boltzmannGrad_ballMajumdarGrad hQ, h])
+  have h := boltzmannGrad_strictMono hΛ_ne
+  rw [boltzmannGrad_ballMajumdarGrad hP, boltzmannGrad_ballMajumdarGrad hQ, real_inner_comm] at h
+  exact h
+
+/-- Monotonicity of `ballMajumdarGrad` on `physicalQTensorSet`. -/
+theorem ballMajumdarGrad_mono {P Q : QTensorSpace 3} (hP : P ∈ physicalQTensorSet)
+    (hQ : Q ∈ physicalQTensorSet) :
+    0 ≤ ⟪ballMajumdarGrad P - ballMajumdarGrad Q, P - Q⟫_ℝ := by
+  rcases eq_or_ne P Q with rfl | hne
+  · simp
+  · exact (ballMajumdarGrad_strictMono hP hQ hne).le
+
+end InverseMultiplier
+
+end Matrix
+
+end
+
+end

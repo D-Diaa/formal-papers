@@ -1,0 +1,957 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.NumberTheory.CriticalLineMoments.ReverseIteration
+
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+/-!
+# Moser's $\zeta$-Factorization Formulas
+
+This module formalizes Moser's $\hat{H}$ $\zeta$-factorization operator (`(3.3)`–`(3.6)`),
+constructing `zetaFactorizationAlphaSeed` ($d(U, T, k; f)$),
+`zetaFactorizationBetaSeed` ($e(U, T, k)$, independent of $f$), and the forward-iterated points
+$\alpha_r^k = \varphi_1^{k-r}(d)$ ($0 \le r \le k$) and $\beta_r^k = \varphi_1^{k-r}(e)$
+($1 \le r \le k$) under standard Lean axioms, proving the exact derivative-ratio identity via the
+Mean Value Theorem on $\varphi_1^k$, and deriving Moser's uniform asymptotic $\zeta$-factorization
+formula:
+$$
+  \prod_{r=1}^k \left\lvert \frac{\zeta(1/2 + i\alpha_r^k)}{\zeta(1/2 + i\beta_r^k)} \right\rvert^2
+  = \left\{ 1 + O\!\left(\frac{1}{\log T}\right) \right\} \frac{F(U, T; f)}{f(\alpha_0^k)}
+  = \left\{ 1 + O\!\left(\frac{\log\log T}{\log T}\right) \right\} \frac{F(U, T; f)}{f(\alpha_0^k)}.
+$$
+
+## Main declarations
+
+- `RiemannZeta.zetaFactorizationBetaSeed`, `RiemannZeta.zetaFactorizationBeta`,
+  `RiemannZeta.zetaFactorizationAlphaSeed`, `RiemannZeta.zetaFactorizationAlpha`: canonical
+  definitions of $e(U, T, k)$, $\beta_r^k$, $d(U, T, k; f)$, and $\alpha_r^k$ in Lean with
+  standard axioms.
+- `RiemannZeta.zetaFactorization_exact_of_seeds`: unconditional exact product identity on valid
+  seeds under standard Lean axioms.
+- `RiemannZeta.zetaFactorization_uniform`,
+  `RiemannZeta.zetaFactorization_isBigO_logLog_div_log`,
+  `RiemannZeta.zetaFactorization_isEquivalent`: Moser's $\zeta$-factorization formulas
+  uniformly over $1 \le k \le k_0$, $0 < U \le U_0(T) = o(T / \log T)$,
+  and all $f \in \tilde{C}_0[T, T + U]$.
+-/
+
+@[expose] public section
+
+open Asymptotics Complex Filter MeasureTheory Real Set Topology
+
+namespace RiemannZeta
+
+/-! ### 1. Canonical Factorization Seeds and Iterated Critical-Line Points -/
+
+/-- The seed $e(U, T, k) \in (\overset{k}{T}, \overset{k}{\wideparen{T+U}})$ generating
+$\beta_r^k = \varphi_1^{k - r}(e)$, independent of the weight function $f$. -/
+noncomputable def zetaFactorizationBetaSeed (μ : ℝ → ℝ) (U T : ℝ) (k : ℕ) : ℝ := by
+  classical
+  exact if h : ∃ e : ℝ,
+      e ∈ Set.Ioo (jacobsLadderRevIter μ k T) (jacobsLadderRevIter μ k (T + U)) ∧
+      (∀ r : ℕ, 1 ≤ r → r ≤ k →
+        riemannZeta ((1 / 2 : ℂ) + ((jacobsLadder μ)^[k - r] e : ℂ) * Complex.I) ≠ 0) ∧
+      (jacobsLadderRevIter μ k (T + U) - jacobsLadderRevIter μ k T) *
+          (∏ r ∈ Finset.Icc 1 k,
+            (‖riemannZeta ((1 / 2 : ℂ) +
+                ((jacobsLadder μ)^[k - r] e : ℂ) * Complex.I)‖ ^ 2 /
+              (2 * deriv (zetaCutoffLaplace μ)
+                (2 * jacobsLadder μ ((jacobsLadder μ)^[k - r] e))))) = U
+    then Classical.choose h else 0
+
+/-- Definitional expansion of `RiemannZeta.zetaFactorizationBetaSeed`. -/
+theorem zetaFactorizationBetaSeed_def (μ : ℝ → ℝ) (U T : ℝ) (k : ℕ) :
+    zetaFactorizationBetaSeed μ U T k =
+      (by classical
+        exact if h : ∃ e : ℝ,
+            e ∈ Set.Ioo (jacobsLadderRevIter μ k T) (jacobsLadderRevIter μ k (T + U)) ∧
+            (∀ r : ℕ, 1 ≤ r → r ≤ k →
+              riemannZeta ((1 / 2 : ℂ) + ((jacobsLadder μ)^[k - r] e : ℂ) * Complex.I) ≠ 0) ∧
+            (jacobsLadderRevIter μ k (T + U) - jacobsLadderRevIter μ k T) *
+                (∏ r ∈ Finset.Icc 1 k,
+                  (‖riemannZeta ((1 / 2 : ℂ) +
+                      ((jacobsLadder μ)^[k - r] e : ℂ) * Complex.I)‖ ^ 2 /
+                    (2 * deriv (zetaCutoffLaplace μ)
+                      (2 * jacobsLadder μ ((jacobsLadder μ)^[k - r] e))))) = U
+          then Classical.choose h else 0) :=
+  rfl
+
+/-- Moser's denominator point $\beta_r^k(U, T, k) = \varphi_1^{k - r}(e(U, T, k))$,
+independent of the weight function $f$. -/
+noncomputable def zetaFactorizationBeta (μ : ℝ → ℝ) (U T : ℝ) (k r : ℕ) : ℝ :=
+  (jacobsLadder μ)^[k - r] (zetaFactorizationBetaSeed μ U T k)
+
+/-- Definitional expansion of `RiemannZeta.zetaFactorizationBeta` (eq. `(3.6)`). -/
+theorem zetaFactorizationBeta_def (μ : ℝ → ℝ) (U T : ℝ) (k r : ℕ) :
+    zetaFactorizationBeta μ U T k r =
+      (jacobsLadder μ)^[k - r] (zetaFactorizationBetaSeed μ U T k) :=
+  rfl
+
+/-- At `r = k`, `zetaFactorizationBeta` equals the seed `zetaFactorizationBetaSeed`. -/
+@[simp]
+theorem zetaFactorizationBeta_self (μ : ℝ → ℝ) (U T : ℝ) (k : ℕ) :
+    zetaFactorizationBeta μ U T k k = zetaFactorizationBetaSeed μ U T k := by
+  simp [zetaFactorizationBeta_def]
+
+/-- The seed $d(U, T, k; f) \in (\overset{k}{T}, \overset{k}{\wideparen{T+U}})$ generating
+$\alpha_r^k = \varphi_1^{k - r}(d)$. -/
+noncomputable def zetaFactorizationAlphaSeed (μ : ℝ → ℝ) (U T : ℝ) (k : ℕ)
+    (f : ℝ → ℝ) : ℝ := by
+  classical
+  exact if h : ∃ d : ℝ,
+      d ∈ Set.Ioo (jacobsLadderRevIter μ k T) (jacobsLadderRevIter μ k (T + U)) ∧
+      0 < f ((jacobsLadder μ)^[k] d) ∧
+      (jacobsLadderRevIter μ k (T + U) - jacobsLadderRevIter μ k T) *
+          (f ((jacobsLadder μ)^[k] d) *
+            ∏ r ∈ Finset.Icc 1 k,
+              (‖riemannZeta ((1 / 2 : ℂ) +
+                  ((jacobsLadder μ)^[k - r] d : ℂ) * Complex.I)‖ ^ 2 /
+                (2 * deriv (zetaCutoffLaplace μ)
+                  (2 * jacobsLadder μ ((jacobsLadder μ)^[k - r] d))))) =
+        ∫ t in T..(T + U), f t
+    then Classical.choose h else 0
+
+/-- Definitional expansion of `RiemannZeta.zetaFactorizationAlphaSeed`. -/
+theorem zetaFactorizationAlphaSeed_def (μ : ℝ → ℝ) (U T : ℝ) (k : ℕ) (f : ℝ → ℝ) :
+    zetaFactorizationAlphaSeed μ U T k f =
+      (by classical
+        exact if h : ∃ d : ℝ,
+            d ∈ Set.Ioo (jacobsLadderRevIter μ k T) (jacobsLadderRevIter μ k (T + U)) ∧
+            0 < f ((jacobsLadder μ)^[k] d) ∧
+            (jacobsLadderRevIter μ k (T + U) - jacobsLadderRevIter μ k T) *
+                (f ((jacobsLadder μ)^[k] d) *
+                  ∏ r ∈ Finset.Icc 1 k,
+                    (‖riemannZeta ((1 / 2 : ℂ) +
+                        ((jacobsLadder μ)^[k - r] d : ℂ) * Complex.I)‖ ^ 2 /
+                      (2 * deriv (zetaCutoffLaplace μ)
+                        (2 * jacobsLadder μ ((jacobsLadder μ)^[k - r] d))))) =
+              ∫ t in T..(T + U), f t
+          then Classical.choose h else 0) :=
+  rfl
+
+/-- Moser's numerator point $\alpha_r^k(U, T, k; f) = \varphi_1^{k - r}(d(U, T, k; f))$. -/
+noncomputable def zetaFactorizationAlpha (μ : ℝ → ℝ) (U T : ℝ) (k r : ℕ)
+    (f : ℝ → ℝ) : ℝ :=
+  (jacobsLadder μ)^[k - r] (zetaFactorizationAlphaSeed μ U T k f)
+
+/-- Definitional expansion of `RiemannZeta.zetaFactorizationAlpha` (eq. `(3.6)`). -/
+theorem zetaFactorizationAlpha_def (μ : ℝ → ℝ) (U T : ℝ) (k r : ℕ) (f : ℝ → ℝ) :
+    zetaFactorizationAlpha μ U T k r f =
+      (jacobsLadder μ)^[k - r] (zetaFactorizationAlphaSeed μ U T k f) :=
+  rfl
+
+/-- At `r = k`, `zetaFactorizationAlpha` equals the seed `zetaFactorizationAlphaSeed`. -/
+@[simp]
+theorem zetaFactorizationAlpha_self (μ : ℝ → ℝ) (U T : ℝ) (k : ℕ) (f : ℝ → ℝ) :
+    zetaFactorizationAlpha μ U T k k f = zetaFactorizationAlphaSeed μ U T k f := by
+  simp [zetaFactorizationAlpha_def]
+
+/-! ### 2. Unconditional Exact Derivative Ratio and MVT Infrastructure -/
+
+private lemma hasDerivAt_iterate_jacobsLadder {μ : ℝ → ℝ} {T₀ y : ℝ}
+    (hderiv : ∀ x : ℝ, T₀ ≤ x →
+      HasDerivAt (jacobsLadder μ)
+        (‖riemannZeta ((1 / 2 : ℂ) + (x : ℂ) * Complex.I)‖ ^ 2 /
+          (2 * deriv (zetaCutoffLaplace μ) (2 * jacobsLadder μ x))) x)
+    (m : ℕ) (hy : ∀ j : ℕ, j < m → T₀ ≤ (jacobsLadder μ)^[j] y) :
+    HasDerivAt (fun z : ℝ ↦ (jacobsLadder μ)^[m] z)
+      (∏ j ∈ Finset.range m,
+        (‖riemannZeta ((1 / 2 : ℂ) + (((jacobsLadder μ)^[j] y : ℝ) : ℂ) * Complex.I)‖ ^ 2 /
+          (2 * deriv (zetaCutoffLaplace μ) (2 * jacobsLadder μ ((jacobsLadder μ)^[j] y)))))
+      y := by
+  induction m with
+  | zero =>
+      simp only [Function.iterate_zero_apply, Finset.prod_range_zero]
+      exact (hasDerivAt_id y).congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ rfl)
+  | succ m ih =>
+      have ih' := ih fun j hj ↦ hy j (Nat.lt_succ_of_lt hj)
+      have hm := hderiv ((jacobsLadder μ)^[m] y) (hy m (Nat.lt_succ_self m))
+      have hcomp := hm.comp y ih'
+      rw [Finset.prod_range_succ, mul_comm]
+      refine hcomp.congr_of_eventuallyEq (Eventually.of_forall fun z ↦ ?_)
+      simp [Function.iterate_succ_apply']
+
+private lemma prod_range_eq_prod_Icc {g : ℝ → ℝ} (φ : ℝ → ℝ) (y : ℝ) (k : ℕ) :
+    (∏ j ∈ Finset.range k, g (φ^[j] y)) =
+      ∏ r ∈ Finset.Icc 1 k, g (φ^[k - r] y) := by
+  refine Finset.prod_bij (fun j _ ↦ k - j) ?_ ?_ ?_ ?_
+  · intro j hj
+    rw [Finset.mem_range] at hj
+    rw [Finset.mem_Icc]
+    omega
+  · intro j₁ hj₁ j₂ hj₂ heq
+    rw [Finset.mem_range] at hj₁ hj₂
+    omega
+  · intro r hr
+    rw [Finset.mem_Icc] at hr
+    refine ⟨k - r, Finset.mem_range.mpr (by omega), by omega⟩
+  · intro j hj
+    rw [Finset.mem_range] at hj
+    rw [Nat.sub_sub_self hj.le]
+
+/-- Unconditional exact algebraic factorization identity whenever `d` and `e` solve their
+respective Mean Value Theorem equations on `(overset{k}{T}, overset{k}{T + U})`
+(under standard Lean axioms). -/
+theorem zetaFactorization_exact_of_seeds {μ : ℝ → ℝ} {U T : ℝ} {k : ℕ} {f : ℝ → ℝ}
+    (hU : 0 < U) (hdiff_len : jacobsLadderRevIter μ k (T + U) - jacobsLadderRevIter μ k T ≠ 0)
+    (hd_pos : 0 < f (zetaFactorizationAlpha μ U T k 0 f))
+    (he_nz : ∀ r : ℕ, 1 ≤ r → r ≤ k →
+      riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I) ≠ 0)
+    (hd_eq : (jacobsLadderRevIter μ k (T + U) - jacobsLadderRevIter μ k T) *
+        (f (zetaFactorizationAlpha μ U T k 0 f) *
+          ∏ r ∈ Finset.Icc 1 k,
+            (‖riemannZeta ((1 / 2 : ℂ) +
+                (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I)‖ ^ 2 /
+              (2 * deriv (zetaCutoffLaplace μ)
+                (2 * zetaFactorizationAlpha μ U T k (r - 1) f)))) =
+      ∫ t in T..(T + U), f t)
+    (he_eq : (jacobsLadderRevIter μ k (T + U) - jacobsLadderRevIter μ k T) *
+        (∏ r ∈ Finset.Icc 1 k,
+          (‖riemannZeta ((1 / 2 : ℂ) +
+              (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2 /
+            (2 * deriv (zetaCutoffLaplace μ)
+              (2 * zetaFactorizationBeta μ U T k (r - 1))))) = U)
+    (hden_nz : ∀ r : ℕ, 1 ≤ r → r ≤ k →
+      deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationBeta μ U T k (r - 1)) ≠ 0)
+    (hden_a_nz : ∀ r : ℕ, 1 ≤ r → r ≤ k →
+      deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationAlpha μ U T k (r - 1) f) ≠ 0) :
+    (∏ r ∈ Finset.Icc 1 k,
+      ‖riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I) /
+        riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2) =
+      (∏ r ∈ Finset.Icc 1 k,
+        (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationAlpha μ U T k (r - 1) f)) /
+          (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationBeta μ U T k (r - 1)))) *
+        (intervalMean T (T + U) f / f (zetaFactorizationAlpha μ U T k 0 f)) := by
+  set P_za : ℝ := ∏ r ∈ Finset.Icc 1 k,
+    ‖riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I)‖ ^ 2
+  set P_zb : ℝ := ∏ r ∈ Finset.Icc 1 k,
+    ‖riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2
+  set P_da : ℝ := ∏ r ∈ Finset.Icc 1 k,
+    (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationAlpha μ U T k (r - 1) f))
+  set P_db : ℝ := ∏ r ∈ Finset.Icc 1 k,
+    (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationBeta μ U T k (r - 1)))
+  set f0 : ℝ := f (zetaFactorizationAlpha μ U T k 0 f)
+  set Δ : ℝ := jacobsLadderRevIter μ k (T + U) - jacobsLadderRevIter μ k T
+  set I_f : ℝ := ∫ t in T..(T + U), f t
+  have hL_eq : (∏ r ∈ Finset.Icc 1 k,
+      ‖riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I) /
+        riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2) =
+      P_za / P_zb := by
+    dsimp only [P_za, P_zb]
+    rw [← Finset.prod_div_distrib]
+    refine Finset.prod_congr rfl fun r _ ↦ ?_
+    rw [norm_div, div_pow]
+  have h_prod_a : (∏ r ∈ Finset.Icc 1 k,
+      (‖riemannZeta ((1 / 2 : ℂ) +
+          (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I)‖ ^ 2 /
+        (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationAlpha μ U T k (r - 1) f)))) =
+      P_za / P_da :=
+    Finset.prod_div_distrib _ _
+  have h_prod_b : (∏ r ∈ Finset.Icc 1 k,
+      (‖riemannZeta ((1 / 2 : ℂ) +
+          (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2 /
+        (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationBeta μ U T k (r - 1))))) =
+      P_zb / P_db :=
+    Finset.prod_div_distrib _ _
+  have h_deriv_div : (∏ r ∈ Finset.Icc 1 k,
+      (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationAlpha μ U T k (r - 1) f)) /
+        (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationBeta μ U T k (r - 1)))) =
+      P_da / P_db :=
+    Finset.prod_div_distrib _ _
+  have h_da_nz : P_da ≠ 0 := by
+    refine Finset.prod_ne_zero_iff.mpr fun r hr ↦ ?_
+    rw [Finset.mem_Icc] at hr
+    exact mul_ne_zero two_ne_zero (hden_a_nz r hr.1 hr.2)
+  have h_db_nz : P_db ≠ 0 := by
+    refine Finset.prod_ne_zero_iff.mpr fun r hr ↦ ?_
+    rw [Finset.mem_Icc] at hr
+    exact mul_ne_zero two_ne_zero (hden_nz r hr.1 hr.2)
+  have h_zb_nz : P_zb ≠ 0 := by
+    refine Finset.prod_ne_zero_iff.mpr fun r hr ↦ ?_
+    rw [Finset.mem_Icc] at hr
+    exact pow_ne_zero 2 (norm_ne_zero_iff.mpr (he_nz r hr.1 hr.2))
+  have hd_eq' : Δ * (f0 * (P_za / P_da)) = I_f := by
+    dsimp only [Δ, f0, I_f]
+    rwa [h_prod_a] at hd_eq
+  have he_eq' : Δ * (P_zb / P_db) = U := by
+    dsimp only [Δ]
+    rwa [h_prod_b] at he_eq
+  have hd_mul : Δ * f0 * P_za = I_f * P_da := by
+    have h := congrArg (· * P_da) hd_eq'
+    simpa [div_mul_cancel₀ _ h_da_nz, mul_assoc] using h
+  have he_mul : Δ * P_zb = U * P_db := by
+    have h := congrArg (· * P_db) he_eq'
+    simpa [div_mul_cancel₀ _ h_db_nz, mul_assoc] using h
+  rw [hL_eq, h_deriv_div, intervalMean_add, ← div_eq_inv_mul]
+  change P_za / P_zb = (P_da / P_db) * ((I_f / U) / f0)
+  rw [show (P_da / P_db) * ((I_f / U) / f0) = (P_da * I_f) / (P_db * U * f0) by ring,
+    div_eq_div_iff h_zb_nz (mul_ne_zero (mul_ne_zero h_db_nz hU.ne') hd_pos.ne')]
+  apply mul_right_cancel₀ hdiff_len
+  calc
+    (P_za * (P_db * U * f0)) * Δ = (Δ * f0 * P_za) * (U * P_db) := by ring
+    _ = (I_f * P_da) * (Δ * P_zb) := by rw [hd_mul, he_mul]
+    _ = (P_da * I_f * P_zb) * Δ := by ring
+
+/-! ### 3. Global Seed Existence and Asymptotic Bounds -/
+
+private lemma abs_prod_sub_one_le {ι : Type*} (s : Finset ι) (a : ι → ℝ) {δ : ℝ}
+    (hδ : 0 ≤ δ) (ha : ∀ i ∈ s, |a i - 1| ≤ δ) :
+    |∏ i ∈ s, a i - 1| ≤ (1 + δ) ^ s.card - 1 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert i s his ih =>
+      have ha_i : |a i - 1| ≤ δ := ha i (Finset.mem_insert_self i s)
+      have ha_s : ∀ j ∈ s, |a j - 1| ≤ δ := fun j hj ↦ ha j (Finset.mem_insert_of_mem hj)
+      have ih' := ih ha_s
+      rw [Finset.prod_insert his, Finset.card_insert_of_notMem his]
+      set P := ∏ j ∈ s, a j
+      have h_id : a i * P - 1 = (a i - 1) * (P - 1) + (a i - 1) + (P - 1) := by ring
+      have h_tri : |a i * P - 1| ≤ |a i - 1| * |P - 1| + |a i - 1| + |P - 1| := by
+        have h1 := abs_add_le ((a i - 1) * (P - 1) + (a i - 1)) (P - 1)
+        have h2 := abs_add_le ((a i - 1) * (P - 1)) (a i - 1)
+        rw [h_id]
+        rw [abs_mul] at h2
+        linarith
+      have h_mul : |a i - 1| * |P - 1| ≤ δ * ((1 + δ) ^ s.card - 1) :=
+        mul_le_mul ha_i ih' (abs_nonneg _) hδ
+      have h_rhs : δ * ((1 + δ) ^ s.card - 1) + δ + ((1 + δ) ^ s.card - 1) =
+          (1 + δ) ^ (s.card + 1) - 1 := by
+        rw [pow_succ']
+        ring
+      linarith
+
+private lemma one_add_pow_sub_one_le {k : ℕ} {δ : ℝ} (hδ0 : 0 ≤ δ) (hδk : δ ≤ 1 / ((k : ℝ) + 1)) :
+    (1 + δ) ^ k - 1 ≤ 3 * (k : ℝ) * δ := by
+  have h1 : (1 + δ) ^ k ≤ 3 := by
+    have hexp : 1 + δ ≤ Real.exp δ := by linarith [Real.add_one_le_exp δ]
+    have hpow : (1 + δ) ^ k ≤ (Real.exp δ) ^ k := pow_le_pow_left₀ (by linarith) hexp k
+    have hexpk : (Real.exp δ) ^ k = Real.exp ((k : ℝ) * δ) := by
+      rw [← Real.exp_nat_mul]
+    have hkδ : (k : ℝ) * δ ≤ 1 := by
+      have hk1_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+      calc
+        (k : ℝ) * δ ≤ (k : ℝ) * (1 / ((k : ℝ) + 1)) := mul_le_mul_of_nonneg_left hδk (by positivity)
+        _ ≤ 1 := by rw [mul_one_div, div_le_one hk1_pos]; linarith
+    have he1 : Real.exp 1 ≤ 3 := Real.exp_one_lt_d9.le.trans (by norm_num)
+    exact hpow.trans (hexpk ▸ (Real.exp_le_exp.mpr hkδ).trans he1)
+  have h_sum : ∀ m : ℕ, m ≤ k → (1 + δ) ^ m - 1 ≤ 3 * (m : ℝ) * δ := by
+    intro m hm
+    induction m with
+    | zero => simp
+    | succ m ih =>
+        have ih' := ih (Nat.le_of_succ_le hm)
+        have h_pow_m : (1 + δ) ^ m ≤ 3 := by
+          have : (1 + δ) ^ m ≤ (1 + δ) ^ k :=
+            pow_le_pow_right₀ (by linarith) (Nat.le_of_succ_le hm)
+          linarith
+        have hid : (1 + δ) ^ (m + 1) - 1 = (1 + δ) ^ m * δ + ((1 + δ) ^ m - 1) := by
+          rw [pow_succ]
+          ring
+        have hm1 : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
+        rw [hid, hm1]
+        have hterm : (1 + δ) ^ m * δ ≤ 3 * δ := mul_le_mul_of_nonneg_right h_pow_m hδ0
+        linarith
+  exact h_sum k le_rfl
+
+/-- Uniform $\zeta$-factorization theorem **(3.4)–(3.6)**:
+for any admissible cutoff `μ`, maximum depth `k₀ : ℕ`, upper width bound
+$U_0(T) = o(T / \log T)$ with $0 \le U_0(T)$ eventually, and $\varepsilon > 0$, there exist
+$C \ge 0$ and $T_0 \ge 2$ such that for all $T \ge T_0$, all $U \in (0, U_0(T)]$, all
+$1 \le k \le k_0$, and every $f \in \tilde{C}_0[T, T + U]$, the points
+$\alpha_r^k = \varphi_1^{k - r}(d)$ and $\beta_r^k = \varphi_1^{k - r}(e)$ (with $e$ independent
+of $f$) satisfy:
+1. $\alpha_0^k \in (T, T + U)$ with $f(\alpha_0^k) > 0$;
+2. $\alpha_r^k, \beta_r^k \in (\overset{r}{T}, \overset{r}{\wideparen{T + U}})$ and
+   $\zeta(1/2 + i\beta_r^k) \ne 0$ for all $1 \le r \le k$;
+3. $\prod_{r=1}^k \lvert \zeta(1/2 + i\alpha_r^k) / \zeta(1/2 + i\beta_r^k) \rvert^2 =
+   (1 + \eta) \frac{F(U, T; f)}{f(\alpha_0^k)}$ with $\lvert \eta \rvert \le C / \log T$ and
+   $\lvert \eta \rvert \le \varepsilon$. -/
+theorem zetaFactorization_uniform {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    (k₀ : ℕ) {U₀ : ℝ → ℝ} (hU_nn : ∀ᶠ T : ℝ in atTop, 0 ≤ U₀ T)
+    (hU_lo : U₀ =o[atTop] fun T : ℝ ↦ T / Real.log T) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ T₀ : ℝ, 2 ≤ T₀ ∧
+      ∀ T : ℝ, T₀ ≤ T → ∀ U : ℝ, 0 < U → U ≤ U₀ T →
+        ∀ k : ℕ, 1 ≤ k → k ≤ k₀ → ∀ f : ℝ → ℝ, IsZetaAdmissibleOn f T (T + U) →
+          zetaFactorizationAlpha μ U T k 0 f ∈ Set.Ioo T (T + U) ∧
+          0 < f (zetaFactorizationAlpha μ U T k 0 f) ∧
+          (∀ r : ℕ, 1 ≤ r → r ≤ k →
+            zetaFactorizationAlpha μ U T k r f ∈
+              Set.Ioo (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)) ∧
+            zetaFactorizationBeta μ U T k r ∈
+              Set.Ioo (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)) ∧
+            riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I) ≠ 0) ∧
+          ∃ η : ℝ, |η| ≤ C / Real.log T ∧ |η| ≤ ε ∧
+            (∏ r ∈ Finset.Icc 1 k,
+              ‖riemannZeta ((1 / 2 : ℂ) +
+                  (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I) /
+                riemannZeta ((1 / 2 : ℂ) +
+                  (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2) =
+              (1 + η) * (intervalMean T (T + U) f / f (zetaFactorizationAlpha μ U T k 0 f)) := by
+  obtain ⟨T₁, hT₁_2, hT₁_mono, hT₁_cont, hT₁_deriv, hT₁_iter, hT₁_disj⟩ :=
+    eventually_jacobsLadderRevIter_disjoint hμ k₀ hU_nn hU_lo
+  let C₁ : ℝ := 1 + Real.eulerMascheroniConstant - Real.log (2 * Real.pi)
+  let M : ℝ := 2 * (Real.log 2 + 2)
+  have hM_pos : 0 < M := by positivity
+  let C : ℝ := 3 * (k₀ : ℝ) * M
+  have hC_nn : 0 ≤ C := by positivity
+  have htend_deriv : Tendsto (fun x : ℝ ↦
+      2 * deriv (zetaCutoffLaplace μ) (2 * x) - (Real.log x + C₁)) atTop (𝓝 0) := by
+    have h2x : Tendsto (fun x : ℝ ↦ 2 * x) atTop atTop :=
+      tendsto_id.const_mul_atTop (by norm_num : (0 : ℝ) < 2)
+    have hcomp := (tendsto_two_mul_deriv_zetaCutoffLaplace_sub_log hμ).comp h2x
+    refine hcomp.congr' ?_
+    filter_upwards with x
+    dsimp only [Function.comp_apply, C₁]
+    rw [show (2 * x) / 2 = x by ring]
+  have hev_deriv : ∀ᶠ x : ℝ in atTop,
+      |2 * deriv (zetaCutoffLaplace μ) (2 * x) - (Real.log x + C₁)| ≤ 1 := by
+    have h := Metric.tendsto_atTop.mp htend_deriv 1 zero_lt_one
+    obtain ⟨X, hX⟩ := h
+    rw [eventually_atTop]
+    refine ⟨X, fun x hx ↦ ?_⟩
+    have hx' := hX x hx
+    rw [Real.dist_eq, sub_zero] at hx'
+    exact hx'.le
+  have hev_upper : ∀ᶠ T : ℝ in atTop, jacobsLadderRevIter μ k₀ (T + U₀ T) ≤ 2 * T := by
+    have h1 := (jacobsLadderRevIter_isEquivalent_id hμ k₀).isLittleO.bound
+      (by norm_num : (0 : ℝ) < 1 / 2)
+    have h2 := hU_lo.bound (by norm_num : (0 : ℝ) < 1 / 4)
+    have hev_add : ∀ᶠ T : ℝ in atTop, jacobsLadderRevIter μ k₀ (T + U₀ T) ≤
+        (3 / 2 : ℝ) * (T + U₀ T) := by
+      have h_tend_add : Tendsto (fun T : ℝ ↦ T + U₀ T) atTop atTop :=
+        tendsto_atTop_mono' atTop
+          (by filter_upwards [hU_nn] with T h; dsimp only [id_eq]; linarith) tendsto_id
+      filter_upwards [h_tend_add.eventually h1, h_tend_add.eventually_ge_atTop 0] with T hT hT0
+      rw [Real.norm_eq_abs, id_eq, Real.norm_of_nonneg hT0] at hT
+      dsimp only [Pi.sub_apply, id_eq] at hT
+      linarith [(abs_le.mp hT).2]
+    filter_upwards [hev_add, hU_nn, h2, eventually_ge_atTop (Real.exp 2)] with T hadd hUnn hUo hTexp
+    have hT_pos : 0 < T := (Real.exp_pos 2).trans_le hTexp
+    have hlog_2 : 2 ≤ Real.log T := by
+      rw [← Real.log_exp 2]; exact Real.log_le_log (Real.exp_pos 2) hTexp
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg (div_nonneg hT_pos.le (by linarith))] at hUo
+    have hU_le_T : U₀ T ≤ (1 / 4 : ℝ) * T := by
+      have h1' : U₀ T ≤ (1 / 4 : ℝ) * (T / Real.log T) := (abs_le.mp hUo).2
+      have h2' : T / Real.log T ≤ T := div_le_self hT_pos.le (by linarith)
+      linarith
+    linarith
+  obtain ⟨X₁, hX₁⟩ := eventually_atTop.mp hev_deriv
+  obtain ⟨T₂, hT₂⟩ := eventually_atTop.mp (hU_nn.and hev_upper)
+  let log_req : ℝ := max (2 * (|C₁| + 1)) (max (M * ((k₀ : ℝ) + 1)) (C / ε))
+  let T₀ : ℝ := max (max T₁ T₂) (max X₁ (max (Real.exp log_req) (Real.exp 2)))
+  have hT₀_ge1 : T₁ ≤ T₀ := (le_max_left _ _).trans (le_max_left _ _)
+  have hT₀_ge2 : T₂ ≤ T₀ := (le_max_right _ _).trans (le_max_left _ _)
+  have hT₀_geX : X₁ ≤ T₀ := (le_max_left _ _).trans (le_max_right _ _)
+  have hT₀_exp_req : Real.exp log_req ≤ T₀ :=
+    (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  have hT₀_exp2 : Real.exp 2 ≤ T₀ :=
+    (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
+  have hT₀_2 : 2 ≤ T₀ := hT₁_2.trans hT₀_ge1
+  refine ⟨C, hC_nn, T₀, hT₀_2, ?_⟩
+  intro T hT U hU_pos hU_le k hk1 hkk0 f hf
+  have hT_ge1 : T₁ ≤ T := hT₀_ge1.trans hT
+  have hT_ge2 : T₂ ≤ T := hT₀_ge2.trans hT
+  have hT_geX : X₁ ≤ T := hT₀_geX.trans hT
+  have hT_pos : 0 < T := by linarith
+  have hlogT_ge_req : log_req ≤ Real.log T := by
+    rw [← Real.log_exp log_req]
+    exact Real.log_le_log (Real.exp_pos _) (hT₀_exp_req.trans hT)
+  have hlogT_ge2 : 2 ≤ Real.log T := by
+    rw [← Real.log_exp 2]
+    exact Real.log_le_log (Real.exp_pos 2) (hT₀_exp2.trans hT)
+  have hlogT_pos : 0 < Real.log T := by linarith
+  obtain ⟨_, hU_up⟩ := hT₂ T hT_ge2
+  obtain ⟨hseg_lt, hgap_lt, hrev_end, himg_Icc, himg_Ioo, _, _, _⟩ :=
+    hT₁_disj T hT_ge1 U hU_pos hU_le
+  let a := jacobsLadderRevIter μ k T
+  let b := jacobsLadderRevIter μ k (T + U)
+  have hab : a < b := hseg_lt k hkk0
+  have hchain_T : ∀ r ≤ k, T ≤ jacobsLadderRevIter μ r T := by
+    intro r hr
+    induction r with
+    | zero => simp
+    | succ r ih =>
+        have hlt := hgap_lt r (Nat.lt_of_succ_le (hr.trans hkk0))
+        have hseg := (hseg_lt r (Nat.le_of_succ_le (hr.trans hkk0))).le
+        exact (ih (Nat.le_of_succ_le hr)).trans (hseg.trans hlt.le)
+  have hchain_TU_up : ∀ r ≤ k, jacobsLadderRevIter μ r (T + U) ≤ 2 * T := by
+    intro r hr
+    have h_rk : jacobsLadderRevIter μ r (T + U) ≤ jacobsLadderRevIter μ k₀ (T + U) := by
+      have h_step_le : ∀ m : ℕ, r ≤ m → m ≤ k₀ →
+          jacobsLadderRevIter μ r (T + U) ≤ jacobsLadderRevIter μ m (T + U) := by
+        intro m hrm hmk
+        induction m with
+        | zero =>
+            have hr0 : r = 0 := by omega
+            subst hr0; exact le_rfl
+        | succ m ihm =>
+            rcases Nat.eq_or_lt_of_le hrm with rfl | hlt
+            · exact le_rfl
+            · have ih' := ihm (Nat.lt_succ_iff.mp hlt) (Nat.le_of_succ_le hmk)
+              have hgap_m := hgap_lt m (Nat.lt_of_succ_le hmk)
+              have hseg_m1 := hseg_lt (m + 1) hmk
+              exact ih'.trans (hgap_m.le.trans hseg_m1.le)
+      exact h_step_le k₀ (hr.trans hkk0) le_rfl
+    have hmono_k0 := (hT₁_iter k₀ le_rfl).1
+    have hTU_le : jacobsLadderRevIter μ k₀ (T + U) ≤ jacobsLadderRevIter μ k₀ (T + U₀ T) :=
+      hmono_k0.monotoneOn (Set.mem_Ici.mpr (hT_ge1.trans (by linarith)))
+        (Set.mem_Ici.mpr (hT_ge1.trans (by linarith))) (by linarith)
+    exact h_rk.trans (hTU_le.trans hU_up)
+  have h_deriv_pt : ∀ x : ℝ, T₁ ≤ x →
+      HasDerivAt (jacobsLadder μ)
+        (‖riemannZeta ((1 / 2 : ℂ) + (x : ℂ) * Complex.I)‖ ^ 2 /
+          (2 * deriv (zetaCutoffLaplace μ) (2 * jacobsLadder μ x))) x :=
+    fun x hx ↦ (hT₁_deriv x hx).2.2
+  have h_ind_Icc : ∀ m : ℕ, m ≤ k →
+      ContinuousOn (fun y : ℝ ↦ (jacobsLadder μ)^[m] y) (Set.Icc a b) ∧
+        (∀ y ∈ Set.Icc a b,
+          (jacobsLadder μ)^[m] y ∈
+            Set.Icc (jacobsLadderRevIter μ (k - m) T) (jacobsLadderRevIter μ (k - m) (T + U)) ∧
+            T₁ ≤ (jacobsLadder μ)^[m] y) ∧
+        ((jacobsLadder μ)^[m] a = jacobsLadderRevIter μ (k - m) T ∧
+          (jacobsLadder μ)^[m] b = jacobsLadderRevIter μ (k - m) (T + U)) := by
+    intro m hm
+    induction m with
+    | zero =>
+        have ha_T : T ≤ a := hchain_T k le_rfl
+        refine ⟨continuousOn_id, fun y hy ↦ ?_, by simp [a, b]⟩
+        simpa using ⟨hy, hT_ge1.trans (ha_T.trans hy.1)⟩
+    | succ m ihm =>
+        obtain ⟨ih_cont, ih_mem, ih_a, ih_b⟩ := ihm (Nat.le_of_succ_le hm)
+        have h_succ_k : k - m = (k - (m + 1)) + 1 := by omega
+        have h_lt_k0 : k - (m + 1) < k₀ := by omega
+        refine ⟨?_, ?_, ?_⟩
+        · refine (hT₁_cont.comp ih_cont fun y hy ↦ Set.mem_Ici.mpr (ih_mem y hy).2).congr
+            fun y _ ↦ ?_
+          rw [Function.comp_apply, Function.iterate_succ_apply']
+        · intro y hy
+          have hy_mem := (ih_mem y hy).1
+          rw [h_succ_k] at hy_mem
+          have himg : (jacobsLadder μ)^[m + 1] y ∈
+              Set.Icc (jacobsLadderRevIter μ (k - (m + 1)) T)
+                (jacobsLadderRevIter μ (k - (m + 1)) (T + U)) := by
+            rw [Function.iterate_succ_apply', ← himg_Icc (k - (m + 1)) h_lt_k0]
+            exact ⟨(jacobsLadder μ)^[m] y, hy_mem, rfl⟩
+          have hT_r : T₁ ≤ (jacobsLadder μ)^[m + 1] y :=
+            hT_ge1.trans ((hchain_T (k - (m + 1)) (Nat.sub_le k _)).trans himg.1)
+          exact ⟨himg, hT_r⟩
+        · constructor
+          · rw [Function.iterate_succ_apply', ih_a, h_succ_k]
+            exact (hrev_end (k - (m + 1)) h_lt_k0).1
+          · rw [Function.iterate_succ_apply', ih_b, h_succ_k]
+            exact (hrev_end (k - (m + 1)) h_lt_k0).2
+  have h_ind_Ioo : ∀ m : ℕ, m ≤ k → ∀ y : ℝ, y ∈ Set.Ioo a b →
+      (jacobsLadder μ)^[m] y ∈
+        Set.Ioo (jacobsLadderRevIter μ (k - m) T) (jacobsLadderRevIter μ (k - m) (T + U)) ∧
+        T₁ ≤ (jacobsLadder μ)^[m] y := by
+    intro m hm y hy
+    induction m with
+    | zero =>
+        have ha_T : T ≤ a := hchain_T k le_rfl
+        simpa using ⟨hy, hT_ge1.trans (ha_T.trans hy.1.le)⟩
+    | succ m ihm =>
+        have hy_prev := (ihm (Nat.le_of_succ_le hm)).1
+        have h_succ_k : k - m = (k - (m + 1)) + 1 := by omega
+        have h_lt_k0 : k - (m + 1) < k₀ := by omega
+        rw [h_succ_k] at hy_prev
+        have himg : (jacobsLadder μ)^[m + 1] y ∈
+            Set.Ioo (jacobsLadderRevIter μ (k - (m + 1)) T)
+              (jacobsLadderRevIter μ (k - (m + 1)) (T + U)) := by
+          rw [Function.iterate_succ_apply', ← himg_Ioo (k - (m + 1)) h_lt_k0]
+          exact ⟨(jacobsLadder μ)^[m] y, hy_prev, rfl⟩
+        have hT_r : T₁ ≤ (jacobsLadder μ)^[m + 1] y :=
+          hT_ge1.trans ((hchain_T (k - (m + 1)) (Nat.sub_le k _)).trans himg.1.le)
+        exact ⟨himg, hT_r⟩
+  obtain ⟨h_Φ_cont, h_Φ_mem, h_Φ_a, h_Φ_b⟩ := h_ind_Icc k le_rfl
+  rw [Nat.sub_self] at h_Φ_mem h_Φ_a h_Φ_b
+  simp only [jacobsLadderRevIter_zero] at h_Φ_mem h_Φ_a h_Φ_b
+  let Φ' : ℝ → ℝ := fun y ↦ ∏ r ∈ Finset.Icc 1 k,
+    (‖riemannZeta ((1 / 2 : ℂ) + (((jacobsLadder μ)^[k - r] y : ℝ) : ℂ) * Complex.I)‖ ^ 2 /
+      (2 * deriv (zetaCutoffLaplace μ) (2 * jacobsLadder μ ((jacobsLadder μ)^[k - r] y))))
+  have h_Φ_deriv : ∀ y ∈ Set.Ioo a b,
+      HasDerivAt (fun z : ℝ ↦ (jacobsLadder μ)^[k] z) (Φ' y) y := by
+    intro y hy
+    have hy_ge : ∀ j : ℕ, j < k → T₁ ≤ (jacobsLadder μ)^[j] y := fun j hj ↦
+      (h_ind_Ioo j hj.le y hy).2
+    have hd := hasDerivAt_iterate_jacobsLadder h_deriv_pt k hy_ge
+    refine hd.congr_deriv ?_
+    dsimp only [Φ']
+    exact prod_range_eq_prod_Icc
+      (g := fun u : ℝ ↦ ‖riemannZeta ((1 / 2 : ℂ) + (u : ℂ) * Complex.I)‖ ^ 2 /
+        (2 * deriv (zetaCutoffLaplace μ) (2 * jacobsLadder μ u)))
+      (jacobsLadder μ) y k
+  have hex_e : ∃ e : ℝ,
+      e ∈ Set.Ioo a b ∧
+      (∀ r : ℕ, 1 ≤ r → r ≤ k →
+        riemannZeta ((1 / 2 : ℂ) + ((jacobsLadder μ)^[k - r] e : ℂ) * Complex.I) ≠ 0) ∧
+      (b - a) *
+          (∏ r ∈ Finset.Icc 1 k,
+            (‖riemannZeta ((1 / 2 : ℂ) +
+                ((jacobsLadder μ)^[k - r] e : ℂ) * Complex.I)‖ ^ 2 /
+              (2 * deriv (zetaCutoffLaplace μ)
+                (2 * jacobsLadder μ ((jacobsLadder μ)^[k - r] e))))) = U := by
+    obtain ⟨e₀, he₀, hslope⟩ := exists_hasDerivAt_eq_slope (fun z : ℝ ↦ (jacobsLadder μ)^[k] z) Φ'
+      hab h_Φ_cont h_Φ_deriv
+    have hmul_eq : (b - a) * Φ' e₀ = U := by
+      have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
+      rw [hslope, h_Φ_a, h_Φ_b]
+      field_simp [hba]
+      ring
+    have h_nz : ∀ r : ℕ, 1 ≤ r → r ≤ k →
+        riemannZeta ((1 / 2 : ℂ) + ((jacobsLadder μ)^[k - r] e₀ : ℂ) * Complex.I) ≠ 0 := by
+      intro r hr1 hrk hzero
+      have hfac : ‖riemannZeta ((1 / 2 : ℂ) +
+            ((jacobsLadder μ)^[k - r] e₀ : ℂ) * Complex.I)‖ ^ 2 /
+          (2 * deriv (zetaCutoffLaplace μ) (2 * jacobsLadder μ ((jacobsLadder μ)^[k - r] e₀))) =
+          0 := by
+        rw [hzero, norm_zero, zero_pow two_ne_zero, zero_div]
+      have hprod0 : Φ' e₀ = 0 :=
+        Finset.prod_eq_zero (Finset.mem_Icc.mpr ⟨hr1, hrk⟩) hfac
+      rw [hprod0, mul_zero] at hmul_eq
+      linarith
+    exact ⟨e₀, he₀, h_nz, hmul_eq⟩
+  have he_seed_mem : zetaFactorizationBetaSeed μ U T k ∈ Set.Ioo a b ∧
+      (∀ r : ℕ, 1 ≤ r → r ≤ k →
+        riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I) ≠ 0) ∧
+      (b - a) *
+          (∏ r ∈ Finset.Icc 1 k,
+            (‖riemannZeta ((1 / 2 : ℂ) +
+                (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2 /
+              (2 * deriv (zetaCutoffLaplace μ)
+                (2 * jacobsLadder μ (zetaFactorizationBeta μ U T k r))))) = U := by
+    classical
+    have hchoose : zetaFactorizationBetaSeed μ U T k = Classical.choose hex_e := by
+      rw [zetaFactorizationBetaSeed_def]
+      split_ifs with h_if
+      · rfl
+      · exact absurd hex_e h_if
+    have hspec := Classical.choose_spec hex_e
+    rw [← hchoose] at hspec
+    simpa only [zetaFactorizationBeta_def] using hspec
+  have ⟨hf_lt, hf_cont, hf_nn, _⟩ := hf
+  have hTU_le : T ≤ T + U := by linarith
+  have hf_int : IntegrableOn f (Set.uIcc T (T + U)) volume := by
+    rw [Set.uIcc_of_le hTU_le]
+    exact hf_cont.integrableOn_Icc
+  let H_f : ℝ → ℝ := fun z ↦ ∫ t in T..((jacobsLadder μ)^[k] z), f t
+  have h_Hf_cont : ContinuousOn H_f (Set.Icc a b) := by
+    have hprim : ContinuousOn (fun w : ℝ ↦ ∫ t in T..w, f t) (Set.uIcc T (T + U)) :=
+      intervalIntegral.continuousOn_primitive_interval hf_int
+    rw [Set.uIcc_of_le hTU_le] at hprim
+    exact hprim.comp h_Φ_cont fun z hz ↦ (h_Φ_mem z hz).1
+  have h_Hf_deriv : ∀ y ∈ Set.Ioo a b,
+      HasDerivAt H_f (f ((jacobsLadder μ)^[k] y) * Φ' y) y := by
+    intro y hy
+    have hy0 := h_ind_Ioo k le_rfl y hy
+    rw [Nat.sub_self, jacobsLadderRevIter_zero] at hy0
+    have hx_mem : (jacobsLadder μ)^[k] y ∈ Set.Ioo T (T + U) := hy0.1
+    have h_f_at : ContinuousAt f ((jacobsLadder μ)^[k] y) :=
+      hf_cont.continuousAt (Icc_mem_nhds hx_mem.1 hx_mem.2)
+    have h_f_meas : StronglyMeasurableAtFilter f (𝓝 ((jacobsLadder μ)^[k] y)) volume :=
+      ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioo (hf_cont.mono Ioo_subset_Icc_self) _
+        hx_mem
+    have h_f_int : IntervalIntegrable f volume T ((jacobsLadder μ)^[k] y) :=
+      ContinuousOn.intervalIntegrable_of_Icc hx_mem.1.le
+        (hf_cont.mono (Set.Icc_subset_Icc_right hx_mem.2.le))
+    have h_ftc : HasDerivAt (fun w : ℝ ↦ ∫ t in T..w, f t) (f ((jacobsLadder μ)^[k] y))
+        ((jacobsLadder μ)^[k] y) :=
+      intervalIntegral.integral_hasDerivAt_right h_f_int h_f_meas h_f_at
+    exact h_ftc.comp y (h_Φ_deriv y hy)
+  have hex_d : ∃ d : ℝ,
+      d ∈ Set.Ioo a b ∧
+      0 < f ((jacobsLadder μ)^[k] d) ∧
+      (b - a) * (f ((jacobsLadder μ)^[k] d) * Φ' d) = ∫ t in T..(T + U), f t := by
+    obtain ⟨d₀, hd₀, hslope⟩ := exists_hasDerivAt_eq_slope H_f
+      (fun y ↦ f ((jacobsLadder μ)^[k] y) * Φ' y) hab h_Hf_cont h_Hf_deriv
+    have hH_a : H_f a = 0 := by dsimp only [H_f]; rw [h_Φ_a, intervalIntegral.integral_same]
+    have hH_b : H_f b = ∫ t in T..(T + U), f t := by dsimp only [H_f]; rw [h_Φ_b]
+    have hmul_eq : (b - a) * (f ((jacobsLadder μ)^[k] d₀) * Φ' d₀) = ∫ t in T..(T + U), f t := by
+      have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
+      rw [hslope, hH_a, hH_b, sub_zero]
+      field_simp [hba]
+    have hint_pos : 0 < ∫ t in T..(T + U), f t := by
+      have hm := intervalMean_pos_of_isZetaAdmissibleOn hf
+      rw [intervalMean_add] at hm
+      have hmul := mul_pos hU_pos hm
+      have hUne : U ≠ 0 := hU_pos.ne'
+      field_simp [hUne] at hmul
+      exact hmul
+    have hd_mem : (jacobsLadder μ)^[k] d₀ ∈ Set.Icc T (T + U) :=
+      (h_Φ_mem d₀ ⟨hd₀.1.le, hd₀.2.le⟩).1
+    have hd_nn : 0 ≤ f ((jacobsLadder μ)^[k] d₀) := hf_nn _ hd_mem
+    have hd_pos : 0 < f ((jacobsLadder μ)^[k] d₀) := by
+      rcases eq_or_lt_of_le hd_nn with h0 | hpos
+      · exfalso
+        rw [← h0, zero_mul, mul_zero] at hmul_eq
+        linarith
+      · exact hpos
+    exact ⟨d₀, hd₀, hd_pos, hmul_eq⟩
+  have hd_seed_mem : zetaFactorizationAlphaSeed μ U T k f ∈ Set.Ioo a b ∧
+      0 < f (zetaFactorizationAlpha μ U T k 0 f) ∧
+      (b - a) *
+          (f (zetaFactorizationAlpha μ U T k 0 f) *
+            ∏ r ∈ Finset.Icc 1 k,
+              (‖riemannZeta ((1 / 2 : ℂ) +
+                  (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I)‖ ^ 2 /
+                (2 * deriv (zetaCutoffLaplace μ)
+                  (2 * jacobsLadder μ (zetaFactorizationAlpha μ U T k r f))))) =
+        ∫ t in T..(T + U), f t := by
+    classical
+    have hchoose : zetaFactorizationAlphaSeed μ U T k f = Classical.choose hex_d := by
+      rw [zetaFactorizationAlphaSeed_def]
+      split_ifs with h_if
+      · rfl
+      · exact absurd hex_d h_if
+    have hspec := Classical.choose_spec hex_d
+    rw [← hchoose] at hspec
+    simpa only [zetaFactorizationAlpha_def, Nat.sub_zero] using hspec
+  have h_alpha_mem : ∀ r : ℕ, r ≤ k →
+      zetaFactorizationAlpha μ U T k r f ∈
+        Set.Ioo (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)) ∧
+        T₁ ≤ zetaFactorizationAlpha μ U T k r f := fun r hr ↦ by
+    rw [zetaFactorizationAlpha_def]
+    have h := h_ind_Ioo (k - r) (Nat.sub_le k r) _ hd_seed_mem.1
+    rwa [Nat.sub_sub_self hr] at h
+  have h_beta_mem : ∀ r : ℕ, r ≤ k →
+      zetaFactorizationBeta μ U T k r ∈
+        Set.Ioo (jacobsLadderRevIter μ r T) (jacobsLadderRevIter μ r (T + U)) ∧
+        T₁ ≤ zetaFactorizationBeta μ U T k r := fun r hr ↦ by
+    rw [zetaFactorizationBeta_def]
+    have h := h_ind_Ioo (k - r) (Nat.sub_le k r) _ he_seed_mem.1
+    rwa [Nat.sub_sub_self hr] at h
+  have h_alpha_step : ∀ r : ℕ, 1 ≤ r → r ≤ k →
+      jacobsLadder μ (zetaFactorizationAlpha μ U T k r f) =
+        zetaFactorizationAlpha μ U T k (r - 1) f := by
+    intro r hr1 hrk
+    rw [zetaFactorizationAlpha_def, zetaFactorizationAlpha_def,
+      ← Function.iterate_succ_apply' (jacobsLadder μ) (k - r)
+        (zetaFactorizationAlphaSeed μ U T k f)]
+    have heq_idx : (k - r).succ = k - (r - 1) := by omega
+    rw [heq_idx]
+  have h_beta_step : ∀ r : ℕ, 1 ≤ r → r ≤ k →
+      jacobsLadder μ (zetaFactorizationBeta μ U T k r) =
+        zetaFactorizationBeta μ U T k (r - 1) := by
+    intro r hr1 hrk
+    rw [zetaFactorizationBeta_def, zetaFactorizationBeta_def,
+      ← Function.iterate_succ_apply' (jacobsLadder μ) (k - r)
+        (zetaFactorizationBetaSeed μ U T k)]
+    have heq_idx : (k - r).succ = k - (r - 1) := by omega
+    rw [heq_idx]
+  have h_deriv_pos : ∀ x : ℝ, T ≤ x → x ≤ 2 * T →
+      |2 * deriv (zetaCutoffLaplace μ) (2 * x) - (Real.log x + C₁)| ≤ 1 ∧
+      (1 / 2 : ℝ) * Real.log T ≤ 2 * deriv (zetaCutoffLaplace μ) (2 * x) ∧
+      0 < deriv (zetaCutoffLaplace μ) (2 * x) := by
+    intro x hx_lo hx_hi
+    have hbd := hX₁ x (hT_geX.trans hx_lo)
+    have hlogx_ge : Real.log T ≤ Real.log x := Real.log_le_log hT_pos hx_lo
+    have hC1_bd : |C₁| + 1 ≤ (1 / 2 : ℝ) * Real.log T := by
+      have h1 : 2 * (|C₁| + 1) ≤ log_req := le_max_left _ _
+      linarith
+    have hpos2 : (1 / 2 : ℝ) * Real.log T ≤ 2 * deriv (zetaCutoffLaplace μ) (2 * x) := by
+      have h1 := (abs_le.mp hbd).1
+      have h2 : -|C₁| ≤ C₁ := neg_abs_le C₁
+      linarith
+    exact ⟨hbd, hpos2, by linarith⟩
+  have h_alpha_bounds : ∀ r : ℕ, r ≤ k →
+      T ≤ zetaFactorizationAlpha μ U T k r f ∧
+        zetaFactorizationAlpha μ U T k r f ≤ 2 * T := fun r hr ↦ by
+    have hm := (h_alpha_mem r hr).1
+    exact ⟨(hchain_T r hr).trans hm.1.le, hm.2.le.trans (hchain_TU_up r hr)⟩
+  have h_beta_bounds : ∀ r : ℕ, r ≤ k →
+      T ≤ zetaFactorizationBeta μ U T k r ∧
+        zetaFactorizationBeta μ U T k r ≤ 2 * T := fun r hr ↦ by
+    have hm := (h_beta_mem r hr).1
+    exact ⟨(hchain_T r hr).trans hm.1.le, hm.2.le.trans (hchain_TU_up r hr)⟩
+  have hd_eq' : (b - a) * (f (zetaFactorizationAlpha μ U T k 0 f) *
+      ∏ r ∈ Finset.Icc 1 k,
+        (‖riemannZeta ((1 / 2 : ℂ) +
+            (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I)‖ ^ 2 /
+          (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationAlpha μ U T k (r - 1) f)))) =
+      ∫ t in T..(T + U), f t := by
+    refine Eq.trans ?_ hd_seed_mem.2.2
+    congr 2
+    refine Finset.prod_congr rfl fun r hr ↦ ?_
+    rw [Finset.mem_Icc] at hr
+    rw [h_alpha_step r hr.1 hr.2]
+  have he_eq' : (b - a) * (∏ r ∈ Finset.Icc 1 k,
+      (‖riemannZeta ((1 / 2 : ℂ) +
+          (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2 /
+        (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationBeta μ U T k (r - 1))))) = U := by
+    refine Eq.trans ?_ he_seed_mem.2.2
+    congr 1
+    refine Finset.prod_congr rfl fun r hr ↦ ?_
+    rw [Finset.mem_Icc] at hr
+    rw [h_beta_step r hr.1 hr.2]
+  have h_exact := zetaFactorization_exact_of_seeds hU_pos (sub_ne_zero.mpr hab.ne')
+    hd_seed_mem.2.1 he_seed_mem.2.1 hd_eq' he_eq'
+    (fun r hr1 hrk ↦ by
+      have hb := h_beta_bounds (r - 1) (by omega)
+      exact (h_deriv_pos _ hb.1 hb.2).2.2.ne')
+    (fun r hr1 hrk ↦ by
+      have ha := h_alpha_bounds (r - 1) (by omega)
+      exact (h_deriv_pos _ ha.1 ha.2).2.2.ne')
+  let ratio : ℕ → ℝ := fun r ↦
+    (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationAlpha μ U T k (r - 1) f)) /
+      (2 * deriv (zetaCutoffLaplace μ) (2 * zetaFactorizationBeta μ U T k (r - 1)))
+  let δ := M / Real.log T
+  have hδ_nn : 0 ≤ δ := by positivity
+  have h_ratio_bd : ∀ r ∈ Finset.Icc 1 k, |ratio r - 1| ≤ δ := by
+    intro r hr
+    rw [Finset.mem_Icc] at hr
+    have hr1 : r - 1 ≤ k := by omega
+    have ha := h_alpha_bounds (r - 1) hr1
+    have hb := h_beta_bounds (r - 1) hr1
+    have hda := h_deriv_pos _ ha.1 ha.2
+    have hdb := h_deriv_pos _ hb.1 hb.2
+    let x := zetaFactorizationAlpha μ U T k (r - 1) f
+    let y := zetaFactorizationBeta μ U T k (r - 1)
+    have hlog_xy : |Real.log x - Real.log y| ≤ Real.log 2 := by
+      have hx1 : Real.log T ≤ Real.log x := Real.log_le_log hT_pos ha.1
+      have hx2 : Real.log x ≤ Real.log T + Real.log 2 := by
+        have h := Real.log_le_log (hT_pos.trans_le ha.1) ha.2
+        rwa [Real.log_mul (by norm_num) hT_pos.ne', add_comm] at h
+      have hy1 : Real.log T ≤ Real.log y := Real.log_le_log hT_pos hb.1
+      have hy2 : Real.log y ≤ Real.log T + Real.log 2 := by
+        have h := Real.log_le_log (hT_pos.trans_le hb.1) hb.2
+        rwa [Real.log_mul (by norm_num) hT_pos.ne', add_comm] at h
+      rw [abs_le]
+      constructor <;> linarith
+    have hdiff_F : |2 * deriv (zetaCutoffLaplace μ) (2 * x) -
+        2 * deriv (zetaCutoffLaplace μ) (2 * y)| ≤ Real.log 2 + 2 := by
+      let u := 2 * deriv (zetaCutoffLaplace μ) (2 * x) - (Real.log x + C₁)
+      let v := 2 * deriv (zetaCutoffLaplace μ) (2 * y) - (Real.log y + C₁)
+      have h_id : 2 * deriv (zetaCutoffLaplace μ) (2 * x) -
+          2 * deriv (zetaCutoffLaplace μ) (2 * y) = (Real.log x - Real.log y) + u - v := by
+        dsimp only [u, v]
+        ring
+      rw [h_id]
+      have h1 : |Real.log x - Real.log y + u| ≤ |Real.log x - Real.log y| + |u| :=
+        abs_add_le _ _
+      have h2 : |Real.log x - Real.log y + u - v| ≤ |Real.log x - Real.log y + u| + |v| :=
+        abs_sub _ _
+      have hu : |u| ≤ 1 := hda.1
+      have hv : |v| ≤ 1 := hdb.1
+      linarith
+    have hden_pos : 0 < 2 * deriv (zetaCutoffLaplace μ) (2 * y) := by linarith [hdb.2.2]
+    dsimp only [ratio]
+    have hrew : (2 * deriv (zetaCutoffLaplace μ) (2 * x)) /
+        (2 * deriv (zetaCutoffLaplace μ) (2 * y)) - 1 =
+        (2 * deriv (zetaCutoffLaplace μ) (2 * x) - 2 * deriv (zetaCutoffLaplace μ) (2 * y)) /
+          (2 * deriv (zetaCutoffLaplace μ) (2 * y)) := by
+      rw [div_sub_one hden_pos.ne']
+    rw [hrew, abs_div, abs_of_pos hden_pos]
+    calc
+      |2 * deriv (zetaCutoffLaplace μ) (2 * x) - 2 * deriv (zetaCutoffLaplace μ) (2 * y)| /
+          (2 * deriv (zetaCutoffLaplace μ) (2 * y))
+          ≤ (Real.log 2 + 2) / ((1 / 2 : ℝ) * Real.log T) :=
+            div_le_div₀ (by positivity) hdiff_F (by positivity) hdb.2.1
+      _ = δ := by dsimp only [δ, M]; ring
+  have hprod_bd := abs_prod_sub_one_le (Finset.Icc 1 k) ratio hδ_nn h_ratio_bd
+  have hcard : (Finset.Icc 1 k).card = k := by
+    rw [Nat.card_Icc]
+    omega
+  rw [hcard] at hprod_bd
+  have hδk : δ ≤ 1 / ((k₀ : ℝ) + 1) := by
+    have h1 : M * ((k₀ : ℝ) + 1) ≤ Real.log T :=
+      ((le_max_left _ _).trans (le_max_right _ _)).trans hlogT_ge_req
+    rw [show δ = M / Real.log T from rfl, div_le_div_iff₀ hlogT_pos (by positivity)]
+    linarith
+  have hpow_le : (1 + δ) ^ k - 1 ≤ (1 + δ) ^ k₀ - 1 := by
+    have h := pow_le_pow_right₀ (by linarith : 1 ≤ 1 + δ) hkk0
+    linarith
+  have h_one_add := one_add_pow_sub_one_le hδ_nn hδk
+  let η := (∏ r ∈ Finset.Icc 1 k, ratio r) - 1
+  have hη_C : |η| ≤ C / Real.log T := by
+    have h3 : 3 * (k₀ : ℝ) * δ = C / Real.log T := by dsimp only [C, δ]; ring
+    linarith
+  have hη_eps : |η| ≤ ε := by
+    have h1 : C / ε ≤ Real.log T := ((le_max_right _ _).trans (le_max_right _ _)).trans hlogT_ge_req
+    have h2 : C / Real.log T ≤ ε := by
+      rw [div_le_iff₀ hlogT_pos]
+      have h1' := mul_le_mul_of_nonneg_left h1 hε.le
+      have hne : ε ≠ 0 := hε.ne'
+      field_simp [hne] at h1'
+      linarith
+    exact hη_C.trans h2
+  refine ⟨(h_alpha_mem 0 (Nat.zero_le k)).1, hd_seed_mem.2.1, ?_, η, hη_C, hη_eps, ?_⟩
+  · intro r hr1 hrk
+    exact ⟨(h_alpha_mem r hrk).1, (h_beta_mem r hrk).1, he_seed_mem.2.1 r hr1 hrk⟩
+  · rw [h_exact]
+    dsimp only [η, ratio]
+    ring
+
+/-- Moser's $\zeta$-factorization formula **(3.5)** in $O((\log\log T) / \log T)$ form, derived
+from `zetaFactorization_uniform`. -/
+theorem zetaFactorization_isBigO_logLog_div_log {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    (k₀ : ℕ) {U₀ : ℝ → ℝ} (hU_nn : ∀ᶠ T : ℝ in atTop, 0 ≤ U₀ T)
+    (hU_lo : U₀ =o[atTop] fun T : ℝ ↦ T / Real.log T) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ T₀ : ℝ, Real.exp (Real.exp 1) ≤ T₀ ∧
+      ∀ T : ℝ, T₀ ≤ T → ∀ U : ℝ, 0 < U → U ≤ U₀ T →
+        ∀ k : ℕ, 1 ≤ k → k ≤ k₀ → ∀ f : ℝ → ℝ, IsZetaAdmissibleOn f T (T + U) →
+          ∃ η : ℝ, |η| ≤ C * (Real.log (Real.log T) / Real.log T) ∧
+            (∏ r ∈ Finset.Icc 1 k,
+              ‖riemannZeta ((1 / 2 : ℂ) +
+                  (zetaFactorizationAlpha μ U T k r f : ℂ) * Complex.I) /
+                riemannZeta ((1 / 2 : ℂ) +
+                  (zetaFactorizationBeta μ U T k r : ℂ) * Complex.I)‖ ^ 2) =
+              (1 + η) * (intervalMean T (T + U) f / f (zetaFactorizationAlpha μ U T k 0 f)) := by
+  obtain ⟨C, hC, T₁, _, hT₁⟩ := zetaFactorization_uniform hμ k₀ hU_nn hU_lo one_pos
+  let T₀ := max T₁ (Real.exp (Real.exp 1))
+  refine ⟨C, hC, T₀, le_max_right _ _, fun T hT U hU_pos hU_le k hk1 hkk0 f hf ↦ ?_⟩
+  obtain ⟨_, _, _, η, hη_C, _, heq⟩ :=
+    hT₁ T ((le_max_left _ _).trans hT) U hU_pos hU_le k hk1 hkk0 f hf
+  have hlogT : Real.exp 1 ≤ Real.log T := by
+    rw [← Real.log_exp (Real.exp 1)]
+    exact Real.log_le_log (Real.exp_pos _) ((le_max_right _ _).trans hT)
+  have hlogT_pos : 0 < Real.log T := (Real.exp_pos 1).trans_le hlogT
+  have hloglog : 1 ≤ Real.log (Real.log T) := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) hlogT
+  have hle_mul : C / Real.log T ≤ C * (Real.log (Real.log T) / Real.log T) := by
+    have h1 := mul_le_mul_of_nonneg_left hloglog (div_nonneg hC hlogT_pos.le)
+    calc
+      C / Real.log T = (C / Real.log T) * 1 := (mul_one _).symm
+      _ ≤ (C / Real.log T) * Real.log (Real.log T) := h1
+      _ = C * (Real.log (Real.log T) / Real.log T) := by ring
+  exact ⟨η, hη_C.trans hle_mul, heq⟩
+
+/-- Asymptotic equivalence form of Moser's $\zeta$-factorization formula **(3.5)** for any
+admissible family $f_T \in \tilde{C}_0[T, T + U(T)]$. -/
+theorem zetaFactorization_isEquivalent {μ : ℝ → ℝ} (hμ : IsAdmissibleLadderCutoff μ)
+    {k : ℕ} (hk : 1 ≤ k) {U : ℝ → ℝ} (hU_pos : ∀ᶠ T : ℝ in atTop, 0 < U T)
+    (hU_lo : U =o[atTop] fun T : ℝ ↦ T / Real.log T) (f : ℝ → ℝ → ℝ)
+    (hf : ∀ᶠ T : ℝ in atTop, IsZetaAdmissibleOn (f T) T (T + U T)) :
+    (fun T : ℝ ↦ ∏ r ∈ Finset.Icc 1 k,
+      ‖riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationAlpha μ (U T) T k r (f T) : ℂ) * Complex.I) /
+        riemannZeta ((1 / 2 : ℂ) + (zetaFactorizationBeta μ (U T) T k r : ℂ) * Complex.I)‖ ^ 2)
+      ~[atTop] fun T : ℝ ↦
+        intervalMean T (T + U T) (f T) / f T (zetaFactorizationAlpha μ (U T) T k 0 (f T)) := by
+  have hU_nn : ∀ᶠ T : ℝ in atTop, 0 ≤ U T := hU_pos.mono fun _ h ↦ h.le
+  rw [Asymptotics.IsEquivalent, Asymptotics.isLittleO_iff]
+  intro ε hε
+  obtain ⟨C, _, T₀, _, h_unif⟩ := zetaFactorization_uniform hμ k hU_nn hU_lo hε
+  filter_upwards [hU_pos, hf, eventually_ge_atTop T₀] with T hUT hfT hT
+  obtain ⟨_, hd_pos, _, η, _, hη_eps, heq⟩ :=
+    h_unif T hT (U T) hUT le_rfl k hk le_rfl (f T) hfT
+  have hm_pos : 0 < intervalMean T (T + U T) (f T) /
+      f T (zetaFactorizationAlpha μ (U T) T k 0 (f T)) :=
+    div_pos (intervalMean_pos_of_isZetaAdmissibleOn hfT) hd_pos
+  dsimp only [Pi.sub_apply]
+  rw [heq, show (1 + η) * (intervalMean T (T + U T) (f T) /
+      f T (zetaFactorizationAlpha μ (U T) T k 0 (f T))) -
+      intervalMean T (T + U T) (f T) / f T (zetaFactorizationAlpha μ (U T) T k 0 (f T)) =
+      η * (intervalMean T (T + U T) (f T) /
+        f T (zetaFactorizationAlpha μ (U T) T k 0 (f T))) by ring]
+  rw [Real.norm_eq_abs, abs_mul, Real.norm_of_nonneg hm_pos.le,
+    abs_of_pos hm_pos]
+  exact mul_le_mul_of_nonneg_right hη_eps hm_pos.le
+
+end RiemannZeta
+

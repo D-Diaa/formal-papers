@@ -1,0 +1,197 @@
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Dynamics.BirkhoffSum.Average
+public import Mathlib.Topology.Separation.Hausdorff
+
+/-!
+# Multifractal Birkhoff Level Sets and Irregular Sets
+
+This module defines the multifractal Birkhoff level sets, simultaneous family Birkhoff level sets,
+and Birkhoff irregular sets of dynamical systems $T : X \to X$ for observables valued in any
+topological $\mathbb{R}$-module $E$, and establishes their set-theoretic partition and nontrivial
+separation properties:
+
+- Single-observable level sets (`birkhoffLevelSet`), indexed family level sets
+  (`birkhoffFamilyLevelSet`), and irregular sets (`birkhoffIrregularSet`) of points whose Birkhoff
+  averages fail to converge to any limit in $E$.
+- Representation of family level sets as indexed intersections (`birkhoffFamilyLevelSet_eq_iInter`,
+  `birkhoffFamilyLevelSet_empty`) and the multifractal decomposition of the phase space $X$ into
+  regular level sets and the irregular set (`birkhoffIrregularSet_eq_compl_iUnion`,
+  `disjoint_birkhoffLevelSet_birkhoffIrregularSet`,
+  `iUnion_birkhoffLevelSet_union_birkhoffIrregularSet`).
+- Positive and negative separation witnesses on any nontrivial Hausdorff topological
+  $\mathbb{R}$-module (`exists_mem_and_notMem_birkhoffLevelSet_id`,
+  `exists_mem_and_notMem_birkhoffFamilyLevelSet_id`).
+
+## Main declarations
+
+- `birkhoffLevelSet`: the level set $\{x \in X \mid \frac{1}{n} S_n \varphi(x) \to \alpha\}$ of an
+  observable $\varphi : X \to E$.
+- `birkhoffFamilyLevelSet`: the simultaneous level set
+  $\{x \in X \mid \forall i,\, \frac{1}{n} S_n \varphi_i(x) \to \alpha_i\}$ of an indexed family of
+  observables $\varphi : \iota \to X \to E$.
+- `birkhoffIrregularSet`: the irregular set of points $x \in X$ at which the Birkhoff averages of
+  $\varphi$ do not converge to any $\alpha \in E$.
+- `birkhoffFamilyLevelSet_eq_iInter`: simultaneous family level sets as indexed intersections
+  `⋂ i, birkhoffLevelSet T (φ i) (α i)`.
+- `birkhoffIrregularSet_eq_compl_iUnion`: irregular sets as complements
+  `(⋃ α, birkhoffLevelSet T φ α)ᶜ`.
+- `iUnion_birkhoffLevelSet_union_birkhoffIrregularSet`: the union of all Birkhoff level sets and
+  the irregular set exhausts `Set.univ`.
+- `exists_mem_and_notMem_birkhoffLevelSet_id`, `exists_mem_and_notMem_birkhoffFamilyLevelSet_id`:
+  nontrivial positive and negative membership witnesses in Hausdorff topological
+  $\mathbb{R}$-modules.
+-/
+
+@[expose] public section
+
+open Filter Set
+open scoped Topology
+
+section MultifractalSets
+
+variable {X E : Type*} [AddCommMonoid E] [TopologicalSpace E] [Module ℝ E]
+
+/-- The multifractal Birkhoff level set of a dynamical system $T : X \to X$ for an observable
+$\varphi : X \to E$ at level $\alpha \in E$, consisting of all points $x \in X$ whose Birkhoff
+averages $\frac{1}{n} \sum_{k=0}^{n-1} \varphi(T^k x)$ tend to $\alpha$ as $n \to \infty$. -/
+def birkhoffLevelSet (T : X → X) (φ : X → E) (α : E) : Set X :=
+  {x : X | Tendsto (fun n ↦ birkhoffAverage ℝ T φ n x) atTop (𝓝 α)}
+
+/-- Definitional equality for `birkhoffLevelSet`. -/
+lemma birkhoffLevelSet_def (T : X → X) (φ : X → E) (α : E) :
+    birkhoffLevelSet T φ α =
+      {x : X | Tendsto (fun n ↦ birkhoffAverage ℝ T φ n x) atTop (𝓝 α)} :=
+  rfl
+
+/-- Membership in `birkhoffLevelSet T φ α` holds if and only if the Birkhoff averages of $\varphi$
+along the forward orbit of $x$ under $T$ converge to $\alpha$. -/
+@[simp, grind =]
+lemma mem_birkhoffLevelSet {T : X → X} {φ : X → E} {α : E} {x : X} :
+    x ∈ birkhoffLevelSet T φ α ↔ Tendsto (fun n ↦ birkhoffAverage ℝ T φ n x) atTop (𝓝 α) :=
+  Iff.rfl
+
+/-- The simultaneous multifractal Birkhoff level set of $T : X \to X$ for an indexed family of
+observables $\varphi : \iota \to X \to E$ at target vector $\alpha : \iota \to E$, consisting of
+all points $x \in X$ such that the Birkhoff averages of $\varphi_i$ along the orbit of $x$ tend to
+$\alpha_i$ for every $i : \iota$. -/
+def birkhoffFamilyLevelSet {ι : Type*} (T : X → X) (φ : ι → X → E) (α : ι → E) : Set X :=
+  {x : X | ∀ i, Tendsto (fun n ↦ birkhoffAverage ℝ T (φ i) n x) atTop (𝓝 (α i))}
+
+/-- Definitional equality for `birkhoffFamilyLevelSet`. -/
+lemma birkhoffFamilyLevelSet_def {ι : Type*} (T : X → X) (φ : ι → X → E) (α : ι → E) :
+    birkhoffFamilyLevelSet T φ α =
+      {x : X | ∀ i, Tendsto (fun n ↦ birkhoffAverage ℝ T (φ i) n x) atTop (𝓝 (α i))} :=
+  rfl
+
+/-- Membership in `birkhoffFamilyLevelSet T φ α` holds if and only if for every index $i$, the
+Birkhoff averages of $\varphi_i$ along the forward orbit of $x$ under $T$ converge to $\alpha_i$. -/
+@[simp, grind =]
+lemma mem_birkhoffFamilyLevelSet {ι : Type*} {T : X → X} {φ : ι → X → E} {α : ι → E} {x : X} :
+    x ∈ birkhoffFamilyLevelSet T φ α ↔
+      ∀ i, Tendsto (fun n ↦ birkhoffAverage ℝ T (φ i) n x) atTop (𝓝 (α i)) :=
+  Iff.rfl
+
+/-- The Birkhoff irregular (historic) set of a dynamical system $T : X \to X$ for an observable
+$\varphi : X \to E$, consisting of all points $x \in X$ whose Birkhoff averages fail to converge to
+any limit $\alpha \in E$ as $n \to \infty$. -/
+def birkhoffIrregularSet (T : X → X) (φ : X → E) : Set X :=
+  {x : X | ∀ α : E, ¬ Tendsto (fun n ↦ birkhoffAverage ℝ T φ n x) atTop (𝓝 α)}
+
+/-- Definitional equality for `birkhoffIrregularSet`. -/
+lemma birkhoffIrregularSet_def (T : X → X) (φ : X → E) :
+    birkhoffIrregularSet T φ =
+      {x : X | ∀ α : E, ¬ Tendsto (fun n ↦ birkhoffAverage ℝ T φ n x) atTop (𝓝 α)} :=
+  rfl
+
+/-- Membership in `birkhoffIrregularSet T φ` holds if and only if for every $\alpha \in E$, the
+Birkhoff averages of $\varphi$ along the orbit of $x$ under $T$ do not converge to $\alpha$. -/
+@[simp, grind =]
+lemma mem_birkhoffIrregularSet {T : X → X} {φ : X → E} {x : X} :
+    x ∈ birkhoffIrregularSet T φ ↔
+      ∀ α : E, ¬ Tendsto (fun n ↦ birkhoffAverage ℝ T φ n x) atTop (𝓝 α) :=
+  Iff.rfl
+
+/-- The simultaneous Birkhoff level set of an indexed family $\varphi : \iota \to X \to E$ is the
+intersection of the individual Birkhoff level sets `birkhoffLevelSet T (φ i) (α i)`. -/
+theorem birkhoffFamilyLevelSet_eq_iInter {ι : Type*} (T : X → X) (φ : ι → X → E) (α : ι → E) :
+    birkhoffFamilyLevelSet T φ α = ⋂ i, birkhoffLevelSet T (φ i) (α i) := by
+  ext x
+  simp
+
+/-- Over an empty index type $\iota$, the simultaneous Birkhoff level set equals `Set.univ`. -/
+@[simp]
+theorem birkhoffFamilyLevelSet_empty {ι : Type*} [IsEmpty ι] (T : X → X) (φ : ι → X → E)
+    (α : ι → E) : birkhoffFamilyLevelSet T φ α = Set.univ := by
+  ext x
+  simp
+
+/-- A point $x \in X$ belongs to `birkhoffIrregularSet T φ` if and only if there exists no limit
+$\alpha \in E$ to which the Birkhoff averages of $\varphi$ along the orbit of $x$ converge. -/
+theorem mem_birkhoffIrregularSet_iff_not_exists {T : X → X} {φ : X → E} {x : X} :
+    x ∈ birkhoffIrregularSet T φ ↔
+      ¬ ∃ α : E, Tendsto (fun n ↦ birkhoffAverage ℝ T φ n x) atTop (𝓝 α) := by
+  simp [not_exists]
+
+/-- The Birkhoff irregular set is the complement of the union of all Birkhoff level sets. -/
+theorem birkhoffIrregularSet_eq_compl_iUnion (T : X → X) (φ : X → E) :
+    birkhoffIrregularSet T φ = (⋃ α : E, birkhoffLevelSet T φ α)ᶜ := by
+  ext x
+  simp
+
+/-- A point $x \in X$ lies outside `birkhoffIrregularSet T φ` if and only if it belongs to
+`birkhoffLevelSet T φ α` for some $\alpha \in E$. -/
+theorem notMem_birkhoffIrregularSet_iff {T : X → X} {φ : X → E} {x : X} :
+    x ∉ birkhoffIrregularSet T φ ↔ ∃ α : E, x ∈ birkhoffLevelSet T φ α := by
+  simp [birkhoffIrregularSet_eq_compl_iUnion]
+
+/-- Every Birkhoff level set `birkhoffLevelSet T φ α` is disjoint from the irregular set
+`birkhoffIrregularSet T φ`. -/
+theorem disjoint_birkhoffLevelSet_birkhoffIrregularSet (T : X → X) (φ : X → E) (α : E) :
+    Disjoint (birkhoffLevelSet T φ α) (birkhoffIrregularSet T φ) :=
+  disjoint_left.mpr fun _ hx h_irreg ↦ mem_birkhoffIrregularSet.mp h_irreg α hx
+
+/-- The union of all Birkhoff level sets `birkhoffLevelSet T φ α` together with the irregular set
+`birkhoffIrregularSet T φ` exhausts the entire phase space $X$. -/
+theorem iUnion_birkhoffLevelSet_union_birkhoffIrregularSet (T : X → X) (φ : X → E) :
+    (⋃ α : E, birkhoffLevelSet T φ α) ∪ birkhoffIrregularSet T φ = Set.univ := by
+  rw [birkhoffIrregularSet_eq_compl_iUnion]
+  exact union_compl_self _
+
+private lemma tendsto_birkhoffAverage_id (φ : X → E) (x : X) :
+    Tendsto (fun n ↦ birkhoffAverage ℝ id φ n x) atTop (𝓝 (φ x)) :=
+  tendsto_const_nhds.congr' <| (eventually_ne_atTop 0).mono fun _n hn ↦
+    ((Function.isFixedPt_id x).birkhoffAverage_eq ℝ φ (Nat.cast_ne_zero.mpr hn)).symm
+
+end MultifractalSets
+
+section SeparationWitnesses
+
+variable {E : Type*} [AddCommMonoid E] [TopologicalSpace E] [T2Space E] [Module ℝ E] [Nontrivial E]
+
+/-- In any nontrivial Hausdorff topological $\mathbb{R}$-module $E$, every level $\alpha \in E$
+admits both a point belonging to `birkhoffLevelSet id id α` and a point outside
+`birkhoffLevelSet id id α`. -/
+theorem exists_mem_and_notMem_birkhoffLevelSet_id (α : E) :
+    (∃ x : E, x ∈ birkhoffLevelSet id id α) ∧ (∃ y : E, y ∉ birkhoffLevelSet id id α) := by
+  refine ⟨⟨α, tendsto_birkhoffAverage_id id α⟩, ?_⟩
+  rcases exists_ne α with ⟨y, hy⟩
+  exact ⟨y, fun hy_mem ↦ hy (tendsto_nhds_unique (tendsto_birkhoffAverage_id id y) hy_mem)⟩
+
+/-- In any nontrivial Hausdorff topological $\mathbb{R}$-module $E$ and nonempty index type
+$\iota$, every target family $\alpha : \iota \to E$ admits both a configuration in
+`birkhoffFamilyLevelSet id (fun i y ↦ y i) α` and a configuration outside it. -/
+theorem exists_mem_and_notMem_birkhoffFamilyLevelSet_id {ι : Type*} [Nonempty ι] (α : ι → E) :
+    (∃ x : ι → E, x ∈ birkhoffFamilyLevelSet id (fun i y ↦ y i) α) ∧
+      (∃ y : ι → E, y ∉ birkhoffFamilyLevelSet id (fun i y ↦ y i) α) := by
+  refine ⟨⟨α, mem_birkhoffFamilyLevelSet.mpr fun i ↦
+    tendsto_birkhoffAverage_id (fun y : ι → E ↦ y i) α⟩, ?_⟩
+  rcases ‹Nonempty ι› with ⟨i₀⟩
+  rcases exists_ne (α i₀) with ⟨z, hz⟩
+  refine ⟨fun _ ↦ z, fun hy_mem ↦ hz ?_⟩
+  exact tendsto_nhds_unique
+    (tendsto_birkhoffAverage_id (fun y : ι → E ↦ y i₀) (fun _ ↦ z))
+    (mem_birkhoffFamilyLevelSet.mp hy_mem i₀)
+
+end SeparationWitnesses

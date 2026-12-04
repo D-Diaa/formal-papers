@@ -1,0 +1,1407 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import PaperLib.Combinatorics.Graph.TreePacking
+public import PaperLib.Combinatorics.Matroid.BasisExchange
+
+import PaperLib.Combinatorics.Matroid.Intersection
+
+/-!
+# Rainbow Spanning Trees, Rainbow Forests, and Suzuki's Criterion
+
+This module develops the theory of rainbow (heterochromatic) subgraphs, rainbow forests, and
+rainbow spanning trees on edge-colored multigraphs `(G, c)` (`G : Graph α β`, `c : β → ι`),
+constructs the color partition matroid `Graph.colorMatroid G c`, proves the exact min--max
+characterizations for rainbow forests of size `k` and rainbow spanning forests on arbitrary finite
+multigraphs, and establishes **Suzuki's Rainbow Spanning Tree Theorem** via Edmonds' matroid
+intersection theorem (`Matroid.exists_common_indep_ncard_eq_iff`).
+
+## Main declarations
+
+* `Graph.IsRainbow`, `Graph.IsRainbowSpanningForest`, `Graph.IsRainbowSpanningTree`: rainbow
+  multigraphs, rainbow spanning forests, and rainbow spanning trees under `c : β → ι`.
+* `Graph.exists_isRainbowSpanningTree_of_connected_of_isRainbow`,
+  `Graph.IsBridge.mem_edgeSet_of_isSpanningTree`,
+  `Graph.not_exists_isRainbowSpanningTree_of_bridges`,
+  `Graph.IsRainbowSpanningTree.encard_vertexSet_sub_one_le_encard_image`,
+  `Graph.IsRainbowSpanningTree.ncard_vertexSet_sub_one_le_ncard_image`: connected rainbow
+  existence, bridge obstruction, and color-count lower bounds.
+* `Graph.colorMatroid`, `Graph.colorMatroid_eRk_eq`, `Graph.colorMatroid_rk_eq`,
+  `Graph.colorMatroid_isBase_iff`, `Graph.colorMatroid_isCircuit_iff`: unit-capacity color
+  partition matroid on `E(G)` and its unconditional rank, base, and circuit characterizations.
+* `Graph.exists_rainbow_isForest_ncard_eq_iff_common_indep`,
+  `Graph.exists_isRainbowSpanningForest_iff_common_indep`,
+  `Graph.exists_isRainbowSpanningTree_iff_common_indep`: common-independence dictionary with
+  `G.cycleMatroid` and `G.colorMatroid c`.
+* `Graph.tfae_exists_rainbow_isForest_ncard_eq`,
+  `Graph.exists_isGreatest_rainbow_isForest_isLeast_isVertexPartition`,
+  `Graph.tfae_exists_isRainbowSpanningForest`: min--max characterization and attainment for
+  maximum rainbow forests and rainbow spanning forests.
+* `Graph.tfae_exists_isRainbowSpanningTree`,
+  `Graph.exists_isRainbowSpanningTree_iff_isVertexPartition`,
+  `Graph.exists_isRainbowSpanningTree_iff_isVertexPartition_fin`,
+  `Graph.exists_isRainbowSpanningTree_iff_deleteEdges_color`,
+  `Graph.exists_isRainbowSpanningTree_iff_deleteEdges_finset`,
+  `Graph.exists_isRainbowSpanningTree_iff_restrict_color`,
+  `Graph.Connected.exists_isRainbowSpanningTree_iff_deleteEdges_finset`,
+  `Graph.exists_isRainbowSpanningTree_iff_deleteEdges_finset_card_add_two_le`: Suzuki's
+  criterion in vertex-partition, indexed-partition, deleted-color, kept-color, edge-restriction,
+  and bounded-`Finset` forms.
+* `Graph.componentCount_eq_of_reachable_iff`,
+  `Graph.reachable_deleteEdges_iff_of_monochromatic_reachable`,
+  `Graph.componentCount_deleteEdges_eq_of_monochromatic_reachable`,
+  `Graph.exists_isRainbowSpanningTree_iff_of_monochromatic_reachable`: general
+  monochromatic-component invariance across arbitrary edge types and color images.
+* `Graph.exists_isRainbowSpanningTree_and_not_isRainbow`,
+  `Graph.triangleGraph_non_rainbow_has_rainbowSpanningTree`,
+  `Graph.parallelPath_rainbowSpanningTree_witness`,
+  `Graph.kFour_singleColorDelete_connected_no_rainbowSpanningTree`,
+  `Graph.pathThree_sameColorBridges_no_rainbowSpanningTree`,
+  `Graph.not_exists_isRainbowSpanningTree_bot`: non-vacuity, multigraph, and
+  hypothesis-sharpness witnesses.
+-/
+
+@[expose] public section
+
+open Set Function Matroid
+open scoped Graph Matroid
+
+universe u v w
+
+namespace Graph
+
+/-! ### Rainbow Multigraphs, Spanning Trees, and Elementary Obstructions -/
+
+section RainbowDefinitions
+
+variable {α : Type u} {β : Type v} {ι : Type w} {ι' : Type*}
+  {G H F T : Graph α β} {c : β → ι}
+
+/-- A multigraph `G` is *rainbow* under an edge coloring `c : β → ι` if `c` is injective on `E(G)`,
+so distinct edges of `G` receive distinct colors. -/
+def IsRainbow (G : Graph α β) (c : β → ι) : Prop :=
+  Set.InjOn c E(G)
+
+/-- Unfolding characterization of `Graph.IsRainbow`. -/
+theorem isRainbow_def (G : Graph α β) (c : β → ι) : G.IsRainbow c ↔ Set.InjOn c E(G) :=
+  Iff.rfl
+
+/-- Extract injectivity on `E(G)` from `G.IsRainbow c`. -/
+theorem IsRainbow.injOn (h : G.IsRainbow c) : Set.InjOn c E(G) := h
+
+/-- Two edges of a rainbow multigraph sharing the same color are equal. -/
+theorem IsRainbow.eq_of_mem (h : G.IsRainbow c) {e₁ e₂ : β} (he₁ : e₁ ∈ E(G)) (he₂ : e₂ ∈ E(G))
+    (hc : c e₁ = c e₂) : e₁ = e₂ :=
+  h he₁ he₂ hc
+
+/-- Being rainbow is anti-monotone under subgraph inclusion. -/
+theorem IsRainbow.anti (hHG : H ≤ G) (hG : G.IsRainbow c) : H.IsRainbow c :=
+  hG.mono hHG.edgeSet_mono
+
+/-- The empty multigraph `⊥` is rainbow under every edge coloring. -/
+theorem isRainbow_bot (c : β → ι) : (⊥ : Graph α β).IsRainbow c := by simp [isRainbow_def]
+
+/-- Every edgeless multigraph `Graph.noEdge V β` is rainbow under every edge coloring. -/
+theorem isRainbow_noEdge (V : Set α) (c : β → ι) : (Graph.noEdge V β).IsRainbow c := by
+  simp [isRainbow_def]
+
+/-- Restriction `G.restrict F` is rainbow under `c` if and only if `c` is injective on
+`E(G) ∩ F`. -/
+theorem isRainbow_restrict_iff (G : Graph α β) (c : β → ι) (F : Set β) :
+    (G.restrict F).IsRainbow c ↔ Set.InjOn c (E(G) ∩ F) := by simp [isRainbow_def]
+
+/-- For `F ⊆ E(G)`, `G.restrict F` is rainbow under `c` if and only if `c` is injective on `F`. -/
+theorem isRainbow_restrict_of_subset {F : Set β} (hF : F ⊆ E(G)) :
+    (G.restrict F).IsRainbow c ↔ Set.InjOn c F := by
+  rw [isRainbow_restrict_iff, inter_eq_self_of_subset_right hF]
+
+/-- Deleting edges preserves the rainbow property. -/
+theorem isRainbow_deleteEdges_of_isRainbow (hG : G.IsRainbow c) (F : Set β) :
+    (G.deleteEdges F).IsRainbow c := hG.anti deleteEdges_le
+
+/-- Post-composing `c` with an injective color map preserves and reflects `IsRainbow`. -/
+theorem isRainbow_comp_iff_of_injective {f : ι → ι'} (hf : Injective f) :
+    G.IsRainbow (f ∘ c) ↔ G.IsRainbow c := by
+  refine ⟨fun h e₁ he₁ e₂ he₂ hc ↦ h he₁ he₂ (congrArg f hc),
+    fun h e₁ he₁ e₂ he₂ hc ↦ h he₁ he₂ (hf hc)⟩
+
+/-- Post-composing `c` with an injective color map preserves `IsRainbow`. -/
+theorem IsRainbow.comp_of_injective (hG : G.IsRainbow c) {f : ι → ι'} (hf : Injective f) :
+    G.IsRainbow (f ∘ c) := (isRainbow_comp_iff_of_injective hf).mpr hG
+
+/-- The color image `(c '' E(G)).ncard` of a rainbow multigraph equals `E(G).ncard`. -/
+theorem IsRainbow.ncard_image_edgeSet (hG : G.IsRainbow c) :
+    (c '' E(G)).ncard = E(G).ncard := hG.ncard_image
+
+/-- A subgraph `F` is a *rainbow spanning forest* of `(G, c)` if `F` is a spanning forest of `G`
+and `F` is rainbow under `c`. -/
+def IsRainbowSpanningForest (F G : Graph α β) (c : β → ι) : Prop :=
+  F.IsSpanningForest G ∧ F.IsRainbow c
+
+/-- Unfolding characterization of `Graph.IsRainbowSpanningForest`. -/
+theorem isRainbowSpanningForest_def (F G : Graph α β) (c : β → ι) :
+    F.IsRainbowSpanningForest G c ↔ F.IsSpanningForest G ∧ F.IsRainbow c :=
+  Iff.rfl
+
+/-- A rainbow spanning forest is a spanning forest. -/
+theorem IsRainbowSpanningForest.isSpanningForest (h : F.IsRainbowSpanningForest G c) :
+    F.IsSpanningForest G := h.1
+
+/-- A rainbow spanning forest is rainbow under `c`. -/
+theorem IsRainbowSpanningForest.isRainbow (h : F.IsRainbowSpanningForest G c) :
+    F.IsRainbow c := h.2
+
+/-- A rainbow spanning forest is a subgraph of `G`. -/
+theorem IsRainbowSpanningForest.le (h : F.IsRainbowSpanningForest G c) : F ≤ G := h.1.le
+
+/-- A rainbow spanning forest is a spanning subgraph of `G`. -/
+theorem IsRainbowSpanningForest.isSpanningSubgraph (h : F.IsRainbowSpanningForest G c) : F ≤s G :=
+  h.1.isSpanningSubgraph
+
+/-- A rainbow spanning forest is a forest. -/
+theorem IsRainbowSpanningForest.isForest (h : F.IsRainbowSpanningForest G c) : F.IsForest :=
+  h.1.isForest
+
+/-- A rainbow spanning forest has the same vertex set as `G`. -/
+theorem IsRainbowSpanningForest.vertexSet_eq (h : F.IsRainbowSpanningForest G c) :
+    V(F) = V(G) :=
+  h.1.vertexSet_eq
+
+/-- A subgraph `T` is a *rainbow spanning tree* of `(G, c)` if `T` is a spanning tree of `G`
+and `T` is rainbow under `c`. -/
+def IsRainbowSpanningTree (T G : Graph α β) (c : β → ι) : Prop :=
+  T.IsSpanningTree G ∧ T.IsRainbow c
+
+/-- Unfolding characterization of `Graph.IsRainbowSpanningTree`. -/
+theorem isRainbowSpanningTree_def (T G : Graph α β) (c : β → ι) :
+    T.IsRainbowSpanningTree G c ↔ T.IsSpanningTree G ∧ T.IsRainbow c :=
+  Iff.rfl
+
+/-- A rainbow spanning tree is a spanning tree. -/
+theorem IsRainbowSpanningTree.isSpanningTree (h : T.IsRainbowSpanningTree G c) :
+    T.IsSpanningTree G := h.1
+
+/-- A rainbow spanning tree is rainbow under `c`. -/
+theorem IsRainbowSpanningTree.isRainbow (h : T.IsRainbowSpanningTree G c) : T.IsRainbow c := h.2
+
+/-- A rainbow spanning tree is a subgraph of `G`. -/
+theorem IsRainbowSpanningTree.le (h : T.IsRainbowSpanningTree G c) : T ≤ G := h.1.le
+
+/-- A rainbow spanning tree is a spanning subgraph of `G`. -/
+theorem IsRainbowSpanningTree.isSpanningSubgraph (h : T.IsRainbowSpanningTree G c) : T ≤s G :=
+  h.1.isSpanningSubgraph
+
+/-- A rainbow spanning tree is a tree. -/
+theorem IsRainbowSpanningTree.isTree (h : T.IsRainbowSpanningTree G c) : T.IsTree := h.1.isTree
+
+/-- Any multigraph admitting a rainbow spanning tree is connected. -/
+theorem IsRainbowSpanningTree.connected (h : T.IsRainbowSpanningTree G c) : G.Connected :=
+  h.1.connected
+
+/-- A rainbow spanning tree has the same vertex set as `G`. -/
+theorem IsRainbowSpanningTree.vertexSet_eq (h : T.IsRainbowSpanningTree G c) : V(T) = V(G) :=
+  h.1.vertexSet_eq
+
+/-- Every rainbow spanning tree is a rainbow spanning forest. -/
+theorem IsRainbowSpanningTree.isRainbowSpanningForest (h : T.IsRainbowSpanningTree G c) :
+    T.IsRainbowSpanningForest G c :=
+  ⟨h.1.isSpanningForest, h.2⟩
+
+/-- `T` is a rainbow spanning tree of `(G, c)` if and only if `T` is a rainbow spanning forest of
+`(G, c)` and `G` is connected. -/
+theorem isRainbowSpanningTree_iff_isRainbowSpanningForest_and_connected :
+    T.IsRainbowSpanningTree G c ↔ T.IsRainbowSpanningForest G c ∧ G.Connected := by
+  rw [isRainbowSpanningTree_def, isRainbowSpanningForest_def,
+    isSpanningTree_iff_isSpanningForest_and_connected]
+  tauto
+
+/-- Every connected rainbow multigraph (without finiteness hypotheses) admits a rainbow spanning
+tree. -/
+theorem exists_isRainbowSpanningTree_of_connected_of_isRainbow (hG : G.Connected)
+    (hR : G.IsRainbow c) : ∃ T : Graph α β, T.IsRainbowSpanningTree G c := by
+  obtain ⟨T, hT⟩ := hG.exists_isSpanningTree
+  exact ⟨T, hT, hR.anti hT.le⟩
+
+private theorem restrict_edgeSet_eq_self_of_isSpanningSubgraph {H G : Graph α β} (hHG : H ≤s G) :
+    G.restrict E(H) = H :=
+  (Compatible.of_le_le restrict_le hHG.le).ext hHG.vertexSet_eq.symm
+    (by rw [edgeSet_restrict, inter_eq_right.mpr hHG.le.edgeSet_mono])
+
+/-- Every bridge `e` of `G` belongs to the edge set of every spanning tree `T` of `G`
+(without finiteness hypotheses). -/
+theorem IsBridge.mem_edgeSet_of_isSpanningTree {e : β} (he : G.IsBridge e)
+    (hT : T.IsSpanningTree G) : e ∈ E(T) := by
+  have hcol : G.cycleMatroid.IsColoop e := G.cycleMatroid_isColoop_iff.mpr he
+  have hbase : G.cycleMatroid.IsBase E(T) := by
+    rw [hT.connected.cycleMatroid_isBase_iff,
+      restrict_edgeSet_eq_self_of_isSpanningSubgraph hT.isSpanningSubgraph]
+    exact ⟨hT.le.edgeSet_mono, hT⟩
+  exact hcol.mem_of_isBase hbase
+
+/-- **Bridge Obstruction**: if `G` possesses two distinct bridges `e₁ ≠ e₂` of the same color,
+then `(G, c)` admits no rainbow spanning tree (without finiteness hypotheses). -/
+theorem not_exists_isRainbowSpanningTree_of_bridges {e₁ e₂ : β} (hne : e₁ ≠ e₂)
+    (hb₁ : G.IsBridge e₁) (hb₂ : G.IsBridge e₂) (hc : c e₁ = c e₂) :
+    ¬ ∃ T : Graph α β, T.IsRainbowSpanningTree G c := by
+  rintro ⟨T, hT, hR⟩
+  exact hne (hR.eq_of_mem (hb₁.mem_edgeSet_of_isSpanningTree hT)
+    (hb₂.mem_edgeSet_of_isSpanningTree hT) hc)
+
+/-- Unconditional extended color-count lower bound: if `V(G)` is finite and `T` is a rainbow
+spanning tree of `(G, c)`, then `V(G).ncard - 1 ≤ (c '' E(G)).encard`. -/
+theorem IsRainbowSpanningTree.encard_vertexSet_sub_one_le_encard_image [Finite V(G)]
+    (hT : T.IsRainbowSpanningTree G c) :
+    ((V(G).ncard - 1 : ℕ) : ℕ∞) ≤ (c '' E(G)).encard := by
+  have hV : Finite V(T) := by rw [hT.vertexSet_eq]; infer_instance
+  have hE : Finite E(T) := hT.isTree.finite_edgeSet.to_subtype
+  have hcard : V(G).ncard = E(T).ncard + 1 := by
+    rw [← hT.vertexSet_eq]
+    exact hT.isTree.ncard_vertexSet_eq_ncard_edgeSet_add_one
+  have hET : ((V(G).ncard - 1 : ℕ) : ℕ∞) = E(T).encard := by
+    rw [show V(G).ncard - 1 = E(T).ncard by omega, hT.isTree.finite_edgeSet.cast_ncard_eq]
+  rw [hET, ← hT.isRainbow.injOn.encard_image]
+  exact encard_le_encard (image_mono hT.le.edgeSet_mono)
+
+/-- Natural-number color-count lower bound: if `V(G)` is finite, `(c '' E(G)).Finite` (in
+particular whenever `E(G)` or `ι` is finite), and `T` is a rainbow spanning tree of `(G, c)`,
+then `V(G).ncard - 1 ≤ (c '' E(G)).ncard`. -/
+theorem IsRainbowSpanningTree.ncard_vertexSet_sub_one_le_ncard_image [Finite V(G)]
+    (hfin : (c '' E(G)).Finite) (hT : T.IsRainbowSpanningTree G c) :
+    V(G).ncard - 1 ≤ (c '' E(G)).ncard := by
+  rw [← Nat.cast_le (α := ℕ∞), hfin.cast_ncard_eq]
+  exact hT.encard_vertexSet_sub_one_le_encard_image
+
+end RainbowDefinitions
+
+/-! ### The Color Partition Matroid and Common-Independence Dictionary -/
+
+section ColorMatroid
+
+variable {α : Type u} {β : Type v} {ι : Type w} {G : Graph α β} {c : β → ι} {I B C X : Set β}
+
+/-- The color fibers `c ⁻¹' {i}` of an edge coloring `c : β → ι` are pairwise disjoint. -/
+theorem pairwise_disjoint_preimage_singleton (c : β → ι) :
+    Pairwise (Disjoint on fun i : ι ↦ c ⁻¹' {i}) := fun _ _ hij ↦
+  Set.disjoint_left.mpr fun _ hxi hxj ↦ hij ((mem_singleton_iff.mp hxi).symm.trans hxj)
+
+/-- The **color partition matroid** `G.colorMatroid c` on ground set `E(G)` induced by an edge
+coloring `c : β → ι`: the unit-capacity partition matroid along the pairwise disjoint color
+fibers `c ⁻¹' {i}`. -/
+def colorMatroid (G : Graph α β) (c : β → ι) : Matroid β :=
+  Matroid.partitionMatroid E(G) (fun i ↦ c ⁻¹' {i}) (fun _ ↦ 1)
+    (pairwise_disjoint_preimage_singleton c)
+
+/-- Unfolding characterization of `Graph.colorMatroid`. -/
+theorem colorMatroid_def (G : Graph α β) (c : β → ι) :
+    G.colorMatroid c = Matroid.partitionMatroid E(G) (fun i ↦ c ⁻¹' {i}) (fun _ ↦ 1)
+      (pairwise_disjoint_preimage_singleton c) := rfl
+
+/-- The ground set of `G.colorMatroid c` is `E(G)`. -/
+@[simp, grind =]
+theorem colorMatroid_ground (G : Graph α β) (c : β → ι) : (G.colorMatroid c).E = E(G) := rfl
+
+private lemma iUnion_preimage_singleton_eq_univ (c : β → ι) :
+    (⋃ i : ι, c ⁻¹' {i}) = Set.univ := by
+  ext e; simp
+
+/-- A subset `I` is independent in `G.colorMatroid c` if and only if `I ⊆ E(G)` and `c` is
+injective on `I`. -/
+@[simp, grind =]
+theorem colorMatroid_indep_iff :
+    (G.colorMatroid c).Indep I ↔ I ⊆ E(G) ∧ Set.InjOn c I := by
+  rw [colorMatroid, partitionMatroid_indep_iff_of_subset
+    (by rw [iUnion_preimage_singleton_eq_univ]; exact subset_univ _)]
+  refine and_congr_right fun _ ↦ ⟨fun h e₁ he₁ e₂ he₂ hc ↦ ?_, fun h i ↦ ?_⟩
+  · have h1 : (I ∩ c ⁻¹' {c e₁}).encard ≤ 1 := by simpa using h (c e₁)
+    exact encard_le_one_iff.mp h1 e₁ e₂ ⟨he₁, rfl⟩ ⟨he₂, hc.symm⟩
+  · rw [Nat.cast_one, encard_le_one_iff]
+    rintro e₁ e₂ ⟨he₁I, hc₁⟩ ⟨he₂I, hc₂⟩
+    exact h he₁I he₂I ((mem_singleton_iff.mp hc₁).trans (mem_singleton_iff.mp hc₂).symm)
+
+/-- Independence in `G.colorMatroid c` expressed via rainbow edge restrictions. -/
+theorem colorMatroid_indep_iff_isRainbow :
+    (G.colorMatroid c).Indep I ↔ I ⊆ E(G) ∧ (G.restrict I).IsRainbow c := by
+  rw [colorMatroid_indep_iff]
+  exact ⟨fun ⟨hIE, hinj⟩ ↦ ⟨hIE, (isRainbow_restrict_of_subset hIE).mpr hinj⟩,
+    fun ⟨hIE, hR⟩ ↦ ⟨hIE, (isRainbow_restrict_of_subset hIE).mp hR⟩⟩
+
+/-- For every multigraph `G` and coloring `c`, `G.colorMatroid c` is finitary. -/
+instance instFinitaryColorMatroid (G : Graph α β) (c : β → ι) :
+    (G.colorMatroid c).Finitary := by
+  rw [colorMatroid]; infer_instance
+
+/-- Whenever `E(G)` is finite, `G.colorMatroid c` is a finite matroid. -/
+instance instFiniteColorMatroid (G : Graph α β) (c : β → ι) [Finite E(G)] :
+    (G.colorMatroid c).Finite :=
+  ⟨Set.toFinite E(G)⟩
+
+/-- Unconditional extended subset-rank formula for `G.colorMatroid c`:
+`(G.colorMatroid c).eRk X = (c '' (X ∩ E(G))).encard`. -/
+@[simp]
+theorem colorMatroid_eRk_eq (G : Graph α β) (c : β → ι) (X : Set β) :
+    (G.colorMatroid c).eRk X = (c '' (X ∩ E(G))).encard := by
+  let Y : Set β := X ∩ E(G)
+  rw [← (G.colorMatroid c).eRk_inter_ground X, colorMatroid_ground]
+  change (G.colorMatroid c).eRk Y = (c '' Y).encard
+  obtain ⟨J, hJ⟩ := (G.colorMatroid c).exists_isBasis Y
+  obtain ⟨hJE, hJinj⟩ := colorMatroid_indep_iff.mp hJ.indep
+  have himg : c '' J = c '' Y := by
+    refine subset_antisymm (image_mono hJ.subset) ?_
+    rintro _ ⟨y, hyY, rfl⟩
+    by_cases hyJ : y ∈ J
+    · exact ⟨y, hyJ, rfl⟩
+    · have hnot : ¬ (G.colorMatroid c).Indep (insert y J) := fun hind ↦
+        hyJ (hJ.mem_of_insert_indep hyY hind)
+      rw [colorMatroid_indep_iff, and_iff_right (insert_subset hyY.2 hJE)] at hnot
+      by_contra hnot_img
+      apply hnot
+      rintro a ha b hb hab
+      rcases mem_insert_iff.mp ha with rfl | haJ <;> rcases mem_insert_iff.mp hb with rfl | hbJ
+      · rfl
+      · exact (hnot_img ⟨b, hbJ, hab.symm⟩).elim
+      · exact (hnot_img ⟨a, haJ, hab⟩).elim
+      · exact hJinj haJ hbJ hab
+  rw [← hJ.encard_eq_eRk, ← hJinj.encard_image, himg]
+
+/-- Unconditional natural-number subset-rank formula for `G.colorMatroid c`:
+`(G.colorMatroid c).rk X = (c '' (X ∩ E(G))).ncard`. -/
+@[simp]
+theorem colorMatroid_rk_eq (G : Graph α β) (c : β → ι) (X : Set β) :
+    (G.colorMatroid c).rk X = (c '' (X ∩ E(G))).ncard := by
+  rw [Matroid.rk_def, colorMatroid_eRk_eq, Set.ncard_def]
+
+/-- Unconditional extended global rank of `G.colorMatroid c`. -/
+theorem colorMatroid_eRank_eq (G : Graph α β) (c : β → ι) :
+    (G.colorMatroid c).eRank = (c '' E(G)).encard := by
+  rw [Matroid.eRank_def, colorMatroid_ground, colorMatroid_eRk_eq, inter_self]
+
+/-- Unconditional natural-number global rank of `G.colorMatroid c`. -/
+theorem colorMatroid_rank_eq (G : Graph α β) (c : β → ι) :
+    (G.colorMatroid c).rank = (c '' E(G)).ncard := by
+  rw [Matroid.rank_def, colorMatroid_eRank_eq, Set.ncard_def]
+
+/-- Base characterization of `G.colorMatroid c`: `B` is a base if and only if `B ⊆ E(G)`,
+`Set.InjOn c B`, and `c '' B = c '' E(G)`. -/
+theorem colorMatroid_isBase_iff :
+    (G.colorMatroid c).IsBase B ↔ B ⊆ E(G) ∧ Set.InjOn c B ∧ c '' B = c '' E(G) := by
+  rw [isBase_iff_maximal_indep, maximal_iff]
+  simp only [colorMatroid_indep_iff]
+  refine ⟨fun ⟨⟨hBE, hBinj⟩, hmax⟩ ↦ ⟨hBE, hBinj, subset_antisymm (image_mono hBE) ?_⟩,
+    fun ⟨hBE, hBinj, himg⟩ ↦ ⟨⟨hBE, hBinj⟩, fun I ⟨hIE, hIinj⟩ hBI ↦ ?_⟩⟩
+  · rintro _ ⟨e, heE, rfl⟩
+    by_cases heB : e ∈ B
+    · exact ⟨e, heB, rfl⟩
+    · by_contra hnot
+      have hins : Set.InjOn c (insert e B) := by
+        rintro a ha b hb hab
+        rcases mem_insert_iff.mp ha with rfl | haB <;> rcases mem_insert_iff.mp hb with rfl | hbB
+        · rfl
+        · exact (hnot ⟨b, hbB, hab.symm⟩).elim
+        · exact (hnot ⟨a, haB, hab⟩).elim
+        · exact hBinj haB hbB hab
+      have heq := hmax ⟨insert_subset heE hBE, hins⟩ (subset_insert e B)
+      exact heB (heq ▸ mem_insert e B)
+  · refine subset_antisymm hBI fun e heI ↦ ?_
+    have hce : c e ∈ c '' B := himg.symm ▸ ⟨e, hIE heI, rfl⟩
+    obtain ⟨b, hbB, hcb⟩ := hce
+    exact (hIinj (hBI hbB) heI hcb) ▸ hbB
+
+/-- Circuit characterization of `G.colorMatroid c`: circuits are precisely monochromatic pairs of
+distinct edges `{e₁, e₂} ⊆ E(G)`. -/
+theorem colorMatroid_isCircuit_iff :
+    (G.colorMatroid c).IsCircuit C ↔
+      ∃ e₁ ∈ E(G), ∃ e₂ ∈ E(G), e₁ ≠ e₂ ∧ c e₁ = c e₂ ∧ C = {e₁, e₂} := by
+  rw [isCircuit_iff_dep_forall_sdiff_singleton_indep, dep_iff, colorMatroid_ground]
+  simp only [colorMatroid_indep_iff]
+  refine ⟨fun ⟨⟨hnot, hCE⟩, hsdiff⟩ ↦ ?_, ?_⟩
+  · have hnot_inj : ¬ Set.InjOn c C := fun hinj ↦ hnot ⟨hCE, hinj⟩
+    simp only [Set.InjOn, not_forall] at hnot_inj
+    obtain ⟨e₁, he₁C, e₂, he₂C, hc, hne⟩ := hnot_inj
+    refine ⟨e₁, hCE he₁C, e₂, hCE he₂C, hne, hc, subset_antisymm (fun e heC ↦ ?_)
+      (insert_subset he₁C (singleton_subset_iff.mpr he₂C))⟩
+    by_contra hnot2
+    simp only [mem_insert_iff, mem_singleton_iff, not_or] at hnot2
+    have hsub : Set.InjOn c (C \ {e}) := (hsdiff e heC).2
+    exact hne (hsub ⟨he₁C, fun he1 ↦ hnot2.1 he1.symm⟩ ⟨he₂C, fun he2 ↦ hnot2.2 he2.symm⟩ hc)
+  · rintro ⟨e₁, he₁E, e₂, he₂E, hne, hc, rfl⟩
+    have hCE : ({e₁, e₂} : Set β) ⊆ E(G) := insert_subset he₁E (singleton_subset_iff.mpr he₂E)
+    refine ⟨⟨fun ⟨_, hinj⟩ ↦ hne (hinj (mem_insert e₁ {e₂}) (mem_insert_of_mem e₁ rfl) hc), hCE⟩,
+      fun f hf ↦ ?_⟩
+    refine ⟨sdiff_subset.trans hCE, ?_⟩
+    rcases mem_insert_iff.mp hf with rfl | hf₂
+    · rw [insert_sdiff_self_of_notMem (by simpa using hne)]
+      exact injOn_singleton c e₂
+    · rw [mem_singleton_iff.mp hf₂, show ({e₁, e₂} \ {e₂} : Set β) = {e₁} by
+        ext x; simp [hne]]
+      exact injOn_singleton c e₁
+
+/-- **Common-independence dictionary for `k`-edge rainbow forests**: `G` has a rainbow forest
+spanning subgraph of `k` edges if and only if `G.cycleMatroid` and `G.colorMatroid c` share an
+independent set of size `k` (without finiteness hypotheses). -/
+theorem exists_rainbow_isForest_ncard_eq_iff_common_indep (G : Graph α β) (c : β → ι) (k : ℕ) :
+    (∃ F : Graph α β, F ≤s G ∧ F.IsForest ∧ F.IsRainbow c ∧ E(F).ncard = k) ↔
+      ∃ I : Set β, G.cycleMatroid.Indep I ∧ (G.colorMatroid c).Indep I ∧ I.ncard = k := by
+  constructor
+  · rintro ⟨F, hFG, hFfor, hFR, hFcard⟩
+    refine ⟨E(F), cycleMatroid_indep_iff.mpr ⟨hFG.le.edgeSet_mono, ?_⟩,
+      colorMatroid_indep_iff.mpr ⟨hFG.le.edgeSet_mono, hFR.injOn⟩, hFcard⟩
+    rwa [restrict_edgeSet_eq_self_of_isSpanningSubgraph hFG]
+  · rintro ⟨I, hI₁, hI₂, hIcard⟩
+    obtain ⟨hIE, hIfor⟩ := cycleMatroid_indep_iff.mp hI₁
+    obtain ⟨_, hIinj⟩ := colorMatroid_indep_iff.mp hI₂
+    have hEres : E(G.restrict I) = I := by rw [edgeSet_restrict, inter_eq_right.mpr hIE]
+    refine ⟨G.restrict I, G.restrict_isSpanningSubgraph I, hIfor, ?_, by rwa [hEres]⟩
+    exact (isRainbow_restrict_of_subset hIE).mpr hIinj
+
+/-- **Common-independence dictionary for rainbow spanning forests**: when `V(G)` is finite,
+`(G, c)` admits a rainbow spanning forest if and only if `G.cycleMatroid` and `G.colorMatroid c`
+share an independent set of size `V(G).ncard - G.componentCount`. -/
+theorem exists_isRainbowSpanningForest_iff_common_indep [Finite V(G)] (c : β → ι) :
+    (∃ F : Graph α β, F.IsRainbowSpanningForest G c) ↔
+      ∃ I : Set β, G.cycleMatroid.Indep I ∧ (G.colorMatroid c).Indep I ∧
+        I.ncard = V(G).ncard - G.componentCount := by
+  constructor
+  · rintro ⟨F, hFSF, hFR⟩
+    have hI₁ : G.cycleMatroid.IsBase E(F) := by
+      rw [cycleMatroid_isBase_iff,
+        restrict_edgeSet_eq_self_of_isSpanningSubgraph hFSF.isSpanningSubgraph]
+      exact ⟨hFSF.le.edgeSet_mono, hFSF⟩
+    refine ⟨E(F), hI₁.indep, colorMatroid_indep_iff.mpr ⟨hFSF.le.edgeSet_mono, hFR.injOn⟩, ?_⟩
+    rw [hI₁.ncard_eq_rank, G.cycleMatroid_rank_eq]
+  · rintro ⟨I, hI₁, hI₂, hIcard⟩
+    obtain ⟨hIE, _⟩ := cycleMatroid_indep_iff.mp hI₁
+    obtain ⟨_, hIinj⟩ := colorMatroid_indep_iff.mp hI₂
+    obtain ⟨B, hB, hIB⟩ := hI₁.exists_isBase_superset
+    have hIB_eq : I = B :=
+      eq_of_subset_of_ncard_le hIB (by rw [hB.ncard_eq_rank, G.cycleMatroid_rank_eq, hIcard])
+        hB.finite
+    subst hIB_eq
+    obtain ⟨_, hSF⟩ := cycleMatroid_isBase_iff.mp hB
+    exact ⟨G.restrict I, hSF, (isRainbow_restrict_of_subset hIE).mpr hIinj⟩
+
+/-- **Common-independence dictionary for rainbow spanning trees**: when `V(G)` is finite and
+nonempty, `(G, c)` admits a rainbow spanning tree if and only if `G.cycleMatroid` and
+`G.colorMatroid c` share an independent set of size `V(G).ncard - 1`. -/
+theorem exists_isRainbowSpanningTree_iff_common_indep [Finite V(G)] (hV : V(G).Nonempty)
+    (c : β → ι) :
+    (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      ∃ I : Set β, G.cycleMatroid.Indep I ∧ (G.colorMatroid c).Indep I ∧
+        I.ncard = V(G).ncard - 1 := by
+  constructor
+  · rintro ⟨T, hTST, hTR⟩
+    have hcomp : G.componentCount = 1 := componentCount_eq_one_iff.mpr hTST.connected
+    have hI₁ : G.cycleMatroid.IsBase E(T) := by
+      rw [hTST.connected.cycleMatroid_isBase_iff,
+        restrict_edgeSet_eq_self_of_isSpanningSubgraph hTST.isSpanningSubgraph]
+      exact ⟨hTST.le.edgeSet_mono, hTST⟩
+    refine ⟨E(T), hI₁.indep, colorMatroid_indep_iff.mpr ⟨hTST.le.edgeSet_mono, hTR.injOn⟩, ?_⟩
+    rw [hI₁.ncard_eq_rank, G.cycleMatroid_rank_eq, hcomp]
+  · rintro ⟨I, hI₁, hI₂, hIcard⟩
+    obtain ⟨hIE, hIfor⟩ := cycleMatroid_indep_iff.mp hI₁
+    obtain ⟨_, hIinj⟩ := colorMatroid_indep_iff.mp hI₂
+    let T : Graph α β := G.restrict I
+    have hVT : Finite V(T) := by rw [vertexSet_restrict]; infer_instance
+    have hET : E(T) = I := by rw [edgeSet_restrict, inter_eq_right.mpr hIE]
+    have hsum := @IsForest.ncard_vertexSet_eq_ncard_edgeSet_add_componentCount _ _ T hVT hIfor
+    change V(T).ncard = E(T).ncard + T.componentCount at hsum
+    rw [show V(T) = V(G) from vertexSet_restrict G I, hET, hIcard] at hsum
+    have hVpos : 1 ≤ V(G).ncard := (Set.ncard_pos (Set.toFinite V(G))).mpr hV
+    have hTconn : T.Connected := componentCount_eq_one_iff.mp (by omega)
+    exact ⟨T, (isSpanningTree_def _ _).mpr
+        ⟨G.restrict_isSpanningSubgraph I, (isTree_def _).mpr ⟨hTconn, hIfor⟩⟩,
+      (isRainbow_restrict_of_subset hIE).mpr hIinj⟩
+
+end ColorMatroid
+
+/-! ### Maximum Rainbow Forests and Rainbow Spanning Forests (Min–Max Theory) -/
+
+section RainbowForestMinMax
+
+variable {α : Type u} {β : Type v} {ι : Type w} {G H₁ H₂ : Graph α β} {c : β → ι}
+
+/-- Component count is anti-monotone under spanning subgraph inclusion `H₁ ≤s H₂` when `V(H₂)` is
+finite. -/
+theorem componentCount_anti_of_isSpanningSubgraph [Finite V(H₂)] (h : H₁ ≤s H₂) :
+    H₂.componentCount ≤ H₁.componentCount := by
+  have _ : Finite V(H₁) := by rw [h.vertexSet_eq]; infer_instance
+  let φ : H₁.ConnectedComponent → H₂.ConnectedComponent := ConnectedComponent.mapOfLE h.le
+  have hsurj : Surjective φ := fun D ↦ by
+    obtain ⟨x, hxD⟩ := D.property.nonempty
+    have hx₁ : x ∈ V(H₁) := h.vertexSet_eq ▸ D.property.le.vertexSet_mono hxD
+    refine ⟨H₁.connectedComponentOf x hx₁, ?_⟩
+    rw [show φ (H₁.connectedComponentOf x hx₁) = ConnectedComponent.mapOfLE h.le
+      (H₁.connectedComponentOf x hx₁) from rfl,
+      ConnectedComponent.mapOfLE_connectedComponentOf]
+    exact (D.eq_connectedComponentOf hxD).symm
+  rw [componentCount_def, componentCount_def]
+  exact Nat.card_le_card_of_surjective φ hsurj
+
+private lemma deleteEdges_preimage_eq_restrict (G : Graph α β) (c : β → ι) (K : Set ι) :
+    G.deleteEdges (c ⁻¹' K) = G.restrict (E(G) \ c ⁻¹' K) :=
+  (G.restrict_edgeSet_sdiff_eq_deleteEdges (c ⁻¹' K)).symm
+
+private lemma deleteEdges_preimage_inter_image (G : Graph α β) (c : β → ι) (K : Set ι) :
+    G.deleteEdges (c ⁻¹' K) = G.deleteEdges (c ⁻¹' (K ∩ c '' E(G))) := by
+  refine (Compatible.of_le_le deleteEdges_le deleteEdges_le).ext rfl ?_
+  ext e
+  simp only [edgeSet_deleteEdges, mem_sdiff, mem_preimage, mem_inter_iff, mem_image]
+  exact ⟨fun ⟨heE, heK⟩ ↦ ⟨heE, fun h ↦ heK h.1⟩,
+    fun ⟨heE, hnot⟩ ↦ ⟨heE, fun heK ↦ hnot ⟨heK, e, heE, rfl⟩⟩⟩
+
+private lemma restrict_preimage_eq_deleteEdges_sdiff (G : Graph α β) (c : β → ι) (S : Set ι) :
+    G.restrict (c ⁻¹' S) = G.deleteEdges (c ⁻¹' ((c '' E(G)) \ S)) := by
+  refine (Compatible.of_le_le restrict_le deleteEdges_le).ext rfl ?_
+  ext e
+  simp only [edgeSet_restrict, edgeSet_deleteEdges, mem_inter_iff, mem_sdiff, mem_preimage,
+    mem_image, not_and]
+  exact ⟨fun ⟨heE, heS⟩ ↦ ⟨heE, fun _ hcS ↦ hcS heS⟩,
+    fun ⟨heE, h⟩ ↦ ⟨heE, by_contra fun heS ↦ h ⟨e, heE, rfl⟩ heS⟩⟩
+
+/-- **Min–Max Characterization of `k`-Edge Rainbow Forests**: for any finite multigraph `G`
+(`[Finite V(G)] [Finite E(G)]`), edge coloring `c : β → ι`, and `k : ℕ`, the following five
+conditions are equivalent (`List.TFAE`). -/
+theorem tfae_exists_rainbow_isForest_ncard_eq [Finite V(G)] [Finite E(G)] (c : β → ι) (k : ℕ) :
+    List.TFAE
+      [ (∃ F : Graph α β, F ≤s G ∧ F.IsForest ∧ F.IsRainbow c ∧ E(F).ncard = k),
+        (∀ X ⊆ E(G), k ≤ (V(G).ncard - (G.restrict X).componentCount) +
+          (c '' (E(G) \ X)).ncard),
+        (∀ K ⊆ c '' E(G), k ≤ (V(G).ncard - (G.deleteEdges (c ⁻¹' K)).componentCount) + K.ncard),
+        (∀ K : Finset ι,
+          k ≤ (V(G).ncard - (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount) + K.card),
+        (∀ P : Set (Set α), G.IsVertexPartition P →
+          k ≤ (V(G).ncard - P.ncard) + (c '' G.crossPartitionEdgeSet P).ncard) ] := by
+  have hEfin : E(G).Finite := Set.toFinite E(G)
+  tfae_have 1 ↔ 2 := by
+    rw [G.exists_rainbow_isForest_ncard_eq_iff_common_indep c k,
+      Matroid.exists_common_indep_ncard_eq_iff G.cycleMatroid (G.colorMatroid c) k]
+    refine forall_congr' fun X ↦ ?_
+    rw [cycleMatroid_ground]
+    refine imp_congr_right fun hXE ↦ ?_
+    rw [G.cycleMatroid_rk_eq X, colorMatroid_rk_eq, inter_eq_self_of_subset_left sdiff_subset]
+  tfae_have 2 → 3 := fun h X hXK ↦ by
+    let Y : Set β := E(G) \ c ⁻¹' X
+    have hYX : E(G) \ Y = E(G) ∩ c ⁻¹' X := by
+      ext e; simp [Y]
+    have himg : c '' (E(G) \ Y) = X := by
+      rw [hYX]
+      exact subset_antisymm (fun _ ⟨_, ⟨_, hc⟩, heq⟩ ↦ heq ▸ hc)
+        fun i hi ↦ let ⟨e, heE, hec⟩ := hXK hi; ⟨e, ⟨heE, by simpa [hec] using hi⟩, hec⟩
+    have hY := h Y sdiff_subset
+    rwa [← deleteEdges_preimage_eq_restrict, himg] at hY
+  tfae_have 3 → 4 := fun h K ↦ by
+    let K' : Set ι := (K : Set ι) ∩ c '' E(G)
+    have hK'sub : K' ⊆ c '' E(G) := inter_subset_right
+    have hK'le : K'.ncard ≤ K.card := by
+      rw [← Set.ncard_coe_finset K]
+      exact Set.ncard_le_ncard inter_subset_left K.finite_toSet
+    have h3 := h K' hK'sub
+    rw [← deleteEdges_preimage_inter_image] at h3
+    exact h3.trans (Nat.add_le_add_left hK'le _)
+  tfae_have 4 → 5 := fun h P hP ↦ by
+    let Kset : Set ι := c '' G.crossPartitionEdgeSet P
+    have hKfin : Kset.Finite := (G.finite_crossPartitionEdgeSet P).image c
+    let K : Finset ι := hKfin.toFinset
+    have hKcoe : (K : Set ι) = Kset := hKfin.coe_toFinset
+    have hcross_sub : G.crossPartitionEdgeSet P ⊆ E(G) ∩ c ⁻¹' (K : Set ι) := fun e he ↦
+      ⟨G.crossPartitionEdgeSet_subset_edgeSet P he,
+        hKcoe ▸ ⟨e, he, rfl⟩⟩
+    have hle : G.deleteEdges (c ⁻¹' (K : Set ι)) ≤s
+        G.restrict (E(G) \ G.crossPartitionEdgeSet P) := by
+      refine ⟨⟨by simp, fun e x y he ↦ ?_⟩, by simp⟩
+      rw [deleteEdges_isLink] at he
+      exact ⟨⟨he.1.edge_mem, fun hcr ↦ he.2 (hcross_sub hcr).2⟩, he.1⟩
+    have hcomp_le : (G.restrict (E(G) \ G.crossPartitionEdgeSet P)).componentCount ≤
+        (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount := by
+      have _ : Finite V(G.restrict (E(G) \ G.crossPartitionEdgeSet P)) := by
+        rw [vertexSet_restrict]; infer_instance
+      exact componentCount_anti_of_isSpanningSubgraph hle
+    have hdel_le : (G.deleteEdges (c ⁻¹' Kset)).componentCount ≤ V(G).ncard := by
+      have _ : Finite V(G.deleteEdges (c ⁻¹' Kset)) := by
+        rw [vertexSet_deleteEdges]; infer_instance
+      simpa [vertexSet_deleteEdges] using
+        (G.deleteEdges (c ⁻¹' Kset)).componentCount_le_ncard_vertexSet
+    have hP_le := hP.ncard_le_componentCount_restrict_sdiff_crossPartitionEdgeSet
+    have hP_leV : P.ncard ≤ V(G).ncard := hP.ncard_le_ncard_vertexSet
+    have h4 := h K
+    rw [← Set.ncard_coe_finset K] at h4
+    rw [hKcoe] at h4 hcomp_le
+    dsimp only [Kset] at h4 hcomp_le hdel_le
+    omega
+  tfae_have 5 → 2 := fun h X hXE ↦ by
+    have _ : Finite V(G.restrict X) := by rw [vertexSet_restrict]; infer_instance
+    have hP : G.IsVertexPartition (G.restrict X).componentPartition :=
+      (G.restrict X).isVertexPartition_componentPartition.of_vertexSet_eq (vertexSet_restrict G X)
+    have h5 := h (G.restrict X).componentPartition hP
+    rw [(G.restrict X).ncard_componentPartition] at h5
+    have himg_le : (c '' G.crossPartitionEdgeSet (G.restrict X).componentPartition).ncard ≤
+        (c '' (E(G) \ X)).ncard :=
+      Set.ncard_le_ncard
+        (image_mono (G.crossPartitionEdgeSet_restrict_componentPartition_subset X))
+        (hEfin.sdiff.image c)
+    omega
+  tfae_finish
+
+/-- Vertex-partition characterization of `k`-edge rainbow forests in a finite multigraph. -/
+theorem exists_rainbow_isForest_ncard_eq_iff_isVertexPartition [Finite V(G)] [Finite E(G)]
+    (c : β → ι) (k : ℕ) :
+    (∃ F : Graph α β, F ≤s G ∧ F.IsForest ∧ F.IsRainbow c ∧ E(F).ncard = k) ↔
+      ∀ P : Set (Set α), G.IsVertexPartition P →
+        k ≤ (V(G).ncard - P.ncard) + (c '' G.crossPartitionEdgeSet P).ncard :=
+  (G.tfae_exists_rainbow_isForest_ncard_eq c k).out 1 5
+
+/-- `Finset`-color-deletion characterization of `k`-edge rainbow forests in a finite multigraph. -/
+theorem exists_rainbow_isForest_ncard_eq_iff_deleteEdges_finset [Finite V(G)] [Finite E(G)]
+    (c : β → ι) (k : ℕ) :
+    (∃ F : Graph α β, F ≤s G ∧ F.IsForest ∧ F.IsRainbow c ∧ E(F).ncard = k) ↔
+      ∀ K : Finset ι,
+        k ≤ (V(G).ncard - (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount) + K.card :=
+  (G.tfae_exists_rainbow_isForest_ncard_eq c k).out 1 4
+
+/-- **Min–Max Attainment Theorem for Maximum Rainbow Forests** (`IsGreatest` / `IsLeast` form):
+for every finite multigraph `G` and coloring `c`, the maximum size of a rainbow forest equals the
+minimum over all vertex partitions `P` of
+`(V(G).ncard - P.ncard) + (c '' G.crossPartitionEdgeSet P).ncard`. -/
+theorem exists_isGreatest_rainbow_isForest_isLeast_isVertexPartition
+    [Finite V(G)] [Finite E(G)] (c : β → ι) :
+    ∃ k : ℕ,
+      IsGreatest (Set.ncard '' {I | I ⊆ E(G) ∧ (G.restrict I).IsForest ∧ Set.InjOn c I}) k ∧
+      IsLeast ((fun P ↦ (V(G).ncard - P.ncard) + (c '' G.crossPartitionEdgeSet P).ncard) ''
+        {P | G.IsVertexPartition P}) k := by
+  obtain ⟨I, X, hI₁, hI₂, hXE, hEq⟩ :=
+    Matroid.exists_common_indep_ncard_eq_rk_add_rk_compl G.cycleMatroid (G.colorMatroid c)
+  rw [cycleMatroid_ground] at hXE hEq
+  rw [G.cycleMatroid_rk_eq X, colorMatroid_rk_eq, inter_eq_self_of_subset_left sdiff_subset] at hEq
+  have _ : Finite V(G.restrict X) := by rw [vertexSet_restrict]; infer_instance
+  let P₀ : Set (Set α) := (G.restrict X).componentPartition
+  have hP₀ : G.IsVertexPartition P₀ :=
+    (G.restrict X).isVertexPartition_componentPartition.of_vertexSet_eq (vertexSet_restrict G X)
+  have hP₀_card : P₀.ncard = (G.restrict X).componentCount :=
+    (G.restrict X).ncard_componentPartition
+  have hEfin : E(G).Finite := Set.toFinite E(G)
+  have hcross_le : (c '' G.crossPartitionEdgeSet P₀).ncard ≤ (c '' (E(G) \ X)).ncard :=
+    Set.ncard_le_ncard
+      (image_mono (G.crossPartitionEdgeSet_restrict_componentPartition_subset X))
+      (hEfin.sdiff.image c)
+  have hI_mem : I ⊆ E(G) ∧ (G.restrict I).IsForest ∧ Set.InjOn c I := by
+    obtain ⟨hIE, hIf⟩ := cycleMatroid_indep_iff.mp hI₁
+    obtain ⟨_, hIi⟩ := colorMatroid_indep_iff.mp hI₂
+    exact ⟨hIE, hIf, hIi⟩
+  have hle_P₀ : I.ncard ≤ (V(G).ncard - P₀.ncard) + (c '' G.crossPartitionEdgeSet P₀).ncard := by
+    have hk := (G.exists_rainbow_isForest_ncard_eq_iff_isVertexPartition c I.ncard).mp
+      ((G.exists_rainbow_isForest_ncard_eq_iff_common_indep c I.ncard).mpr
+        ⟨I, hI₁, hI₂, rfl⟩)
+    exact hk P₀ hP₀
+  have hP₀_eq : (V(G).ncard - P₀.ncard) + (c '' G.crossPartitionEdgeSet P₀).ncard = I.ncard := by
+    rw [hP₀_card] at hle_P₀ ⊢; omega
+  refine ⟨I.ncard, ⟨⟨I, hI_mem, rfl⟩, ?_⟩, ⟨⟨P₀, hP₀, hP₀_eq⟩, ?_⟩⟩
+  · rintro _ ⟨J, ⟨hJE, hJf, hJi⟩, rfl⟩
+    have hJ₁ : G.cycleMatroid.Indep J := cycleMatroid_indep_iff.mpr ⟨hJE, hJf⟩
+    have hJ₂ : (G.colorMatroid c).Indep J := colorMatroid_indep_iff.mpr ⟨hJE, hJi⟩
+    have hJ_le := hJ₁.ncard_le_rk_add_rk_compl hJ₂ X
+    rw [cycleMatroid_ground, G.cycleMatroid_rk_eq X, colorMatroid_rk_eq,
+      inter_eq_self_of_subset_left sdiff_subset] at hJ_le
+    omega
+  · rintro _ ⟨P, hP, rfl⟩
+    exact ((G.exists_rainbow_isForest_ncard_eq_iff_isVertexPartition c I.ncard).mp
+      ((G.exists_rainbow_isForest_ncard_eq_iff_common_indep c I.ncard).mpr
+        ⟨I, hI₁, hI₂, rfl⟩)) P hP
+
+/-- `sSup = sInf` min--max formula for the maximum edge count of a rainbow forest in a finite
+multigraph. -/
+theorem sSup_rainbow_isForest_ncard_eq_sInf_isVertexPartition [Finite V(G)] [Finite E(G)]
+    (c : β → ι) :
+    sSup (Set.ncard '' {I | I ⊆ E(G) ∧ (G.restrict I).IsForest ∧ Set.InjOn c I}) =
+      sInf ((fun P ↦ (V(G).ncard - P.ncard) + (c '' G.crossPartitionEdgeSet P).ncard) ''
+        {P | G.IsVertexPartition P}) := by
+  obtain ⟨k, hmax, hmin⟩ := G.exists_isGreatest_rainbow_isForest_isLeast_isVertexPartition c
+  rw [hmax.csSup_eq, hmin.csInf_eq]
+
+/-- **Rainbow Spanning Forest Characterization**: for any finite multigraph `G` and coloring `c`,
+the following five conditions for existence of a rainbow spanning forest are equivalent. -/
+theorem tfae_exists_isRainbowSpanningForest [Finite V(G)] [Finite E(G)] (c : β → ι) :
+    List.TFAE
+      [ (∃ F : Graph α β, F.IsRainbowSpanningForest G c),
+        (∀ P : Set (Set α), G.IsVertexPartition P →
+          P.ncard - G.componentCount ≤ (c '' G.crossPartitionEdgeSet P).ncard),
+        (∀ K ⊆ c '' E(G), (G.deleteEdges (c ⁻¹' K)).componentCount ≤ G.componentCount + K.ncard),
+        (∀ K : Finset ι,
+          (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ G.componentCount + K.card),
+        (∀ X ⊆ E(G), (G.restrict X).componentCount ≤ G.componentCount +
+          (c '' (E(G) \ X)).ncard) ] := by
+  have hcompG_le : G.componentCount ≤ V(G).ncard := G.componentCount_le_ncard_vertexSet
+  let k : ℕ := V(G).ncard - G.componentCount
+  have ht := G.tfae_exists_rainbow_isForest_ncard_eq c k
+  have h1 : (∃ F : Graph α β, F.IsRainbowSpanningForest G c) ↔
+      (∃ F : Graph α β, F ≤s G ∧ F.IsForest ∧ F.IsRainbow c ∧ E(F).ncard = k) := by
+    rw [G.exists_isRainbowSpanningForest_iff_common_indep c,
+      G.exists_rainbow_isForest_ncard_eq_iff_common_indep c k]
+  have h2 : (∀ P : Set (Set α), G.IsVertexPartition P →
+        P.ncard - G.componentCount ≤ (c '' G.crossPartitionEdgeSet P).ncard) ↔
+      (∀ P : Set (Set α), G.IsVertexPartition P →
+        k ≤ (V(G).ncard - P.ncard) + (c '' G.crossPartitionEdgeSet P).ncard) := by
+    refine forall₂_congr fun P hP ↦ ?_
+    have hP_le : P.ncard ≤ V(G).ncard := hP.ncard_le_ncard_vertexSet
+    omega
+  have h_arith : ∀ (H : Graph α β) (m : ℕ), V(H) = V(G) →
+      (H.componentCount ≤ G.componentCount + m ↔ k ≤ (V(G).ncard - H.componentCount) + m) := by
+    intro H m hVH
+    have _ : Finite V(H) := by rw [hVH]; infer_instance
+    have hle : H.componentCount ≤ V(G).ncard := by
+      simpa [hVH] using H.componentCount_le_ncard_vertexSet
+    omega
+  have h3 : (∀ K ⊆ c '' E(G),
+        (G.deleteEdges (c ⁻¹' K)).componentCount ≤ G.componentCount + K.ncard) ↔
+      (∀ K ⊆ c '' E(G),
+        k ≤ (V(G).ncard - (G.deleteEdges (c ⁻¹' K)).componentCount) + K.ncard) :=
+    forall₂_congr fun K _ ↦ h_arith _ K.ncard (vertexSet_deleteEdges G (c ⁻¹' K))
+  have h4 : (∀ K : Finset ι,
+        (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ G.componentCount + K.card) ↔
+      (∀ K : Finset ι,
+        k ≤ (V(G).ncard - (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount) + K.card) :=
+    forall_congr' fun K ↦ h_arith _ K.card (vertexSet_deleteEdges G (c ⁻¹' (K : Set ι)))
+  have h5 : (∀ X ⊆ E(G),
+        (G.restrict X).componentCount ≤ G.componentCount + (c '' (E(G) \ X)).ncard) ↔
+      (∀ X ⊆ E(G), k ≤ (V(G).ncard - (G.restrict X).componentCount) +
+        (c '' (E(G) \ X)).ncard) :=
+    forall₂_congr fun X _ ↦ h_arith _ (c '' (E(G) \ X)).ncard (vertexSet_restrict G X)
+  tfae_have 1 ↔ 2 := h1.trans ((ht.out 1 5).trans h2.symm)
+  tfae_have 1 ↔ 3 := h1.trans ((ht.out 1 3).trans h3.symm)
+  tfae_have 1 ↔ 4 := h1.trans ((ht.out 1 4).trans h4.symm)
+  tfae_have 1 ↔ 5 := h1.trans ((ht.out 1 2).trans h5.symm)
+  tfae_finish
+
+/-- Vertex-partition characterization of rainbow spanning forests. -/
+theorem exists_isRainbowSpanningForest_iff_isVertexPartition [Finite V(G)] [Finite E(G)]
+    (c : β → ι) :
+    (∃ F : Graph α β, F.IsRainbowSpanningForest G c) ↔
+      ∀ P : Set (Set α), G.IsVertexPartition P →
+        P.ncard - G.componentCount ≤ (c '' G.crossPartitionEdgeSet P).ncard :=
+  (G.tfae_exists_isRainbowSpanningForest c).out 1 2
+
+/-- `Finset`-color-deletion characterization of rainbow spanning forests. -/
+theorem exists_isRainbowSpanningForest_iff_deleteEdges_finset [Finite V(G)] [Finite E(G)]
+    (c : β → ι) :
+    (∃ F : Graph α β, F.IsRainbowSpanningForest G c) ↔
+      ∀ K : Finset ι,
+        (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ G.componentCount + K.card :=
+  (G.tfae_exists_isRainbowSpanningForest c).out 1 4
+
+end RainbowForestMinMax
+
+/-! ### Suzuki's Rainbow Spanning Tree Theorem -/
+
+section SuzukiTheorem
+
+variable {α : Type u} {β : Type v} {ι : Type w} {G : Graph α β} {c : β → ι}
+
+/-- **Suzuki's Rainbow Spanning Tree Theorem**: for any finite nonempty multigraph `G`
+(`[Finite V(G)] [Finite E(G)]`, `hV : V(G).Nonempty`) and edge coloring `c : β → ι`, the
+following seven characterizations of admitting a rainbow spanning tree are equivalent:
+1. `(G, c)` admits a rainbow spanning tree;
+2. every vertex partition `P` of `G` has at least `P.ncard - 1` colors crossing `P`;
+3. every `Fin r`-indexed vertex partition of `G` has at least `r - 1` cross-partition colors;
+4. deleting any subset `K ⊆ c '' E(G)` of colors leaves at most `K.ncard + 1` components;
+5. deleting any finite color subset `K : Finset ι` leaves at most `K.card + 1` components;
+6. keeping any color subset `S : Set ι` leaves at most `(c '' E(G) \ S).ncard + 1` components;
+7. restricting to any `X ⊆ E(G)` leaves at most `(c '' (E(G) \ X)).ncard + 1` components. -/
+theorem tfae_exists_isRainbowSpanningTree [Finite V(G)] [Finite E(G)] (hV : V(G).Nonempty)
+    (c : β → ι) :
+    List.TFAE
+      [ (∃ T : Graph α β, T.IsRainbowSpanningTree G c),
+        (∀ P : Set (Set α), G.IsVertexPartition P →
+          P.ncard - 1 ≤ (c '' G.crossPartitionEdgeSet P).ncard),
+        (∀ (r : ℕ) (P : Fin r → Set α),
+          Pairwise (Disjoint on P) → (∀ i, (P i).Nonempty) → (⋃ i, P i) = V(G) →
+            r - 1 ≤ (c '' G.crossPartitionEdgeSet (range P)).ncard),
+        (∀ K ⊆ c '' E(G), (G.deleteEdges (c ⁻¹' K)).componentCount ≤ K.ncard + 1),
+        (∀ K : Finset ι, (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ K.card + 1),
+        (∀ S : Set ι, (G.restrict (c ⁻¹' S)).componentCount ≤ ((c '' E(G)) \ S).ncard + 1),
+        (∀ X ⊆ E(G), (G.restrict X).componentCount ≤ (c '' (E(G) \ X)).ncard + 1) ] := by
+  have hVpos : 1 ≤ V(G).ncard := (Set.ncard_pos (Set.toFinite V(G))).mpr hV
+  let k : ℕ := V(G).ncard - 1
+  have ht := G.tfae_exists_rainbow_isForest_ncard_eq c k
+  have h1 : (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      (∃ F : Graph α β, F ≤s G ∧ F.IsForest ∧ F.IsRainbow c ∧ E(F).ncard = k) := by
+    rw [G.exists_isRainbowSpanningTree_iff_common_indep hV c,
+      G.exists_rainbow_isForest_ncard_eq_iff_common_indep c k]
+  have h2 : (∀ P : Set (Set α), G.IsVertexPartition P →
+        P.ncard - 1 ≤ (c '' G.crossPartitionEdgeSet P).ncard) ↔
+      (∀ P : Set (Set α), G.IsVertexPartition P →
+        k ≤ (V(G).ncard - P.ncard) + (c '' G.crossPartitionEdgeSet P).ncard) := by
+    refine forall₂_congr fun P hP ↦ ?_
+    have hP_pos : 1 ≤ P.ncard := hP.ncard_pos hV
+    have hP_le : P.ncard ≤ V(G).ncard := hP.ncard_le_ncard_vertexSet
+    omega
+  have h_arith : ∀ (H : Graph α β) (m : ℕ), V(H) = V(G) →
+      (H.componentCount ≤ m + 1 ↔ k ≤ (V(G).ncard - H.componentCount) + m) := by
+    intro H m hVH
+    have _ : Finite V(H) := by rw [hVH]; infer_instance
+    have hle : H.componentCount ≤ V(G).ncard := by
+      simpa [hVH] using H.componentCount_le_ncard_vertexSet
+    have hpos : 1 ≤ H.componentCount := by
+      have hne0 : H.componentCount ≠ 0 :=
+        componentCount_eq_zero_iff.not.mpr (by simpa [hVH] using hV.ne_empty)
+      omega
+    omega
+  have h4 : (∀ K ⊆ c '' E(G), (G.deleteEdges (c ⁻¹' K)).componentCount ≤ K.ncard + 1) ↔
+      (∀ K ⊆ c '' E(G),
+        k ≤ (V(G).ncard - (G.deleteEdges (c ⁻¹' K)).componentCount) + K.ncard) :=
+    forall₂_congr fun K _ ↦ h_arith _ K.ncard (vertexSet_deleteEdges G (c ⁻¹' K))
+  have h5 : (∀ K : Finset ι,
+        (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ K.card + 1) ↔
+      (∀ K : Finset ι,
+        k ≤ (V(G).ncard - (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount) + K.card) :=
+    forall_congr' fun K ↦ h_arith _ K.card (vertexSet_deleteEdges G (c ⁻¹' (K : Set ι)))
+  have h7 : (∀ X ⊆ E(G), (G.restrict X).componentCount ≤ (c '' (E(G) \ X)).ncard + 1) ↔
+      (∀ X ⊆ E(G), k ≤ (V(G).ncard - (G.restrict X).componentCount) + (c '' (E(G) \ X)).ncard) :=
+    forall₂_congr fun X _ ↦ h_arith _ (c '' (E(G) \ X)).ncard (vertexSet_restrict G X)
+  tfae_have 1 ↔ 2 := h1.trans ((ht.out 1 5).trans h2.symm)
+  tfae_have 1 ↔ 4 := h1.trans ((ht.out 1 3).trans h4.symm)
+  tfae_have 1 ↔ 5 := h1.trans ((ht.out 1 4).trans h5.symm)
+  tfae_have 1 ↔ 7 := h1.trans ((ht.out 1 2).trans h7.symm)
+  tfae_have 2 ↔ 3 := by
+    refine ⟨fun h r P hdisj hne hcov ↦ ?_, fun h P hP ↦ ?_⟩
+    · obtain ⟨hPr, hcard⟩ := isVertexPartition_range_fin (G := G) hdisj hne hcov
+      have h' := h (range P) hPr
+      rwa [hcard] at h'
+    · have _ : Finite P := hP.finite.to_subtype
+      let e : Fin P.ncard ≃ P := (Finite.equivFinOfCardEq (Nat.card_coe_set_eq P)).symm
+      let Q : Fin P.ncard → Set α := fun i ↦ (e i).1
+      have hQrange : range Q = P := by
+        ext S
+        exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ (e i).2, fun hS ↦ ⟨e.symm ⟨S, hS⟩, by simp [Q]⟩⟩
+      have hQdisj : Pairwise (Disjoint on Q) := fun i j hij ↦
+        hP.pairwiseDisjoint (e i).2 (e j).2 fun h' ↦ hij (e.injective (Subtype.ext h'))
+      have hQne : ∀ i, (Q i).Nonempty := fun i ↦ hP.nonempty_of_mem (e i).2
+      have hQcov : (⋃ i, Q i) = V(G) := by rw [← sUnion_range, hQrange, hP.sUnion_eq]
+      simpa [hQrange] using h P.ncard Q hQdisj hQne hQcov
+  tfae_have 4 ↔ 6 := by
+    refine ⟨fun h S ↦ ?_, fun h K hK ↦ ?_⟩
+    · rw [restrict_preimage_eq_deleteEdges_sdiff]
+      exact h ((c '' E(G)) \ S) sdiff_subset
+    · have h6 := h Kᶜ
+      have hsdiff : (c '' E(G)) \ Kᶜ = K := by
+        ext i; simp only [mem_sdiff, mem_compl_iff, not_not, and_iff_right_iff_imp]
+        exact fun hi ↦ hK hi
+      rw [hsdiff, restrict_preimage_eq_deleteEdges_sdiff, hsdiff] at h6
+      exact h6
+  tfae_finish
+
+/-- **Suzuki's Rainbow Spanning Tree Theorem (Vertex-Partition Form)**: a finite nonempty
+multigraph `G` admits a rainbow spanning tree under `c` if and only if every vertex partition `P`
+of `G` has at least `P.ncard - 1` distinct colors crossing `P`. -/
+theorem exists_isRainbowSpanningTree_iff_isVertexPartition [Finite V(G)] [Finite E(G)]
+    (hV : V(G).Nonempty) (c : β → ι) :
+    (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      ∀ P : Set (Set α), G.IsVertexPartition P →
+        P.ncard - 1 ≤ (c '' G.crossPartitionEdgeSet P).ncard :=
+  (G.tfae_exists_isRainbowSpanningTree hV c).out 1 2
+
+/-- Indexed `Fin r`-partition form of Suzuki's Rainbow Spanning Tree Theorem. -/
+theorem exists_isRainbowSpanningTree_iff_isVertexPartition_fin [Finite V(G)] [Finite E(G)]
+    (hV : V(G).Nonempty) (c : β → ι) :
+    (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      ∀ (r : ℕ) (P : Fin r → Set α),
+        Pairwise (Disjoint on P) → (∀ i, (P i).Nonempty) → (⋃ i, P i) = V(G) →
+          r - 1 ≤ (c '' G.crossPartitionEdgeSet (range P)).ncard :=
+  (G.tfae_exists_isRainbowSpanningTree hV c).out 1 3
+
+/-- **Suzuki's Rainbow Spanning Tree Theorem (Color-Deletion Form)**: a finite nonempty multigraph
+`G` admits a rainbow spanning tree under `c` if and only if for every subset `K ⊆ c '' E(G)` of
+colors, deleting all edges of color in `K` leaves at most `K.ncard + 1` connected components. -/
+theorem exists_isRainbowSpanningTree_iff_deleteEdges_color [Finite V(G)] [Finite E(G)]
+    (hV : V(G).Nonempty) (c : β → ι) :
+    (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      ∀ K ⊆ c '' E(G), (G.deleteEdges (c ⁻¹' K)).componentCount ≤ K.ncard + 1 :=
+  (G.tfae_exists_isRainbowSpanningTree hV c).out 1 4
+
+/-- **`Finset` Color-Deletion Form of Suzuki's Theorem**: a finite nonempty multigraph `G` admits a
+rainbow spanning tree under `c` if and only if deleting any finite color set `K : Finset ι` leaves
+at most `K.card + 1` connected components. -/
+theorem exists_isRainbowSpanningTree_iff_deleteEdges_finset [Finite V(G)] [Finite E(G)]
+    (hV : V(G).Nonempty) (c : β → ι) :
+    (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      ∀ K : Finset ι, (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ K.card + 1 :=
+  (G.tfae_exists_isRainbowSpanningTree hV c).out 1 5
+
+/-- Kept-color restriction form of Suzuki's Rainbow Spanning Tree Theorem. -/
+theorem exists_isRainbowSpanningTree_iff_restrict_color [Finite V(G)] [Finite E(G)]
+    (hV : V(G).Nonempty) (c : β → ι) :
+    (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      ∀ S : Set ι, (G.restrict (c ⁻¹' S)).componentCount ≤ ((c '' E(G)) \ S).ncard + 1 :=
+  (G.tfae_exists_isRainbowSpanningTree hV c).out 1 6
+
+/-- Suzuki's Rainbow Spanning Tree Theorem specialized to a connected finite multigraph `G`. -/
+theorem Connected.exists_isRainbowSpanningTree_iff_deleteEdges_finset [Finite V(G)] [Finite E(G)]
+    (hG : G.Connected) (c : β → ι) :
+    (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      ∀ K : Finset ι, (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ K.card + 1 :=
+  G.exists_isRainbowSpanningTree_iff_deleteEdges_finset hG.nonempty c
+
+/-- Bound-restricted `Finset` color-deletion form of Suzuki's theorem: it suffices to test
+only finite color subsets `K : Finset ι` satisfying `K.card + 2 ≤ V(G).ncard`. -/
+theorem exists_isRainbowSpanningTree_iff_deleteEdges_finset_card_add_two_le
+    [Finite V(G)] [Finite E(G)] (hV : V(G).Nonempty) (c : β → ι) :
+    (∃ T : Graph α β, T.IsRainbowSpanningTree G c) ↔
+      ∀ K : Finset ι, K.card + 2 ≤ V(G).ncard →
+        (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ K.card + 1 := by
+  rw [G.exists_isRainbowSpanningTree_iff_deleteEdges_finset hV c]
+  refine ⟨fun h K _ ↦ h K, fun h K ↦ ?_⟩
+  by_cases hle : K.card + 2 ≤ V(G).ncard
+  · exact h K hle
+  · have _ : Finite V(G.deleteEdges (c ⁻¹' (K : Set ι))) := by
+      rw [vertexSet_deleteEdges]; infer_instance
+    have hcomp := (G.deleteEdges (c ⁻¹' (K : Set ι))).componentCount_le_ncard_vertexSet
+    rw [vertexSet_deleteEdges] at hcomp
+    omega
+
+end SuzukiTheorem
+
+/-! ### Monochromatic-Component Invariance -/
+
+section MonochromaticInvariance
+
+/-- Two multigraphs with the same vertex set and the same vertex reachability relation have the
+same component count (without finiteness or edge-type hypotheses). -/
+theorem componentCount_eq_of_reachable_iff {α : Type u} {β₁ : Type v} {β₂ : Type w}
+    {H₁ : Graph α β₁} {H₂ : Graph α β₂}
+    (hV : V(H₁) = V(H₂)) (hreach : ∀ x y : α, H₁.Reachable x y ↔ H₂.Reachable x y) :
+    H₁.componentCount = H₂.componentCount := by
+  classical
+  let f : H₁.ConnectedComponent → H₂.ConnectedComponent := fun C ↦
+    H₂.connectedComponentOf (Classical.choose C.property.nonempty)
+      (hV ▸ C.property.le.vertexSet_mono (Classical.choose_spec C.property.nonempty))
+  have hf : Bijective f := by
+    refine ⟨fun C₁ C₂ hC ↦ ?_, fun D ↦ ?_⟩
+    · have hx₁C : Classical.choose C₁.property.nonempty ∈ V(C₁.1) :=
+        Classical.choose_spec C₁.property.nonempty
+      have hx₂C : Classical.choose C₂.property.nonempty ∈ V(C₂.1) :=
+        Classical.choose_spec C₂.property.nonempty
+      have hmem : Classical.choose C₂.property.nonempty ∈ V((f C₁).1) :=
+        hC ▸ mem_vertexSet_connectedComponentOf_self _
+      have hr : H₁.Reachable (Classical.choose C₁.property.nonempty)
+          (Classical.choose C₂.property.nonempty) :=
+        (hreach _ _).mpr ((mem_vertexSet_connectedComponentOf_iff _).mp hmem)
+      have hmem₁ : Classical.choose C₂.property.nonempty ∈ V(C₁.1) := by
+        rw [C₁.eq_connectedComponentOf hx₁C, mem_vertexSet_connectedComponentOf_iff]
+        exact hr
+      exact ConnectedComponent.eq_of_mem_of_mem hmem₁ hx₂C
+    · obtain ⟨y, hyD⟩ := D.property.nonempty
+      let C := H₁.connectedComponentOf y (hV.symm ▸ D.property.le.vertexSet_mono hyD)
+      refine ⟨C, ?_⟩
+      have hxC : Classical.choose C.property.nonempty ∈ V(C.1) :=
+        Classical.choose_spec C.property.nonempty
+      have hr₁ : H₁.Reachable y (Classical.choose C.property.nonempty) :=
+        (mem_vertexSet_connectedComponentOf_iff _).mp hxC
+      have hr₂ : H₂.Reachable y (Classical.choose C.property.nonempty) := (hreach _ _).mp hr₁
+      have hmemD : Classical.choose C.property.nonempty ∈ V(D.1) := by
+        rw [D.eq_connectedComponentOf hyD, mem_vertexSet_connectedComponentOf_iff]
+        exact hr₂
+      exact (D.eq_connectedComponentOf hmemD).symm
+  rw [componentCount_def, componentCount_def]
+  exact Nat.card_congr (Equiv.ofBijective f hf)
+
+private lemma reachable_deleteEdges_of_monochromatic_reachable {α : Type u} {β₁ : Type v}
+    {β₂ : Type w} {ι : Type*} {G₁ : Graph α β₁} {G₂ : Graph α β₂} {c₁ : β₁ → ι} {c₂ : β₂ → ι}
+    (hV : V(G₁) = V(G₂))
+    (hreach : ∀ i : ι, ∀ x y : α,
+      (G₁.restrict (c₁ ⁻¹' {i})).Reachable x y → (G₂.restrict (c₂ ⁻¹' {i})).Reachable x y)
+    (K : Set ι) {x y : α}
+    (hr : (G₁.deleteEdges (c₁ ⁻¹' K)).Reachable x y) :
+    (G₂.deleteEdges (c₂ ⁻¹' K)).Reachable x y := by
+  obtain ⟨hx, ⟨p⟩⟩ := reachable_def.mp hr
+  clear hr
+  revert hx
+  induction p with
+  | nil => intro hx; exact Reachable.refl (by simpa [hV] using hx)
+  | @cons u v _ e he _ ih =>
+    intro _
+    have huv₁ : (G₁.restrict (c₁ ⁻¹' {c₁ e})).Reachable u v := IsLink.reachable ⟨rfl, he.1⟩
+    have huv₂ : (G₂.restrict (c₂ ⁻¹' {c₁ e})).Reachable u v := hreach (c₁ e) u v huv₁
+    have hle : G₂.restrict (c₂ ⁻¹' {c₁ e}) ≤ G₂.deleteEdges (c₂ ⁻¹' K) :=
+      ⟨by simp, fun f a b hf ↦ ⟨hf.2, fun hfK ↦
+        he.2 (show c₁ e ∈ K from (mem_singleton_iff.mp hf.1) ▸ hfK)⟩⟩
+    exact (huv₂.mono hle).trans (ih he.right_mem)
+
+/-- If two multigraphs on the same vertex set have identical reachability in every monochromatic
+color class `c_m ⁻¹' {i}` (without requiring identical color images), then deleting any color set
+`K` yields identical reachability. -/
+theorem reachable_deleteEdges_iff_of_monochromatic_reachable {α : Type u} {β₁ : Type v}
+    {β₂ : Type w} {ι : Type*} {G₁ : Graph α β₁} {G₂ : Graph α β₂} {c₁ : β₁ → ι} {c₂ : β₂ → ι}
+    (hV : V(G₁) = V(G₂))
+    (hreach : ∀ i : ι, ∀ x y : α,
+      (G₁.restrict (c₁ ⁻¹' {i})).Reachable x y ↔ (G₂.restrict (c₂ ⁻¹' {i})).Reachable x y)
+    (K : Set ι) (x y : α) :
+    (G₁.deleteEdges (c₁ ⁻¹' K)).Reachable x y ↔ (G₂.deleteEdges (c₂ ⁻¹' K)).Reachable x y :=
+  ⟨reachable_deleteEdges_of_monochromatic_reachable hV (fun i x y ↦ (hreach i x y).mp) K,
+    reachable_deleteEdges_of_monochromatic_reachable hV.symm (fun i x y ↦ (hreach i x y).mpr) K⟩
+
+/-- Monochromatic-component invariance of color-deletion component counts. -/
+theorem componentCount_deleteEdges_eq_of_monochromatic_reachable {α : Type u} {β₁ : Type v}
+    {β₂ : Type w} {ι : Type*} {G₁ : Graph α β₁} {G₂ : Graph α β₂} {c₁ : β₁ → ι} {c₂ : β₂ → ι}
+    (hV : V(G₁) = V(G₂))
+    (hreach : ∀ i : ι, ∀ x y : α,
+      (G₁.restrict (c₁ ⁻¹' {i})).Reachable x y ↔ (G₂.restrict (c₂ ⁻¹' {i})).Reachable x y)
+    (K : Set ι) :
+    (G₁.deleteEdges (c₁ ⁻¹' K)).componentCount = (G₂.deleteEdges (c₂ ⁻¹' K)).componentCount :=
+  componentCount_eq_of_reachable_iff (by simp [hV])
+    (reachable_deleteEdges_iff_of_monochromatic_reachable hV hreach K)
+
+/-- **Monochromatic-component invariance for rainbow spanning trees**: if `G₁` and `G₂` are
+finite multigraphs on the same vertex set whose monochromatic subgraphs `c₁ ⁻¹' {i}` and
+`c₂ ⁻¹' {i}` induce the same reachability relation for every color `i` (without assuming
+`c₁ '' E(G₁) = c₂ '' E(G₂)`), then `(G₁, c₁)` admits a rainbow spanning tree if and only if
+`(G₂, c₂)` admits one. -/
+theorem exists_isRainbowSpanningTree_iff_of_monochromatic_reachable {α : Type u} {β₁ : Type v}
+    {β₂ : Type w} {ι : Type*} {G₁ : Graph α β₁} {G₂ : Graph α β₂} {c₁ : β₁ → ι} {c₂ : β₂ → ι}
+    [Finite V(G₁)] [Finite E(G₁)] [Finite E(G₂)] (hV : V(G₁) = V(G₂))
+    (hreach : ∀ i : ι, ∀ x y : α,
+      (G₁.restrict (c₁ ⁻¹' {i})).Reachable x y ↔ (G₂.restrict (c₂ ⁻¹' {i})).Reachable x y) :
+    (∃ T₁ : Graph α β₁, T₁.IsRainbowSpanningTree G₁ c₁) ↔
+      (∃ T₂ : Graph α β₂, T₂.IsRainbowSpanningTree G₂ c₂) := by
+  have _ : Finite V(G₂) := hV ▸ ‹Finite V(G₁)›
+  by_cases hVne : V(G₁).Nonempty
+  · have hV₂ne : V(G₂).Nonempty := hV ▸ hVne
+    rw [G₁.exists_isRainbowSpanningTree_iff_deleteEdges_finset hVne c₁,
+      G₂.exists_isRainbowSpanningTree_iff_deleteEdges_finset hV₂ne c₂]
+    refine forall_congr' fun K ↦ ?_
+    rw [componentCount_deleteEdges_eq_of_monochromatic_reachable hV hreach (K : Set ι)]
+  · constructor <;> rintro ⟨T, hT⟩
+    · exact absurd (hT.vertexSet_eq ▸ hT.isTree.connected.nonempty) hVne
+    · exact absurd (hT.vertexSet_eq ▸ hT.isTree.connected.nonempty) (hV ▸ hVne)
+
+end MonochromaticInvariance
+
+/-! ### Non-Vacuity, Multigraph, and Hypothesis-Sharpness Witnesses -/
+
+section Witnesses
+
+/-- **Generic non-vacuity witness**: on any nontrivial vertex type `α` and nontrivial edge type
+`β`, the two-edge banana multigraph `Graph.banana u v {e₁, e₂}` (`u ≠ v`, `e₁ ≠ e₂`) with constant
+coloring fails to be globally rainbow, yet admits a rainbow spanning tree. -/
+theorem exists_isRainbowSpanningTree_and_not_isRainbow (α : Type u) (β : Type v) [Nontrivial α]
+    [Nontrivial β] :
+    ∃ (G : Graph α β) (c : β → Fin 1) (T : Graph α β),
+      ¬ G.IsRainbow c ∧ T.IsRainbowSpanningTree G c := by
+  obtain ⟨u, v, huv⟩ := exists_pair_ne α
+  obtain ⟨e₁, e₂, he₁₂⟩ := exists_pair_ne β
+  let G : Graph α β := Graph.banana u v {e₁, e₂}
+  let c : β → Fin 1 := fun _ ↦ 0
+  let T : Graph α β := G.restrict {e₁}
+  have hsub : ({e₁} : Set β) ⊆ E(G) := by simp [G]
+  refine ⟨G, c, T, fun hR ↦ he₁₂ (hR (by simp [G]) (by simp [G]) rfl),
+    ⟨(isSpanningTree_def _ _).mpr ⟨G.restrict_isSpanningSubgraph {e₁}, ?_⟩, ?_⟩⟩
+  · have hres : T = Graph.banana u v {e₁} := by
+      refine Graph.ext (by simp [T, G]) fun f x y ↦ ?_
+      simp only [T, restrict_isLink, G, banana_isLink, mem_singleton_iff]
+      exact ⟨fun ⟨hf, _, hxy⟩ ↦ ⟨hf, hxy⟩, fun ⟨hf, hxy⟩ ↦ ⟨hf, hsub (by simp [hf]), hxy⟩⟩
+    rw [hres]
+    exact isTree_banana_singleton huv e₁
+  · rw [isRainbow_restrict_of_subset hsub]
+    exact injOn_singleton c e₁
+
+private lemma connected_of_reachable_zero {β : Type*} {n : ℕ} {H : Graph (Fin (n + 1)) β}
+    (hV : V(H) = Set.univ) (h0 : ∀ x : Fin (n + 1), H.Reachable 0 x) : H.Connected := by
+  rw [connected_iff_forall_reachable]
+  exact ⟨⟨0, hV ▸ trivial⟩, fun x y _ _ ↦ (h0 x).symm.trans (h0 y)⟩
+
+private lemma isTree_restrict_pair_fin3 {β : Type*} {G : Graph (Fin 3) β}
+    (hV : V(G) = Set.univ) {e₁ e₂ : β} (hne : e₁ ≠ e₂) (he₁ : e₁ ∈ E(G)) (he₂ : e₂ ∈ E(G))
+    (hconn : (G.restrict {e₁, e₂}).Connected) : (G.restrict {e₁, e₂}).IsTree := by
+  have hsub : ({e₁, e₂} : Set β) ⊆ E(G) := insert_subset he₁ (singleton_subset_iff.mpr he₂)
+  have hfinE : Finite E(G.restrict {e₁, e₂}) := Set.Finite.to_subtype (by
+    rw [edgeSet_restrict, inter_eq_right.mpr hsub]; exact (Set.finite_singleton e₂).insert e₁)
+  refine (@isTree_iff_connected_and_ncard_vertexSet_eq _ _ (G.restrict {e₁, e₂})
+    inferInstance hfinE).mpr ⟨hconn, ?_⟩
+  rw [vertexSet_restrict, edgeSet_restrict, inter_eq_right.mpr hsub, hV, ncard_pair hne]
+  simp
+
+/-- **Triangle witness**: on `K₃ = Graph.ofSimpleGraph (⊤ : SimpleGraph (Fin 3))` colored by
+assigning `1` to `s(1, 2)` and `0` to `s(0, 1)` and `s(0, 2)`, `K₃` is connected and not globally
+rainbow, yet admits the rainbow spanning tree `K₃.restrict {s(0, 1), s(1, 2)}`, while
+`K₃.restrict {s(0, 1), s(0, 2)}` is a non-rainbow spanning tree. -/
+theorem triangleGraph_non_rainbow_has_rainbowSpanningTree :
+    let G : Graph (Fin 3) (Sym2 (Fin 3)) := Graph.ofSimpleGraph (⊤ : SimpleGraph (Fin 3))
+    let c : Sym2 (Fin 3) → Fin 2 := fun e ↦ if e = s(1, 2) then 1 else 0
+    let E₁ : Set (Sym2 (Fin 3)) := {s(0, 1), s(1, 2)}
+    let E₂ : Set (Sym2 (Fin 3)) := {s(0, 1), s(0, 2)}
+    G.Connected ∧ ¬ G.IsRainbow c ∧ (G.restrict E₁).IsRainbowSpanningTree G c ∧
+      (G.restrict E₂).IsSpanningTree G ∧ ¬ (G.restrict E₂).IsRainbow c := by
+  classical
+  extract_lets G c E₁ E₂
+  have h01 : G.IsLink s(0, 1) 0 1 := by simp [G]
+  have h12 : G.IsLink s(1, 2) 1 2 := by simp [G]
+  have h02 : G.IsLink s(0, 2) 0 2 := by simp [G]
+  have hconn : G.Connected := connected_of_reachable_zero (n := 2) (by simp [G]) fun x ↦ by
+    fin_cases x
+    · exact Reachable.refl (by simp [G])
+    · exact h01.reachable
+    · exact h02.reachable
+  have hnotR : ¬ G.IsRainbow c := fun hR ↦
+    absurd (hR h01.edge_mem h02.edge_mem (by decide : c s(0, 1) = c s(0, 2))) (by decide)
+  let T₁ : Graph (Fin 3) (Sym2 (Fin 3)) := G.restrict E₁
+  have hT₁_conn : T₁.Connected :=
+    connected_of_reachable_zero (n := 2) (by simp [T₁, G]) fun x ↦ by
+      have l01 : T₁.IsLink s(0, 1) 0 1 := ⟨by simp [E₁], h01⟩
+      have l12 : T₁.IsLink s(1, 2) 1 2 := ⟨by simp [E₁], h12⟩
+      fin_cases x
+      · exact Reachable.refl (by simp [T₁, G])
+      · exact l01.reachable
+      · exact l01.reachable.trans l12.reachable
+  have hT₁_tree : T₁.IsTree :=
+    isTree_restrict_pair_fin3 (by simp [G]) (by decide) h01.edge_mem h12.edge_mem hT₁_conn
+  have hT₁_R : T₁.IsRainbow c := by
+    rw [isRainbow_restrict_of_subset (fun e he ↦ by
+      rcases he with rfl | rfl <;> [exact h01.edge_mem; exact h12.edge_mem])]
+    intro a ha b hb hab
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp_all [c]
+  let T₂ : Graph (Fin 3) (Sym2 (Fin 3)) := G.restrict E₂
+  have hT₂_conn : T₂.Connected :=
+    connected_of_reachable_zero (n := 2) (by simp [T₂, G]) fun x ↦ by
+      have l01 : T₂.IsLink s(0, 1) 0 1 := ⟨by simp [E₂], h01⟩
+      have l02 : T₂.IsLink s(0, 2) 0 2 := ⟨by simp [E₂], h02⟩
+      fin_cases x
+      · exact Reachable.refl (by simp [T₂, G])
+      · exact l01.reachable
+      · exact l02.reachable
+  have hT₂_tree : T₂.IsTree :=
+    isTree_restrict_pair_fin3 (by simp [G]) (by decide) h01.edge_mem h02.edge_mem hT₂_conn
+  have hT₂_notR : ¬ T₂.IsRainbow c := fun hR ↦ by
+    have heq := hR ⟨h01.edge_mem, by simp [E₂]⟩ ⟨h02.edge_mem, by simp [E₂]⟩
+      (by decide : c s(0, 1) = c s(0, 2))
+    exact absurd heq (by decide)
+  exact ⟨hconn, hnotR,
+    ⟨(isSpanningTree_def _ _).mpr ⟨G.restrict_isSpanningSubgraph _, hT₁_tree⟩, hT₁_R⟩,
+    (isSpanningTree_def _ _).mpr ⟨G.restrict_isSpanningSubgraph _, hT₂_tree⟩, hT₂_notR⟩
+
+/-- **Parallel-edge multigraph witness**: on `Fin 3` vertices with edge `0` (`0 ↔ 1`, color `0`)
+and two parallel edges `1, 2` (`1 ↔ 2`, colors `0` and `1`), `G.restrict {0, 2}` is a rainbow
+spanning tree while `G.restrict {0, 1}` is a non-rainbow spanning tree. -/
+theorem parallelPath_rainbowSpanningTree_witness :
+    let G : Graph (Fin 3) (Fin 3) :=
+      { vertexSet := Set.univ
+        edgeSet := Set.univ
+        IsLink := fun e x y ↦
+          (e = 0 ∧ ((x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0))) ∨
+          (e ≠ 0 ∧ ((x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1)))
+        isLink_symm := fun _ _ ↦ ⟨fun _ _ h ↦ by aesop⟩
+        eq_or_eq_of_isLink_of_isLink := fun _ _ _ _ _ h₁ h₂ ↦ by aesop
+        edge_mem_iff_exists_isLink := fun e ↦
+          ⟨fun _ ↦ by fin_cases e <;> [exact ⟨0, 1, by simp⟩; exact ⟨1, 2, by simp⟩;
+            exact ⟨1, 2, by simp⟩],
+           fun _ ↦ trivial⟩
+        left_mem_of_isLink := fun _ _ _ _ ↦ trivial }
+    let c : Fin 3 → Fin 2 := fun e ↦ if e = 2 then 1 else 0
+    (G.restrict ({0, 2} : Set (Fin 3))).IsRainbowSpanningTree G c ∧
+      (G.restrict ({0, 1} : Set (Fin 3))).IsSpanningTree G ∧
+      ¬ (G.restrict ({0, 1} : Set (Fin 3))).IsRainbow c := by
+  extract_lets G c
+  let T₁ : Graph (Fin 3) (Fin 3) := G.restrict ({0, 2} : Set (Fin 3))
+  let T₂ : Graph (Fin 3) (Fin 3) := G.restrict ({0, 1} : Set (Fin 3))
+  have hT₁_conn : T₁.Connected :=
+    connected_of_reachable_zero (n := 2) (by simp [T₁, G]) fun x ↦ by
+      have h01 : T₁.IsLink 0 0 1 := ⟨by simp, by simp [G]⟩
+      have h12 : T₁.IsLink 2 1 2 := ⟨by simp, by simp [G]⟩
+      fin_cases x <;> [exact Reachable.refl (by simp [T₁, G]); exact h01.reachable;
+        exact h01.reachable.trans h12.reachable]
+  have hT₂_conn : T₂.Connected :=
+    connected_of_reachable_zero (n := 2) (by simp [T₂, G]) fun x ↦ by
+      have h01 : T₂.IsLink 0 0 1 := ⟨by simp, by simp [G]⟩
+      have h12 : T₂.IsLink 1 1 2 := ⟨by simp, by simp [G]⟩
+      fin_cases x <;> [exact Reachable.refl (by simp [T₂, G]); exact h01.reachable;
+        exact h01.reachable.trans h12.reachable]
+  have hT₁_tree : T₁.IsTree :=
+    isTree_restrict_pair_fin3 rfl (by decide : (0 : Fin 3) ≠ 2) (by simp [G]) (by simp [G]) hT₁_conn
+  have hT₂_tree : T₂.IsTree :=
+    isTree_restrict_pair_fin3 rfl (by decide : (0 : Fin 3) ≠ 1) (by simp [G]) (by simp [G]) hT₂_conn
+  have hT₁_R : T₁.IsRainbow c := by
+    rw [isRainbow_restrict_of_subset (by simp [G])]
+    intro a ha b hb hab
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp_all [c]
+  have hT₂_notR : ¬ T₂.IsRainbow c := fun hR ↦
+    absurd (hR (by simp [T₂, G]) (by simp [T₂, G]) (by decide : c 0 = c 1)) (by decide)
+  exact ⟨⟨(isSpanningTree_def _ _).mpr ⟨G.restrict_isSpanningSubgraph _, hT₁_tree⟩, hT₁_R⟩,
+    (isSpanningTree_def _ _).mpr ⟨G.restrict_isSpanningSubgraph _, hT₂_tree⟩, hT₂_notR⟩
+
+/-- **Single-color-deletion sharpness witness on `K₄`**: on
+`Graph.ofSimpleGraph (⊤ : SimpleGraph (Fin 4))` partitioned into two monochromatic spanning
+paths—color `0` on `0 - 1 - 2 - 3` and color `1` on `1 - 3 - 0 - 2`—the graph is connected and
+remains connected after deleting any single color class, yet admits no rainbow spanning tree,
+explicitly violating Suzuki's partition and two-color deletion bounds and having maximum rainbow
+forest size `2`. -/
+theorem kFour_singleColorDelete_connected_no_rainbowSpanningTree :
+    let G : Graph (Fin 4) (Sym2 (Fin 4)) := Graph.ofSimpleGraph (⊤ : SimpleGraph (Fin 4))
+    let c : Sym2 (Fin 4) → Fin 2 := fun e ↦
+      if e = s(0, 1) ∨ e = s(1, 2) ∨ e = s(2, 3) then 0 else 1
+    G.Connected ∧
+      (∀ i : Fin 2, (G.deleteEdges (c ⁻¹' {i})).Connected) ∧
+      (¬ ∃ T : Graph (Fin 4) (Sym2 (Fin 4)), T.IsRainbowSpanningTree G c) ∧
+      (∃ P : Set (Set (Fin 4)), G.IsVertexPartition P ∧
+        (c '' G.crossPartitionEdgeSet P).ncard < P.ncard - 1) ∧
+      (∃ K : Finset (Fin 2),
+        K.card + 1 < (G.deleteEdges (c ⁻¹' (K : Set (Fin 2)))).componentCount) ∧
+      sSup (Set.ncard '' {I | I ⊆ E(G) ∧ (G.restrict I).IsForest ∧ Set.InjOn c I}) = 2 := by
+  classical
+  extract_lets G c
+  have h01 : G.IsLink s(0, 1) 0 1 := by simp [G]
+  have h12 : G.IsLink s(1, 2) 1 2 := by simp [G]
+  have h23 : G.IsLink s(2, 3) 2 3 := by simp [G]
+  have h13 : G.IsLink s(1, 3) 1 3 := by simp [G]
+  have h30 : G.IsLink s(3, 0) 3 0 := by simp [G]
+  have h02 : G.IsLink s(0, 2) 0 2 := by simp [G]
+  have hdel1_conn : (G.deleteEdges (c ⁻¹' {1})).Connected := by
+    refine connected_of_reachable_zero (n := 3) (by simp [G]) fun x ↦ ?_
+    let H := G.deleteEdges (c ⁻¹' {1})
+    have l01 : H.IsLink s(0, 1) 0 1 := ⟨h01, by simp [c]⟩
+    have l12 : H.IsLink s(1, 2) 1 2 := ⟨h12, by simp [c]⟩
+    have l23 : H.IsLink s(2, 3) 2 3 := ⟨h23, by simp [c]⟩
+    fin_cases x <;> [exact Reachable.refl (by simp [G]); exact l01.reachable;
+      exact l01.reachable.trans l12.reachable;
+      exact (l01.reachable.trans l12.reachable).trans l23.reachable]
+  have hdel0_conn : (G.deleteEdges (c ⁻¹' {0})).Connected := by
+    refine connected_of_reachable_zero (n := 3) (by simp [G]) fun x ↦ ?_
+    let H := G.deleteEdges (c ⁻¹' {0})
+    have l02 : H.IsLink s(0, 2) 0 2 := ⟨h02, by simp [c]⟩
+    have l30 : H.IsLink s(3, 0) 3 0 := ⟨h30, by simp [c]⟩
+    have l13 : H.IsLink s(1, 3) 1 3 := ⟨h13, by simp [c]⟩
+    fin_cases x <;> [exact Reachable.refl (by simp [G]);
+      exact l30.symm.reachable.trans l13.symm.reachable;
+      exact l02.reachable; exact l30.symm.reachable]
+  have hdel_all : ∀ i : Fin 2, (G.deleteEdges (c ⁻¹' {i})).Connected := fun i ↦ by
+    fin_cases i <;> [exact hdel0_conn; exact hdel1_conn]
+  have hGconn : G.Connected := connected_iff_forall_reachable.mpr
+    ⟨⟨0, by simp [G]⟩, fun x y hx hy ↦ (hdel0_conn.reachable (by simpa using hx)
+      (by simpa using hy)).mono deleteEdges_le⟩
+  have hV4 : V(G).ncard = 4 := by simp [G]
+  have hnoT : ¬ ∃ T : Graph (Fin 4) (Sym2 (Fin 4)), T.IsRainbowSpanningTree G c := by
+    rintro ⟨T, hT⟩
+    have hlb := hT.ncard_vertexSet_sub_one_le_ncard_image (Set.toFinite _)
+    have himg_le : (c '' E(G)).ncard ≤ 2 :=
+      (Set.ncard_le_ncard (subset_univ _) Set.finite_univ).trans (by simp)
+    omega
+  let P : Set (Set (Fin 4)) := singleton '' V(G)
+  have hP : G.IsVertexPartition P := G.isVertexPartition_singletons
+  have hPcard : P.ncard = 4 := by rw [ncard_image_of_injective _ singleton_injective, hV4]
+  have hP_viol : (c '' G.crossPartitionEdgeSet P).ncard < P.ncard - 1 := by
+    have himg_le : (c '' G.crossPartitionEdgeSet P).ncard ≤ 2 :=
+      (Set.ncard_le_ncard (subset_univ _) Set.finite_univ).trans (by simp)
+    omega
+  let K : Finset (Fin 2) := Finset.univ
+  have hK_viol : K.card + 1 < (G.deleteEdges (c ⁻¹' (K : Set (Fin 2)))).componentCount := by
+    have hKcard : K.card = 2 := by simp [K]
+    have hdel_eq : G.deleteEdges (c ⁻¹' (K : Set (Fin 2))) = Graph.noEdge V(G) (Sym2 (Fin 4)) :=
+      Graph.ext (by simp [G]) fun _ _ _ ↦ by simp [K, G]
+    have hsum := (isForest_noEdge V(G) : (Graph.noEdge V(G) (Sym2 (Fin 4))).IsForest
+      ).ncard_vertexSet_eq_ncard_edgeSet_add_componentCount
+    rw [vertexSet_noEdge, edgeSet_noEdge, hV4, ncard_empty, zero_add] at hsum
+    rw [hdel_eq, ← hsum]; omega
+  have hsSup : sSup (Set.ncard '' {I | I ⊆ E(G) ∧ (G.restrict I).IsForest ∧ Set.InjOn c I}) =
+      2 := by
+    rw [G.sSup_rainbow_isForest_ncard_eq_sInf_isVertexPartition c]
+    refine le_antisymm ?_ ?_
+    · refine csInf_le (OrderBot.bddBelow _) ⟨P, hP, ?_⟩
+      have himg_eq : c '' G.crossPartitionEdgeSet P = Set.univ := by
+        refine Set.eq_univ_iff_forall.mpr fun i ↦ ?_
+        fin_cases i
+        · refine ⟨s(0, 1), (G.mem_crossPartitionEdgeSet_iff_of_isLink h01).mpr
+            fun S ⟨v, _, hv⟩ ⟨h0, h1⟩ ↦ absurd (hv ▸ h0 |>.trans (hv ▸ h1).symm) (by decide),
+            by simp [c]⟩
+        · refine ⟨s(1, 3), (G.mem_crossPartitionEdgeSet_iff_of_isLink h13).mpr
+            fun S ⟨v, _, hv⟩ ⟨h1, h3⟩ ↦ absurd (hv ▸ h1 |>.trans (hv ▸ h3).symm) (by decide),
+            by simp [c]⟩
+      dsimp only; rw [hPcard, hV4, himg_eq]; simp
+    · rw [← G.sSup_rainbow_isForest_ncard_eq_sInf_isVertexPartition c]
+      have hfin_set :
+          ({I : Set (Sym2 (Fin 4)) | I ⊆ E(G) ∧ (G.restrict I).IsForest ∧ Set.InjOn c I}).Finite :=
+        Set.Finite.subset Set.finite_univ fun _ _ ↦ trivial
+      refine le_csSup (hfin_set.image Set.ncard).bddAbove ?_
+      let I₂ : Set (Sym2 (Fin 4)) := {s(0, 1), s(0, 2)}
+      have hI₂sub : I₂ ⊆ E(G) := fun e he ↦ by
+        rcases he with rfl | rfl <;> [exact h01.edge_mem; exact h02.edge_mem]
+      have hI₂card : I₂.ncard = 2 := ncard_pair (by decide : s((0 : Fin 4), 1) ≠ s(0, 2))
+      have hI₂_ind : I₂ ⊆ E(G) ∧ (G.restrict I₂).IsForest ∧ Set.InjOn c I₂ := by
+        refine ⟨hI₂sub, isForest_def.mpr fun u w hw ↦ ?_, fun a ha b hb hab ↦ ?_⟩
+        · have hnd : w.edges.Nodup := (Walk.isTrail_def w).mp hw.isTrail
+          cases w with
+          | nil => exact hw.ne_nil rfl
+          | @cons _ b _ e₁ he₁ w₁ =>
+            cases w₁ with
+            | nil => have h1 := he₁.2; rcases he₁.1 with rfl | rfl <;> simp [G] at h1
+            | @cons _ c' _ e₂ he₂ w₂ =>
+              cases w₂ with
+              | nil =>
+                rcases he₁.1 with rfl | rfl <;> rcases he₂.1 with rfl | rfl
+                · simp at hnd
+                · have h1' : (0 = u ∧ 1 = b) ∨ (0 = b ∧ 1 = u) := by simpa [G] using he₁.2
+                  have h2' : (0 = b ∧ 2 = u) ∨ (0 = u ∧ 2 = b) := by simpa [G] using he₂.2
+                  rcases h1' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp at h2'
+                · have h1' : (0 = u ∧ 2 = b) ∨ (0 = b ∧ 2 = u) := by simpa [G] using he₁.2
+                  have h2' : (0 = b ∧ 1 = u) ∨ (0 = u ∧ 1 = b) := by simpa [G] using he₂.2
+                  rcases h1' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp at h2'
+                · simp at hnd
+              | @cons _ d _ e₃ he₃ w₃ =>
+                rcases he₁.1 with rfl | rfl <;> rcases he₂.1 with rfl | rfl <;>
+                  rcases he₃.1 with rfl | rfl <;> simp_all
+        · rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp_all [c]
+      exact ⟨I₂, hI₂_ind, hI₂card⟩
+  exact ⟨hGconn, hdel_all, hnoT, ⟨P, hP, hP_viol⟩, ⟨K, hK_viol⟩, hsSup⟩
+
+/-- **Bridge-collision witness**: on the `3`-vertex path `0 - 1 - 2` whose two bridges have the
+same color `0`, there is no rainbow spanning tree. -/
+theorem pathThree_sameColorBridges_no_rainbowSpanningTree :
+    let G : Graph (Fin 3) (Fin 2) :=
+      { vertexSet := Set.univ
+        edgeSet := Set.univ
+        IsLink := fun e x y ↦
+          (e = 0 ∧ ((x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0))) ∨
+          (e = 1 ∧ ((x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1)))
+        isLink_symm := fun _ _ ↦ ⟨fun _ _ h ↦ by aesop⟩
+        eq_or_eq_of_isLink_of_isLink := fun _ _ _ _ _ h₁ h₂ ↦ by aesop
+        edge_mem_iff_exists_isLink := fun e ↦
+          ⟨fun _ ↦ by fin_cases e <;> [exact ⟨0, 1, by simp⟩; exact ⟨1, 2, by simp⟩],
+           fun _ ↦ trivial⟩
+        left_mem_of_isLink := fun _ _ _ _ ↦ trivial }
+    let c : Fin 2 → Fin 1 := fun _ ↦ 0
+    G.Connected ∧ G.IsBridge 0 ∧ G.IsBridge 1 ∧
+      ¬ ∃ T : Graph (Fin 3) (Fin 2), T.IsRainbowSpanningTree G c := by
+  extract_lets G c
+  have hGconn : G.Connected := connected_of_reachable_zero (n := 2) (by simp [G]) fun x ↦ by
+    have h01 : G.IsLink 0 0 1 := by simp [G]
+    have h12 : G.IsLink 1 1 2 := by simp [G]
+    fin_cases x <;> [exact Reachable.refl (by simp [G]); exact h01.reachable;
+      exact h01.reachable.trans h12.reachable]
+  have hT : G.IsTree :=
+    (@isTree_iff_connected_and_ncard_vertexSet_eq _ _ G inferInstance inferInstance).mpr
+      ⟨hGconn, by simp [G]⟩
+  have hb0 : G.IsBridge 0 := hT.isForest.isBridge (by simp [G])
+  have hb1 : G.IsBridge 1 := hT.isForest.isBridge (by simp [G])
+  exact ⟨hGconn, hb0, hb1,
+    G.not_exists_isRainbowSpanningTree_of_bridges (by decide : (0 : Fin 2) ≠ 1) hb0 hb1 rfl⟩
+
+/-- **Empty-graph sharpness witness**: on `(⊥ : Graph α β)` (where `V(⊥) = ∅`), both the
+bound-restricted `Finset` color-deletion condition (`K.card + 2 ≤ V(⊥).ncard`) and the
+unrestricted `Finset` condition (`componentCount ≤ K.card + 1`) hold for all `K : Finset ι`, yet
+`(⊥ : Graph α β)` admits no rainbow spanning tree. -/
+theorem not_exists_isRainbowSpanningTree_bot {α : Type u} {β : Type v} {ι : Type w} (c : β → ι) :
+    (∀ K : Finset ι, K.card + 2 ≤ V((⊥ : Graph α β)).ncard →
+      ((⊥ : Graph α β).deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ K.card + 1) ∧
+    (∀ K : Finset ι,
+      ((⊥ : Graph α β).deleteEdges (c ⁻¹' (K : Set ι))).componentCount ≤ K.card + 1) ∧
+    ¬ ∃ T : Graph α β, T.IsRainbowSpanningTree (⊥ : Graph α β) c := by
+  refine ⟨fun K hK ↦ ?_, fun K ↦ ?_, ?_⟩
+  · simp at hK
+  · have hbot : (⊥ : Graph α β).deleteEdges (c ⁻¹' (K : Set ι)) = ⊥ :=
+      Graph.ext (by simp) fun e x y ↦ by simp
+    rw [hbot, componentCount_bot]
+    exact Nat.zero_le _
+  · rintro ⟨T, hT⟩
+    obtain ⟨x, hx⟩ := hT.isTree.connected.nonempty
+    rw [hT.vertexSet_eq, vertexSet_bot] at hx
+    exact hx
+
+end Witnesses
+
+end Graph

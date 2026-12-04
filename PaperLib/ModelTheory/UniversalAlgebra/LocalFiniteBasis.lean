@@ -1,0 +1,743 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.ModelTheory.UniversalAlgebra.EquationalBasis
+public import PaperLib.ModelTheory.UniversalAlgebra.FiniteBasis
+
+import TauCeti.ModelTheory.Term.Substitution
+
+/-!
+# Local Finiteness and Bounded-Variable Equational Bases
+
+This module connects local finiteness, `HSP` generation from finite structures, bounded-variable
+equational basability, and finite equational basability over finite algebraic signatures.
+
+All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`).
+
+## Main results
+
+- **Local finiteness of `HSP` classes**:
+  - `FirstOrder.Language.finite_freeAlgebra_of_card_le`: finiteness of finitely generated
+    relatively free algebras for uniformly cardinality-bounded classes of finite algebras.
+  - `FirstOrder.Language.isLocallyFiniteClass_classHSP_of_card_le`,
+    `FirstOrder.Language.isLocallyFiniteClass_classHSP_of_finite`,
+    `FirstOrder.Language.isLocallyFiniteClass_classHSP_singleton`: local finiteness of `classHSP K`
+    for bounded finite classes, finite classes of finite structures, and singletons.
+- **Distinct-variable characterization of bounded-variable basability**:
+  - `FirstOrder.Language.exists_bounded_var_equiderivable_of_varFinset_card_le`: variable-count
+    compression of finitary equation sets via `Term.varFinset`.
+  - `FirstOrder.Language.isBoundedVarBased_iff_varFinset_card_le`,
+    `FirstOrder.Language.isBoundedVarBased_finEquationalTheory_iff_varFinset_card_le`:
+    equivalence between bounded-arity bases and bases with bounded distinct-variable count.
+- **Finite basability vs. bounded-variable basability in locally finite varieties**:
+  - `FirstOrder.Language.IsEquationalVariety.isFinitelyBasedClass_iff_isFinitelyBasedTheory`:
+    equivalence of class-level and theory-level finite basability for equational varieties.
+  - `FirstOrder.Language.IsLocallyFiniteClass.isFinitelyBasedTheory_iff_isBoundedVarBased`,
+    `FirstOrder.Language.isFinitelyBasedClass_iff_isBoundedVarBased`,
+    `FirstOrder.Language.isFinitelyBasedClass_classHSP_of_card_le_iff_isBoundedVarBased`:
+    a locally finite variety of finite algebraic signature is finitely based iff its equational
+    theory is bounded-variable based.
+- **Examples and sharpness of hypotheses**:
+  - `FirstOrder.Language.isBoundedVarBased_finEquationalTheory_booleanRingClass`,
+    `FirstOrder.Language.exists_isLocallyFiniteClass_isBoundedVarBased_nontrivial`,
+    `FirstOrder.Language.isLocallyFiniteClass_classHSP_zMod2`,
+    `FirstOrder.Language.isLocallyFiniteClass_modelsFinEquations_natArityCollapse`,
+    `FirstOrder.Language.exists_isLocallyFiniteClass_isBoundedVarBased_not_isFinitelyBasedTheory`,
+    `FirstOrder.Language.exists_finite_sig_isBoundedVarBased_not_isFinitelyBasedTheory`,
+    `FirstOrder.Language.exists_varFinset_card_le_not_isBoundedVarBased`.
+
+## References
+
+- G. Birkhoff, "On the Structure of Abstract Algebras", *Math. Proc. Cambridge Philos. Soc.*
+  **31** (1935), no. 4, 433–454, doi:10.1017/s0305004100013463.
+- R. C. Lyndon, "Identities in Finite Algebras", *Proc. Amer. Math. Soc.* **5** (1954), no. 1,
+  8–9, doi:10.1090/s0002-9939-1954-0060482-6.
+- K. A. Baker, "Finite equational bases for finite algebras in a congruence-distributive
+  equational class", *Adv. Math.* **24** (1977), no. 3, 207–243,
+  doi:10.1016/0001-8708(77)90056-1.
+- S. N. Burris, H. P. Sankappanavar, *A Course in Universal Algebra*, Springer-Verlag, 1981,
+  doi:10.1007/978-1-4613-8130-3.
+- C. Bergman, *Universal Algebra: Fundamentals and Selected Topics*, CRC Press, 2011.
+- R. N. McKenzie, G. F. McNulty, W. F. Taylor, *Algebras, Lattices, Varieties*, American
+  Mathematical Society, 2018, doi:10.1090/chel/383.h.
+-/
+
+public section
+
+universe u v w
+
+open FirstOrder
+open CategoryTheory (Bundled)
+
+namespace FirstOrder.Language
+
+/-! ### Local Finiteness of `HSP(K)` for Bounded Finite Generators -/
+
+section LocalFinitenessOfHSP
+
+variable {L : Language.{u, v}}
+
+private lemma finite_structure_fin [L.IsAlgebraic] [Finite (Σ n, L.Functions n)] (k : ℕ) :
+    Finite (L.Structure (Fin k)) := by
+  let e : L.Structure (Fin k) ≃ ((p : Σ m, L.Functions m) → (Fin p.1 → Fin k) → Fin k) :=
+    { toFun := fun S p xs ↦ @Structure.funMap L (Fin k) S p.1 p.2 xs
+      invFun := fun F ↦
+        { funMap := fun {m} f xs ↦ F ⟨m, f⟩ xs
+          RelMap := fun {_} r _ ↦ isEmptyElim r }
+      left_inv := fun S ↦ by
+        ext m f xs
+        · rfl
+        · exact isEmptyElim f
+      right_inv := fun F ↦ funext fun p ↦ funext fun xs ↦ rfl }
+  exact Finite.of_equiv _ e.symm
+
+/-- Over a finite algebraic signature, if every structure in `K` is finite of cardinality at most
+`M`, then every finitely generated `K`-free algebra `FreeAlgebra K (Fin n)` is finite. -/
+theorem finite_freeAlgebra_of_card_le [L.IsAlgebraic] [Finite (Σ n, L.Functions n)]
+    {K : Set (Bundled.{max u w} L.Structure)} (hK : ∃ M : ℕ, ∀ A ∈ K, Finite A ∧ Nat.card A ≤ M)
+    (n : ℕ) : Finite (FreeAlgebra K (Fin n)) := by
+  classical
+  obtain ⟨M, hM⟩ := hK
+  -- Step 1: Index all finite `L`-structures of cardinality `≤ M` modeling `K`'s `n`-ary identities.
+  have : ∀ k : Fin (M + 1), Finite (L.Structure (Fin k.1)) := fun k ↦ finite_structure_fin k.1
+  let Idx := Σ k : Fin (M + 1), L.Structure (Fin k.1) × (Fin n → Fin k.1)
+  let ValidIdx := {p : Idx //
+    ∀ ⦃t₁ t₂ : L.Term (Fin n)⦄, equationalCongruence K (Fin n) t₁ t₂ →
+      @SatisfiesEquation L (Fin p.1.1) p.2.1 (Fin n) t₁ t₂}
+  let φ : FreeAlgebra K (Fin n) → ∀ p : ValidIdx, Fin p.1.1 := fun x p ↦
+    @FreeAlgebra.lift L K (Fin n) (Fin p.1.1) p.1.2.1 p.2 p.1.2.2 x
+  -- Step 2: Show the evaluation map `φ` into the finite product is injective.
+  have hφ_inj : Function.Injective φ := by
+    intro x₁ x₂ hφ
+    induction x₁ using FreeAlgebra.induction_on with | h t₁
+    induction x₂ using FreeAlgebra.induction_on with | h t₂
+    rw [FreeAlgebra.quotMk_eq_iff, equationalCongruence_rel]
+    intro A hA
+    rw [satisfiesEquation_iff]
+    intro v
+    obtain ⟨_, hAcard⟩ := hM A hA
+    let e : A ≃ Fin (Nat.card A) := Finite.equivFinOfCardEq rfl
+    let k : Fin (M + 1) := ⟨Nat.card A, Nat.lt_succ_of_le hAcard⟩
+    let str : L.Structure (Fin k.1) :=
+      { funMap := fun f xs ↦ e (Structure.funMap f (e.symm ∘ xs))
+        RelMap := fun r _ ↦ isEmptyElim r }
+    let instStr : L.Structure (Fin k.1) := str
+    let eL : A ≃[L] Fin k.1 :=
+      { toEquiv := e
+        map_rel' := fun r _ ↦ isEmptyElim r
+        map_fun' := fun f x ↦ by
+          change e (Structure.funMap f x) = e (Structure.funMap f (e.symm ∘ e ∘ x))
+          simp [Function.comp_def] }
+    have hp : ∀ ⦃s₁ s₂ : L.Term (Fin n)⦄, equationalCongruence K (Fin n) s₁ s₂ →
+        SatisfiesEquation (Fin k.1) s₁ s₂ := fun s₁ s₂ hs ↦
+      eL.satisfiesEquation_iff.mp ((equationalCongruence_rel.mp hs) A hA)
+    have hpt := congr_fun hφ ⟨⟨k, str, e ∘ v⟩, hp⟩
+    dsimp only [φ] at hpt
+    rw [FreeAlgebra.lift_quotMk hp (e ∘ v) t₁, FreeAlgebra.lift_quotMk hp (e ∘ v) t₂] at hpt
+    have h1 : Term.realize (e ∘ v) t₁ = e (t₁.realize v) := HomClass.realize_term eL
+    have h2 : Term.realize (e ∘ v) t₂ = e (t₂.realize v) := HomClass.realize_term eL
+    rw [h1, h2] at hpt
+    exact e.injective hpt
+  exact Finite.of_injective φ hφ_inj
+
+/-- Over a finite algebraic signature, `classHSP K` for finite structures of uniformly bounded
+cardinality is locally finite. -/
+theorem isLocallyFiniteClass_classHSP_of_card_le [L.IsAlgebraic] [Finite (Σ n, L.Functions n)]
+    {K : Set (Bundled.{max u w} L.Structure)} (hK : ∃ M : ℕ, ∀ A ∈ K, Finite A ∧ Nat.card A ≤ M) :
+    IsLocallyFiniteClass (classHSP K) := by
+  classical
+  rw [isLocallyFiniteClass_iff]
+  intro B hB s hs
+  have hBmod := classHSP_subset_modelsFinEquations_finEquationalTheory K hB
+  let t := hs.toFinset
+  let n := t.card
+  let e := t.equivFin
+  have hB' : ∀ ⦃t₁ t₂ : L.Term (Fin n)⦄,
+      equationalCongruence K (Fin n) t₁ t₂ → SatisfiesEquation B t₁ t₂ := fun _ _ ht ↦
+    mem_modelsFinEquations_iff.mp hBmod ⟨n, _, _⟩
+      (mem_finEquationalTheory_iff_equationalCongruence.mpr ht)
+  let φ : FreeAlgebra K (Fin n) →[L] B := FreeAlgebra.lift hB' fun i ↦ (e.symm i).1
+  have hs_range : s ⊆ (φ.range : Set B) := fun x hx ↦ by
+    have hxt : x ∈ t := hs.mem_toFinset.mpr hx
+    refine ⟨FreeAlgebra.iot K (Fin n) (e ⟨x, hxt⟩), ?_⟩
+    rw [FreeAlgebra.lift_iot]
+    exact congrArg Subtype.val (e.symm_apply_apply ⟨x, hxt⟩)
+  have : Finite (FreeAlgebra K (Fin n)) := finite_freeAlgebra_of_card_le hK n
+  exact (Set.finite_range φ).subset (fun x hx ↦ Substructure.closure_le.mpr hs_range hx)
+
+/-- Over a finite algebraic signature, `classHSP K` for a finite class `K` of finite structures is
+locally finite. -/
+theorem isLocallyFiniteClass_classHSP_of_finite [L.IsAlgebraic] [Finite (Σ n, L.Functions n)]
+    {K : Set (Bundled.{max u w} L.Structure)} (hKfin : K.Finite) (hAfin : ∀ A ∈ K, Finite A) :
+    IsLocallyFiniteClass (classHSP K) := by
+  classical
+  refine isLocallyFiniteClass_classHSP_of_card_le ⟨hKfin.toFinset.sup fun A ↦ Nat.card A,
+    fun A hA ↦ ⟨hAfin A hA, Finset.le_sup (f := fun B : Bundled.{max u w} L.Structure ↦
+      Nat.card B) (hKfin.mem_toFinset.mpr hA)⟩⟩
+
+/-- Over a finite algebraic signature, `classHSP {A}` for a finite structure `A` is locally
+finite. -/
+theorem isLocallyFiniteClass_classHSP_singleton [L.IsAlgebraic] [Finite (Σ n, L.Functions n)]
+    (A : Type (max u w)) [L.Structure A] [Finite A] :
+    IsLocallyFiniteClass
+      (classHSP ({Bundled.of (c := L.Structure) A} : Set (Bundled.{max u w} L.Structure))) :=
+  isLocallyFiniteClass_classHSP_of_finite (Set.finite_singleton _) fun _ h ↦ by cases h; exact ‹_›
+
+end LocalFinitenessOfHSP
+
+/-! ### Bounded Distinct-Variable Count Characterization -/
+
+section BoundedVarCount
+
+variable {L : Language.{u, v}}
+
+private theorem subst_restrictVar_eq {α β : Type*} [DecidableEq α] (t : L.Term α)
+    (f : t.varFinset → β) (g : β → α) (hg : ∀ a : t.varFinset, g (f a) = a.1) :
+    (t.restrictVar f).subst (Term.var ∘ g) = t := by
+  induction t with
+  | var a =>
+    change Term.var (g (f ⟨a, Finset.mem_singleton_self a⟩)) = Term.var a
+    rw [hg ⟨a, Finset.mem_singleton_self a⟩]
+  | func _ _ ih =>
+    simp only [Term.restrictVar, Term.subst]
+    congr 1
+    funext i
+    exact ih i _ fun a ↦ hg (Set.inclusion _ a)
+
+private theorem subst_eq_restrictVar {α β : Type*} [DecidableEq α] (t : L.Term α)
+    (f : t.varFinset → β) (σ : α → L.Term β) (hσ : ∀ a : t.varFinset, σ a.1 = Term.var (f a)) :
+    t.subst σ = t.restrictVar f := by
+  induction t with
+  | var a => exact hσ ⟨a, Finset.mem_singleton_self a⟩
+  | func _ _ ih =>
+    simp only [Term.restrictVar, Term.subst]
+    congr 1
+    funext i
+    exact ih i _ fun a ↦ hσ (Set.inclusion _ a)
+
+/-- Any set `E` of finitary equations whose members each mention at most `k` distinct variables
+(`varFinset`) is syntactically equiderivable with a set `E'` of equations of arity `≤ k`. -/
+theorem exists_bounded_var_equiderivable_of_varFinset_card_le {E : Set L.FinEquation} {k : ℕ}
+    (hE : ∀ e ∈ E, (e.2.1.varFinset ∪ e.2.2.varFinset).card ≤ k) :
+    ∃ E' : Set L.FinEquation, (∀ e' ∈ E', e'.1 ≤ k) ∧
+      (∀ e' ∈ E', Derives E e'.2.1 e'.2.2) ∧ (∀ e ∈ E, Derives E' e.2.1 e.2.2) := by
+  classical
+  let compress (e : L.FinEquation) : L.FinEquation :=
+    let F := e.2.1.varFinset ∪ e.2.2.varFinset
+    let β := F.equivFin
+    ⟨F.card, e.2.1.restrictVar (fun a ↦ β ⟨a.1, Finset.mem_union_left _ a.2⟩),
+      e.2.2.restrictVar (fun a ↦ β ⟨a.1, Finset.mem_union_right _ a.2⟩)⟩
+  refine ⟨compress '' E, fun _ ⟨e, he, hEq⟩ ↦ hEq ▸ hE e he, ?_, ?_⟩
+  · rintro _ ⟨⟨m, s₁, s₂⟩, he, rfl⟩
+    let F := s₁.varFinset ∪ s₂.varFinset
+    let β := F.equivFin
+    let f₁ : s₁.varFinset → Fin F.card := fun a ↦ β ⟨a.1, Finset.mem_union_left _ a.2⟩
+    let f₂ : s₂.varFinset → Fin F.card := fun a ↦ β ⟨a.1, Finset.mem_union_right _ a.2⟩
+    let σ : Fin m → L.Term (Fin F.card) :=
+      fun i ↦ if hi : i ∈ F then Term.var (β ⟨i, hi⟩) else s₁.restrictVar f₁
+    have h₁ := subst_eq_restrictVar s₁ f₁ σ fun a ↦ by
+      have haF : a.1 ∈ F := Finset.mem_union_left _ a.2
+      simp only [σ, f₁, haF, ↓reduceDIte]
+    have h₂ := subst_eq_restrictVar s₂ f₂ σ fun a ↦ by
+      have haF : a.1 ∈ F := Finset.mem_union_right _ a.2
+      simp only [σ, f₂, haF, ↓reduceDIte]
+    change Derives E (s₁.restrictVar f₁) (s₂.restrictVar f₂)
+    rw [← h₁, ← h₂]
+    exact Derives.of_mem he σ
+  · rintro ⟨m, s₁, s₂⟩ he
+    let F := s₁.varFinset ∪ s₂.varFinset
+    let β := F.equivFin
+    let f₁ : s₁.varFinset → Fin F.card := fun a ↦ β ⟨a.1, Finset.mem_union_left _ a.2⟩
+    let f₂ : s₂.varFinset → Fin F.card := fun a ↦ β ⟨a.1, Finset.mem_union_right _ a.2⟩
+    let g : Fin F.card → Fin m := fun j ↦ (β.symm j).1
+    have h₁ := subst_restrictVar_eq s₁ f₁ g fun a ↦ by simp [g, f₁]
+    have h₂ := subst_restrictVar_eq s₂ f₂ g fun a ↦ by simp [g, f₂]
+    have hmem : compress ⟨m, s₁, s₂⟩ ∈ compress '' E := ⟨⟨m, s₁, s₂⟩, he, rfl⟩
+    rw [← h₁, ← h₂]
+    exact Derives.of_mem hmem (Term.var ∘ g)
+
+/-- A deductively closed finitary equational theory `T` is bounded-variable based if and only if
+it admits an equational basis whose equations each mention at most `k` distinct variables
+(`varFinset`) for some `k : ℕ`. -/
+theorem isBoundedVarBased_iff_varFinset_card_le {T : Set L.FinEquation}
+    (hT : ∀ e : L.FinEquation, Derives T e.2.1 e.2.2 → e ∈ T) :
+    IsBoundedVarBased T ↔
+      ∃ k : ℕ, ∃ E : Set L.FinEquation,
+        (∀ e ∈ E, (e.2.1.varFinset ∪ e.2.2.varFinset).card ≤ k) ∧ IsBasisFor E T := by
+  rw [isBoundedVarBased_iff] at *
+  constructor
+  · rintro ⟨k, E, hEk, hEbasis⟩
+    exact ⟨k, E, fun e he ↦
+      (Finset.card_le_univ _).trans (by simpa only [Fintype.card_fin] using hEk e he), hEbasis⟩
+  · rintro ⟨k, E, hEk, hEbasis⟩
+    obtain ⟨E', hE'k, hEE', hE'E⟩ := exists_bounded_var_equiderivable_of_varFinset_card_le hEk
+    exact ⟨k, E', hE'k, ⟨fun e' he' ↦ hT e' ((hEE' e' he').mono hEbasis.1),
+      fun e he ↦ (hEbasis.2 e he).cut hE'E⟩⟩
+
+/-- The finitary equational theory `finEquationalTheory K` of any class `K` is bounded-variable
+based iff it has a basis whose equations each mention at most `k` distinct variables. -/
+theorem isBoundedVarBased_finEquationalTheory_iff_varFinset_card_le
+    (K : Set (Bundled.{w} L.Structure)) :
+    IsBoundedVarBased (finEquationalTheory K) ↔
+      ∃ k : ℕ, ∃ E : Set L.FinEquation,
+        (∀ e ∈ E, (e.2.1.varFinset ∪ e.2.2.varFinset).card ≤ k) ∧
+          IsBasisFor E (finEquationalTheory K) :=
+  isBoundedVarBased_iff_varFinset_card_le fun _ hd ↦
+    mem_finEquationalTheory_of_derives Set.Subset.rfl hd
+
+end BoundedVarCount
+
+/-! ### Finite Basability vs. Bounded-Variable Basability in Locally Finite Varieties -/
+
+section LocallyFiniteEquiv
+
+variable {L : Language.{u, v}}
+
+/-- An equational variety `V` (in carrier universe `max u w`) is finitely based as a class
+(`IsFinitelyBasedClass V`) iff its equational theory `finEquationalTheory V` is finitely based. -/
+theorem IsEquationalVariety.isFinitelyBasedClass_iff_isFinitelyBasedTheory
+    {V : Set (Bundled.{max u w} L.Structure)} (hVvar : IsEquationalVariety V) :
+    IsFinitelyBasedClass V ↔ IsFinitelyBasedTheory (finEquationalTheory V) := by
+  constructor
+  · rintro ⟨E, hEfin, rfl⟩
+    exact (isBasisFor_finEquationalTheory_modelsFinEquations.{u, v, w} E).isFinitelyBasedTheory
+      hEfin
+  · rintro ⟨F, hF⟩
+    refine ⟨(F : Set L.FinEquation), F.finite_toSet, ?_⟩
+    rw [isEquationalVariety_iff_eq_modelsFinEquations_finEquationalTheory.mp hVvar]
+    exact ((isBasisFor_finEquationalTheory_iff_modelsFinEquations_eq.{u, v, w}).mp hF).symm
+
+/-- Over a finite algebraic signature, a locally finite equational variety `V` has a
+bounded-variable equational basis iff `finEquationalTheory V` is finitely based. -/
+theorem IsLocallyFiniteClass.isFinitelyBasedTheory_iff_isBoundedVarBased
+    [L.IsAlgebraic] [Finite (Σ n, L.Functions n)] {V : Set (Bundled.{max u w} L.Structure)}
+    (hVvar : IsEquationalVariety V) (hVlf : IsLocallyFiniteClass V) :
+    IsBoundedVarBased (finEquationalTheory V) ↔ IsFinitelyBasedTheory (finEquationalTheory V) := by
+  classical
+  refine ⟨fun hbd ↦ ?_, fun hfb ↦ hfb.isBoundedVarBased⟩
+  obtain ⟨k, E, hEk, hEbasis⟩ := isBoundedVarBased_iff.mp hbd
+  -- Step 1: Pick representatives in the finite free algebra `FreeAlgebra V (Fin n)` (`n = max k 1`)
+  -- and build its finite operation-table equation set `Δ = Δ₁ ∪ Δ₂`.
+  let n : ℕ := max k 1
+  let F := FreeAlgebra V (Fin n)
+  have : Finite F := finite_freeAlgebra_of_isLocallyFiniteClass hVvar hVlf n
+  choose rep hrep using fun a : F ↦ FreeAlgebra.quotMk_surjective V (Fin n) a
+  let Δ₁ : Set L.FinEquation :=
+    Set.range fun i : Fin n ↦ ⟨n, Term.var i, rep (FreeAlgebra.iot V (Fin n) i)⟩
+  let Δ₂ : Set L.FinEquation :=
+    Set.range fun q : Σ p : (Σ m, L.Functions m), (Fin p.1 → F) ↦
+      ⟨n, Term.func q.1.2 (fun j ↦ rep (q.2 j)), rep (Structure.funMap q.1.2 q.2)⟩
+  let Δ : Set L.FinEquation := Δ₁ ∪ Δ₂
+  have hΔfin : Δ.Finite := (Set.finite_range _).union (Set.finite_range _)
+  have hΔsub : Δ ⊆ finEquationalTheory V := by
+    rintro e (⟨i, rfl⟩ | ⟨⟨⟨m, f⟩, xs⟩, rfl⟩)
+    · rw [mem_finEquationalTheory_iff_equationalCongruence, ← FreeAlgebra.quotMk_eq_iff,
+        FreeAlgebra.quotMk_var, hrep]
+    · rw [mem_finEquationalTheory_iff_equationalCongruence, ← FreeAlgebra.quotMk_eq_iff]
+      have hL : FreeAlgebra.quotMk V (Fin n) (Term.func f fun j ↦ rep (xs j)) =
+          Structure.funMap f xs := by
+        rw [← FreeAlgebra.funMap_quotMk]
+        exact congrArg (Structure.funMap f) (funext fun j ↦ hrep (xs j))
+      exact hL.trans (hrep _).symm
+  -- Step 2: Every `n`-ary term reduces under `Δ` to the representative of its class in `F`.
+  have hterm : ∀ t : L.Term (Fin n), Derives Δ t (rep (FreeAlgebra.quotMk V (Fin n) t)) := by
+    intro t
+    induction t with
+    | var i =>
+      rw [FreeAlgebra.quotMk_var]
+      exact Derives.of_mem_self (E := Δ) (Or.inl ⟨i, rfl⟩)
+    | func f ts ih =>
+      let xs : Fin _ → F := fun j ↦ FreeAlgebra.quotMk V (Fin n) (ts j)
+      have h1 : Derives Δ (Term.func f ts) (Term.func f fun j ↦ rep (xs j)) := Derives.func f ih
+      have h2 : Derives Δ (Term.func f fun j ↦ rep (xs j)) (rep (Structure.funMap f xs)) :=
+        Derives.of_mem_self (E := Δ) (e := ⟨n, _, _⟩) (Or.inr ⟨⟨⟨_, f⟩, xs⟩, rfl⟩)
+      rw [← FreeAlgebra.funMap_quotMk]
+      exact h1.trans h2
+  -- Step 3: Derive every bounded-arity axiom `e ∈ E` from `Δ` by relabeling into `Fin n` and back.
+  have hΔ_E : ∀ e ∈ E, Derives Δ e.2.1 e.2.2 := by
+    rintro ⟨m, s₁, s₂⟩ he
+    have hmn : m ≤ n := (hEk ⟨m, s₁, s₂⟩ he).trans (le_max_left k 1)
+    let g : Fin m → Fin n := Fin.castLE hmn
+    have hV_rel : equationalCongruence V (Fin n) (s₁.relabel g) (s₂.relabel g) := by
+      rw [equationalCongruence_rel]
+      exact fun A hA ↦ ((mem_finEquationalTheory_iff.mp (hEbasis.1 he)) A hA).relabel g
+    have hq_eq : FreeAlgebra.quotMk V (Fin n) (s₁.relabel g) =
+        FreeAlgebra.quotMk V (Fin n) (s₂.relabel g) := FreeAlgebra.quotMk_eq_iff.mpr hV_rel
+    have hd_rel : Derives Δ (s₁.relabel g) (s₂.relabel g) :=
+      (hterm (s₁.relabel g)).trans (hq_eq ▸ (hterm (s₂.relabel g)).symm)
+    let τ : Fin n → L.Term (Fin m) := fun j ↦ if hj : j.1 < m then Term.var ⟨j.1, hj⟩ else s₁
+    have hτg : τ ∘ g = Term.var := funext fun i ↦ by
+      simp only [Function.comp_apply, g, Fin.val_castLE, τ, i.2, ↓reduceDIte, Fin.eta]
+    have hd_sub := hd_rel.subst τ
+    rwa [Term.subst_relabel, Term.subst_relabel, hτg, Term.subst_var, Term.subst_var] at hd_sub
+  exact IsBasisFor.isFinitelyBasedTheory ⟨hΔsub, fun e he ↦ (hEbasis.2 e he).cut hΔ_E⟩ hΔfin
+
+/-- Over a finite algebraic signature, a locally finite equational variety `V` is finitely based
+(`IsFinitelyBasedClass V`) iff `finEquationalTheory V` is bounded-variable based. -/
+theorem isFinitelyBasedClass_iff_isBoundedVarBased [L.IsAlgebraic] [Finite (Σ n, L.Functions n)]
+    {V : Set (Bundled.{max u w} L.Structure)} (hVvar : IsEquationalVariety V)
+    (hVlf : IsLocallyFiniteClass V) :
+    IsFinitelyBasedClass V ↔ IsBoundedVarBased (finEquationalTheory V) :=
+  (hVvar.isFinitelyBasedClass_iff_isFinitelyBasedTheory).trans
+    (hVlf.isFinitelyBasedTheory_iff_isBoundedVarBased hVvar).symm
+
+/-- Over a finite algebraic signature, `classHSP K` for finite structures of uniformly bounded
+cardinality is finitely based iff `finEquationalTheory K` is bounded-variable based. -/
+theorem isFinitelyBasedClass_classHSP_of_card_le_iff_isBoundedVarBased
+    [L.IsAlgebraic] [Finite (Σ n, L.Functions n)]
+    {K : Set (Bundled.{max u w} L.Structure)} (hK : ∃ M : ℕ, ∀ A ∈ K, Finite A ∧ Nat.card A ≤ M) :
+    IsFinitelyBasedClass (classHSP K) ↔ IsBoundedVarBased (finEquationalTheory K) := by
+  have hth : finEquationalTheory (classHSP K) = finEquationalTheory K := by
+    rw [← modelsFinEquations_finEquationalTheory_eq_classHSP K,
+      finEquationalTheory_modelsFinEquations_finEquationalTheory]
+  rw [← hth]
+  exact isFinitelyBasedClass_iff_isBoundedVarBased (isEquationalVariety_classHSP K)
+    (isLocallyFiniteClass_classHSP_of_card_le hK)
+
+end LocallyFiniteEquiv
+
+/-! ### Examples and Sharpness of Hypotheses -/
+
+section Examples
+
+private theorem finite_ringFunctions : Finite (Σ n, Language.ring.Functions n) :=
+  Finite.of_injective (Sum.inl : (Σ n, Language.ring.Functions n) → Language.ring.Symbols)
+    Sum.inl_injective
+
+/-- The locally finite variety `booleanRingClass` over `Language.ring` has a bounded-variable
+based equational theory. -/
+theorem isBoundedVarBased_finEquationalTheory_booleanRingClass :
+    IsBoundedVarBased (finEquationalTheory booleanRingClass.{w}) := by
+  have : Finite (Σ n, Language.ring.Functions n) := finite_ringFunctions
+  exact (isFinitelyBasedClass_iff_isBoundedVarBased.{0, 0, w}
+    isFinitelyBasedClass_booleanRingClass.isEquationalVariety
+    isLocallyFiniteClass_booleanRingClass).mp isFinitelyBasedClass_booleanRingClass
+
+/-- Over `Language.ring`, there exists a proper, nontrivial locally finite equational variety
+(namely `booleanRingClass`) whose equational theory is both bounded-variable based and finitely
+based. -/
+theorem exists_isLocallyFiniteClass_isBoundedVarBased_nontrivial :
+    ∃ V : Set (Bundled.{w} Language.ring.Structure),
+      uliftZMod2Bundled.{w} ∈ V ∧ uliftIntBundled.{w} ∉ V ∧ IsEquationalVariety V ∧
+        IsLocallyFiniteClass V ∧ IsBoundedVarBased (finEquationalTheory V) ∧
+        IsFinitelyBasedTheory (finEquationalTheory V) := by
+  have : Finite (Σ n, Language.ring.Functions n) := finite_ringFunctions
+  have hint : uliftIntBundled.{w} ∉ booleanRingClass.{w} := by
+    intro hmem
+    rw [booleanRingClass_def, mem_modelsFinEquations_iff] at hmem
+    have hid := hmem ringIdempotentFinEquation
+      (by rw [booleanRingFinEquations_def]; exact Or.inl rfl)
+    rw [ringIdempotentFinEquation_def, satisfiesEquation_iff, uliftIntBundled_def] at hid
+    let instRing := FirstOrder.Ring.compatibleRingOfRing (ULift.{w} ℤ)
+    have h := congrArg ULift.down (hid (fun _ ↦ ULift.up (2 : ℤ)))
+    simp at h
+  have hvar := isFinitelyBasedClass_booleanRingClass.isEquationalVariety
+  exact ⟨booleanRingClass.{w}, uliftZMod2Bundled_mem_booleanRingClass, hint, hvar,
+    isLocallyFiniteClass_booleanRingClass, isBoundedVarBased_finEquationalTheory_booleanRingClass,
+    (hvar.isFinitelyBasedClass_iff_isFinitelyBasedTheory).mp isFinitelyBasedClass_booleanRingClass⟩
+
+/-- The variety generated by `ULift (ZMod 2)` over `Language.ring` is locally finite. -/
+theorem isLocallyFiniteClass_classHSP_zMod2 :
+    IsLocallyFiniteClass
+      (classHSP ({uliftZMod2Bundled.{w}} : Set (Bundled.{w} Language.ring.Structure))) := by
+  have : Finite (Σ n, Language.ring.Functions n) := finite_ringFunctions
+  have : Finite uliftZMod2Bundled.{w} := by rw [uliftZMod2Bundled_def]; infer_instance
+  exact isLocallyFiniteClass_classHSP_of_finite (Set.finite_singleton _) fun _ h ↦ h ▸ inferInstance
+
+/-- The variety `modelsFinEquations natArityCollapseEquations` over the infinite signature
+`natArityLanguage` is locally finite. Together with the non-basability results for
+`natArityCollapseTheory` in `PaperLib.ModelTheory.UniversalAlgebra.FiniteBasis`, this shows that
+local finiteness alone does not imply bounded-variable or finite basability over an infinite
+signature. -/
+theorem isLocallyFiniteClass_modelsFinEquations_natArityCollapse :
+    IsLocallyFiniteClass (modelsFinEquations.{0, 0, w} natArityCollapseEquations) := by
+  rw [isLocallyFiniteClass_iff]
+  intro A hA s hs
+  let c₀ : A := Structure.funMap (natAritySymb 0) Fin.elim0
+  let S : natArityLanguage.Substructure A :=
+    { carrier := insert c₀ s
+      fun_mem := fun {n} f x _ ↦ by
+        have hf : f = natAritySymb n := rfl
+        subst hf
+        have hsat : SatisfiesEquation A (Term.func (natAritySymb n) Term.var)
+            (natArityConstZero (Fin n)) :=
+          mem_modelsFinEquations_iff.mp hA _ (by rw [natArityCollapseEquations_def]; exact ⟨n, rfl⟩)
+        have hval := satisfiesEquation_iff.mp hsat x
+        rw [natArityConstZero_def, Term.realize_func, Term.realize_func] at hval
+        have hx : (fun i ↦ (Term.var i : natArityLanguage.Term (Fin n)).realize x) = x := rfl
+        have h0 : (fun i : Fin 0 ↦ (Fin.elim0 i : natArityLanguage.Term (Fin n)).realize x) =
+            Fin.elim0 := funext fun i ↦ Fin.elim0 i
+        rw [hx, h0] at hval
+        exact hval ▸ Set.mem_insert c₀ s }
+  exact (hs.insert c₀).subset (Substructure.closure_le (S := S).mpr (Set.subset_insert c₀ s))
+
+private inductive InfUnaryFunc : ℕ → Type
+  | op : ℕ → InfUnaryFunc 1
+
+private def infUnaryLang : Language.{0, 0} := ⟨InfUnaryFunc, fun _ ↦ PEmpty⟩
+
+private instance instIsAlgebraicInfUnaryLang : infUnaryLang.IsAlgebraic :=
+  fun _ ↦ (inferInstance : IsEmpty PEmpty)
+
+/-- Over an infinite algebraic signature, there exists a nontrivial locally finite equational
+variety whose theory is bounded-variable based (`k = 1`) yet not finitely based, showing that the
+finite-signature hypothesis cannot be dropped. -/
+theorem exists_isLocallyFiniteClass_isBoundedVarBased_not_isFinitelyBasedTheory :
+    ∃ (L : Language.{0, 0}) (V : Set (Bundled.{0} L.Structure)),
+      L.IsAlgebraic ∧ IsEquationalVariety V ∧ IsLocallyFiniteClass V ∧
+        IsBoundedVarBased (finEquationalTheory V) ∧
+        ¬ IsFinitelyBasedTheory (finEquationalTheory V) ∧ ∃ A ∈ V, Nontrivial A := by
+  let sym (n : ℕ) : infUnaryLang.Functions 1 := InfUnaryFunc.op n
+  let E : Set infUnaryLang.FinEquation :=
+    Set.range fun n : ℕ ↦ ⟨1, Term.func (sym n) ![Term.var 0], Term.var 0⟩
+  let V : Set (Bundled.{0} infUnaryLang.Structure) := modelsFinEquations E
+  have hVlf : IsLocallyFiniteClass V := by
+    rw [isLocallyFiniteClass_iff]
+    intro A hA s hs
+    let instA : infUnaryLang.Structure A := A.str
+    let S : infUnaryLang.Substructure A :=
+      { carrier := s
+        fun_mem := fun {_} f x hx ↦ by
+          dsimp only [infUnaryLang] at f
+          cases f with
+          | op k =>
+            have hsat := mem_modelsFinEquations_iff.mp hA _ ⟨k, rfl⟩
+            have hval := satisfiesEquation_iff.mp hsat (fun _ ↦ x 0)
+            have hx0 : (fun i : Fin 1 ↦
+                ((![Term.var 0] i : infUnaryLang.Term (Fin 1)).realize fun _ ↦ x 0)) = x := by
+              funext i
+              fin_cases i
+              rfl
+            change Structure.funMap (sym k) (fun i ↦
+              ((![Term.var 0] i : infUnaryLang.Term (Fin 1)).realize fun _ ↦ x 0)) =
+              (Term.var 0 : infUnaryLang.Term (Fin 1)).realize (fun _ ↦ x 0) at hval
+            rw [hx0, Term.realize_var] at hval
+            exact hval ▸ hx 0 }
+    exact hs.subset (Substructure.closure_le (S := S).mpr .rfl)
+  have hVnotfb : ¬ IsFinitelyBasedTheory (finEquationalTheory V) := by
+    intro hfb
+    obtain ⟨F, hFE, hFbasis⟩ := exists_finset_isBasisFor_of_isFinitelyBased
+      (isBasisFor_finEquationalTheory_modelsFinEquations E) hfb
+    let g : infUnaryLang.FinEquation → ℕ
+      | ⟨1, Term.func (l := 1) (.op m) _, _⟩ => m + 1
+      | _ => 0
+    let N : ℕ := F.sup g
+    let instStrN : infUnaryLang.Structure Bool :=
+      { funMap := fun f x ↦
+          match f with
+          | .op k => if k < N then x 0 else !(x 0)
+        RelMap := fun r ↦ PEmpty.elim r }
+    have hFmod : ∀ e ∈ (F : Set infUnaryLang.FinEquation),
+        SatisfiesEquation Bool e.2.1 e.2.2 := by
+      intro e he
+      obtain ⟨k, rfl⟩ := hFE he
+      have hk_lt : k < N := Nat.lt_of_succ_le (Finset.le_sup (f := g) (Finset.mem_coe.mp he))
+      intro v
+      change (if k < N then v 0 else !(v 0)) = v 0
+      split_ifs
+      rfl
+    have hsatN :=
+      (hFbasis.2 _ (subset_finEquationalTheory_modelsFinEquations E ⟨N, rfl⟩)).sound hFmod
+    have h := hsatN (fun _ ↦ false)
+    change (if N < N then false else !false) = false at h
+    split_ifs at h with hlt
+    · exact lt_irrefl N hlt
+    · exact Bool.noConfusion h
+  let instBool : infUnaryLang.Structure Bool :=
+    { funMap := fun f x ↦
+        match f with
+        | .op _ => x 0
+      RelMap := fun r ↦ PEmpty.elim r }
+  have hBoolV : Bundled.of (c := infUnaryLang.Structure) Bool ∈ V := by
+    rw [mem_modelsFinEquations_iff]
+    rintro _ ⟨_, rfl⟩ _
+    rfl
+  exact ⟨infUnaryLang, V, inferInstance, isEquationalVariety_modelsFinEquations _, hVlf,
+    ⟨1, E, by rintro _ ⟨_, rfl⟩; exact le_rfl, isBasisFor_finEquationalTheory_modelsFinEquations _⟩,
+    hVnotfb, ⟨Bundled.of (c := infUnaryLang.Structure) Bool, hBoolV,
+      ⟨⟨true, false, Bool.noConfusion⟩⟩⟩⟩
+
+private inductive ConstTwoUnaryFunc : ℕ → Type
+  | const : ConstTwoUnaryFunc 0
+  | stepA : ConstTwoUnaryFunc 1
+  | stepB : ConstTwoUnaryFunc 1
+
+private def ctuLang : Language.{0, 0} := ⟨ConstTwoUnaryFunc, fun _ ↦ PEmpty⟩
+
+private instance instIsAlgebraicCtuLang : ctuLang.IsAlgebraic :=
+  fun _ ↦ (inferInstance : IsEmpty PEmpty)
+
+private def termDepth {L : Language.{0, 0}} {α : Type} : L.Term α → ℕ
+  | Term.var _ => 0
+  | Term.func _ ts => Finset.univ.sup (fun i ↦ termDepth (ts i)) + 1
+
+private lemma termDepth_unary {L : Language.{0, 0}} {α : Type} (f : L.Functions 1)
+    (t : L.Term α) : termDepth (Term.func f ![t]) = termDepth t + 1 := by
+  have hsup : (Finset.univ : Finset (Fin 1)).sup (fun i ↦ termDepth (![t] i)) = termDepth t :=
+    le_antisymm (Finset.sup_le fun i _ ↦ by fin_cases i; exact le_rfl)
+      (Finset.le_sup (f := fun i ↦ termDepth (![t] i)) (Finset.mem_univ (0 : Fin 1)))
+  change Finset.univ.sup _ + 1 = termDepth t + 1
+  rw [hsup]
+
+/-- Over a finite algebraic signature, there exists a nontrivial equational variety (necessarily
+not locally finite) whose theory is bounded-variable based (`k = 0`) yet not finitely based,
+showing that the local-finiteness hypothesis cannot be dropped. -/
+theorem exists_finite_sig_isBoundedVarBased_not_isFinitelyBasedTheory :
+    ∃ (L : Language.{0, 0}) (V : Set (Bundled.{0} L.Structure)),
+      L.IsAlgebraic ∧ Finite (Σ n, L.Functions n) ∧ IsEquationalVariety V ∧
+        IsBoundedVarBased (finEquationalTheory V) ∧
+        ¬ IsFinitelyBasedTheory (finEquationalTheory V) ∧ ∃ A ∈ V, Nontrivial A := by
+  let cSym : ctuLang.Functions 0 := ConstTwoUnaryFunc.const
+  let aSym : ctuLang.Functions 1 := ConstTwoUnaryFunc.stepA
+  let bSym : ctuLang.Functions 1 := ConstTwoUnaryFunc.stepB
+  let bPowA : ℕ → ctuLang.Term (Fin 0) :=
+    Nat.rec (Term.func aSym ![Term.func cSym Fin.elim0]) fun _ t ↦ Term.func bSym ![t]
+  have hfinSig : Finite (Σ n, ctuLang.Functions n) := by
+    let f : Fin 3 → Σ n, ctuLang.Functions n
+      | 0 => ⟨0, cSym⟩
+      | 1 => ⟨1, aSym⟩
+      | 2 => ⟨1, bSym⟩
+    refine Finite.of_surjective f fun p ↦ ?_
+    rcases p with ⟨_, s⟩
+    cases s with
+    | const => exact ⟨0, rfl⟩
+    | stepA => exact ⟨1, rfl⟩
+    | stepB => exact ⟨2, rfl⟩
+  let E : Set ctuLang.FinEquation := Set.range fun n : ℕ ↦
+    ⟨0, Term.func aSym ![bPowA n], Term.func cSym Fin.elim0⟩
+  let V : Set (Bundled.{0} ctuLang.Structure) := modelsFinEquations E
+  -- Step 1: Any finite sub-basis `F ⊆ E` has bounded term depth `N`; construct a countermodel on
+  -- `Fin (N + 3)` satisfying every `e ∈ F` while refuting the `N`-th equation.
+  have hVnotfb : ¬ IsFinitelyBasedTheory (finEquationalTheory V) := by
+    intro hfb
+    obtain ⟨F, hFE, hFbasis⟩ := exists_finset_isBasisFor_of_isFinitelyBased
+      (isBasisFor_finEquationalTheory_modelsFinEquations E) hfb
+    let N : ℕ := F.sup fun e ↦ termDepth e.2.1
+    let instStrN : ctuLang.Structure (Fin (N + 3)) :=
+      { funMap := fun f x ↦
+          match f with
+          | .const => 0
+          | .stepA => if x 0 = 0 then ⟨1, by omega⟩
+              else if (x 0).1 ≤ N then 0 else ⟨N + 2, by omega⟩
+          | .stepB => if h : 1 ≤ (x 0).1 ∧ (x 0).1 ≤ N then ⟨(x 0).1 + 1, by omega⟩
+              else ⟨N + 2, by omega⟩
+        RelMap := fun r ↦ PEmpty.elim r }
+    -- Step 2: Evaluate `bPowA m` in `Fin (N + 3)` for `m ≤ N` and compute its term depth.
+    have hpow : ∀ m (hm : m ≤ N),
+        (bPowA m).realize (M := Fin (N + 3)) Fin.elim0 = ⟨m + 1, by omega⟩ := by
+      intro m hm
+      induction m with
+      | zero =>
+        change (if (0 : Fin (N + 3)) = 0 then (⟨1, by omega⟩ : Fin (N + 3))
+          else if (0 : Fin (N + 3)).1 ≤ N then 0 else ⟨N + 2, by omega⟩) = ⟨1, by omega⟩
+        rw [ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
+      | succ m ih =>
+        have hih := ih (Nat.le_of_succ_le hm)
+        change Structure.funMap (M := Fin (N + 3)) bSym
+          ![(bPowA m).realize (M := Fin (N + 3)) Fin.elim0] = ⟨m + 2, by omega⟩
+        rw [hih]
+        change (if h : _ then _ else _) = _
+        split_ifs with h1
+        · rfl
+        · exact absurd ⟨Nat.succ_pos m, hm⟩ h1
+    have hdepth : ∀ m, termDepth (bPowA m) = m + 2 := fun m ↦ by
+      induction m with
+      | zero =>
+        change termDepth (Term.func aSym ![Term.func cSym Fin.elim0]) = 2
+        rw [termDepth_unary]
+        simp [termDepth]
+      | succ m ih =>
+        change termDepth (Term.func bSym ![bPowA m]) = m + 3
+        rw [termDepth_unary, ih]
+    have hstepA : ∀ a : Fin (N + 3), a ≠ 0 →
+        Structure.funMap (M := Fin (N + 3)) aSym ![a] =
+          if a.1 ≤ N then 0 else ⟨N + 2, by omega⟩ := fun a ha ↦ by
+      change (if a = 0 then _ else if a.1 ≤ N then 0 else _) = _
+      rw [ite_eq_right_iff.mpr fun h ↦ absurd h ha]
+    -- Step 3: Verify `Fin (N + 3)` models `F`, then refute the `N`-th identity `a(b^N(a(c))) ≈ c`.
+    have hFmod : ∀ e ∈ (F : Set ctuLang.FinEquation),
+        SatisfiesEquation (Fin (N + 3)) e.2.1 e.2.2 := by
+      intro e he
+      obtain ⟨m, rfl⟩ := hFE he
+      have hm_lt : m < N := by
+        have hle := Finset.le_sup (f := fun e : ctuLang.FinEquation ↦ termDepth e.2.1)
+          (Finset.mem_coe.mp he)
+        have hd : termDepth (Term.func aSym ![bPowA m]) = m + 3 := by rw [termDepth_unary, hdepth]
+        change termDepth (Term.func aSym ![bPowA m]) ≤ N at hle
+        omega
+      intro v
+      have hv : v = Fin.elim0 := funext fun i ↦ Fin.elim0 i
+      subst hv
+      change Structure.funMap (M := Fin (N + 3)) aSym
+        ![(bPowA m).realize (M := Fin (N + 3)) Fin.elim0] = 0
+      rw [hpow m hm_lt.le, hstepA _ (by simp [Fin.ext_iff])]
+      split_ifs with hle
+      · rfl
+      · exact absurd hm_lt hle
+    have hsatN :=
+      (hFbasis.2 _ (subset_finEquationalTheory_modelsFinEquations E ⟨N, rfl⟩)).sound hFmod
+    have hval := hsatN Fin.elim0
+    change Structure.funMap (M := Fin (N + 3)) aSym
+      ![(bPowA N).realize (M := Fin (N + 3)) Fin.elim0] = 0 at hval
+    rw [hpow N le_rfl, hstepA _ (by simp [Fin.ext_iff])] at hval
+    split_ifs at hval with hle
+    · exact absurd hle (by simp)
+    · exact absurd (congrArg Fin.val hval) (by simp)
+  -- Step 4: Witness nontriviality of `V` via the constant-`false` structure on `Bool`.
+  let instBool : ctuLang.Structure Bool :=
+    { funMap := fun _ _ ↦ false
+      RelMap := fun r ↦ PEmpty.elim r }
+  have hBoolV : Bundled.of (c := ctuLang.Structure) Bool ∈ V := by
+    rw [mem_modelsFinEquations_iff]
+    rintro _ ⟨_, rfl⟩ _
+    rfl
+  exact ⟨ctuLang, V, inferInstance, hfinSig, isEquationalVariety_modelsFinEquations _,
+    ⟨0, E, by rintro _ ⟨_, rfl⟩; exact le_rfl, isBasisFor_finEquationalTheory_modelsFinEquations _⟩,
+    hVnotfb, ⟨Bundled.of (c := ctuLang.Structure) Bool, hBoolV,
+      ⟨⟨true, false, Bool.noConfusion⟩⟩⟩⟩
+
+/-- Without deductive closure, a set `T` of finitary equations can admit a basis `E` whose
+equations each mention at most `1` distinct variable while `T` fails `IsBoundedVarBased`. -/
+theorem exists_varFinset_card_le_not_isBoundedVarBased :
+    ∃ (L : Language.{0, 0}) (T : Set L.FinEquation),
+      (∃ k : ℕ, ∃ E : Set L.FinEquation,
+        (∀ e ∈ E, (e.2.1.varFinset ∪ e.2.2.varFinset).card ≤ k) ∧ IsBasisFor E T) ∧
+        ¬ IsBoundedVarBased T := by
+  let sym (n : ℕ) : infUnaryLang.Functions 1 := InfUnaryFunc.op n
+  let T : Set infUnaryLang.FinEquation := Set.range fun n : ℕ ↦
+    ⟨n + 1, Term.func (sym n) ![Term.var ⟨n, Nat.lt_succ_self n⟩], Term.var ⟨n, Nat.lt_succ_self n⟩⟩
+  refine ⟨infUnaryLang, T, ⟨1, T, fun _ ⟨n, h⟩ ↦ by subst h; simp [Term.varFinset],
+    isBasisFor_self T⟩, ?_⟩
+  rintro ⟨k, E, hEk, hEbasis⟩
+  let instStrNat : infUnaryLang.Structure ℕ :=
+    { funMap := fun f x ↦
+        match f with
+        | .op m => if m < k then x 0 else x 0 + 1
+      RelMap := fun r ↦ PEmpty.elim r }
+  have hEmod : ∀ e ∈ E, SatisfiesEquation ℕ e.2.1 e.2.2 := by
+    intro e he
+    have hle : e.1 ≤ k := hEk e he
+    obtain ⟨n, hn⟩ := hEbasis.1 he
+    rw [← hn] at hle ⊢
+    have hn_lt : n < k := by dsimp only at hle; omega
+    intro v
+    change (if n < k then v ⟨n, Nat.lt_succ_self n⟩ else v ⟨n, Nat.lt_succ_self n⟩ + 1) =
+      v ⟨n, Nat.lt_succ_self n⟩
+    split_ifs
+    rfl
+  have hek : (⟨k + 1, Term.func (sym k) ![Term.var ⟨k, Nat.lt_succ_self k⟩],
+      Term.var ⟨k, Nat.lt_succ_self k⟩⟩ : infUnaryLang.FinEquation) ∈ T := ⟨k, rfl⟩
+  have hsat := (hEbasis.2 _ hek).sound hEmod
+  have h01 := hsat (fun _ ↦ 0)
+  change (if k < k then 0 else 1) = (0 : ℕ) at h01
+  split_ifs at h01
+  omega
+
+end Examples
+
+end FirstOrder.Language

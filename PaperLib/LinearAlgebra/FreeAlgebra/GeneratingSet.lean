@@ -1,0 +1,622 @@
+module
+
+public import Mathlib.Algebra.RingQuot
+public import Mathlib.LinearAlgebra.FreeAlgebra
+public import Mathlib.RingTheory.TwoSidedIdeal.Operations
+
+import Mathlib.Data.ZMod.Basic
+import TauCeti.LinearAlgebra.FreeAlgebra
+
+/-!
+# Generating Sets, Minimal Generating Sets, and Associative Finite Presentation
+
+For a commutative semiring `R` and a unital associative `R`-algebra `A`, this module develops set
+evaluation from `FreeAlgebra R S` (`FreeAlgebra.evalSet`), generating sets
+(`Algebra.IsGeneratingSet`), minimal generating sets (`Algebra.IsMinimalGeneratingSet`), quotient
+presentations (`Algebra.IsGeneratingSet.quotientKerAlgEquiv`), and associative finite presentations
+(`Algebra.IsAssocFinitelyPresented`) via two-sided relation ideals and finite `RingQuot` relations.
+
+## Main declarations
+
+- `FreeAlgebra.evalSet`, `FreeAlgebra.evalSet_def`, `FreeAlgebra.evalSet_ι`,
+  `FreeAlgebra.evalSet_list_prod_map_ι`, `FreeAlgebra.evalSet_basisFreeMonoid`,
+  `FreeAlgebra.range_evalSet`: canonical set evaluation from `FreeAlgebra R S` into `A`.
+- `Algebra.IsGeneratingSet`, `Algebra.isGeneratingSet_iff`,
+  `Algebra.isGeneratingSet_iff_adjoin_eq_top`, `Algebra.IsGeneratingSet.mono`,
+  `Algebra.isGeneratingSet_univ`, `Algebra.isGeneratingSet_range_ι`,
+  `Algebra.IsGeneratingSet.map_algEquiv`, `Algebra.isGeneratingSet_image_algEquiv_iff`,
+  `Algebra.IsGeneratingSet.quotientKerAlgEquiv`: generating sets of associative `R`-algebras and
+  the canonical quotient presentation.
+- `Algebra.IsMinimalGeneratingSet`, `Algebra.isMinimalGeneratingSet_iff`,
+  `Algebra.IsMinimalGeneratingSet.isGeneratingSet`,
+  `Algebra.isMinimalGeneratingSet_iff_notMem_adjoin_diff`,
+  `Algebra.IsGeneratingSet.exists_isMinimalGeneratingSet`,
+  `Algebra.IsMinimalGeneratingSet.map_algEquiv`,
+  `Algebra.isMinimalGeneratingSet_image_algEquiv_iff`, `Algebra.isMinimalGeneratingSet_range_ι`:
+  minimal generating sets, finite extraction, and minimality of free-algebra generators.
+- `Algebra.IsAssocFinitelyPresented`, `Algebra.isAssocFinitelyPresented_iff`,
+  `Algebra.IsAssocFinitelyPresented.exists_finite_isGeneratingSet`,
+  `Algebra.IsAssocFinitelyPresented.of_algEquiv`, `Algebra.IsAssocFinitelyPresented.congr`,
+  `Algebra.isAssocFinitelyPresented_quotient_span`,
+  `Algebra.isAssocFinitelyPresented_quotient_of_finite`,
+  `Algebra.isAssocFinitelyPresented_freeAlgebra_fin`,
+  `Algebra.isAssocFinitelyPresented_mvPolynomial_fin`,
+  `Algebra.isAssocFinitelyPresented_ringQuot_finset`,
+  `Algebra.isAssocFinitelyPresented_iff_exists_ringQuot_finset`: associative finite presentation
+  via finitely generated two-sided ideals and `RingQuot` finite relation sets.
+- `Algebra.exists_nontrivial_isMinimalGeneratingSet`,
+  `Algebra.exists_nontrivial_not_isGeneratingSet`,
+  `Algebra.exists_nontrivial_not_isMinimalGeneratingSet_of_isGeneratingSet`,
+  `Algebra.exists_nontrivial_isAssocFinitelyPresented`,
+  `Algebra.exists_nontrivial_not_isAssocFinitelyPresented`: domain-authentic nontrivial separation
+  witnesses.
+-/
+
+@[expose] public section
+
+section SemiringEvaluationAndGenerators
+
+variable {R : Type*} [CommSemiring R]
+
+section AlgebraEvaluation
+
+variable {A : Type*} [Semiring A] [Algebra R A]
+
+variable (R) in
+/-- Canonical $R$-algebra evaluation homomorphism $\mathrm{ev}_S : R\langle S \rangle \to A$
+lifting the subtype inclusion $S \hookrightarrow A$. -/
+def FreeAlgebra.evalSet (S : Set A) : FreeAlgebra R S →ₐ[R] A :=
+  FreeAlgebra.lift R ((↑) : S → A)
+
+variable (R) in
+/-- Explicit formula unfolding `FreeAlgebra.evalSet R S` as `FreeAlgebra.lift R ((↑) : S → A)`. -/
+lemma FreeAlgebra.evalSet_def (S : Set A) :
+    FreeAlgebra.evalSet R S = FreeAlgebra.lift R ((↑) : S → A) :=
+  rfl
+
+/-- Evaluating `FreeAlgebra.evalSet R S` on a generator `FreeAlgebra.ι R x` returns `(x : A)`. -/
+@[simp, grind =]
+lemma FreeAlgebra.evalSet_ι (S : Set A) (x : S) :
+    FreeAlgebra.evalSet R S (FreeAlgebra.ι R x) = (x : A) :=
+  FreeAlgebra.lift_ι_apply ((↑) : S → A) x
+
+/-- Evaluating `FreeAlgebra.evalSet R S` on an ordered product of generators `(l.map (ι R)).prod`
+yields the corresponding ordered product in $A$. -/
+@[simp, grind =]
+lemma FreeAlgebra.evalSet_list_prod_map_ι (S : Set A) (l : List S) :
+    FreeAlgebra.evalSet R S (l.map (FreeAlgebra.ι R)).prod = (l.map ((↑) : S → A)).prod := by
+  rw [map_list_prod, List.map_map, FreeAlgebra.evalSet_def, FreeAlgebra.ι_comp_lift]
+
+/-- Evaluating `FreeAlgebra.evalSet R S` on the word basis element
+`FreeAlgebra.basisFreeMonoid R S w` agrees with `FreeMonoid.lift ((↑) : S → A) w`. -/
+@[grind =]
+lemma FreeAlgebra.evalSet_basisFreeMonoid (S : Set A) (w : FreeMonoid S) :
+    FreeAlgebra.evalSet R S (FreeAlgebra.basisFreeMonoid R S w) =
+      FreeMonoid.lift ((↑) : S → A) w := by
+  rw [TauCeti.basisFreeMonoid_apply, FreeAlgebra.evalSet_list_prod_map_ι, FreeMonoid.lift_apply]
+
+/-- The image of `FreeAlgebra.evalSet R S` is the $R$-subalgebra `Algebra.adjoin R S` generated by
+$S \subseteq A$. -/
+@[simp, grind =]
+lemma FreeAlgebra.range_evalSet (S : Set A) :
+    (FreeAlgebra.evalSet R S).range = Algebra.adjoin R S :=
+  (Algebra.adjoin_eq_range_freeAlgebra_lift R S).symm
+
+variable (R) in
+/-- A subset $S \subseteq A$ is a generating set of an associative $R$-algebra $A$ if the canonical
+evaluation homomorphism `FreeAlgebra.evalSet R S : FreeAlgebra R S →ₐ[R] A` is surjective. -/
+def Algebra.IsGeneratingSet (S : Set A) : Prop :=
+  Function.Surjective (FreeAlgebra.evalSet R S)
+
+@[simp, grind =]
+lemma Algebra.isGeneratingSet_iff {S : Set A} :
+    Algebra.IsGeneratingSet R S ↔ Function.Surjective (FreeAlgebra.evalSet R S) :=
+  Iff.rfl
+
+/-- A subset $S \subseteq A$ is a generating set of $A$ over $R$ if and only if the $R$-subalgebra
+generated by $S$ equals all of $A$. -/
+theorem Algebra.isGeneratingSet_iff_adjoin_eq_top {S : Set A} :
+    Algebra.IsGeneratingSet R S ↔ Algebra.adjoin R S = ⊤ := by
+  rw [Algebra.isGeneratingSet_iff, ← AlgHom.range_eq_top, FreeAlgebra.range_evalSet]
+
+/-- Any superset of a generating set of $A$ over $R$ is also a generating set of $A$ over $R$. -/
+lemma Algebra.IsGeneratingSet.mono {S T : Set A} (hS : Algebra.IsGeneratingSet R S)
+    (hST : S ≤ T) :
+    Algebra.IsGeneratingSet R T := by
+  rw [Algebra.isGeneratingSet_iff_adjoin_eq_top] at hS ⊢
+  exact top_unique (hS ▸ Algebra.adjoin_mono hST)
+
+variable (R A) in
+/-- The ambient set `Set.univ` generates any unital associative $R$-algebra $A$. -/
+lemma Algebra.isGeneratingSet_univ :
+    Algebra.IsGeneratingSet R (Set.univ : Set A) := by
+  rw [Algebra.isGeneratingSet_iff_adjoin_eq_top]
+  exact Algebra.adjoin_univ R A
+
+/-- The image of a generating set under an $R$-algebra equivalence is a generating set. -/
+lemma Algebra.IsGeneratingSet.map_algEquiv {B : Type*} [Semiring B] [Algebra R B]
+    (e : A ≃ₐ[R] B) {S : Set A} (hS : Algebra.IsGeneratingSet R S) :
+    Algebra.IsGeneratingSet R (e '' S) := by
+  rw [Algebra.isGeneratingSet_iff_adjoin_eq_top] at hS ⊢
+  rw [← AlgEquiv.coe_toAlgHom, ← AlgHom.map_adjoin, hS, Algebra.map_top]
+  exact (AlgHom.range_eq_top e.toAlgHom).mpr e.surjective
+
+/-- An $R$-algebra equivalence preserves and reflects generating sets under set image. -/
+lemma Algebra.isGeneratingSet_image_algEquiv_iff {B : Type*} [Semiring B] [Algebra R B]
+    (e : A ≃ₐ[R] B) {S : Set A} :
+    Algebra.IsGeneratingSet R (e '' S) ↔ Algebra.IsGeneratingSet R S := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.map_algEquiv e⟩
+  have hpre : e.symm '' (e '' S) = S := by
+    ext x
+    simp
+  exact hpre ▸ h.map_algEquiv e.symm
+
+variable (R) in
+/-- A subset $S \subseteq A$ is a minimal generating set of an associative $R$-algebra $A$ if $S$
+generates $A$ over $R$ and no proper subset $T \subsetneq S$ generates $A$ over $R$. -/
+def Algebra.IsMinimalGeneratingSet (S : Set A) : Prop :=
+  Algebra.IsGeneratingSet R S ∧ ∀ T : Set A, T ⊂ S → ¬ Algebra.IsGeneratingSet R T
+
+@[simp, grind =]
+lemma Algebra.isMinimalGeneratingSet_iff {S : Set A} :
+    Algebra.IsMinimalGeneratingSet R S ↔
+      Algebra.IsGeneratingSet R S ∧ ∀ T : Set A, T ⊂ S → ¬ Algebra.IsGeneratingSet R T :=
+  Iff.rfl
+
+/-- Every minimal generating set is a generating set. -/
+lemma Algebra.IsMinimalGeneratingSet.isGeneratingSet {S : Set A}
+    (hS : Algebra.IsMinimalGeneratingSet R S) :
+    Algebra.IsGeneratingSet R S :=
+  hS.1
+
+/-- A subset $S \subseteq A$ is a minimal generating set of $A$ over $R$ if and only if $S$
+generates $A$ over $R$ and no element $x \in S$ belongs to the $R$-subalgebra generated by
+$S \setminus \{x\}$. -/
+theorem Algebra.isMinimalGeneratingSet_iff_notMem_adjoin_diff {S : Set A} :
+    Algebra.IsMinimalGeneratingSet R S ↔
+      Algebra.IsGeneratingSet R S ∧ ∀ x ∈ S, x ∉ Algebra.adjoin R (S \ {x}) := by
+  rw [Algebra.isMinimalGeneratingSet_iff]
+  refine and_congr_right fun hgen ↦ ⟨fun hmin x hxS hxmem ↦ ?_, fun hdiff T hTS hTgen ↦ ?_⟩
+  · have hsub : S \ {x} ⊂ S := ⟨Set.sdiff_subset, fun h ↦ (h hxS).2 rfl⟩
+    apply hmin (S \ {x}) hsub
+    rw [Algebra.isGeneratingSet_iff_adjoin_eq_top] at hgen ⊢
+    refine top_unique ?_
+    rw [← hgen, Algebra.adjoin_le_iff]
+    intro y hyS
+    by_cases hyx : y = x
+    · exact hyx ▸ hxmem
+    · exact Algebra.subset_adjoin ⟨hyS, hyx⟩
+  · obtain ⟨x, hxS, hxT⟩ := Set.exists_of_ssubset hTS
+    apply hdiff x hxS
+    have hle : T ≤ S \ {x} := fun y hyT ↦ ⟨hTS.1 hyT, fun hyx ↦ hxT (hyx ▸ hyT)⟩
+    have hadj : Algebra.adjoin R T = ⊤ :=
+      Algebra.isGeneratingSet_iff_adjoin_eq_top.mp hTgen
+    exact Algebra.adjoin_mono hle (hadj.symm ▸ Algebra.mem_top)
+
+/-- Every finite generating set $S \subseteq A$ of an associative $R$-algebra $A$ contains a subset
+$T \subseteq S$ that is a minimal generating set of $A$ over $R$. -/
+theorem Algebra.IsGeneratingSet.exists_isMinimalGeneratingSet {S : Set A} (hfin : S.Finite)
+    (hgen : Algebra.IsGeneratingSet R S) :
+    ∃ T : Set A, T ⊆ S ∧ Algebra.IsMinimalGeneratingSet R T := by
+  classical
+  obtain ⟨s, rfl⟩ := hfin.exists_finset_coe
+  clear hfin
+  induction s using Finset.strongInduction with
+  | H s ih =>
+    by_cases hmin : ∀ T : Set A, T ⊂ (s : Set A) → ¬ Algebra.IsGeneratingSet R T
+    · exact ⟨s, Set.Subset.rfl, hgen, hmin⟩
+    · push Not at hmin
+      rcases hmin with ⟨T, hTs, hTgen⟩
+      have hTfin : T.Finite := s.finite_toSet.subset hTs.1
+      let t : Finset A := hTfin.toFinset
+      have ht_coe : (t : Set A) = T := hTfin.coe_toFinset
+      have hts : t ⊂ s := by
+        rw [← Finset.coe_ssubset, ht_coe]
+        exact hTs
+      obtain ⟨T₀, hT₀t, hT₀min⟩ := ih t hts (ht_coe.symm ▸ hTgen)
+      exact ⟨T₀, hT₀t.trans (ht_coe.trans_subset hTs.1), hT₀min⟩
+
+/-- The image of a minimal generating set under an $R$-algebra equivalence is a minimal generating
+set. -/
+lemma Algebra.IsMinimalGeneratingSet.map_algEquiv {B : Type*} [Semiring B] [Algebra R B]
+    (e : A ≃ₐ[R] B) {S : Set A} (hS : Algebra.IsMinimalGeneratingSet R S) :
+    Algebra.IsMinimalGeneratingSet R (e '' S) := by
+  refine ⟨hS.1.map_algEquiv e, fun T hTe hTgen ↦ ?_⟩
+  have hpre : e.symm '' T ⊂ S := by
+    refine ⟨fun x hx ↦ ?_, fun hsub ↦ hTe.2 ?_⟩
+    · rcases hx with ⟨y, hyT, rfl⟩
+      rcases hTe.1 hyT with ⟨z, hzS, rfl⟩
+      simpa using hzS
+    · rintro _ ⟨x, hxS, rfl⟩
+      rcases hsub hxS with ⟨z, hzT, hzeq⟩
+      have hxz : e x = z := by simpa using congrArg e hzeq.symm
+      exact hxz.symm ▸ hzT
+  exact hS.2 (e.symm '' T) hpre (hTgen.map_algEquiv e.symm)
+
+/-- An $R$-algebra equivalence preserves and reflects minimal generating sets under set image. -/
+lemma Algebra.isMinimalGeneratingSet_image_algEquiv_iff {B : Type*} [Semiring B] [Algebra R B]
+    (e : A ≃ₐ[R] B) {S : Set A} :
+    Algebra.IsMinimalGeneratingSet R (e '' S) ↔ Algebra.IsMinimalGeneratingSet R S := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.map_algEquiv e⟩
+  have hpre : e.symm '' (e '' S) = S := by
+    ext x
+    simp
+  exact hpre ▸ h.map_algEquiv e.symm
+
+end AlgebraEvaluation
+
+section FreeAlgebraRangeIota
+
+variable (R) in
+/-- For any alphabet `X`, the range of `FreeAlgebra.ι R` generates `FreeAlgebra R X` as an
+$R$-algebra. -/
+lemma Algebra.isGeneratingSet_range_ι (X : Type*) :
+    Algebra.IsGeneratingSet R (Set.range (FreeAlgebra.ι R : X → FreeAlgebra R X)) := by
+  rw [Algebra.isGeneratingSet_iff_adjoin_eq_top]
+  exact FreeAlgebra.adjoin_range_ι R X
+
+variable (R) in
+/-- Over any nontrivial commutative semiring $R$ and any alphabet `X`, the generator image
+`Set.range (FreeAlgebra.ι R : X → FreeAlgebra R X)` is a minimal generating set of
+`FreeAlgebra R X`. -/
+theorem Algebra.isMinimalGeneratingSet_range_ι [Nontrivial R] (X : Type*) :
+    Algebra.IsMinimalGeneratingSet R (Set.range (FreeAlgebra.ι R : X → FreeAlgebra R X)) := by
+  classical
+  rw [Algebra.isMinimalGeneratingSet_iff_notMem_adjoin_diff]
+  refine ⟨Algebra.isGeneratingSet_range_ι R X, ?_⟩
+  rintro _ ⟨x, rfl⟩ hx
+  let φ : FreeAlgebra R X →ₐ[R] FreeAlgebra R Unit :=
+    FreeAlgebra.lift R (fun y ↦ if y = x then FreeAlgebra.ι R () else 0)
+  have hsub : Algebra.adjoin R
+      (Set.range (FreeAlgebra.ι R : X → FreeAlgebra R X) \ {FreeAlgebra.ι R x}) ≤
+      (⊥ : Subalgebra R (FreeAlgebra R Unit)).comap φ := by
+    rw [Algebra.adjoin_le_iff]
+    rintro _ ⟨⟨y, rfl⟩, hyx⟩
+    have hy : y ≠ x := fun h ↦ hyx (congrArg (FreeAlgebra.ι R) h)
+    rw [SetLike.mem_coe, Subalgebra.mem_comap]
+    simp [φ, hy]
+  have hbot : φ (FreeAlgebra.ι R x) ∈ (⊥ : Subalgebra R (FreeAlgebra R Unit)) := hsub hx
+  simp only [φ, FreeAlgebra.lift_ι_apply, ↓reduceIte, Algebra.mem_bot, Set.mem_range] at hbot
+  rcases hbot with ⟨r, hr⟩
+  exact FreeAlgebra.ι_ne_algebraMap () r hr.symm
+
+end FreeAlgebraRangeIota
+
+end SemiringEvaluationAndGenerators
+
+section RingPresentations
+
+variable {R : Type*} [CommRing R]
+
+private lemma ker_ringQuot_mkAlgHom_eq_span {B : Type*} [Ring B] [Algebra R B]
+    (r : B → B → Prop) :
+    TwoSidedIdeal.ker (RingQuot.mkAlgHom R r) =
+      TwoSidedIdeal.span {z : B | ∃ x y, r x y ∧ x - y = z} := by
+  let t : Set B := {z : B | ∃ x y, r x y ∧ x - y = z}
+  let J : TwoSidedIdeal B := TwoSidedIdeal.span t
+  refine le_antisymm ?_ (TwoSidedIdeal.span_le.mpr ?_)
+  · have hfwd : ∀ ⦃x y : B⦄, r x y →
+        Ideal.Quotient.mkₐ R J.asIdeal x = Ideal.Quotient.mkₐ R J.asIdeal y := by
+      intro x y hxy
+      rw [← sub_eq_zero, ← map_sub, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem,
+        TwoSidedIdeal.mem_asIdeal]
+      exact TwoSidedIdeal.subset_span ⟨x, y, hxy, rfl⟩
+    let fwd : RingQuot r →ₐ[R] B ⧸ J.asIdeal :=
+      RingQuot.liftAlgHom R ⟨Ideal.Quotient.mkₐ R J.asIdeal, hfwd⟩
+    intro z hz
+    rw [TwoSidedIdeal.mem_ker] at hz
+    have h0 : fwd (RingQuot.mkAlgHom R r z) = 0 := by rw [hz, map_zero]
+    rw [RingQuot.liftAlgHom_mkAlgHom_apply, Ideal.Quotient.mkₐ_eq_mk,
+      Ideal.Quotient.eq_zero_iff_mem, TwoSidedIdeal.mem_asIdeal] at h0
+    exact h0
+  · rintro z ⟨x, y, hxy, rfl⟩
+    rw [SetLike.mem_coe, TwoSidedIdeal.mem_ker, map_sub, RingQuot.mkAlgHom_rel R hxy, sub_self]
+
+section AlgebraPresentation
+
+variable {A : Type*} [Semiring A] [Algebra R A]
+
+/-- Canonical first-isomorphism-theorem $R$-algebra equivalence
+`(FreeAlgebra R S ⧸ RingHom.ker (FreeAlgebra.evalSet R S)) ≃ₐ[R] A` induced by a generating set
+$S \subseteq A$ over a commutative ring $R$. -/
+noncomputable def Algebra.IsGeneratingSet.quotientKerAlgEquiv {S : Set A}
+    (hS : Algebra.IsGeneratingSet R S) :
+    (FreeAlgebra R S ⧸ RingHom.ker (FreeAlgebra.evalSet R S)) ≃ₐ[R] A :=
+  Ideal.quotientKerAlgEquivOfSurjective hS
+
+/-- Explicit definition of `Algebra.IsGeneratingSet.quotientKerAlgEquiv`. -/
+lemma Algebra.IsGeneratingSet.quotientKerAlgEquiv_def {S : Set A}
+    (hS : Algebra.IsGeneratingSet R S) :
+    hS.quotientKerAlgEquiv = Ideal.quotientKerAlgEquivOfSurjective hS :=
+  rfl
+
+@[simp, grind =]
+lemma Algebra.IsGeneratingSet.quotientKerAlgEquiv_mk {S : Set A}
+    (hS : Algebra.IsGeneratingSet R S) (p : FreeAlgebra R S) :
+    hS.quotientKerAlgEquiv (Ideal.Quotient.mk _ p) = FreeAlgebra.evalSet R S p :=
+  rfl
+
+@[simp, grind =]
+lemma Algebra.IsGeneratingSet.quotientKerAlgEquiv_symm_evalSet {S : Set A}
+    (hS : Algebra.IsGeneratingSet R S) (p : FreeAlgebra R S) :
+    hS.quotientKerAlgEquiv.symm (FreeAlgebra.evalSet R S p) = Ideal.Quotient.mk _ p :=
+  Ideal.quotientKerAlgEquivOfSurjective_symm_apply hS p
+
+variable (R A) in
+/-- A unital associative $R$-algebra $A$ is associatively finitely presented over a commutative
+ring $R$ if there exist $n \in \mathbb{N}$, a surjective $R$-algebra homomorphism
+`φ : FreeAlgebra R (Fin n) →ₐ[R] A`, and a finite set `s : Finset (FreeAlgebra R (Fin n))` of
+relators generating `TwoSidedIdeal.ker φ` as a two-sided ideal. -/
+def Algebra.IsAssocFinitelyPresented : Prop :=
+  ∃ (n : ℕ) (φ : FreeAlgebra R (Fin n) →ₐ[R] A) (s : Finset (FreeAlgebra R (Fin n))),
+    Function.Surjective φ ∧
+      TwoSidedIdeal.ker φ = TwoSidedIdeal.span (s : Set (FreeAlgebra R (Fin n)))
+
+@[simp, grind =]
+lemma Algebra.isAssocFinitelyPresented_iff :
+    Algebra.IsAssocFinitelyPresented R A ↔
+      ∃ (n : ℕ) (φ : FreeAlgebra R (Fin n) →ₐ[R] A) (s : Finset (FreeAlgebra R (Fin n))),
+        Function.Surjective φ ∧
+          TwoSidedIdeal.ker φ = TwoSidedIdeal.span (s : Set (FreeAlgebra R (Fin n))) :=
+  Iff.rfl
+
+/-- Every associatively finitely presented $R$-algebra admits a finite generating set over $R$. -/
+theorem Algebra.IsAssocFinitelyPresented.exists_finite_isGeneratingSet
+    (hA : Algebra.IsAssocFinitelyPresented R A) :
+    ∃ S : Set A, S.Finite ∧ Algebra.IsGeneratingSet R S := by
+  rcases hA with ⟨n, φ, _, hsurj, _⟩
+  refine ⟨Set.range (fun i : Fin n ↦ φ (FreeAlgebra.ι R i)), Set.finite_range _, ?_⟩
+  rw [Algebra.isGeneratingSet_iff_adjoin_eq_top]
+  have hcomp : Set.range (fun i : Fin n ↦ φ (FreeAlgebra.ι R i)) =
+      φ '' Set.range (FreeAlgebra.ι R : Fin n → FreeAlgebra R (Fin n)) := by
+    ext a
+    simp
+  rw [hcomp, ← AlgHom.map_adjoin, FreeAlgebra.adjoin_range_ι, Algebra.map_top]
+  exact (AlgHom.range_eq_top φ).mpr hsurj
+
+/-- Associative finite presentation transfers forward along $R$-algebra equivalences. -/
+lemma Algebra.IsAssocFinitelyPresented.of_algEquiv {B : Type*} [Semiring B] [Algebra R B]
+    (e : A ≃ₐ[R] B) (hA : Algebra.IsAssocFinitelyPresented R A) :
+    Algebra.IsAssocFinitelyPresented R B := by
+  rcases hA with ⟨n, φ, s, hsurj, hker⟩
+  refine ⟨n, e.toAlgHom.comp φ, s, e.surjective.comp hsurj, ?_⟩
+  have hker_eq : TwoSidedIdeal.ker (e.toAlgHom.comp φ) = TwoSidedIdeal.ker φ := by
+    ext x
+    simp only [TwoSidedIdeal.mem_ker, AlgHom.comp_apply]
+    exact ⟨fun hx ↦ e.injective (hx.trans (map_zero e).symm), fun hx ↦ by simp [hx]⟩
+  rwa [hker_eq]
+
+/-- Associative finite presentation is invariant under $R$-algebra equivalence. -/
+lemma Algebra.IsAssocFinitelyPresented.congr {B : Type*} [Semiring B] [Algebra R B]
+    (e : A ≃ₐ[R] B) :
+    Algebra.IsAssocFinitelyPresented R A ↔ Algebra.IsAssocFinitelyPresented R B :=
+  ⟨fun h ↦ h.of_algEquiv e, fun h ↦ h.of_algEquiv e.symm⟩
+
+end AlgebraPresentation
+
+section StandardPresentations
+
+/-- Every quotient of `FreeAlgebra R (Fin n)` by the two-sided ideal generated by a finite set of
+relators is associatively finitely presented over $R$. -/
+lemma Algebra.isAssocFinitelyPresented_quotient_span {n : ℕ}
+    (s : Finset (FreeAlgebra R (Fin n))) :
+    Algebra.IsAssocFinitelyPresented R
+      (FreeAlgebra R (Fin n) ⧸
+        (TwoSidedIdeal.span (s : Set (FreeAlgebra R (Fin n)))).asIdeal) := by
+  let J : TwoSidedIdeal (FreeAlgebra R (Fin n)) :=
+    TwoSidedIdeal.span (s : Set (FreeAlgebra R (Fin n)))
+  refine ⟨n, Ideal.Quotient.mkₐ R J.asIdeal, s, Ideal.Quotient.mk_surjective, ?_⟩
+  ext x
+  rw [TwoSidedIdeal.mem_ker, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem,
+    TwoSidedIdeal.mem_asIdeal]
+
+/-- Every quotient of `FreeAlgebra R (Fin n)` by the two-sided ideal generated by a finite subset
+of relators is associatively finitely presented over $R$. -/
+lemma Algebra.isAssocFinitelyPresented_quotient_of_finite {n : ℕ}
+    {t : Set (FreeAlgebra R (Fin n))} (ht : t.Finite) :
+    Algebra.IsAssocFinitelyPresented R
+      (FreeAlgebra R (Fin n) ⧸ (TwoSidedIdeal.span t).asIdeal) := by
+  classical
+  obtain ⟨s, rfl⟩ := ht.exists_finset_coe
+  exact Algebra.isAssocFinitelyPresented_quotient_span s
+
+variable (R) in
+/-- The free associative algebra `FreeAlgebra R (Fin n)` on finitely many generators is
+associatively finitely presented over $R$. -/
+lemma Algebra.isAssocFinitelyPresented_freeAlgebra_fin (n : ℕ) :
+    Algebra.IsAssocFinitelyPresented R (FreeAlgebra R (Fin n)) := by
+  refine ⟨n, AlgHom.id R (FreeAlgebra R (Fin n)), ∅, Function.surjective_id, ?_⟩
+  ext x
+  simp only [TwoSidedIdeal.mem_ker, AlgHom.id_apply, Finset.coe_empty]
+  refine ⟨fun hx ↦ hx.symm ▸ TwoSidedIdeal.zero_mem _, fun hx ↦ ?_⟩
+  rw [← TwoSidedIdeal.mem_bot]
+  exact (TwoSidedIdeal.span_le.mpr (Set.empty_subset _)) hx
+
+variable (R) in
+/-- The commutative polynomial algebra `MvPolynomial (Fin n) R` is associatively finitely presented
+over $R$, presented as the quotient of `FreeAlgebra R (Fin n)` by the finite set of commutator
+relators $\iota(i)\iota(j) - \iota(j)\iota(i)$. -/
+theorem Algebra.isAssocFinitelyPresented_mvPolynomial_fin (n : ℕ) :
+    Algebra.IsAssocFinitelyPresented R (MvPolynomial (Fin n) R) := by
+  classical
+  let s : Finset (FreeAlgebra R (Fin n)) :=
+    (Finset.univ : Finset (Fin n × Fin n)).image fun p ↦
+      FreeAlgebra.ι R p.1 * FreeAlgebra.ι R p.2 - FreeAlgebra.ι R p.2 * FreeAlgebra.ι R p.1
+  let I : Ideal (FreeAlgebra R (Fin n)) :=
+    (TwoSidedIdeal.span (s : Set (FreeAlgebra R (Fin n)))).asIdeal
+  let π : FreeAlgebra R (Fin n) →ₐ[R] FreeAlgebra R (Fin n) ⧸ I := Ideal.Quotient.mkₐ R I
+  have hgen (i j : Fin n) : Commute (π (FreeAlgebra.ι R i)) (π (FreeAlgebra.ι R j)) := by
+    rw [Commute, SemiconjBy, ← sub_eq_zero, ← map_mul, ← map_mul, ← map_sub,
+      Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem, TwoSidedIdeal.mem_asIdeal]
+    exact TwoSidedIdeal.subset_span
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_univ (i, j))))
+  have hι (i : Fin n) (b : FreeAlgebra R (Fin n)) : Commute (π (FreeAlgebra.ι R i)) (π b) := by
+    induction b using FreeAlgebra.induction with
+    | grade0 r =>
+      rw [AlgHom.commutes]
+      exact Algebra.commute_algebraMap_right r _
+    | grade1 j => exact hgen i j
+    | mul x y hx hy =>
+      rw [map_mul]
+      exact hx.mul_right hy
+    | add x y hx hy =>
+      rw [map_add]
+      exact hx.add_right hy
+  have hall (a b : FreeAlgebra R (Fin n)) : Commute (π a) (π b) := by
+    induction a using FreeAlgebra.induction with
+    | grade0 r =>
+      rw [AlgHom.commutes]
+      exact Algebra.commute_algebraMap_left r _
+    | grade1 i => exact hι i b
+    | mul x y hx hy =>
+      rw [map_mul]
+      exact hx.mul_left hy
+    | add x y hx hy =>
+      rw [map_add]
+      exact hx.add_left hy
+  let : CommRing (FreeAlgebra R (Fin n) ⧸ I) :=
+    { (inferInstance : Ring (FreeAlgebra R (Fin n) ⧸ I)) with
+      mul_comm := fun x y ↦ by
+        obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+        obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
+        exact hall a b }
+  let φ : FreeAlgebra R (Fin n) →ₐ[R] MvPolynomial (Fin n) R :=
+    FreeAlgebra.lift R MvPolynomial.X
+  let ψ : MvPolynomial (Fin n) R →ₐ[R] FreeAlgebra R (Fin n) ⧸ I :=
+    MvPolynomial.aeval (R := R) (S₁ := FreeAlgebra R (Fin n) ⧸ I)
+      (fun i ↦ π (FreeAlgebra.ι R i))
+  have hsurj : Function.Surjective φ := by
+    rw [← AlgHom.range_eq_top, ← Algebra.adjoin_range_eq_range_freeAlgebra_lift]
+    exact MvPolynomial.adjoin_range_X
+  have hψφ : ψ.comp φ = π := by
+    refine FreeAlgebra.hom_ext (funext fun i ↦ ?_)
+    simp [φ, ψ]
+  refine ⟨n, φ, s, hsurj, le_antisymm (fun x hx ↦ ?_) (TwoSidedIdeal.span_le.mpr ?_)⟩
+  · have hx0 : φ x = 0 := (TwoSidedIdeal.mem_ker φ).mp hx
+    have hπx : π x = 0 := by
+      rw [← hψφ, AlgHom.comp_apply, hx0, map_zero]
+    rwa [Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem,
+      TwoSidedIdeal.mem_asIdeal] at hπx
+  · intro y hy
+    rcases Finset.mem_image.mp (Finset.mem_coe.mp hy) with ⟨⟨i, j⟩, _, rfl⟩
+    rw [SetLike.mem_coe, TwoSidedIdeal.mem_ker]
+    simp [φ, mul_comm]
+
+/-- For any finite set `s : Finset (FreeAlgebra R (Fin n) × FreeAlgebra R (Fin n))` of relation
+pairs, `RingQuot (fun x y ↦ (x, y) ∈ s)` is associatively finitely presented over $R$. -/
+theorem Algebra.isAssocFinitelyPresented_ringQuot_finset {n : ℕ}
+    (s : Finset (FreeAlgebra R (Fin n) × FreeAlgebra R (Fin n))) :
+    Algebra.IsAssocFinitelyPresented R
+      (RingQuot (fun x y : FreeAlgebra R (Fin n) ↦ (x, y) ∈ s)) := by
+  classical
+  let r : FreeAlgebra R (Fin n) → FreeAlgebra R (Fin n) → Prop := fun x y ↦ (x, y) ∈ s
+  let t : Finset (FreeAlgebra R (Fin n)) := s.image fun p ↦ p.1 - p.2
+  refine ⟨n, RingQuot.mkAlgHom R r, t, RingQuot.mkAlgHom_surjective R r, ?_⟩
+  rw [ker_ringQuot_mkAlgHom_eq_span]
+  congr 1
+  ext z
+  simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_image, Prod.exists, r, t]
+
+/-- A unital associative $R$-algebra $A$ is associatively finitely presented over a commutative
+ring $R$ if and only if $A$ is $R$-algebra isomorphic to `RingQuot (fun x y ↦ (x, y) ∈ s)` for some
+$n \in \mathbb{N}$ and finite set of relation pairs
+`s : Finset (FreeAlgebra R (Fin n) × FreeAlgebra R (Fin n))`. -/
+theorem Algebra.isAssocFinitelyPresented_iff_exists_ringQuot_finset {A : Type*} [Semiring A]
+    [Algebra R A] :
+    Algebra.IsAssocFinitelyPresented R A ↔
+      ∃ (n : ℕ) (s : Finset (FreeAlgebra R (Fin n) × FreeAlgebra R (Fin n))),
+        Nonempty (RingQuot (fun x y : FreeAlgebra R (Fin n) ↦ (x, y) ∈ s) ≃ₐ[R] A) := by
+  classical
+  refine ⟨?_, fun ⟨n, s, ⟨e⟩⟩ ↦ (Algebra.isAssocFinitelyPresented_ringQuot_finset s).of_algEquiv e⟩
+  rintro ⟨n, φ, s, hsurj, hker⟩
+  let t : Finset (FreeAlgebra R (Fin n) × FreeAlgebra R (Fin n)) := s.image fun z ↦ (z, 0)
+  let r : FreeAlgebra R (Fin n) → FreeAlgebra R (Fin n) → Prop := fun x y ↦ (x, y) ∈ t
+  have hset : {z : FreeAlgebra R (Fin n) | ∃ x y, r x y ∧ x - y = z} =
+      (s : Set (FreeAlgebra R (Fin n))) := by
+    ext z
+    simp only [Set.mem_ofPred_eq, Finset.mem_image, Prod.mk.injEq, r, t]
+    refine ⟨?_, fun hz ↦ ⟨z, 0, ⟨z, hz, rfl, rfl⟩, sub_zero z⟩⟩
+    rintro ⟨x, y, ⟨w, hw, rfl, rfl⟩, rfl⟩
+    simpa using hw
+  have hker_eq : RingHom.ker (RingQuot.mkAlgHom R r) = RingHom.ker φ := by
+    ext z
+    rw [RingHom.mem_ker, RingHom.mem_ker, ← TwoSidedIdeal.mem_ker, ← TwoSidedIdeal.mem_ker,
+      ker_ringQuot_mkAlgHom_eq_span, hset, hker]
+  let e1 := Ideal.quotientKerAlgEquivOfSurjective (RingQuot.mkAlgHom_surjective R r)
+  let e2 := Ideal.quotientKerAlgEquivOfSurjective hsurj
+  exact ⟨n, t, ⟨(e1.symm.trans (Ideal.quotientEquivAlgOfEq R hker_eq)).trans e2⟩⟩
+
+end StandardPresentations
+
+end RingPresentations
+
+section SeparationWitnesses
+
+/-- Witness that `Algebra.IsMinimalGeneratingSet` is satisfiable by a nonempty subset of a
+nontrivial associative `ℚ`-algebra (`FreeAlgebra ℚ (Fin 2)` minimally generated by
+`Set.range (FreeAlgebra.ι ℚ)`). -/
+lemma Algebra.exists_nontrivial_isMinimalGeneratingSet :
+    ∃ (A : Type) (_ : Ring A) (_ : Algebra ℚ A) (_ : Nontrivial A) (S : Set A)
+      (_ : S.Nonempty), Algebra.IsMinimalGeneratingSet ℚ S :=
+  ⟨FreeAlgebra ℚ (Fin 2), inferInstance, inferInstance, inferInstance,
+    Set.range (FreeAlgebra.ι ℚ : Fin 2 → FreeAlgebra ℚ (Fin 2)), ⟨FreeAlgebra.ι ℚ 0, ⟨0, rfl⟩⟩,
+    Algebra.isMinimalGeneratingSet_range_ι ℚ (Fin 2)⟩
+
+/-- Witness that `Algebra.IsGeneratingSet` is non-tautological on a nontrivial associative
+`ℚ`-algebra (`∅` does not generate `FreeAlgebra ℚ (Fin 2)`). -/
+lemma Algebra.exists_nontrivial_not_isGeneratingSet :
+    ∃ (A : Type) (_ : Ring A) (_ : Algebra ℚ A) (_ : Nontrivial A) (S : Set A),
+      ¬ Algebra.IsGeneratingSet ℚ S := by
+  refine ⟨FreeAlgebra ℚ (Fin 2), inferInstance, inferInstance, inferInstance, ∅, ?_⟩
+  rw [Algebra.isGeneratingSet_iff_adjoin_eq_top, Algebra.adjoin_empty]
+  intro hbot
+  have hmem : (FreeAlgebra.ι ℚ 0 : FreeAlgebra ℚ (Fin 2)) ∈
+      (⊥ : Subalgebra ℚ (FreeAlgebra ℚ (Fin 2))) := hbot.symm ▸ Algebra.mem_top
+  rcases Algebra.mem_bot.mp hmem with ⟨c, hc⟩
+  exact FreeAlgebra.ι_ne_algebraMap 0 c hc.symm
+
+/-- Witness that `Algebra.IsMinimalGeneratingSet` is strictly stronger than
+`Algebra.IsGeneratingSet` on a nontrivial associative `ℚ`-algebra (`Set.univ` generates
+`FreeAlgebra ℚ (Fin 2)` but is not minimal). -/
+lemma Algebra.exists_nontrivial_not_isMinimalGeneratingSet_of_isGeneratingSet :
+    ∃ (A : Type) (_ : Ring A) (_ : Algebra ℚ A) (_ : Nontrivial A) (S : Set A)
+      (_ : Algebra.IsGeneratingSet ℚ S), ¬ Algebra.IsMinimalGeneratingSet ℚ S := by
+  refine ⟨FreeAlgebra ℚ (Fin 2), inferInstance, inferInstance, inferInstance, Set.univ,
+    Algebra.isGeneratingSet_univ ℚ (FreeAlgebra ℚ (Fin 2)), ?_⟩
+  rw [Algebra.isMinimalGeneratingSet_iff_notMem_adjoin_diff]
+  push Not
+  intro _
+  exact ⟨0, Set.mem_univ 0, zero_mem _⟩
+
+/-- Witness that `Algebra.IsAssocFinitelyPresented` holds on a nontrivial associative `ℚ`-algebra
+presented by nonempty two-sided commutator relations (`MvPolynomial (Fin 2) ℚ`). -/
+lemma Algebra.exists_nontrivial_isAssocFinitelyPresented :
+    ∃ (A : Type) (_ : CommRing A) (_ : Algebra ℚ A) (_ : Nontrivial A),
+      Algebra.IsAssocFinitelyPresented ℚ A :=
+  ⟨MvPolynomial (Fin 2) ℚ, inferInstance, inferInstance, inferInstance,
+    Algebra.isAssocFinitelyPresented_mvPolynomial_fin ℚ 2⟩
+
+/-- Witness that `Algebra.IsAssocFinitelyPresented` fails on a nontrivial associative algebra over
+a nontrivial commutative ring (`ℕ → ZMod 2` over `ZMod 2`). -/
+lemma Algebra.exists_nontrivial_not_isAssocFinitelyPresented :
+    ∃ (R A : Type) (_ : CommRing R) (_ : Nontrivial R) (_ : CommRing A) (_ : Algebra R A)
+      (_ : Nontrivial A), ¬ Algebra.IsAssocFinitelyPresented R A := by
+  refine ⟨ZMod 2, ℕ → ZMod 2, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, ?_⟩
+  rintro ⟨n, φ, _, hsurj, _⟩
+  have hcard : Fintype.card (Fin n → ZMod 2) < Fintype.card (Fin (2 ^ n + 1)) := by
+    simp
+  obtain ⟨a, b, hab, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt
+    (fun (k : Fin (2 ^ n + 1)) (i : Fin n) ↦ φ (FreeAlgebra.ι (ZMod 2) i) k.1) hcard
+  let evA : (ℕ → ZMod 2) →ₐ[ZMod 2] ZMod 2 := Pi.evalAlgHom _ _ a.1
+  let evB : (ℕ → ZMod 2) →ₐ[ZMod 2] ZMod 2 := Pi.evalAlgHom _ _ b.1
+  have hcomp : evA.comp φ = evB.comp φ := by
+    ext i
+    exact congrFun heq i
+  obtain ⟨u, hu⟩ := hsurj (fun k ↦ if k = a.1 then 1 else 0)
+  have h1 : evA (φ u) = evB (φ u) := DFunLike.congr_fun hcomp u
+  have hab' : b.1 ≠ a.1 := fun h ↦ hab (Fin.ext h.symm)
+  simp only [evA, evB, Pi.evalAlgHom_apply, hu, ite_true] at h1
+  exact one_ne_zero (h1.trans (ite_eq_right hab'))
+
+end SeparationWitnesses

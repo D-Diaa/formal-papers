@@ -1,0 +1,1432 @@
+module
+
+public import PaperLib.Analysis.NormedSpace.SuperReflexive
+public import Mathlib.Analysis.LocallyConvex.WeakSpace
+public import TauCeti.Analysis.Normed.Module.FinitelyRepresentable
+public import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Reflexive
+
+import Mathlib.Analysis.InnerProductSpace.Convex
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import TauCeti.Analysis.Normed.Module.Dual.Reflexive.James
+import TauCeti.Analysis.LocallyConvex.Mazur
+import TauCeti.Analysis.Normed.Module.WeakSpace.EberleinSmulian
+
+/-!
+# Infinite Ramsey Theory, Spreading Models, and James's Super-Reflexivity Criterion
+
+This module develops combinatorial and Banach-space foundations for spreading models and
+super-reflexivity over `ℝ`: infinite hypergraph Ramsey theory, the Eberlein–Šmulian sequential
+reflexivity characterization, basic sequences, suppression-`1`-unconditionality, spreading models,
+the Brunel–Sucheston existence and unconditionality theorem, finite representability of spreading
+models, and James's finite-representability super-reflexivity criterion.
+
+## Main declarations
+
+- `PaperLib.Set.Infinite.exists_monochromatic_finset`,
+  `PaperLib.Finset.exists_infinite_monochromatic_fin`
+- `PaperLib.NormedSpace.surjective_inclusionInDoubleDual_iff_forall_bounded_exists_subseq_weak`
+- `PaperLib.SchauderBasis.IsSuppressionOneUnconditional`,
+  `PaperLib.SchauderBasis.IsSuppressionOneUnconditional.norm_proj_le_one`
+- `PaperLib.NormedSpace.IsBasicSequence`,
+  `PaperLib.NormedSpace.IsSuppressionOneUnconditionalBasicSeq`,
+  `PaperLib.NormedSpace.IsSpreadingModel`,
+  `PaperLib.NormedSpace.IsSpreadingModel.comp_strictMono`
+- `PaperLib.NormedSpace.IsSpreadingModel.norm_eq_one`,
+  `PaperLib.NormedSpace.IsSpreadingModel.isSuppressionOneUnconditionalBasicSeq_of_weaklyNull`,
+  `PaperLib.NormedSpace.IsSpreadingModel.norm_and_unconditional_of_weaklyNull`,
+  `PaperLib.NormedSpace.exists_subseq_isSpreadingModel_of_weaklyNull`
+- `PaperLib.NormedSpace.finitelyRepresentable_closedSpan_of_isSpreadingModel`,
+  `PaperLib.NormedSpace.finitelyRepresentable_of_schauderBasis_isSpreadingModel`,
+  `PaperLib.NormedSpace.IsSpreadingModel.finitelyRepresentable_closedSpan`
+- `PaperLib.NormedSpace.IsFinitelyRepresentableReflexive`,
+  `PaperLib.NormedSpace.IsFinitelyRepresentableReflexive.surjective_inclusionInDoubleDual`,
+  `PaperLib.NormedSpace.IsSuperReflexive.isFinitelyRepresentableReflexive`,
+  `PaperLib.NormedSpace.isFinitelyRepresentableReflexive_of_finiteDimensional`,
+  `PaperLib.NormedSpace.not_isFinitelyRepresentableReflexive_c0`
+-/
+
+public section
+
+namespace PaperLib
+
+open Bornology Filter Function Metric Set
+open scoped BigOperators Topology ZeroAtInfty
+
+universe u
+
+/-! ### 1. Infinite Ramsey Theorem for `k`-Element Subsets -/
+
+section InfiniteRamsey
+
+/-- **Infinite Ramsey theorem.** For every infinite set `S : Set α`, every arity `k : ℕ`, every
+finite color type `γ`, and every coloring `c : {s : Finset α // s.card = k} → γ`, there exist an
+infinite subset `H ⊆ S` and a color `col : γ` such that every `k`-element subset `s ⊆ H` has color
+`col`. -/
+theorem Set.Infinite.exists_monochromatic_finset {α : Type*} {S : Set α} (hS : S.Infinite)
+    (k : ℕ) {γ : Type*} [Finite γ] (c : {s : Finset α // s.card = k} → γ) :
+    ∃ (H : Set α) (col : γ), H ⊆ S ∧ H.Infinite ∧
+      ∀ (s : Finset α) (hs : s.card = k), (↑s : Set α) ⊆ H → c ⟨s, hs⟩ = col := by
+  classical
+  induction k generalizing S with
+  | zero =>
+    refine ⟨S, c ⟨∅, Finset.card_empty⟩, Subset.rfl, hS, fun s hs _ ↦ ?_⟩
+    have hs0 : s = ∅ := Finset.card_eq_zero.mp hs
+    subst hs0; rfl
+  | succ k ih =>
+    obtain ⟨s₀, -, hs₀⟩ := hS.exists_subset_card_eq (k + 1)
+    let defCol : γ := c ⟨s₀, hs₀⟩
+    have hstep (T : {A : Set α // A ⊆ S ∧ A.Infinite}) :
+        ∃ (v : α) (col : γ) (T' : {A : Set α // A ⊆ S ∧ A.Infinite}),
+          v ∈ T.1 ∧ T'.1 ⊆ T.1 \ {v} ∧
+            ∀ (t : Finset α) (ht : t.card = k) (hv : v ∉ t), (↑t : Set α) ⊆ T'.1 →
+              c ⟨insert v t, by rw [Finset.card_insert_of_notMem hv, ht]⟩ = col := by
+      let v : α := T.2.2.nonempty.choose
+      have hvT : v ∈ T.1 := T.2.2.nonempty.choose_spec
+      have hTdiff : (T.1 \ {v}).Infinite := T.2.2.sdiff (finite_singleton v)
+      let cv : {t : Finset α // t.card = k} → γ := fun ⟨t, ht⟩ ↦
+        if hv : v ∉ t then c ⟨insert v t, by rw [Finset.card_insert_of_notMem hv, ht]⟩
+        else defCol
+      obtain ⟨B, col, hBsub, hBinf, hBmono⟩ := ih hTdiff cv
+      refine ⟨v, col, ⟨B, hBsub.trans (sdiff_subset.trans T.2.1), hBinf⟩, hvT, hBsub, ?_⟩
+      intro t ht hv htB
+      have hm := hBmono t ht htB
+      dsimp only [cv] at hm
+      rw [dite_eq_left_of_eq_true (eq_true hv)] at hm
+      exact hm
+    choose vOf colOf nextOf hv_mem hnext_sub hnext_mono using hstep
+    let st : ℕ → {A : Set α // A ⊆ S ∧ A.Infinite} :=
+      Nat.rec ⟨S, Subset.rfl, hS⟩ fun _ T ↦ nextOf T
+    have hst_anti : Antitone (fun n ↦ (st n).1) :=
+      antitone_nat_of_succ_le fun n ↦ (hnext_sub (st n)).trans sdiff_subset
+    let v (n : ℕ) : α := vOf (st n)
+    let col (n : ℕ) : γ := colOf (st n)
+    have hv_in_next {m n : ℕ} (hmn : m < n) : v n ∈ (st (m + 1)).1 :=
+      hst_anti (Nat.succ_le_of_lt hmn) (hv_mem (st n))
+    have hv_inj : Injective v := fun m n hmn_eq ↦ by
+      rcases lt_trichotomy m n with hlt | rfl | hgt
+      · exact False.elim ((hnext_sub (st m) (hv_in_next hlt)).2 (hmn_eq.symm ▸ mem_singleton _))
+      · rfl
+      · exact False.elim ((hnext_sub (st n) (hv_in_next hgt)).2 (hmn_eq ▸ mem_singleton _))
+    obtain ⟨col₀, hI⟩ := Finite.exists_infinite_fiber col
+    set I : Set ℕ := col ⁻¹' {col₀}
+    have hI_inf : I.Infinite := Set.infinite_coe_iff.mp hI
+    refine ⟨v '' I, col₀, ?_, hI_inf.image hv_inj.injOn, ?_⟩
+    · rintro _ ⟨n, -, rfl⟩; exact (st n).2.1 (hv_mem (st n))
+    · intro s hs hsH
+      choose idx hidx_I hidx_v using fun x : s ↦ hsH x.2
+      let J : Finset ℕ := Finset.univ.image idx
+      obtain ⟨x₁, hx₁⟩ := Finset.card_pos.mp (by omega : 0 < s.card)
+      have hJ_ne : J.Nonempty :=
+        ⟨idx (⟨x₁, hx₁⟩ : s), Finset.mem_image_of_mem idx (Finset.mem_univ (⟨x₁, hx₁⟩ : s))⟩
+      let n₀ : ℕ := J.min' hJ_ne
+      obtain ⟨x₀, -, hx₀_eq⟩ := Finset.mem_image.mp (J.min'_mem hJ_ne)
+      have hn₀_eq : n₀ = idx x₀ := hx₀_eq.symm
+      have hn₀_I : n₀ ∈ I := hn₀_eq ▸ hidx_I x₀
+      have hvn₀_mem : v n₀ ∈ s := by rw [hn₀_eq, hidx_v x₀]; exact x₀.2
+      let t : Finset α := s.erase (v n₀)
+      have hv_not_t : v n₀ ∉ t := Finset.notMem_erase (v n₀) s
+      have ht_card : t.card = k := by rw [Finset.card_erase_of_mem hvn₀_mem, hs]; rfl
+      have ht_sub : (↑t : Set α) ⊆ (st (n₀ + 1)).1 := fun y hy ↦ by
+        have hys : y ∈ s := Finset.mem_of_mem_erase hy
+        have hy_ne : y ≠ v n₀ := Finset.ne_of_mem_erase hy
+        let ys : s := ⟨y, hys⟩
+        have hm_ge : n₀ ≤ idx ys := J.min'_le _ (Finset.mem_image_of_mem idx (Finset.mem_univ ys))
+        have hm_ne : n₀ ≠ idx ys := fun heq ↦ hy_ne (by rw [heq, hidx_v ys])
+        have hy_eq : y = v (idx ys) := (hidx_v ys).symm
+        rw [hy_eq]
+        exact hv_in_next (lt_of_le_of_ne hm_ge hm_ne)
+      have hsub_eq : (⟨s, hs⟩ : {u : Finset α // u.card = k + 1}) =
+          ⟨insert (v n₀) t, by rw [Finset.card_insert_of_notMem hv_not_t, ht_card]⟩ :=
+        Subtype.ext (Finset.insert_erase hvn₀_mem).symm
+      rw [hsub_eq]
+      exact (hnext_mono (st n₀) t ht_card hv_not_t ht_sub).trans hn₀_I
+
+/-- **Infinite Ramsey theorem for `Fin r`-colorings.** Every coloring of the `k`-element subsets of
+an infinite type `α` with `r` colors admits an infinite monochromatic subset (for all `k r : ℕ`). -/
+theorem Finset.exists_infinite_monochromatic_fin {α : Type*} [Infinite α] (k r : ℕ)
+    (c : {s : Finset α // s.card = k} → Fin r) :
+    ∃ (H : Set α) (col : Fin r), H.Infinite ∧
+      ∀ (s : Finset α) (hs : s.card = k), (↑s : Set α) ⊆ H → c ⟨s, hs⟩ = col := by
+  obtain ⟨H, col, -, hH, hmono⟩ :=
+    PaperLib.Set.Infinite.exists_monochromatic_finset (Set.infinite_univ (α := α)) k c
+  exact ⟨H, col, hH, hmono⟩
+
+end InfiniteRamsey
+
+/-! ### 2. Eberlein–Šmulian Sequential Reflexivity Characterization -/
+
+namespace NormedSpace
+
+open _root_.NormedSpace
+
+section EberleinSmulianReflexive
+
+/-- **Eberlein–Šmulian sequential reflexivity characterization.** A real normed space `X` is
+reflexive if and only if every bounded sequence in `X` admits a weakly convergent subsequence. -/
+theorem surjective_inclusionInDoubleDual_iff_forall_bounded_exists_subseq_weak
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] :
+    Surjective (inclusionInDoubleDual ℝ X) ↔
+      ∀ u : ℕ → X, IsBounded (range u) →
+        ∃ (x : X) (σ : ℕ → ℕ), StrictMono σ ∧
+          Tendsto (fun n ↦ toWeakSpace ℝ X (u (σ n))) atTop (𝓝 (toWeakSpace ℝ X x)) := by
+  rw [TauCeti.surjective_inclusionInDoubleDual_iff_isCompact_toWeakSpace_closedBall,
+    TauCeti.isCompact_toWeakSpace_iff_isSeqCompact]
+  constructor
+  · intro hseq u hu
+    obtain ⟨R, hR⟩ := hu.subset_closedBall 0
+    have hball : IsCompact (toWeakSpace ℝ X '' closedBall (0 : X) R) :=
+      TauCeti.isCompact_toWeakSpace_closedBall
+        (TauCeti.surjective_inclusionInDoubleDual_of_isCompact_toWeakSpace_closedBall
+          (TauCeti.isCompact_toWeakSpace_iff_isSeqCompact.mpr hseq)) 0 R
+    obtain ⟨_, ⟨x, -, rfl⟩, σ, hσ, hlim⟩ :=
+      (TauCeti.isCompact_toWeakSpace_iff_isSeqCompact.mp hball)
+        fun n ↦ mem_image_of_mem _ (hR (mem_range_self n))
+    exact ⟨x, σ, hσ, hlim⟩
+  · intro h v hv
+    let u (n : ℕ) : X := (toWeakSpace ℝ X).symm (v n)
+    have hu_mem (n : ℕ) : u n ∈ closedBall (0 : X) 1 := by
+      obtain ⟨z, hz, hzv⟩ := hv n
+      simpa only [u, ← hzv, LinearEquiv.symm_apply_apply] using hz
+    obtain ⟨x, σ, hσ, hlim⟩ := h u (isBounded_closedBall.subset (range_subset_iff.mpr hu_mem))
+    have hx_mem : x ∈ closedBall (0 : X) 1 :=
+      (convex_closedBall (0 : X) 1).mem_of_tendsto_weak isClosed_closedBall
+        (fun n ↦ hu_mem (σ n)) hlim
+    exact ⟨toWeakSpace ℝ X x, mem_image_of_mem _ hx_mem, σ, hσ,
+      hlim.congr fun n ↦ LinearEquiv.apply_symm_apply _ _⟩
+
+end EberleinSmulianReflexive
+
+end NormedSpace
+
+/-! ### 3. Basic Sequences, Suppression-`1`-Unconditionality, and Spreading Models -/
+
+namespace SchauderBasis
+
+section SuppressionUnconditional
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- A classical `ℕ`-indexed Schauder basis `b` of a real normed space `E` is
+*suppression-`1`-unconditional* when zeroing out all coordinates outside any subset `A : Set ℕ`
+never increases the norm of a finite linear combination of basis vectors. -/
+def IsSuppressionOneUnconditional (b : _root_.SchauderBasis ℝ E) : Prop :=
+  ∀ (a : ℕ →₀ ℝ) (A : Set ℕ),
+    ‖∑ n ∈ a.support, A.indicator (fun i ↦ a i • b i) n‖ ≤ ‖∑ n ∈ a.support, a n • b n‖
+
+/-- Definitional equality for `PaperLib.SchauderBasis.IsSuppressionOneUnconditional`. -/
+theorem isSuppressionOneUnconditional_def (b : _root_.SchauderBasis ℝ E) :
+    IsSuppressionOneUnconditional b =
+      ∀ (a : ℕ →₀ ℝ) (A : Set ℕ),
+        ‖∑ n ∈ a.support, A.indicator (fun i ↦ a i • b i) n‖ ≤
+          ‖∑ n ∈ a.support, a n • b n‖ := by
+  rfl
+
+/-- Characterization of `PaperLib.SchauderBasis.IsSuppressionOneUnconditional`. -/
+@[grind =]
+theorem isSuppressionOneUnconditional_iff {b : _root_.SchauderBasis ℝ E} :
+    IsSuppressionOneUnconditional b ↔
+      ∀ (a : ℕ →₀ ℝ) (A : Set ℕ),
+        ‖∑ n ∈ a.support, A.indicator (fun i ↦ a i • b i) n‖ ≤
+          ‖∑ n ∈ a.support, a n • b n‖ := by
+  rfl
+
+private lemma norm_sum_indicator_le {b : _root_.SchauderBasis ℝ E}
+    (hb : IsSuppressionOneUnconditional b) (s : Finset ℕ) (c : ℕ → ℝ) (A : Set ℕ) :
+    ‖∑ n ∈ s, A.indicator (fun i ↦ c i • b i) n‖ ≤ ‖∑ n ∈ s, c n • b n‖ := by
+  let a : ℕ →₀ ℝ := ∑ n ∈ s, Finsupp.single n (c n)
+  have ha_apply (n : ℕ) : a n = if n ∈ s then c n else 0 := by
+    simp only [a, Finset.sum_apply', Finsupp.single_apply]
+    split_ifs with hn
+    · rw [Finset.sum_eq_single n (fun m _ hmn ↦ by simp [hmn]) (fun h ↦ absurd hn h)]; simp
+    · exact Finset.sum_eq_zero fun m hm ↦ by
+        have hmn : m ≠ n := fun h ↦ hn (h ▸ hm)
+        simp [hmn]
+  have ha_supp : a.support ⊆ s := fun n hn ↦ by
+    by_contra hns; exact (Finsupp.mem_support_iff.mp hn) (by simp [ha_apply, hns])
+  have hsum_rhs : ∑ n ∈ a.support, a n • b n = ∑ n ∈ s, c n • b n :=
+    (Finset.sum_subset ha_supp fun n _ hn ↦ by
+      rw [Finsupp.notMem_support_iff.mp hn, zero_smul]).trans
+      (Finset.sum_congr rfl fun n hn ↦ by simp [ha_apply, hn])
+  have hsum_lhs : ∑ n ∈ a.support, A.indicator (fun i ↦ a i • b i) n =
+      ∑ n ∈ s, A.indicator (fun i ↦ c i • b i) n :=
+    (Finset.sum_subset ha_supp fun n _ hn ↦ by simp [Finsupp.notMem_support_iff.mp hn]).trans
+      (Finset.sum_congr rfl fun n hn ↦ by by_cases hnA : n ∈ A <;> simp [hnA, ha_apply, hn])
+  rw [← hsum_lhs, ← hsum_rhs]
+  exact hb a A
+
+/-- Every initial-segment projection `b.proj n` of a suppression-`1`-unconditional Schauder basis
+has operator norm at most `1`. -/
+theorem IsSuppressionOneUnconditional.norm_proj_le_one {b : _root_.SchauderBasis ℝ E}
+    (hb : IsSuppressionOneUnconditional b) (n : ℕ) :
+    ‖b.proj n‖ ≤ 1 := by
+  refine (b.proj n).opNorm_le_bound zero_le_one fun x ↦ ?_
+  rw [one_mul]
+  refine ge_of_tendsto ((continuous_norm.tendsto x).comp (b.tendsto_proj x))
+    (eventually_atTop.mpr ⟨n, fun m hnm ↦ ?_⟩)
+  have hle := norm_sum_indicator_le hb (Finset.range m) (fun i ↦ b.coord i x) (Iio n)
+  have heq : ∑ k ∈ Finset.range m, (Iio n).indicator (fun i ↦ b.coord i x • b i) k =
+      b.proj n x := by
+    rw [_root_.SchauderBasis.proj_apply, ← Finset.sum_subset (Finset.range_mono hnm)]
+    · exact Finset.sum_congr rfl fun k hk ↦ by simp [Finset.mem_range.mp hk]
+    · intro k _ hk; simp [show ¬ k < n by simpa using hk]
+  rwa [heq, ← _root_.SchauderBasis.proj_apply] at hle
+
+private noncomputable def mapLinearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (b : _root_.SchauderBasis ℝ E) (e : E ≃ₗᵢ[ℝ] F) :
+    _root_.SchauderBasis ℝ F where
+  basis i := e (b i)
+  coord i := (b.coord i).comp e.symm.toLinearIsometry.toContinuousLinearMap
+  ortho i j := by simp [b.ortho]
+  expansion y := by
+    simpa [Function.comp_def] using
+      (b.expansion (e.symm y)).map e.toLinearIsometry.toContinuousLinearMap e.continuous
+
+private lemma isSuppressionOneUnconditional_mapLinearIsometryEquiv {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {b : _root_.SchauderBasis ℝ E}
+    (hb : IsSuppressionOneUnconditional b) (e : E ≃ₗᵢ[ℝ] F) :
+    IsSuppressionOneUnconditional (mapLinearIsometryEquiv b e) := by
+  intro a A
+  have h1 : ∑ n ∈ a.support, A.indicator (fun i ↦ a i • mapLinearIsometryEquiv b e i) n =
+      e (∑ n ∈ a.support, A.indicator (fun i ↦ a i • b i) n) := by
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun n _ ↦ by
+      by_cases hn : n ∈ A <;> simp [hn, mapLinearIsometryEquiv]
+  rw [h1, e.norm_map]
+  simpa only [← e.norm_map, map_sum, map_smul, mapLinearIsometryEquiv] using hb a A
+
+private def equivTopSubmodule {S : Submodule ℝ E} (hS : S = ⊤) : E ≃ₗᵢ[ℝ] S where
+  toFun x := ⟨x, hS.symm ▸ Submodule.mem_top⟩
+  invFun z := z.1
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  left_inv _ := rfl
+  right_inv _ := rfl
+  norm_map' _ := rfl
+
+end SuppressionUnconditional
+
+end SchauderBasis
+
+namespace NormedSpace
+
+open _root_.NormedSpace
+
+section SpreadingDefs
+
+/-- A sequence `b : ℕ → Y` in a real normed space `Y` is a *basic sequence* when it is the
+underlying sequence of a Schauder basis of its closed linear span
+`(Submodule.span ℝ (Set.range b)).topologicalClosure`. -/
+def IsBasicSequence {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (b : ℕ → Y) : Prop :=
+  ∃ sb : _root_.SchauderBasis ℝ (Submodule.span ℝ (Set.range b)).topologicalClosure,
+    ∀ i : ℕ, (sb i : Y) = b i
+
+/-- Definitional equality for `PaperLib.NormedSpace.IsBasicSequence`. -/
+theorem isBasicSequence_def {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (b : ℕ → Y) :
+    IsBasicSequence b =
+      ∃ sb : _root_.SchauderBasis ℝ (Submodule.span ℝ (Set.range b)).topologicalClosure,
+        ∀ i : ℕ, (sb i : Y) = b i := by
+  rfl
+
+/-- Characterization of `PaperLib.NormedSpace.IsBasicSequence`. -/
+@[grind =]
+theorem isBasicSequence_iff {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {b : ℕ → Y} :
+    IsBasicSequence b ↔
+      ∃ sb : _root_.SchauderBasis ℝ (Submodule.span ℝ (Set.range b)).topologicalClosure,
+        ∀ i : ℕ, (sb i : Y) = b i := by
+  rfl
+
+/-- A sequence `b : ℕ → Y` in a real normed space `Y` is a *suppression-`1`-unconditional basic
+sequence* when it forms a suppression-`1`-unconditional Schauder basis of its closed linear span. -/
+def IsSuppressionOneUnconditionalBasicSeq {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    (b : ℕ → Y) : Prop :=
+  ∃ sb : _root_.SchauderBasis ℝ (Submodule.span ℝ (Set.range b)).topologicalClosure,
+    PaperLib.SchauderBasis.IsSuppressionOneUnconditional sb ∧ ∀ i : ℕ, (sb i : Y) = b i
+
+/-- Definitional equality for `PaperLib.NormedSpace.IsSuppressionOneUnconditionalBasicSeq`. -/
+theorem isSuppressionOneUnconditionalBasicSeq_def {Y : Type*} [NormedAddCommGroup Y]
+    [NormedSpace ℝ Y] (b : ℕ → Y) :
+    IsSuppressionOneUnconditionalBasicSeq b =
+      ∃ sb : _root_.SchauderBasis ℝ (Submodule.span ℝ (Set.range b)).topologicalClosure,
+        PaperLib.SchauderBasis.IsSuppressionOneUnconditional sb ∧ ∀ i : ℕ, (sb i : Y) = b i := by
+  rfl
+
+/-- Characterization of `PaperLib.NormedSpace.IsSuppressionOneUnconditionalBasicSeq`. -/
+@[grind =]
+theorem isSuppressionOneUnconditionalBasicSeq_iff {Y : Type*} [NormedAddCommGroup Y]
+    [NormedSpace ℝ Y] {b : ℕ → Y} :
+    IsSuppressionOneUnconditionalBasicSeq b ↔
+      ∃ sb : _root_.SchauderBasis ℝ (Submodule.span ℝ (Set.range b)).topologicalClosure,
+        PaperLib.SchauderBasis.IsSuppressionOneUnconditional sb ∧ ∀ i : ℕ, (sb i : Y) = b i := by
+  rfl
+
+/-- Every suppression-`1`-unconditional basic sequence is a basic sequence. -/
+theorem IsSuppressionOneUnconditionalBasicSeq.isBasicSequence {Y : Type*} [NormedAddCommGroup Y]
+    [NormedSpace ℝ Y] {b : ℕ → Y} (hb : IsSuppressionOneUnconditionalBasicSeq b) :
+    IsBasicSequence b := by
+  obtain ⟨sb, -, hsb⟩ := hb; exact ⟨sb, hsb⟩
+
+end SpreadingDefs
+
+end NormedSpace
+
+namespace SchauderBasis
+
+/-- Every classical Schauder basis of `E` is a basic sequence in `E`. -/
+theorem isBasicSequence {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (b : _root_.SchauderBasis ℝ E) :
+    NormedSpace.IsBasicSequence b := by
+  have htop := Submodule.dense_iff_topologicalClosure_eq_top.mp b.dense_span
+  exact ⟨mapLinearIsometryEquiv b (equivTopSubmodule htop), fun _ ↦ rfl⟩
+
+/-- Every suppression-`1`-unconditional Schauder basis of `E` is a suppression-`1`-unconditional
+basic sequence in `E`. -/
+theorem IsSuppressionOneUnconditional.isSuppressionOneUnconditionalBasicSeq
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {b : _root_.SchauderBasis ℝ E}
+    (hb : IsSuppressionOneUnconditional b) :
+    NormedSpace.IsSuppressionOneUnconditionalBasicSeq b := by
+  have htop := Submodule.dense_iff_topologicalClosure_eq_top.mp b.dense_span
+  let e := equivTopSubmodule htop
+  exact ⟨mapLinearIsometryEquiv b e,
+    isSuppressionOneUnconditional_mapLinearIsometryEquiv hb e, fun _ ↦ rfl⟩
+
+end SchauderBasis
+
+namespace NormedSpace
+
+open _root_.NormedSpace
+
+section SpreadingModelDefs
+
+/-- A sequence `b : ℕ → Y` is a *spreading model* generated by a sequence `u : ℕ → X` when `b` is a
+basic sequence in `Y` and the norms of finite linear combinations along strictly increasing distant
+tuples in `u` converge to the corresponding finite linear combination norms of `b`. -/
+def IsSpreadingModel {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (u : ℕ → X) (b : ℕ → Y) : Prop :=
+  IsBasicSequence b ∧
+    ∀ (k : ℕ) (a : Fin k → ℝ) (ε : ℝ), 0 < ε →
+      ∃ N : ℕ, ∀ j : Fin k → ℕ, StrictMono j → (∀ i : Fin k, N ≤ j i) →
+        |‖∑ i : Fin k, a i • u (j i)‖ - ‖∑ i : Fin k, a i • b i‖| < ε
+
+/-- Definitional equality for `PaperLib.NormedSpace.IsSpreadingModel`. -/
+theorem isSpreadingModel_def {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (u : ℕ → X) (b : ℕ → Y) :
+    IsSpreadingModel u b =
+      (IsBasicSequence b ∧
+        ∀ (k : ℕ) (a : Fin k → ℝ) (ε : ℝ), 0 < ε →
+          ∃ N : ℕ, ∀ j : Fin k → ℕ, StrictMono j → (∀ i : Fin k, N ≤ j i) →
+            |‖∑ i : Fin k, a i • u (j i)‖ - ‖∑ i : Fin k, a i • b i‖| < ε) := by
+  rfl
+
+/-- Characterization of `PaperLib.NormedSpace.IsSpreadingModel`. -/
+@[grind =]
+theorem isSpreadingModel_iff {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] {u : ℕ → X} {b : ℕ → Y} :
+    IsSpreadingModel u b ↔
+      IsBasicSequence b ∧
+        ∀ (k : ℕ) (a : Fin k → ℝ) (ε : ℝ), 0 < ε →
+          ∃ N : ℕ, ∀ j : Fin k → ℕ, StrictMono j → (∀ i : Fin k, N ≤ j i) →
+            |‖∑ i : Fin k, a i • u (j i)‖ - ‖∑ i : Fin k, a i • b i‖| < ε := by
+  rfl
+
+/-- Every spreading model is a basic sequence. -/
+theorem IsSpreadingModel.isBasicSequence {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] {u : ℕ → X} {b : ℕ → Y}
+    (h : IsSpreadingModel u b) : IsBasicSequence b :=
+  h.1
+
+/-- Subsequence stability of spreading models: if `u` generates `b` and `τ` is strictly monotone,
+then `u ∘ τ` also generates `b`. -/
+theorem IsSpreadingModel.comp_strictMono {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] {u : ℕ → X} {b : ℕ → Y}
+    (h : IsSpreadingModel u b) {τ : ℕ → ℕ} (hτ : StrictMono τ) :
+    IsSpreadingModel (u ∘ τ) b := by
+  refine ⟨h.1, fun k a ε hε ↦ ?_⟩
+  obtain ⟨N, hN⟩ := h.2 k a ε hε
+  exact ⟨N, fun j hj hjN ↦ hN (τ ∘ j) (hτ.comp hj) fun i ↦ (hjN i).trans (hτ.id_le (j i))⟩
+
+end SpreadingModelDefs
+
+/-! ### 4. Brunel–Sucheston Theorem (Unconditionality and Existence) -/
+
+section BrunelSucheston
+
+private lemma mazur_suppress_coord_le {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {u : ℕ → X} (hu_weak : Tendsto (fun n ↦ toWeakSpace ℝ X (u n)) atTop (𝓝 0))
+    {L : ∀ k : ℕ, (Fin k → ℝ) → ℝ}
+    (hL : ∀ (k : ℕ) (a : Fin k → ℝ) (ε : ℝ), 0 < ε →
+      ∃ N : ℕ, ∀ j : Fin k → ℕ, StrictMono j → (∀ i : Fin k, N ≤ j i) →
+        |‖∑ i : Fin k, a i • u (j i)‖ - L k a| < ε)
+    (k : ℕ) (a : Fin k → ℝ) (r₀ : Fin k) :
+    L k (Function.update a r₀ 0) ≤ L k a := by
+  classical
+  set a' : Fin k → ℝ := Function.update a r₀ 0
+  refine le_of_forall_pos_lt_add fun δ hδ ↦ ?_
+  set ε : ℝ := δ / 4 with hε_def
+  have hε : 0 < ε := by positivity
+  obtain ⟨N₁, hN₁⟩ := hL k a' ε hε
+  obtain ⟨N₂, hN₂⟩ := hL k a ε hε
+  let N : ℕ := max N₁ N₂
+  let nStart : ℕ := N + r₀.1 + 1
+  have hu_weak0 : Tendsto (fun n ↦ toWeakSpace ℝ X (u n)) atTop (𝓝 (toWeakSpace ℝ X 0)) := by
+    simpa using hu_weak
+  have htol : 0 < ε / (|a r₀| + 1) := div_pos hε (by positivity)
+  obtain ⟨s, w, hw_nn, hw_sum, hw_mem⟩ :=
+    TauCeti.exists_sum_smul_mem_of_tendsto_weak hu_weak0 nStart (Metric.ball_mem_nhds (0 : X) htol)
+  have hw_norm : ‖∑ i ∈ s, w i • u (nStart + i)‖ < ε / (|a r₀| + 1) := by
+    simpa only [Metric.mem_ball, dist_zero_right] using hw_mem
+  let nAfter : ℕ := nStart + s.sup id + 1
+  let jOf (t : ℕ) (i : Fin k) : ℕ :=
+    if i.1 < r₀.1 then N + i.1 else if i.1 = r₀.1 then nStart + t else nAfter + i.1
+  have hj_mono (t : ℕ) (ht : t ≤ s.sup id) : StrictMono (jOf t) := fun i₁ i₂ hlt ↦ by
+    have _hlt_val : i₁.1 < i₂.1 := hlt
+    dsimp only [jOf]; split_ifs <;> omega
+  have hj_ge (t : ℕ) (i : Fin k) : N ≤ jOf t i := by dsimp only [jOf]; split_ifs <;> omega
+  have hbase_approx : |‖∑ i : Fin k, a' i • u (jOf 0 i)‖ - L k a'| < ε :=
+    hN₁ (jOf 0) (hj_mono 0 (Nat.zero_le _)) fun i ↦ (le_max_left N₁ N₂).trans (hj_ge 0 i)
+  have hident (t : ℕ) :
+      ∑ i : Fin k, a i • u (jOf t i) =
+        (∑ i : Fin k, a' i • u (jOf 0 i)) + a r₀ • u (nStart + t) := by
+    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ r₀),
+      ← Finset.sum_erase_add _ _ (Finset.mem_univ r₀)]
+    have herase : ∑ i ∈ Finset.univ.erase r₀, a i • u (jOf t i) =
+        ∑ i ∈ Finset.univ.erase r₀, a' i • u (jOf 0 i) :=
+      Finset.sum_congr rfl fun i hi ↦ by
+        have hne : i ≠ r₀ := Finset.ne_of_mem_erase hi
+        have hne_val : i.1 ≠ r₀.1 := fun h ↦ hne (Fin.ext h)
+        have hj_eq : jOf t i = jOf 0 i := by dsimp only [jOf]; split_ifs <;> omega
+        rw [hj_eq]; simp [a', Function.update_of_ne hne]
+    have hr₀ : jOf t r₀ = nStart + t := by dsimp only [jOf]; split_ifs <;> omega
+    rw [herase, hr₀]; simp [a']
+  have hconv_id : ∑ t ∈ s, w t • (∑ i : Fin k, a i • u (jOf t i)) =
+      (∑ i : Fin k, a' i • u (jOf 0 i)) + a r₀ • ∑ t ∈ s, w t • u (nStart + t) := by
+    simp_rw [hident, smul_add, Finset.sum_add_distrib, ← Finset.sum_smul, hw_sum, one_smul]
+    congr 1; rw [Finset.smul_sum]
+    exact Finset.sum_congr rfl fun t _ ↦ by rw [smul_smul, mul_comm, mul_smul]
+  have hconv_le : ‖∑ t ∈ s, w t • (∑ i : Fin k, a i • u (jOf t i))‖ ≤ L k a + ε := by
+    calc ‖∑ t ∈ s, w t • (∑ i : Fin k, a i • u (jOf t i))‖
+        ≤ ∑ t ∈ s, ‖w t • (∑ i : Fin k, a i • u (jOf t i))‖ := norm_sum_le _ _
+      _ ≤ ∑ t ∈ s, w t * (L k a + ε) := Finset.sum_le_sum fun t ht ↦ by
+          rw [norm_smul, Real.norm_of_nonneg (hw_nn t ht)]
+          refine mul_le_mul_of_nonneg_left ?_ (hw_nn t ht)
+          have hjt := hN₂ (jOf t) (hj_mono t (Finset.le_sup (f := id) ht))
+            fun i ↦ (le_max_right N₁ N₂).trans (hj_ge t i)
+          linarith [(abs_lt.mp hjt).2]
+      _ = L k a + ε := by rw [← Finset.sum_mul, hw_sum, one_mul]
+  have herr_lt : ‖a r₀ • ∑ t ∈ s, w t • u (nStart + t)‖ < ε := by
+    rw [norm_smul, Real.norm_eq_abs]
+    calc |a r₀| * ‖∑ t ∈ s, w t • u (nStart + t)‖
+        ≤ |a r₀| * (ε / (|a r₀| + 1)) := mul_le_mul_of_nonneg_left hw_norm.le (abs_nonneg _)
+      _ < (|a r₀| + 1) * (ε / (|a r₀| + 1)) := mul_lt_mul_of_pos_right (lt_add_one _) htol
+      _ = ε := mul_div_cancel₀ ε (by positivity)
+  have htri := norm_sub_le
+    (∑ t ∈ s, w t • (∑ i : Fin k, a i • u (jOf t i)))
+    (a r₀ • ∑ t ∈ s, w t • u (nStart + t))
+  rw [hconv_id, add_sub_cancel_right] at htri
+  rw [hconv_id] at hconv_le
+  linarith [(abs_lt.mp hbase_approx).1, hε_def]
+
+private lemma mazur_suppress_finset_le {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {u : ℕ → X} (hu_weak : Tendsto (fun n ↦ toWeakSpace ℝ X (u n)) atTop (𝓝 0))
+    {L : ∀ k : ℕ, (Fin k → ℝ) → ℝ}
+    (hL : ∀ (k : ℕ) (a : Fin k → ℝ) (ε : ℝ), 0 < ε →
+      ∃ N : ℕ, ∀ j : Fin k → ℕ, StrictMono j → (∀ i : Fin k, N ≤ j i) →
+        |‖∑ i : Fin k, a i • u (j i)‖ - L k a| < ε)
+    (k : ℕ) (T : Finset (Fin k)) (a : Fin k → ℝ) :
+    L k (fun i ↦ if i ∈ T then 0 else a i) ≤ L k a := by
+  classical
+  induction T using Finset.induction_on generalizing a with
+  | empty => simp
+  | insert r₀ T _ ih =>
+    have heq : (fun i : Fin k ↦ if i ∈ insert r₀ T then (0 : ℝ) else a i) =
+        (fun i : Fin k ↦ if i ∈ T then 0 else Function.update a r₀ 0 i) := by
+      ext i; by_cases hiT : i ∈ T <;> by_cases hir : i = r₀ <;> simp [hiT, hir]
+    rw [heq]
+    exact (ih (Function.update a r₀ 0)).trans (mazur_suppress_coord_le hu_weak hL k a r₀)
+
+/-- Every spreading model generated by a normalized sequence is itself normalized. -/
+theorem IsSpreadingModel.norm_eq_one {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] {u : ℕ → X} {b : ℕ → Y}
+    (hu_norm : ∀ n, ‖u n‖ = 1) (hb : IsSpreadingModel u b) (i : ℕ) :
+    ‖b i‖ = 1 := by
+  refine eq_of_forall_dist_le fun ε hε ↦ ?_
+  rw [Real.dist_eq]
+  let a : Fin (i + 1) → ℝ := fun r ↦ if r.1 = i then 1 else 0
+  obtain ⟨N, hN⟩ := hb.2 (i + 1) a ε hε
+  have happrox := hN (fun r ↦ N + r.1) (fun _ _ hlt ↦ Nat.add_lt_add_left hlt N)
+    fun r ↦ Nat.le_add_right N r.1
+  have hsum_u : ∑ r : Fin (i + 1), a r • u (N + r.1) = u (N + i) := by
+    rw [Finset.sum_eq_single ⟨i, Nat.lt_succ_self i⟩]
+    · simp [a]
+    · intro r _ hne; simp [a, Fin.ext_iff.not.mp hne]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  have hsum_b : ∑ r : Fin (i + 1), a r • b r.1 = b i := by
+    rw [Finset.sum_eq_single ⟨i, Nat.lt_succ_self i⟩]
+    · simp [a]
+    · intro r _ hne; simp [a, Fin.ext_iff.not.mp hne]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  rw [hsum_u, hu_norm (N + i), hsum_b, abs_sub_comm] at happrox
+  exact happrox.le
+
+/-- **Brunel–Sucheston unconditionality theorem.** Any spreading model generated by a weakly null
+sequence in a real normed space is a suppression-`1`-unconditional basic sequence. -/
+theorem IsSpreadingModel.isSuppressionOneUnconditionalBasicSeq_of_weaklyNull
+    {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {x : ℕ → X} {b : ℕ → Y}
+    (hx_weak : Tendsto (fun n ↦ toWeakSpace ℝ X (x n)) atTop (𝓝 0))
+    (hb : IsSpreadingModel x b) :
+    IsSuppressionOneUnconditionalBasicSeq b := by
+  classical
+  obtain ⟨sb, hsb⟩ := hb.1
+  refine ⟨sb, fun c A ↦ ?_, hsb⟩
+  let k : ℕ := c.support.sup (· + 1)
+  have hk (n : ℕ) (hn : n ∈ c.support) : n < k := by
+    have := Finset.le_sup (f := (· + 1)) hn; omega
+  let a : Fin k → ℝ := fun i ↦ c i.1
+  let T : Finset (Fin k) := Finset.univ.filter fun i : Fin k ↦ i.1 ∉ A
+  have hcoe_rhs : ‖∑ n ∈ c.support, c n • sb n‖ = ‖∑ i : Fin k, a i • b i.1‖ := by
+    rw [← Submodule.norm_coe, Submodule.coe_sum]
+    congr 1; simp_rw [SetLike.val_smul, hsb]
+    symm
+    rw [Fin.sum_univ_eq_sum_range (fun n ↦ c n • b n) k]
+    exact (Finset.sum_subset (fun n hn ↦ Finset.mem_range.mpr (hk n hn)) fun n _ hn ↦ by
+      rw [Finsupp.notMem_support_iff.mp hn, zero_smul]).symm
+  have hcoe_lhs : ‖∑ n ∈ c.support, A.indicator (fun i ↦ c i • sb i) n‖ =
+      ‖∑ i : Fin k, (if i ∈ T then 0 else a i) • b i.1‖ := by
+    rw [← Submodule.norm_coe, Submodule.coe_sum]
+    congr 1
+    have hterm (n : ℕ) :
+        ((A.indicator (fun i ↦ c i • sb i) n : _) : Y) = if n ∈ A then c n • b n else 0 := by
+      by_cases hnA : n ∈ A <;> simp [hnA, hsb]
+    simp_rw [hterm]
+    symm
+    calc ∑ i : Fin k, (if i ∈ T then (0 : ℝ) else a i) • b i.1
+        = ∑ i : Fin k, if i.1 ∈ A then c i.1 • b i.1 else 0 :=
+          Finset.sum_congr rfl fun i _ ↦ by by_cases hiA : i.1 ∈ A <;> simp [T, a, hiA]
+      _ = ∑ n ∈ Finset.range k, if n ∈ A then c n • b n else 0 :=
+          Fin.sum_univ_eq_sum_range (fun n ↦ if n ∈ A then c n • b n else 0) k
+      _ = ∑ n ∈ c.support, if n ∈ A then c n • b n else 0 :=
+          (Finset.sum_subset (fun n hn ↦ Finset.mem_range.mpr (hk n hn)) fun n _ hn ↦ by
+            simp [Finsupp.notMem_support_iff.mp hn]).symm
+  rw [hcoe_lhs, hcoe_rhs]
+  exact mazur_suppress_finset_le hx_weak
+    (L := fun m d ↦ ‖∑ i : Fin m, d i • b i.1‖) hb.2 k T a
+
+/-- **Brunel–Sucheston normalization and unconditionality theorem.** Any spreading model generated
+by a normalized weakly null sequence is normalized and suppression-`1`-unconditional. -/
+theorem IsSpreadingModel.norm_and_unconditional_of_weaklyNull
+    {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {x : ℕ → X} {b : ℕ → Y} (hx_norm : ∀ n, ‖x n‖ = 1)
+    (hx_weak : Tendsto (fun n ↦ toWeakSpace ℝ X (x n)) atTop (𝓝 0))
+    (hb : IsSpreadingModel x b) :
+    (∀ i, ‖b i‖ = 1) ∧ IsSuppressionOneUnconditionalBasicSeq b :=
+  ⟨hb.norm_eq_one hx_norm, hb.isSuppressionOneUnconditionalBasicSeq_of_weaklyNull hx_weak⟩
+
+private lemma exists_subseq_cauchy_spreading {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {x : ℕ → X} (hx_norm : ∀ n, ‖x n‖ = 1) :
+    ∃ m : ℕ → ℕ, StrictMono m ∧
+      ∀ (k : ℕ) (a : Fin k → ℝ) (ε : ℝ), 0 < ε →
+        ∃ N : ℕ, ∀ j₁ j₂ : Fin k → ℕ, StrictMono j₁ → StrictMono j₂ →
+          (∀ i : Fin k, N ≤ j₁ i) → (∀ i : Fin k, N ≤ j₂ i) →
+            |‖∑ i : Fin k, a i • x (m (j₁ i))‖ - ‖∑ i : Fin k, a i • x (m (j₂ i))‖| < ε := by
+  classical
+  have : Nonempty (ℕ × (Σ k : ℕ, Fin k → ℚ)) := ⟨(0, ⟨0, Fin.elim0⟩)⟩
+  obtain ⟨task, htask_surj⟩ := exists_surjective_nat (ℕ × (Σ k : ℕ, Fin k → ℚ))
+  have hstep (t : ℕ) (S : {A : Set ℕ // A.Infinite}) :
+      ∃ S' : {A : Set ℕ // A.Infinite}, S'.1 ⊆ S.1 ∧
+        let p := (task t).1; let k := (task t).2.1; let q := (task t).2.2
+        ∀ (s₁ s₂ : Finset ℕ) (hs₁ : s₁.card = k) (hs₂ : s₂.card = k),
+          (↑s₁ : Set ℕ) ⊆ S'.1 → (↑s₂ : Set ℕ) ⊆ S'.1 →
+          |‖∑ i : Fin k, (q i : ℝ) • x (s₁.orderEmbOfFin hs₁ i)‖ -
+            ‖∑ i : Fin k, (q i : ℝ) • x (s₂.orderEmbOfFin hs₂ i)‖| ≤ 1 / ((p : ℝ) + 1) := by
+    set p : ℕ := (task t).1; set k : ℕ := (task t).2.1; set q : Fin k → ℚ := (task t).2.2
+    set step : ℝ := 1 / ((p : ℝ) + 1)
+    have hstep_pos : 0 < step := by positivity
+    set B : ℝ := ∑ i : Fin k, |(q i : ℝ)|
+    set Q : ℕ := ⌈B / step⌉₊ + 2
+    let val (s : Finset ℕ) (hs : s.card = k) : ℝ :=
+      ‖∑ i : Fin k, (q i : ℝ) • x (s.orderEmbOfFin hs i)‖
+    have hfloor_lt (s : Finset ℕ) (hs : s.card = k) : ⌊val s hs / step⌋₊ < Q - 1 := by
+      have hval_le : val s hs ≤ B :=
+        (norm_sum_le _ _).trans_eq <| Finset.sum_congr rfl fun i _ ↦ by
+          rw [norm_smul, Real.norm_eq_abs, hx_norm, mul_one]
+      have hdiv : val s hs / step ≤ B / step := div_le_div_of_nonneg_right hval_le hstep_pos.le
+      have hQ1 : ((Q - 1 : ℕ) : ℝ) = (⌈B / step⌉₊ : ℝ) + 1 := by
+        rw [show Q - 1 = ⌈B / step⌉₊ + 1 by omega]; push_cast; rfl
+      exact (Nat.floor_lt (div_nonneg (norm_nonneg _) hstep_pos.le)).mpr
+        (by linarith [Nat.le_ceil (B / step)])
+    let c : {s : Finset ℕ // s.card = k} → Fin Q := fun ⟨s, hs⟩ ↦
+      ⟨min (Q - 1) ⌊val s hs / step⌋₊, by omega⟩
+    obtain ⟨H, col, hHS, hHinf, hHmono⟩ :=
+      PaperLib.Set.Infinite.exists_monochromatic_finset S.2 k c
+    refine ⟨⟨H, hHinf⟩, hHS, fun s₁ s₂ hs₁ hs₂ h₁ h₂ ↦ ?_⟩
+    have heq := congrArg Fin.val ((hHmono s₁ hs₁ h₁).trans (hHmono s₂ hs₂ h₂).symm)
+    simp only [c, min_eq_right (hfloor_lt s₁ hs₁).le, min_eq_right (hfloor_lt s₂ hs₂).le] at heq
+    have hu₁ : 0 ≤ val s₁ hs₁ / step := div_nonneg (norm_nonneg _) hstep_pos.le
+    have hu₂ : 0 ≤ val s₂ hs₂ / step := div_nonneg (norm_nonneg _) hstep_pos.le
+    have hfl₁ := Nat.floor_le hu₁; have hlt₁ := Nat.lt_floor_add_one (val s₁ hs₁ / step)
+    have hfl₂ := Nat.floor_le hu₂; have hlt₂ := Nat.lt_floor_add_one (val s₂ hs₂ / step)
+    rw [heq] at hfl₁ hlt₁
+    have habs : |val s₁ hs₁ / step - val s₂ hs₂ / step| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+    rwa [← sub_div, abs_div, abs_of_pos hstep_pos, div_le_one hstep_pos] at habs
+  choose nextS hnext_sub hnext_osc using hstep
+  let Sseq : ℕ → {A : Set ℕ // A.Infinite} :=
+    Nat.rec ⟨univ, infinite_univ⟩ fun t S ↦ nextS t S
+  have hS_anti : Antitone (fun t ↦ (Sseq t).1) :=
+    antitone_nat_of_succ_le fun t ↦ hnext_sub t (Sseq t)
+  let pickNext (t prev : ℕ) : ℕ :=
+    (((Sseq (t + 1)).2).sdiff (finite_Iic prev)).nonempty.choose
+  have hpick_spec (t prev : ℕ) : pickNext t prev ∈ (Sseq (t + 1)).1 \ Iic prev :=
+    (((Sseq (t + 1)).2).sdiff (finite_Iic prev)).nonempty.choose_spec
+  let m : ℕ → ℕ := Nat.rec ((Sseq 0).2.nonempty.choose) fun t prev ↦ pickNext t prev
+  have hm_mono : StrictMono m := strictMono_nat_of_lt_succ fun t ↦ by
+    have hnot : ¬ m (t + 1) ≤ m t := (hpick_spec t (m t)).2; omega
+  have hm_mem (t n : ℕ) (htn : t ≤ n) : m n ∈ (Sseq t).1 := by
+    rcases n with _ | n'
+    · have ht0 : t = 0 := by omega
+      subst ht0; exact (Sseq 0).2.nonempty.choose_spec
+    · exact hS_anti (by omega : t ≤ n' + 1) (hpick_spec n' (m n')).1
+  refine ⟨m, hm_mono, fun k a ε hε ↦ ?_⟩
+  set δ : ℝ := ε / (4 * ((k : ℝ) + 1)) with hδ_def
+  have hδ : 0 < δ := by positivity
+  choose q hq using fun i : Fin k ↦ exists_rat_btwn (by linarith : a i - δ < a i + δ)
+  have hq_dist (i : Fin k) : |a i - (q i : ℝ)| < δ := by
+    obtain ⟨hq1, hq2⟩ := hq i
+    exact abs_sub_lt_iff.mpr ⟨by linarith, by linarith⟩
+  obtain ⟨p, hp⟩ := exists_nat_one_div_lt (show 0 < ε / 2 by positivity)
+  obtain ⟨t, ht⟩ := htask_surj (p, ⟨k, q⟩)
+  refine ⟨t + 1, fun j₁ j₂ hj₁ hj₂ hN₁ hN₂ ↦ ?_⟩
+  have hpack (j : Fin k → ℕ) (hj : StrictMono j) (hN : ∀ i, t + 1 ≤ j i) :
+      ∃ (s : Finset ℕ) (hs : s.card = k), (↑s : Set ℕ) ⊆ (Sseq (t + 1)).1 ∧
+        ∀ i : Fin k, s.orderEmbOfFin hs i = m (j i) := by
+    let g : Fin k ↪o ℕ := OrderEmbedding.ofStrictMono (m ∘ j) (hm_mono.comp hj)
+    let s : Finset ℕ := Finset.univ.map g.toEmbedding
+    have hs_card : s.card = k := by simp [s]
+    have hs_sub : (↑s : Set ℕ) ⊆ (Sseq (t + 1)).1 := fun z hz ↦ by
+      obtain ⟨i, -, rfl⟩ := Finset.mem_map.mp hz; exact hm_mem (t + 1) (j i) (hN i)
+    have hemb : (s.orderEmbOfFin hs_card : Fin k → ℕ) = m ∘ j :=
+      (Finset.orderEmbOfFin_unique hs_card
+        (fun i ↦ Finset.mem_map.mpr ⟨i, Finset.mem_univ i, rfl⟩) (hm_mono.comp hj)).symm
+    exact ⟨s, hs_card, hs_sub, fun i ↦ congrFun hemb i⟩
+  obtain ⟨s₁, hs₁, hs₁_sub, hs₁_emb⟩ := hpack j₁ hj₁ hN₁
+  obtain ⟨s₂, hs₂, hs₂_sub, hs₂_emb⟩ := hpack j₂ hj₂ hN₂
+  have hosc_raw := hnext_osc t (Sseq t)
+  change ∀ (s₁' s₂' : Finset ℕ) (hs₁' : s₁'.card = (task t).2.1)
+      (hs₂' : s₂'.card = (task t).2.1),
+      (↑s₁' : Set ℕ) ⊆ (Sseq (t + 1)).1 → (↑s₂' : Set ℕ) ⊆ (Sseq (t + 1)).1 → _ at hosc_raw
+  rw [ht] at hosc_raw
+  have hq_osc := hosc_raw s₁ s₂ hs₁ hs₂ hs₁_sub hs₂_sub
+  simp_rw [hs₁_emb, hs₂_emb] at hq_osc
+  have happrox_q (j : Fin k → ℕ) :
+      |‖∑ i : Fin k, a i • x (m (j i))‖ - ‖∑ i : Fin k, (q i : ℝ) • x (m (j i))‖| ≤ ε / 4 := by
+    calc |‖∑ i : Fin k, a i • x (m (j i))‖ - ‖∑ i : Fin k, (q i : ℝ) • x (m (j i))‖|
+        ≤ ‖∑ i : Fin k, (a i - (q i : ℝ)) • x (m (j i))‖ := by
+          refine (abs_norm_sub_norm_le _ _).trans_eq (congrArg norm ?_)
+          rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun i _ ↦ (sub_smul _ _ _).symm
+      _ ≤ ∑ i : Fin k, ‖(a i - (q i : ℝ)) • x (m (j i))‖ := norm_sum_le _ _
+      _ ≤ ∑ _i : Fin k, δ := Finset.sum_le_sum fun i _ ↦ by
+          rw [norm_smul, Real.norm_eq_abs, hx_norm, mul_one]; exact (hq_dist i).le
+      _ = (k : ℝ) * δ := by simp
+      _ ≤ ε / 4 := by
+          rw [hδ_def, mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
+  have htri1 := abs_sub_le ‖∑ i : Fin k, a i • x (m (j₁ i))‖
+    ‖∑ i : Fin k, (q i : ℝ) • x (m (j₁ i))‖ ‖∑ i : Fin k, a i • x (m (j₂ i))‖
+  have htri2 := abs_sub_le ‖∑ i : Fin k, (q i : ℝ) • x (m (j₁ i))‖
+    ‖∑ i : Fin k, (q i : ℝ) • x (m (j₂ i))‖ ‖∑ i : Fin k, a i • x (m (j₂ i))‖
+  rw [abs_sub_comm ‖∑ i : Fin k, (q i : ℝ) • x (m (j₂ i))‖] at htri2
+  linarith [happrox_q j₁, happrox_q j₂]
+
+/-- Universe-polymorphic wrapper equipping `ℕ →₀ ℝ` with a spreading norm `ν` in `Type u`. -/
+private structure SpreadingFinsupp (ν : (ℕ →₀ ℝ) → ℝ) : Type u where
+  val : ℕ →₀ ℝ
+  tag : PUnit.{u + 1} := .unit
+
+namespace SpreadingFinsupp
+
+variable {ν : (ℕ →₀ ℝ) → ℝ}
+
+private def equivBase : SpreadingFinsupp.{u} ν ≃ (ℕ →₀ ℝ) where
+  toFun := val
+  invFun c := ⟨c, .unit⟩
+  left_inv z := by rcases z with ⟨_, ⟨⟩⟩; rfl
+  right_inv _ := rfl
+
+private noncomputable instance : AddCommGroup (SpreadingFinsupp.{u} ν) := equivBase.addCommGroup
+
+private noncomputable instance : Module ℝ (SpreadingFinsupp.{u} ν) where
+  smul r z := ⟨r • z.val, .unit⟩
+  one_smul z := by rcases z with ⟨c, ⟨⟩⟩; exact congrArg (mk · .unit) (one_smul ℝ c)
+  mul_smul r s z := by rcases z with ⟨c, ⟨⟩⟩; exact congrArg (mk · .unit) (mul_smul r s c)
+  smul_zero r := congrArg (mk · .unit) (smul_zero r)
+  smul_add r y z := by
+    rcases y with ⟨c, ⟨⟩⟩; rcases z with ⟨d, ⟨⟩⟩; exact congrArg (mk · .unit) (smul_add r c d)
+  add_smul r s z := by rcases z with ⟨c, ⟨⟩⟩; exact congrArg (mk · .unit) (add_smul r s c)
+  zero_smul z := by rcases z with ⟨c, ⟨⟩⟩; exact congrArg (mk · .unit) (zero_smul ℝ c)
+
+private lemma sum_mk {ι : Type*} (s : Finset ι) (f : ι → (ℕ →₀ ℝ)) :
+    (∑ i ∈ s, (⟨f i, .unit⟩ : SpreadingFinsupp.{u} ν)) = ⟨∑ i ∈ s, f i, .unit⟩ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rfl
+  | insert x s hx ih =>
+    rw [Finset.sum_insert hx, Finset.sum_insert hx, ih]
+    rfl
+
+end SpreadingFinsupp
+
+/-- **Brunel–Sucheston existence theorem.** Every normalized weakly null sequence `x : ℕ → X` in a
+real normed space `X : Type u` admits a strictly increasing subsequence `x ∘ m` generating a
+normalized suppression-`1`-unconditional Schauder basis `b` of a complete real normed space
+`E : Type u`. -/
+theorem exists_subseq_isSpreadingModel_of_weaklyNull
+    {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] {x : ℕ → X}
+    (hx_norm : ∀ n, ‖x n‖ = 1)
+    (hx_weak : Tendsto (fun n ↦ toWeakSpace ℝ X (x n)) atTop (𝓝 0)) :
+    ∃ (m : ℕ → ℕ) (E : Type u) (_ : NormedAddCommGroup E) (_ : NormedSpace ℝ E)
+      (_ : CompleteSpace E) (b : _root_.SchauderBasis ℝ E),
+      StrictMono m ∧ (∀ i, ‖b i‖ = 1) ∧ PaperLib.SchauderBasis.IsSuppressionOneUnconditional b ∧
+        IsSpreadingModel (x ∘ m) b := by
+  classical
+  obtain ⟨m, hm, hcauchy_fin⟩ := exists_subseq_cauchy_spreading hx_norm
+  let u : ℕ → X := x ∘ m
+  have hu_norm (n : ℕ) : ‖u n‖ = 1 := hx_norm (m n)
+  have hu_weak : Tendsto (fun n ↦ toWeakSpace ℝ X (u n)) atTop (𝓝 0) :=
+    hx_weak.comp hm.tendsto_atTop
+  let seqNorm (c : ℕ →₀ ℝ) (n : ℕ) : ℝ := ‖c.sum fun i r ↦ r • u (n + i)‖
+  have hseq_eq_fin (c : ℕ →₀ ℝ) (k : ℕ) (hk : ∀ i ∈ c.support, i < k) (n : ℕ) :
+      seqNorm c n = ‖∑ i : Fin k, c i.1 • u (n + i.1)‖ := by
+    dsimp only [seqNorm, Finsupp.sum]; congr 1
+    symm
+    rw [Fin.sum_univ_eq_sum_range (fun i ↦ c i • u (n + i)) k]
+    exact (Finset.sum_subset (fun i hi ↦ Finset.mem_range.mpr (hk i hi)) fun i _ hi ↦ by
+      rw [Finsupp.notMem_support_iff.mp hi, zero_smul]).symm
+  have hcauchy_seq (c : ℕ →₀ ℝ) : CauchySeq (seqNorm c) := by
+    rw [Metric.cauchySeq_iff]; intro ε hε
+    let k : ℕ := c.support.sup (· + 1)
+    have hk (i : ℕ) (hi : i ∈ c.support) : i < k := by
+      have := Finset.le_sup (f := (· + 1)) hi; omega
+    obtain ⟨N, hN⟩ := hcauchy_fin k (fun i ↦ c i.1) ε hε
+    refine ⟨N, fun n₁ hn₁ n₂ hn₂ ↦ ?_⟩
+    rw [Real.dist_eq, hseq_eq_fin c k hk n₁, hseq_eq_fin c k hk n₂]
+    exact hN (fun i ↦ n₁ + i.1) (fun i ↦ n₂ + i.1)
+      (fun _ _ hlt ↦ Nat.add_lt_add_left hlt n₁) (fun _ _ hlt ↦ Nat.add_lt_add_left hlt n₂)
+      (fun i ↦ hn₁.trans (Nat.le_add_right n₁ i.1)) (fun i ↦ hn₂.trans (Nat.le_add_right n₂ i.1))
+  let ν (c : ℕ →₀ ℝ) : ℝ := (cauchySeq_tendsto_of_complete (hcauchy_seq c)).choose
+  have hν_lim (c : ℕ →₀ ℝ) : Tendsto (seqNorm c) atTop (𝓝 (ν c)) :=
+    (cauchySeq_tendsto_of_complete (hcauchy_seq c)).choose_spec
+  have hν_nonneg (c : ℕ →₀ ℝ) : 0 ≤ ν c :=
+    ge_of_tendsto (hν_lim c) (Eventually.of_forall fun _ ↦ norm_nonneg _)
+  have hν_zero : ν 0 = 0 := tendsto_nhds_unique (hν_lim 0) (by simp [seqNorm])
+  have hν_smul (r : ℝ) (c : ℕ →₀ ℝ) : ν (r • c) = ‖r‖ * ν c := by
+    have heq : seqNorm (r • c) = fun n ↦ ‖r‖ * seqNorm c n := by
+      ext n; dsimp only [seqNorm]
+      have hsum : (r • c).sum (fun i s ↦ s • u (n + i)) = r • c.sum (fun i s ↦ s • u (n + i)) := by
+        rw [Finsupp.sum_smul_index' (fun i ↦ zero_smul ℝ (u (n + i))), Finsupp.smul_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ mul_smul r (c i) (u (n + i))
+      rw [hsum, norm_smul]
+    exact tendsto_nhds_unique (hν_lim (r • c)) (heq ▸ (hν_lim c).const_mul ‖r‖)
+  have hν_tri (c d : ℕ →₀ ℝ) : ν (c + d) ≤ ν c + ν d :=
+    le_of_tendsto_of_tendsto' (hν_lim (c + d)) ((hν_lim c).add (hν_lim d)) fun n ↦ by
+      dsimp only [seqNorm]
+      rw [Finsupp.sum_add_index' (fun i ↦ zero_smul ℝ (u (n + i)))
+        (fun i r₁ r₂ ↦ add_smul r₁ r₂ (u (n + i)))]
+      exact norm_add_le _ _
+  have hν_single (i : ℕ) : ν (Finsupp.single i 1) = 1 := by
+    have heq : seqNorm (Finsupp.single i 1) = fun _ ↦ 1 := by ext n; simp [seqNorm, hu_norm]
+    exact tendsto_nhds_unique (hν_lim _) (heq ▸ tendsto_const_nhds)
+  let ofFin {k : ℕ} (a : Fin k → ℝ) : ℕ →₀ ℝ := ∑ i : Fin k, Finsupp.single i.1 (a i)
+  have hofFin_apply {k : ℕ} (a : Fin k → ℝ) (n : ℕ) :
+      ofFin a n = if hn : n < k then a ⟨n, hn⟩ else 0 := by
+    simp only [ofFin, Finset.sum_apply', Finsupp.single_apply]
+    split_ifs with hn
+    · rw [Finset.sum_eq_single ⟨n, hn⟩]
+      · simp
+      · intro r _ hr; simp [Fin.ext_iff.not.mp hr]
+      · intro h; exact absurd (Finset.mem_univ _) h
+    · exact Finset.sum_eq_zero fun r _ ↦ by simp [show r.1 ≠ n by omega]
+  have hofFin_supp {k : ℕ} (a : Fin k → ℝ) (n : ℕ) (hn : n ∈ (ofFin a).support) : n < k := by
+    by_contra! hge
+    exact (Finsupp.mem_support_iff.mp hn) (by simp [hofFin_apply, not_lt.mpr hge])
+  have hν_spread (k : ℕ) (a : Fin k → ℝ) (ε : ℝ) (hε : 0 < ε) :
+      ∃ N : ℕ, ∀ j : Fin k → ℕ, StrictMono j → (∀ i : Fin k, N ≤ j i) →
+        |‖∑ i : Fin k, a i • u (j i)‖ - ν (ofFin a)| < ε := by
+    obtain ⟨N₁, hN₁⟩ := hcauchy_fin k a (ε / 2) (half_pos hε)
+    obtain ⟨N₂, hN₂⟩ := Metric.tendsto_atTop.mp (hν_lim (ofFin a)) (ε / 2) (half_pos hε)
+    refine ⟨max N₁ N₂, fun j hj hjN ↦ ?_⟩
+    let n₀ : ℕ := max N₁ N₂
+    have hc1 : |‖∑ i : Fin k, a i • u (j i)‖ - ‖∑ i : Fin k, a i • u (n₀ + i.1)‖| < ε / 2 :=
+      hN₁ j (fun i ↦ n₀ + i.1) hj (fun _ _ hlt ↦ Nat.add_lt_add_left hlt n₀)
+        (fun i ↦ (le_max_left N₁ N₂).trans (hjN i))
+        (fun i ↦ (le_max_left N₁ N₂).trans (Nat.le_add_right n₀ i.1))
+    have hc2 := hN₂ n₀ (le_max_right N₁ N₂)
+    rw [Real.dist_eq, hseq_eq_fin (ofFin a) k (hofFin_supp a) n₀] at hc2
+    have hsum_eq : (∑ i : Fin k, ofFin a i.1 • u (n₀ + i.1)) = ∑ i : Fin k, a i • u (n₀ + i.1) :=
+      Finset.sum_congr rfl fun i _ ↦ by simp [hofFin_apply, i.isLt]
+    rw [hsum_eq] at hc2
+    have htri := abs_sub_le ‖∑ i : Fin k, a i • u (j i)‖ ‖∑ i : Fin k, a i • u (n₀ + i.1)‖
+      (ν (ofFin a))
+    linarith
+  have hν_suppress (p : ℕ → Prop) [DecidablePred p] (c : ℕ →₀ ℝ) : ν (c.filter p) ≤ ν c := by
+    let k : ℕ := c.support.sup (· + 1)
+    have hk (n : ℕ) (hn : n ∈ c.support) : n < k := by
+      have := Finset.le_sup (f := (· + 1)) hn; omega
+    let a : Fin k → ℝ := fun i ↦ c i.1
+    let T : Finset (Fin k) := Finset.univ.filter fun i : Fin k ↦ ¬ p i.1
+    have hc_eq : ofFin a = c := by
+      ext n; rw [hofFin_apply]; split_ifs with hn
+      · rfl
+      · exact (Finsupp.notMem_support_iff.mp fun hm ↦ hn (hk n hm)).symm
+    have hfilt_eq : ofFin (fun i : Fin k ↦ if i ∈ T then 0 else a i) = c.filter p := by
+      ext n; rw [hofFin_apply, Finsupp.filter_apply]
+      by_cases hn : n < k
+      · rw [dite_eq_left_of_eq_true (eq_true hn)]
+        by_cases hpn : p n <;> simp [T, a, hpn]
+      · rw [dite_eq_right_of_eq_false (eq_false hn)]
+        have hc0 : c n = 0 := Finsupp.notMem_support_iff.mp fun hm ↦ hn (hk n hm)
+        simp [hc0]
+    rw [← hfilt_eq, ← hc_eq]
+    exact mazur_suppress_finset_le hu_weak (L := fun m d ↦ ν (ofFin d)) hν_spread k T a
+  have hν_coord_le (c : ℕ →₀ ℝ) (i : ℕ) : |c i| ≤ ν c := by
+    have h := hν_suppress (· = i) c
+    have hfilt : c.filter (· = i) = c i • Finsupp.single i 1 := by
+      ext n; by_cases hni : n = i
+      · subst hni; simp
+      · simp [hni]
+    rwa [hfilt, hν_smul, hν_single, mul_one, Real.norm_eq_abs] at h
+  -- Equip `W := SpreadingFinsupp.{u} ν : Type u` with its genuine `NormedSpace ℝ` structure.
+  let W : Type u := SpreadingFinsupp.{u} ν
+  let _ : Norm W := ⟨fun z ↦ ν z.val⟩
+  have hcoreW : _root_.NormedSpace.Core ℝ W :=
+    { norm_nonneg := fun z ↦ hν_nonneg z.val
+      norm_smul := fun r z ↦ hν_smul r z.val
+      norm_triangle := fun y z ↦ hν_tri y.val z.val
+      norm_eq_zero_iff := fun z ↦ by
+        rcases z with ⟨c, ⟨⟩⟩
+        change ν c = 0 ↔ SpreadingFinsupp.mk c .unit = SpreadingFinsupp.mk 0 .unit
+        refine ⟨fun h0 ↦ congrArg (SpreadingFinsupp.mk · .unit) ?_, fun h ↦ ?_⟩
+        · ext i; exact abs_nonpos_iff.mp ((hν_coord_le c i).trans h0.le)
+        · have hc : c = 0 := congrArg SpreadingFinsupp.val h
+          rw [hc, hν_zero] }
+  let _ : NormedAddCommGroup W := NormedAddCommGroup.ofCore hcoreW
+  let _ : NormedSpace ℝ W := _root_.NormedSpace.ofCore hcoreW
+  let E : Type u := UniformSpace.Completion W
+  let ι : W →ₗᵢ[ℝ] E := UniformSpace.Completion.toComplₗᵢ
+  let eVec (i : ℕ) : E := ι ⟨Finsupp.single i 1, .unit⟩
+  let coordW (i : ℕ) : W →L[ℝ] ℝ :=
+    LinearMap.mkContinuous
+      { toFun := fun z ↦ z.val i, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+      1 (fun z ↦ by
+        change |z.val i| ≤ 1 * ν z.val
+        rw [one_mul]; exact hν_coord_le z.val i)
+  let coordE (i : ℕ) : StrongDual ℝ E := (coordW i).fromCompletion
+  have hcoord_coe (i : ℕ) (z : W) : coordE i (ι z) = z.val i :=
+    (coordW i).fromCompletion_apply_coe z
+  let P (n : ℕ) : E →L[ℝ] E := ∑ i ∈ Finset.range n, (coordE i).smulRight (eVec i)
+  have hP_coe (n : ℕ) (c : ℕ →₀ ℝ) :
+      P n (ι ⟨c, .unit⟩) = ι ⟨c.filter (· < n), .unit⟩ := by
+    simp only [P, sum_apply, ContinuousLinearMap.smulRight_apply, hcoord_coe, eVec]
+    simp_rw [← map_smul]; rw [← map_sum]; congr 1
+    rw [show (∑ i ∈ Finset.range n, c i • (⟨Finsupp.single i 1, .unit⟩ : W)) =
+        ⟨∑ i ∈ Finset.range n, c i • Finsupp.single i 1, .unit⟩ from
+        SpreadingFinsupp.sum_mk (Finset.range n) (fun i ↦ c i • Finsupp.single i 1)]
+    apply congrArg (SpreadingFinsupp.mk · .unit)
+    ext k
+    simp only [Finset.sum_apply', Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul,
+      mul_boole, Finsupp.filter_apply]
+    split_ifs with hkn
+    · rw [Finset.sum_eq_single k (fun j _ hjk ↦ by simp [hjk])
+        (fun h ↦ absurd (Finset.mem_range.mpr hkn) h)]; simp
+    · exact Finset.sum_eq_zero fun j hj ↦ by
+        have hjk : j ≠ k := fun h ↦ hkn (h ▸ Finset.mem_range.mp hj)
+        simp [hjk]
+  have hP_norm_le (n : ℕ) (z : E) : ‖P n z‖ ≤ ‖z‖ := by
+    refine UniformSpace.Completion.induction_on z
+      (isClosed_le (continuous_norm.comp (P n).continuous) continuous_norm) fun w ↦ ?_
+    rcases w with ⟨c, ⟨⟩⟩
+    change ‖P n (ι ⟨c, .unit⟩)‖ ≤ ‖ι ⟨c, .unit⟩‖
+    rw [hP_coe, ι.norm_map, ι.norm_map]
+    exact hν_suppress (· < n) c
+  have hexp_E (z : E) :
+      HasSum (fun i ↦ coordE i z • eVec i) z (SummationFilter.conditional ℕ) := by
+    rw [HasSum, SummationFilter.conditional_filter_eq_map_range, tendsto_map'_iff]
+    change Tendsto (fun n ↦ ∑ i ∈ Finset.range n, coordE i z • eVec i) atTop (𝓝 z)
+    have hPeq (n : ℕ) : (∑ i ∈ Finset.range n, coordE i z • eVec i) = P n z := by simp [P]
+    simp_rw [hPeq, Metric.tendsto_atTop]; intro ε hε
+    obtain ⟨_, ⟨⟨c, ⟨⟩⟩, rfl⟩, hc_dist⟩ :=
+      Metric.mem_closure_iff.mp (UniformSpace.Completion.denseRange_coe z) (ε / 2) (half_pos hε)
+    change dist z (ι ⟨c, .unit⟩) < ε / 2 at hc_dist
+    rw [dist_eq_norm] at hc_dist
+    refine ⟨c.support.sup (· + 1), fun n hn ↦ ?_⟩
+    have hc_fix : P n (ι ⟨c, .unit⟩) = ι ⟨c, .unit⟩ := by
+      rw [hP_coe]; congr 1; apply congrArg (SpreadingFinsupp.mk · .unit)
+      ext k; rw [Finsupp.filter_apply]; split_ifs with hkn
+      · rfl
+      · refine (Finsupp.notMem_support_iff.mp fun hk ↦ hkn ?_).symm
+        have := Finset.le_sup (f := (· + 1)) hk; omega
+    rw [dist_eq_norm, show P n z - z = P n (z - ι ⟨c, .unit⟩) - (z - ι ⟨c, .unit⟩) by
+      rw [map_sub, hc_fix, sub_sub_sub_cancel_right]]
+    calc ‖P n (z - ι ⟨c, .unit⟩) - (z - ι ⟨c, .unit⟩)‖
+        ≤ ‖P n (z - ι ⟨c, .unit⟩)‖ + ‖z - ι ⟨c, .unit⟩‖ := norm_sub_le _ _
+      _ ≤ ‖z - ι ⟨c, .unit⟩‖ + ‖z - ι ⟨c, .unit⟩‖ := add_le_add (hP_norm_le n _) le_rfl
+      _ < ε / 2 + ε / 2 := add_lt_add hc_dist hc_dist
+      _ = ε := add_halves ε
+  let b : _root_.SchauderBasis ℝ E :=
+    { basis := eVec
+      coord := coordE
+      ortho := fun i j ↦ by
+        rw [hcoord_coe]; simp [Finsupp.single_apply, Pi.single_apply, eq_comm]
+      expansion := hexp_E }
+  have hb_coe_sum (c : ℕ →₀ ℝ) : ∑ n ∈ c.support, c n • b n = ι ⟨c, .unit⟩ := by
+    change ∑ n ∈ c.support, c n • ι ⟨Finsupp.single n 1, .unit⟩ = ι ⟨c, .unit⟩
+    simp_rw [← map_smul]; rw [← map_sum]; congr 1
+    rw [show (∑ n ∈ c.support, c n • (⟨Finsupp.single n 1, .unit⟩ : W)) =
+        ⟨∑ n ∈ c.support, c n • Finsupp.single n 1, .unit⟩ from
+        SpreadingFinsupp.sum_mk c.support (fun n ↦ c n • Finsupp.single n 1)]
+    apply congrArg (SpreadingFinsupp.mk · .unit)
+    ext k
+    simp only [Finset.sum_apply', Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_boole]
+    by_cases hk : k ∈ c.support
+    · rw [Finset.sum_eq_single k (fun j _ hjk ↦ by simp [hjk]) (fun h ↦ absurd hk h)]; simp
+    · rw [Finsupp.notMem_support_iff.mp hk]
+      exact Finset.sum_eq_zero fun j hj ↦ by
+        have hjk : j ≠ k := fun h ↦ hk (h ▸ hj); simp [hjk]
+  have hb_uncond : PaperLib.SchauderBasis.IsSuppressionOneUnconditional b := fun c A ↦ by
+    have hsupp_sub : (c.filter (· ∈ A)).support ⊆ c.support := by
+      intro n hn
+      rw [Finsupp.mem_support_iff, Finsupp.filter_apply] at hn
+      by_contra hnc
+      exact hn (by simp [Finsupp.notMem_support_iff.mp hnc])
+    have hlhs : ∑ n ∈ c.support, A.indicator (fun i ↦ c i • b i) n =
+        ∑ n ∈ (c.filter (· ∈ A)).support, (c.filter (· ∈ A)) n • b n := by
+      symm
+      refine (Finset.sum_subset hsupp_sub fun n _ hnot ↦ ?_).trans
+        (Finset.sum_congr rfl fun n _ ↦ by by_cases hnA : n ∈ A <;> simp [hnA])
+      rw [Finsupp.notMem_support_iff.mp hnot, zero_smul]
+    rw [hlhs, hb_coe_sum, hb_coe_sum, ι.norm_map, ι.norm_map]
+    exact hν_suppress (· ∈ A) c
+  have hb_norm (i : ℕ) : ‖b i‖ = 1 := by
+    change ‖ι ⟨Finsupp.single i 1, .unit⟩‖ = 1
+    rw [ι.norm_map]; exact hν_single i
+  have hb_spread : IsSpreadingModel u b := by
+    refine ⟨PaperLib.SchauderBasis.isBasicSequence b, fun k a ε hε ↦ ?_⟩
+    have hnorm_b : ‖∑ i : Fin k, a i • b i.1‖ = ν (ofFin a) := by
+      have hsum : ∑ i : Fin k, a i • b i.1 = ι ⟨ofFin a, .unit⟩ := by
+        change ∑ i : Fin k, a i • ι ⟨Finsupp.single i.1 1, .unit⟩ = ι ⟨ofFin a, .unit⟩
+        simp_rw [← map_smul]; rw [← map_sum]; congr 1
+        have hsmul (i : Fin k) :
+            a i • (⟨Finsupp.single i.1 1, .unit⟩ : W) = ⟨Finsupp.single i.1 (a i), .unit⟩ := by
+          apply congrArg (SpreadingFinsupp.mk · .unit)
+          ext n; simp [Finsupp.single_apply]
+        simp_rw [hsmul]
+        exact SpreadingFinsupp.sum_mk Finset.univ (fun i : Fin k ↦ Finsupp.single i.1 (a i))
+      rw [hsum, ι.norm_map]; rfl
+    rw [hnorm_b]; exact hν_spread k a ε hε
+  exact ⟨m, E, inferInstance, inferInstance, inferInstance, b, hm, hb_norm, hb_uncond, hb_spread⟩
+
+end BrunelSucheston
+
+/-! ### 5. Finite Representability of Spreading Models -/
+
+section FinitelyRepresentableSpreading
+
+/-- **Finite representability of spreading models.** If `x : ℕ → X` is bounded in a real normed
+space `X` and a subsequence `x ∘ m` (`StrictMono m`) generates a spreading model `b : ℕ → Y`, then
+the closed linear span `(Submodule.span ℝ (Set.range b)).topologicalClosure` is finitely
+representable in `X`. -/
+theorem finitelyRepresentable_closedSpan_of_isSpreadingModel
+    {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {x : ℕ → X} (hx : IsBounded (range x))
+    {m : ℕ → ℕ} (hm : StrictMono m)
+    {b : ℕ → Y} (hb : IsSpreadingModel (x ∘ m) b) :
+    TauCeti.FinitelyRepresentable ℝ (Submodule.span ℝ (range b)).topologicalClosure X := by
+  classical
+  let S₀ : Submodule ℝ Y := Submodule.span ℝ (range b)
+  let S : Submodule ℝ Y := S₀.topologicalClosure
+  let incl : S₀ →ₗᵢ[ℝ] S :=
+    { toFun := fun z ↦ ⟨z.1, Submodule.le_topologicalClosure S₀ z.2⟩
+      map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl, norm_map' := fun _ ↦ rfl }
+  have hincl_dense : DenseRange incl := fun ⟨y, hy⟩ ↦
+    Metric.mem_closure_iff.mpr fun ε hε ↦ by
+      obtain ⟨w, hwS₀, hdist⟩ := Metric.mem_closure_iff.mp hy ε hε
+      exact ⟨incl ⟨w, hwS₀⟩, mem_range_self _, hdist⟩
+  refine (incl.finitelyRepresentable_of_denseRange hincl_dense).trans ?_
+  refine TauCeti.finitelyRepresentable_of_forall_lt_one fun F _ ε hε0 _ ↦ ?_
+  let vBasis := Module.Basis.ofVectorSpace ℝ F
+  choose cOf hcOf using fun r ↦
+    Finsupp.mem_span_range_iff_exists_finsupp.mp (vBasis r : F).1.2
+  let k : ℕ := Finset.univ.sup fun r ↦ (cOf r).support.sup (· + 1)
+  let V : Submodule ℝ Y := Submodule.span ℝ (range fun i : Fin k ↦ b i.1)
+  have hF_le_V (z : F) : ((z : S₀) : Y) ∈ V := by
+    have hz : z ∈ Submodule.span ℝ (range vBasis) := by rw [vBasis.span_eq]; trivial
+    refine Submodule.span_induction ?_ (by simp)
+      (fun u w _ _ hu hw ↦ V.add_mem hu hw) (fun r u _ hu ↦ V.smul_mem r hu) hz
+    rintro _ ⟨r, rfl⟩
+    rw [← hcOf r, Finsupp.sum]
+    refine V.sum_mem fun n hn ↦ V.smul_mem _ ?_
+    have hnk : n < k := by
+      have h1 := Finset.le_sup (f := (· + 1)) hn
+      have h2 := Finset.le_sup (f := fun q ↦ (cOf q).support.sup (· + 1)) (Finset.mem_univ r)
+      omega
+    exact Submodule.subset_span ⟨⟨n, hnk⟩, rfl⟩
+  let embedFV : F →ₗᵢ[ℝ] V :=
+    { toFun := fun z ↦ ⟨((z : S₀) : Y), hF_le_V z⟩
+      map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl, norm_map' := fun _ ↦ rfl }
+  obtain ⟨sb, hsb⟩ := hb.1
+  have hb_lin : LinearIndependent ℝ b := by
+    have hcomp := sb.linearIndependent.map' S.subtype S.ker_subtype
+    convert hcomp using 1; ext i; exact (hsb i).symm
+  have hbk_lin : LinearIndependent ℝ (fun i : Fin k ↦ b i.1) :=
+    hb_lin.comp (fun i : Fin k ↦ i.1) fun _ _ h ↦ Fin.ext h
+  let eb : Module.Basis (Fin k) ℝ V := Module.Basis.span hbk_lin
+  have heb_coe (i : Fin k) : (eb i : Y) = b i.1 :=
+    congrArg Subtype.val (Module.Basis.span_apply hbk_lin i)
+  have : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (finite_range _)
+  have : ProperSpace V := FiniteDimensional.proper ℝ V
+  let coordCLM : V →L[ℝ] (Fin k → ℝ) := eb.equivFun.toLinearMap.toContinuousLinearMap
+  set Ccoord : ℝ := ‖coordCLM‖ + 1
+  have _hCcoord_pos : 0 < Ccoord := by linarith [norm_nonneg coordCLM]
+  have hcoord_le (w : V) (i : Fin k) : |eb.repr w i| ≤ Ccoord * ‖w‖ := by
+    calc |eb.repr w i| = ‖coordCLM w i‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ‖coordCLM w‖ := norm_le_pi_norm (coordCLM w) i
+      _ ≤ ‖coordCLM‖ * ‖w‖ := coordCLM.le_opNorm w
+      _ ≤ Ccoord * ‖w‖ := by nlinarith [norm_nonneg w]
+  obtain ⟨Mx₀, hMx₀⟩ := isBounded_iff_forall_norm_le.mp hx
+  set Mx : ℝ := max Mx₀ 1
+  have _hMx_pos : 0 < Mx := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  have hx_le (n : ℕ) : ‖x n‖ ≤ Mx := (hMx₀ (x n) (mem_range_self n)).trans (le_max_left _ _)
+  set Lop : ℝ := (k : ℝ) * Ccoord * Mx + 1 with hLop_def
+  have hLop_pos : 0 < Lop := by positivity
+  let U_of (N : ℕ) : V →L[ℝ] X :=
+    ∑ i : Fin k, ((ContinuousLinearMap.proj i).comp coordCLM).smulRight (x (m (m (N + i.1))))
+  have hU_apply (N : ℕ) (w : V) :
+      U_of N w = ∑ i : Fin k, eb.repr w i • x (m (m (N + i.1))) := by
+    simp [U_of, coordCLM]
+  have hU_lip (N : ℕ) (w : V) : ‖U_of N w‖ ≤ Lop * ‖w‖ := by
+    rw [hU_apply]
+    have hw_nn : 0 ≤ ‖w‖ := norm_nonneg w
+    calc ‖∑ i : Fin k, eb.repr w i • x (m (m (N + i.1)))‖
+        ≤ ∑ i : Fin k, ‖eb.repr w i • x (m (m (N + i.1)))‖ := norm_sum_le _ _
+      _ ≤ ∑ _i : Fin k, Ccoord * ‖w‖ * Mx := Finset.sum_le_sum fun i _ ↦ by
+          rw [norm_smul, Real.norm_eq_abs]
+          exact mul_le_mul (hcoord_le w i) (hx_le _) (norm_nonneg _) (by positivity)
+      _ = (k : ℝ) * Ccoord * Mx * ‖w‖ := by simp; ring
+      _ ≤ Lop * ‖w‖ := by rw [hLop_def]; nlinarith
+  set η : ℝ := ε / (4 * Lop) with hη_def
+  have h1_le_Lop : 1 ≤ Lop := by
+    rw [hLop_def]
+    have : 0 ≤ (k : ℝ) * Ccoord * Mx := by positivity
+    linarith
+  obtain ⟨t, ht_fin, ht_cov⟩ :=
+    Metric.totallyBounded_iff.mp (isCompact_sphere (0 : V) 1).totallyBounded η (by positivity)
+  have hpt (w₀ : V) :
+      ∃ Nw : ℕ, ∀ j : Fin k → ℕ, StrictMono j → (∀ i : Fin k, Nw ≤ j i) →
+        |‖∑ i : Fin k, eb.repr w₀ i • x (m (j i))‖ - ‖w₀‖| < ε / 2 := by
+    obtain ⟨Nw, hNw⟩ := hb.2 k (fun i ↦ eb.repr w₀ i) (ε / 2) (half_pos hε0)
+    have hw₀_sum : ∑ i : Fin k, eb.repr w₀ i • b i.1 = (w₀ : Y) := by
+      simp_rw [← heb_coe, ← SetLike.val_smul, ← Submodule.coe_sum, eb.sum_repr]
+    rw [hw₀_sum, Submodule.norm_coe] at hNw
+    exact ⟨Nw, hNw⟩
+  choose Nw_of hNw_of using hpt
+  let N : ℕ := ht_fin.toFinset.sup Nw_of
+  let jN : Fin k → ℕ := fun i ↦ m (N + i.1)
+  have hjN_mono : StrictMono jN := fun _ _ hlt ↦ hm (Nat.add_lt_add_left hlt N)
+  have hjN_ge (w₀ : V) (hw₀ : w₀ ∈ t) (i : Fin k) : Nw_of w₀ ≤ jN i :=
+    ((Finset.le_sup (ht_fin.mem_toFinset.mpr hw₀)).trans (Nat.le_add_right N i.1)).trans
+      (hm.id_le (N + i.1))
+  refine ⟨(U_of N).comp embedFV.toContinuousLinearMap, fun z ↦ ?_⟩
+  change (1 - ε) * ‖z‖ ≤ ‖U_of N (embedFV z)‖ ∧ ‖U_of N (embedFV z)‖ ≤ (1 + ε) * ‖z‖
+  rw [← embedFV.norm_map z]
+  set w : V := embedFV z
+  rcases eq_or_ne w 0 with hw0 | hw_ne
+  · simp [hw0]
+  · have hw_pos : 0 < ‖w‖ := norm_pos_iff.mpr hw_ne
+    let u₀ : V := ‖w‖⁻¹ • w
+    have hu₀_norm : ‖u₀‖ = 1 := by
+      rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hw_pos.le), inv_mul_cancel₀ hw_pos.ne']
+    have hu₀_sph : u₀ ∈ sphere (0 : V) 1 := mem_sphere_zero_iff_norm.mpr hu₀_norm
+    obtain ⟨w₀, hw₀t, huw₀⟩ := mem_iUnion₂.mp (ht_cov hu₀_sph)
+    rw [mem_ball, dist_eq_norm] at huw₀
+    have hw₀_close : |‖w₀‖ - 1| < ε / 4 := by
+      calc |‖w₀‖ - 1| = |‖u₀‖ - ‖w₀‖| := by rw [hu₀_norm, abs_sub_comm]
+        _ ≤ ‖u₀ - w₀‖ := abs_norm_sub_norm_le u₀ w₀
+        _ < η := huw₀
+        _ ≤ ε / 4 := by
+          rw [hη_def, div_le_div_iff₀ (by positivity) (by norm_num)]
+          nlinarith
+    have hnet := hNw_of w₀ jN hjN_mono (hjN_ge w₀ hw₀t)
+    rw [← hU_apply N w₀] at hnet
+    have hdiff : |‖U_of N u₀‖ - ‖U_of N w₀‖| < ε / 4 := by
+      calc |‖U_of N u₀‖ - ‖U_of N w₀‖|
+          ≤ ‖U_of N (u₀ - w₀)‖ := by rw [map_sub]; exact abs_norm_sub_norm_le _ _
+        _ ≤ Lop * ‖u₀ - w₀‖ := hU_lip N (u₀ - w₀)
+        _ < Lop * η := mul_lt_mul_of_pos_left huw₀ hLop_pos
+        _ = ε / 4 := by rw [hη_def]; field_simp [hLop_pos.ne']
+    have hu₀_close : |‖U_of N u₀‖ - 1| < ε := by
+      have htri1 := abs_sub_le ‖U_of N u₀‖ ‖U_of N w₀‖ 1
+      have htri2 := abs_sub_le ‖U_of N w₀‖ ‖w₀‖ 1
+      linarith
+    have hw_recover : U_of N w = ‖w‖ • U_of N u₀ := by
+      dsimp only [u₀]
+      rw [map_smul, smul_smul, mul_inv_cancel₀ hw_pos.ne', one_smul]
+    rw [hw_recover, norm_smul, Real.norm_of_nonneg hw_pos.le]
+    obtain ⟨hlo, hhi⟩ := abs_lt.mp hu₀_close
+    constructor <;> nlinarith
+
+/-- If a subsequence `x ∘ m` (`StrictMono m`) of a bounded sequence `x : ℕ → X` generates a
+Schauder basis `b` of `E` as a spreading model, then `E` is finitely representable in `X`. -/
+theorem finitelyRepresentable_of_schauderBasis_isSpreadingModel
+    {X E : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {x : ℕ → X} (hx : IsBounded (range x))
+    {m : ℕ → ℕ} (hm : StrictMono m)
+    {b : _root_.SchauderBasis ℝ E} (hb : IsSpreadingModel (x ∘ m) b) :
+    TauCeti.FinitelyRepresentable ℝ E X := by
+  have htop := Submodule.dense_iff_topologicalClosure_eq_top.mp b.dense_span
+  exact (PaperLib.SchauderBasis.equivTopSubmodule htop).toLinearIsometry.finitelyRepresentable.trans
+    (finitelyRepresentable_closedSpan_of_isSpreadingModel hx hm hb)
+
+/-- Every sequence generating a spreading model is norm-bounded, and the closed linear span of its
+spreading model is finitely representable in the ambient space. -/
+theorem IsSpreadingModel.finitelyRepresentable_closedSpan
+    {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {u : ℕ → X} {b : ℕ → Y} (hb : IsSpreadingModel u b) :
+    TauCeti.FinitelyRepresentable ℝ (Submodule.span ℝ (range b)).topologicalClosure X := by
+  have hu_bdd : IsBounded (range u) := by
+    obtain ⟨N, hN⟩ := hb.2 1 (fun _ ↦ 1) 1 zero_lt_one
+    have htail : IsBounded (u '' Ici N) := by
+      refine isBounded_iff_forall_norm_le.mpr ⟨‖b 0‖ + 1, ?_⟩
+      rintro _ ⟨n, hn, rfl⟩
+      have h := hN (fun _ ↦ n) (fun _ _ hlt ↦ by omega) fun _ ↦ hn
+      simp only [Fin.sum_univ_one, Fin.val_zero, one_smul] at h
+      linarith [(abs_lt.mp h).2]
+    have hunion : range u = u '' Iio N ∪ u '' Ici N := by
+      rw [← image_union, Iio_union_Ici, image_univ]
+    rw [hunion]
+    exact (((finite_Iio N).image u).isBounded).union htail
+  exact finitelyRepresentable_closedSpan_of_isSpreadingModel hu_bdd strictMono_id hb
+
+end FinitelyRepresentableSpreading
+
+/-! ### 6. James's Finite-Representability Super-Reflexivity Criterion -/
+
+section JamesSuperReflexive
+
+/-- A real normed space `X : Type u` is *finitely-representably reflexive* when every complete real
+normed space `Y : Type u` finitely representable in `X` is reflexive. -/
+def IsFinitelyRepresentableReflexive (X : Type u) [NormedAddCommGroup X]
+    [NormedSpace ℝ X] : Prop :=
+  ∀ (Y : Type u) [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y],
+    TauCeti.FinitelyRepresentable ℝ Y X → Surjective (inclusionInDoubleDual ℝ Y)
+
+/-- Definitional equality for `PaperLib.NormedSpace.IsFinitelyRepresentableReflexive`. -/
+theorem isFinitelyRepresentableReflexive_def (X : Type u) [NormedAddCommGroup X]
+    [NormedSpace ℝ X] :
+    IsFinitelyRepresentableReflexive X =
+      ∀ (Y : Type u) [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y],
+        TauCeti.FinitelyRepresentable ℝ Y X → Surjective (inclusionInDoubleDual ℝ Y) := by
+  rfl
+
+/-- Characterization of `PaperLib.NormedSpace.IsFinitelyRepresentableReflexive`. -/
+@[grind =]
+theorem isFinitelyRepresentableReflexive_iff {X : Type u} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] :
+    IsFinitelyRepresentableReflexive X ↔
+      ∀ (Y : Type u) [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y],
+        TauCeti.FinitelyRepresentable ℝ Y X → Surjective (inclusionInDoubleDual ℝ Y) := by
+  rfl
+
+/-- Every complete real normed space that is finitely-representably reflexive is reflexive. -/
+theorem IsFinitelyRepresentableReflexive.surjective_inclusionInDoubleDual
+    {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    (hX : IsFinitelyRepresentableReflexive X) :
+    Surjective (inclusionInDoubleDual ℝ X) :=
+  hX X (TauCeti.FinitelyRepresentable.refl ℝ X)
+
+/-- **James's finite-representability super-reflexivity criterion.** Every real Banach space
+finitely representable in a real normed space admitting an equivalent uniformly convex norm is
+reflexive. -/
+theorem IsSuperReflexive.isFinitelyRepresentableReflexive
+    {X : Type u} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (hX : _root_.NormedSpace.IsSuperReflexive X) :
+    IsFinitelyRepresentableReflexive X := by
+  rw [_root_.NormedSpace.isSuperReflexive_iff] at hX
+  obtain ⟨N, _, _, _, ⟨e⟩⟩ := hX
+  intro Y _ _ _ hYX
+  by_contra hnot
+  obtain ⟨θ, y, f, hθ, hy_norm, hf_norm, hdiag, hzero⟩ :=
+    TauCeti.exists_seq_dual_triangular_of_not_surjective_inclusionInDoubleDual hnot
+  set K₁ : ℝ := ‖(e : X →L[ℝ] N)‖ + 1
+  set K₂ : ℝ := ‖(e.symm : N →L[ℝ] X)‖ + 1
+  have hK₁ : 0 < K₁ := by linarith [norm_nonneg (e : X →L[ℝ] N)]
+  have _hK₂ : 0 < K₂ := by linarith [norm_nonneg (e.symm : N →L[ℝ] X)]
+  set R₀ : ℝ := (3 / 2) * K₁ with hR₀_def
+  have hR₀ : 0 < R₀ := by positivity
+  set d₀ : ℝ := θ / (2 * K₂)
+  have hd₀ : 0 < d₀ := by positivity
+  obtain ⟨δ, hδ, hUC⟩ := exists_forall_closed_ball_dist_add_le_two_sub N (div_pos hd₀ hR₀)
+  set q : ℝ := max (1 - δ / 2) (1 / 2)
+  have hq_pos : 0 < q := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 2) (le_max_right _ _)
+  have hq_lt : q < 1 := max_lt (by linarith) (by norm_num)
+  obtain ⟨K, hK_small⟩ :=
+    Metric.tendsto_atTop.mp (tendsto_pow_atTop_nhds_zero_of_lt_one hq_pos.le hq_lt)
+      (d₀ / R₀) (div_pos hd₀ hR₀)
+  specialize hK_small K le_rfl
+  rw [Real.dist_eq, sub_zero, abs_of_pos (pow_pos hq_pos K), lt_div_iff₀ hR₀] at hK_small
+  let S : Submodule ℝ Y := Submodule.span ℝ (range fun j : Fin (2 ^ K) ↦ y j.1)
+  have : FiniteDimensional ℝ S := FiniteDimensional.span_of_finite ℝ (finite_range _)
+  obtain ⟨T, hT⟩ := hYX.exists_continuousLinearMap S (ε := 1 / 2) (by norm_num)
+  let U : S →L[ℝ] N := (e : X →L[ℝ] N).comp T
+  have hyS {j : ℕ} (hj : j < 2 ^ K) : y j ∈ S := Submodule.subset_span ⟨⟨j, hj⟩, rfl⟩
+  let leaf (j : ℕ) : S := if hj : j < 2 ^ K then ⟨y j, hyS hj⟩ else 0
+  have hleaf_coe {j : ℕ} (hj : j < 2 ^ K) : (leaf j : Y) = y j := by simp [leaf, hj]
+  let A (m r : ℕ) : S := ((2 ^ m : ℕ) : ℝ)⁻¹ • ∑ t ∈ Finset.range (2 ^ m), leaf (r * 2 ^ m + t)
+  let B (m r : ℕ) : N := U (A m r)
+  have hidx_lt {m r t : ℕ} (hm : m ≤ K) (hr : r < 2 ^ (K - m)) (ht : t < 2 ^ m) :
+      r * 2 ^ m + t < 2 ^ K := by
+    calc r * 2 ^ m + t < (r + 1) * 2 ^ m := by rw [Nat.succ_mul]; omega
+      _ ≤ 2 ^ (K - m) * 2 ^ m := Nat.mul_le_mul_right _ (Nat.succ_le_of_lt hr)
+      _ = 2 ^ K := by rw [← pow_add, Nat.sub_add_cancel hm]
+  have hB_mid (m r : ℕ) : B (m + 1) r = (2 : ℝ)⁻¹ • (B m (2 * r) + B m (2 * r + 1)) := by
+    dsimp only [B]; rw [← map_add, ← map_smul]; congr 1
+    dsimp only [A]
+    rw [show 2 ^ (m + 1) = 2 ^ m + 2 ^ m by rw [pow_succ, mul_two], Finset.sum_range_add]
+    have h1 : ∑ x ∈ Finset.range (2 ^ m), leaf (r * (2 ^ m + 2 ^ m) + x) =
+        ∑ x ∈ Finset.range (2 ^ m), leaf (2 * r * 2 ^ m + x) :=
+      Finset.sum_congr rfl fun x _ ↦ congrArg leaf (by ring)
+    have h2 : ∑ x ∈ Finset.range (2 ^ m), leaf (r * (2 ^ m + 2 ^ m) + (2 ^ m + x)) =
+        ∑ x ∈ Finset.range (2 ^ m), leaf ((2 * r + 1) * 2 ^ m + x) :=
+      Finset.sum_congr rfl fun x _ ↦ congrArg leaf (by ring)
+    rw [h1, h2]
+    have hc : (((2 ^ m + 2 ^ m : ℕ) : ℝ)⁻¹) = (2 : ℝ)⁻¹ * ((2 ^ m : ℕ) : ℝ)⁻¹ := by
+      push_cast; ring
+    rw [hc, mul_smul, smul_add]
+  have hU_lower (z : S) : ‖z‖ ≤ 2 * K₂ * ‖U z‖ := by
+    have hez : ‖T z‖ ≤ K₂ * ‖U z‖ := by
+      calc ‖T z‖ = ‖e.symm (U z)‖ := by simp [U]
+        _ ≤ ‖(e.symm : N →L[ℝ] X)‖ * ‖U z‖ := (e.symm : N →L[ℝ] X).le_opNorm (U z)
+        _ ≤ K₂ * ‖U z‖ := by nlinarith [norm_nonneg (U z)]
+    nlinarith [(hT z).1, norm_nonneg z]
+  have hB_sep {m r : ℕ} (hm : m < K) (hr : r < 2 ^ (K - (m + 1))) :
+      d₀ ≤ ‖B m (2 * r) - B m (2 * r + 1)‖ := by
+    let sIdx : ℕ := (2 * r + 1) * 2 ^ m
+    have hr2_0 : 2 * r < 2 ^ (K - m) := by
+      rw [show K - m = (K - (m + 1)) + 1 by omega, pow_succ]; omega
+    have hr2_lt : 2 * r + 1 < 2 ^ (K - m) := by
+      rw [show K - m = (K - (m + 1)) + 1 by omega, pow_succ]; omega
+    have hf_left : f sIdx (A m (2 * r) : Y) = 0 := by
+      dsimp only [A]; rw [SetLike.val_smul, map_smul, Submodule.coe_sum, map_sum]
+      rw [Finset.sum_eq_zero fun t ht ↦ ?_, smul_zero]
+      have ht_lt : t < 2 ^ m := Finset.mem_range.mp ht
+      rw [hleaf_coe (hidx_lt hm.le hr2_0 ht_lt)]
+      refine hzero sIdx _ ?_
+      calc 2 * r * 2 ^ m + t < 2 * r * 2 ^ m + 2 ^ m := Nat.add_lt_add_left ht_lt _
+        _ = sIdx := by dsimp [sIdx]; ring
+    have hf_right : f sIdx (A m (2 * r + 1) : Y) = θ := by
+      dsimp only [A]; rw [SetLike.val_smul, map_smul, Submodule.coe_sum, map_sum]
+      have hcongr : ∑ t ∈ Finset.range (2 ^ m), f sIdx (leaf ((2 * r + 1) * 2 ^ m + t) : Y) =
+          ∑ _t ∈ Finset.range (2 ^ m), θ :=
+        Finset.sum_congr rfl fun t ht ↦ by
+          rw [hleaf_coe (hidx_lt hm.le hr2_lt (Finset.mem_range.mp ht))]
+          exact hdiag sIdx _ (Nat.le_add_right sIdx t)
+      rw [hcongr, Finset.sum_const, Finset.card_range, nsmul_eq_mul, smul_eq_mul,
+        inv_mul_cancel_left₀ (by positivity)]
+    have hθ_le : θ ≤ ‖A m (2 * r) - A m (2 * r + 1)‖ := by
+      calc θ = |f sIdx ((A m (2 * r) - A m (2 * r + 1) : S) : Y)| := by
+            rw [Submodule.coe_sub, map_sub, hf_left, hf_right, zero_sub, abs_neg, abs_of_pos hθ]
+        _ ≤ ‖f sIdx‖ * ‖((A m (2 * r) - A m (2 * r + 1) : S) : Y)‖ := (f sIdx).le_opNorm _
+        _ ≤ 1 * ‖A m (2 * r) - A m (2 * r + 1)‖ :=
+            mul_le_mul_of_nonneg_right (hf_norm sIdx) (norm_nonneg _)
+        _ = ‖A m (2 * r) - A m (2 * r + 1)‖ := one_mul _
+    have hlow := hU_lower (A m (2 * r) - A m (2 * r + 1))
+    rw [map_sub] at hlow
+    change d₀ ≤ ‖U (A m (2 * r)) - U (A m (2 * r + 1))‖
+    rw [div_le_iff₀ (by positivity : 0 < 2 * K₂)]; linarith
+  have hB_level (m : ℕ) (hm : m ≤ K) : ∀ r < 2 ^ (K - m), ‖B m r‖ ≤ q ^ m * R₀ := by
+    induction m with
+    | zero =>
+      intro r hr; rw [pow_zero, one_mul]
+      have hnormA0 : ‖A 0 r‖ ≤ 1 := by
+        rw [show A 0 r = leaf r by simp [A], ← Submodule.norm_coe, hleaf_coe (by simpa using hr)]
+        exact hy_norm r
+      have _hnnA0 : 0 ≤ ‖A 0 r‖ := norm_nonneg (A 0 r)
+      calc ‖B 0 r‖ ≤ ‖(e : X →L[ℝ] N)‖ * ‖T (A 0 r)‖ := (e : X →L[ℝ] N).le_opNorm _
+        _ ≤ K₁ * ((1 + 1 / 2) * ‖A 0 r‖) :=
+            mul_le_mul (by linarith) (hT (A 0 r)).2 (norm_nonneg _) hK₁.le
+        _ ≤ R₀ := by rw [hR₀_def]; nlinarith
+    | succ m ih =>
+      intro r hr
+      have hm_lt : m < K := by omega
+      have hsub_pow : K - m = (K - (m + 1)) + 1 := by omega
+      set Mm : ℝ := q ^ m * R₀
+      have hMm_pos : 0 < Mm := by positivity
+      have hMm_le : Mm ≤ R₀ := mul_le_of_le_one_left hR₀.le (pow_le_one₀ hq_pos.le hq_lt.le)
+      let u₀ : N := Mm⁻¹ • B m (2 * r)
+      let v₀ : N := Mm⁻¹ • B m (2 * r + 1)
+      have hu₀_le : ‖u₀‖ ≤ 1 := by
+        rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hMm_pos.le), inv_mul_le_iff₀ hMm_pos,
+          mul_one]
+        exact ih hm_lt.le (2 * r) (by rw [hsub_pow, pow_succ]; omega)
+      have hv₀_le : ‖v₀‖ ≤ 1 := by
+        rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hMm_pos.le), inv_mul_le_iff₀ hMm_pos,
+          mul_one]
+        exact ih hm_lt.le (2 * r + 1) (by rw [hsub_pow, pow_succ]; omega)
+      have hsep_uv : d₀ / R₀ ≤ ‖u₀ - v₀‖ := by
+        rw [← smul_sub, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hMm_pos.le),
+          le_inv_mul_iff₀ hMm_pos]
+        calc Mm * (d₀ / R₀) ≤ R₀ * (d₀ / R₀) :=
+              mul_le_mul_of_nonneg_right hMm_le (div_nonneg hd₀.le hR₀.le)
+          _ = d₀ := mul_div_cancel₀ d₀ hR₀.ne'
+          _ ≤ ‖B m (2 * r) - B m (2 * r + 1)‖ := hB_sep hm_lt hr
+      have hB_eq : B (m + 1) r = (Mm / 2) • (u₀ + v₀) := by
+        rw [hB_mid, ← smul_add, smul_smul]; congr 1; field_simp [hMm_pos.ne']
+      rw [hB_eq, norm_smul, Real.norm_of_nonneg (by positivity)]
+      calc (Mm / 2) * ‖u₀ + v₀‖ ≤ (Mm / 2) * (2 - δ) :=
+            mul_le_mul_of_nonneg_left (hUC hu₀_le hv₀_le hsep_uv) (by positivity)
+        _ = Mm * (1 - δ / 2) := by ring
+        _ ≤ Mm * q := mul_le_mul_of_nonneg_left (le_max_left _ _) hMm_pos.le
+        _ = q ^ (m + 1) * R₀ := by dsimp [Mm]; rw [pow_succ, mul_right_comm]
+  have hf0_root : f 0 (A K 0 : Y) = θ := by
+    dsimp only [A]; rw [SetLike.val_smul, map_smul, Submodule.coe_sum, map_sum]
+    have hcongr : ∑ t ∈ Finset.range (2 ^ K), f 0 (leaf (0 * 2 ^ K + t) : Y) =
+        ∑ _t ∈ Finset.range (2 ^ K), θ :=
+      Finset.sum_congr rfl fun t ht ↦ by
+        rw [zero_mul, zero_add, hleaf_coe (Finset.mem_range.mp ht)]; exact hdiag 0 t (Nat.zero_le t)
+    rw [hcongr, Finset.sum_const, Finset.card_range, nsmul_eq_mul, smul_eq_mul,
+      inv_mul_cancel_left₀ (by positivity)]
+  have hθ_root : θ ≤ ‖A K 0‖ := by
+    calc θ = |f 0 (A K 0 : Y)| := by rw [hf0_root, abs_of_pos hθ]
+      _ ≤ ‖f 0‖ * ‖(A K 0 : Y)‖ := (f 0).le_opNorm _
+      _ ≤ 1 * ‖A K 0‖ := mul_le_mul_of_nonneg_right (hf_norm 0) (norm_nonneg _)
+      _ = ‖A K 0‖ := one_mul _
+  have hroot_lower : d₀ ≤ ‖B K 0‖ := by
+    rw [div_le_iff₀ (by positivity : 0 < 2 * K₂)]; linarith [hU_lower (A K 0)]
+  linarith [hB_level K le_rfl 0 (by simp)]
+
+/-- Every finite-dimensional real normed space is finitely-representably reflexive. -/
+theorem isFinitelyRepresentableReflexive_of_finiteDimensional
+    (X : Type u) [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] :
+    IsFinitelyRepresentableReflexive X := by
+  let d : ℕ := Module.finrank ℝ X
+  let e : EuclideanSpace ℝ (Fin d) ≃L[ℝ] X :=
+    ((WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).trans
+      (Module.finBasis ℝ X).equivFun.symm).toContinuousLinearEquiv
+  have hSR : _root_.NormedSpace.IsSuperReflexive X :=
+    (_root_.NormedSpace.isSuperReflexive_of_uniformConvexSpace
+      (EuclideanSpace ℝ (Fin d))).of_continuousLinearEquiv e
+  exact IsSuperReflexive.isFinitelyRepresentableReflexive hSR
+
+/-- The space `C₀(ℕ, ℝ)` of real sequences vanishing at infinity is not finitely-representably
+reflexive. -/
+theorem not_isFinitelyRepresentableReflexive_c0 :
+    ¬ IsFinitelyRepresentableReflexive C₀(ℕ, ℝ) := fun h ↦
+  ZeroAtInftyContinuousMap.not_surjective_inclusionInDoubleDual (ι := ℕ) (𝕜 := ℝ)
+    h.surjective_inclusionInDoubleDual
+
+end JamesSuperReflexive
+
+end NormedSpace
+
+end PaperLib

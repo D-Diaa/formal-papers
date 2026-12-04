@@ -1,0 +1,980 @@
+module
+
+public import PaperLib.SetTheory.Cardinal.ContinuumInvariants
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
+public import Mathlib.Topology.Baire.Lemmas
+
+import PaperLib.SetTheory.Cardinal.CardinalInvariants.Basic
+import PaperLib.SetTheory.Descriptive.BaireCantorEmbedding
+import PaperLib.Topology.SelectionPrinciples.BaireCardinals
+import PaperLib.Topology.SelectionPrinciples.ContinuumCardinals
+import Mathlib.Analysis.PSeries
+import Mathlib.Data.Nat.Nth
+import Mathlib.Topology.Baire.CompleteMetrizable
+import TauCeti.Topology.Baire.Perfect
+import TauCeti.Topology.Instances.CantorSpace
+
+/-!
+# Uniformity of the Meager Ideal and Slalom Characterizations
+
+This module formalizes the uniformity number of the meager ideal $\mathrm{non}(\mathcal{M})$
+(`Cardinal.nonMeager`) on Baire space $\mathbb{N} \to \mathbb{N}$ and establishes its
+combinatorial characterizations in terms of hitting families, bounded slaloms, and summable
+slaloms (Bartoszyński–Miller and Bartoszyński–Judah), all under standard Lean axioms:
+
+1. **Definition and basic properties (`Cardinal.nonMeager`)**: minimum cardinality of a non-meager
+   subset of Baire space $\mathbb{N} \to \mathbb{N}$, attainment, threshold characterization,
+   invariance on Cantor space $\mathbb{N} \to \mathrm{Bool}$ via the dense $G_\delta$ embedding
+   `Descriptive.baireHomeomorphInfinitelyManyTrue`, and the Cichoń-diagram bounds
+   $\aleph_0 < \aleph_1 \le \mathfrak{b} \le \mathrm{non}(\mathcal{M}) \le \mathfrak{c}$.
+2. **Hitting-family and $H$-bounded slalom characterizations**:
+   `Cardinal.nonMeager_eq_sInf_bounded_slalom` proves that for every $H : \mathbb{N} \to
+   \mathbb{N}$ with $1 \le H(n)$, $\mathrm{non}(\mathcal{M})$ is the minimum cardinality of a
+   family of eventually $H$-bounded slaloms hitting every $f \in \mathbb{N}^{\mathbb{N}}$
+   infinitely often, yielding Bartoszyński–Miller's hitting-family characterization
+   (`Cardinal.nonMeager_eq_sInf_hitting_family`) at $H \equiv 1$.
+3. **Summable slaloms (`Cardinal.IsSummableSlalom`)**:
+   slaloms $S : \mathbb{N} \to \mathrm{Finset}\;\mathbb{N}$ satisfying
+   $\sum_{n=0}^\infty |S(n)| / (n + 1)^2 < \infty$, the Bartoszyński–Judah slalom
+   characterization `Cardinal.nonMeager_eq_sInf_summableSlalom`, avoidance below
+   $\mathrm{non}(\mathcal{M})$, and positive/negative witness examples.
+
+## Main declarations
+
+- `Cardinal.nonMeager`, `Cardinal.nonMeager_def`, `Cardinal.nonMeager_le_of_not_isMeagre`,
+  `Cardinal.isMeagre_of_card_lt_nonMeager`, `Cardinal.exists_not_isMeagre_card_eq_nonMeager`,
+  `Cardinal.lt_nonMeager_iff`
+- `Cardinal.nonMeager_eq_sInf_cantor`, `Cardinal.isMeagre_cantor_of_card_lt_nonMeager`,
+  `Cardinal.nonMeager_le_of_not_isMeagre_cantor`
+- `Cardinal.boundingNumber_le_nonMeager`, `Cardinal.aleph_one_le_nonMeager`,
+  `Cardinal.aleph0_lt_nonMeager`, `Cardinal.nonMeager_le_continuum`
+- `Cardinal.IsSummableSlalom`, `Cardinal.isSummableSlalom_def`, `Cardinal.isSummableSlalom_iff`,
+  `Cardinal.isSummableSlalom_singleton`, `Cardinal.not_isSummableSlalom_range_sq`
+- `Cardinal.nonMeager_eq_sInf_bounded_slalom`, `Cardinal.nonMeager_eq_sInf_hitting_family`,
+  `Cardinal.nonMeager_eq_sInf_summableSlalom`,
+  `Cardinal.nonMeager_le_of_hitting_summableSlalom`,
+  `Cardinal.exists_eventually_notMem_of_card_lt_nonMeager_summableSlalom`
+-/
+
+public section
+
+open Filter Set
+open scoped Cardinal Topology
+
+namespace Cardinal
+
+/-! ### Uniformity of the meager ideal: definition and basic API -/
+
+section NonMeagerBasic
+
+/-- The uniformity number of the meager ideal $\mathrm{non}(\mathcal{M})$: the minimum
+cardinality of a non-meager subset of Baire space `ℕ → ℕ`. -/
+noncomputable def nonMeager : Cardinal.{0} :=
+  sInf {#A | (A : Set (ℕ → ℕ)) (_ : ¬ IsMeagre A)}
+
+/-- Definitional formula for `Cardinal.nonMeager`. -/
+theorem nonMeager_def :
+    nonMeager = sInf {#A | (A : Set (ℕ → ℕ)) (_ : ¬ IsMeagre A)} := by
+  rfl
+
+private lemma nonempty_setOf_card_not_isMeagre_baire :
+    ({#A | (A : Set (ℕ → ℕ)) (_ : ¬ IsMeagre A)} : Set Cardinal.{0}).Nonempty :=
+  ⟨#(Set.univ : Set (ℕ → ℕ)), Set.univ, PaperLib.Cardinal.Baire.not_isMeagre_univ_baire, rfl⟩
+
+/-- Every non-meager subset of Baire space `ℕ → ℕ` has cardinality at least `nonMeager`. -/
+theorem nonMeager_le_of_not_isMeagre {A : Set (ℕ → ℕ)} (hA : ¬ IsMeagre A) :
+    nonMeager ≤ #A :=
+  csInf_le (OrderBot.bddBelow _) ⟨A, hA, rfl⟩
+
+/-- Every subset of Baire space `ℕ → ℕ` with `#A < nonMeager` is meager. -/
+theorem isMeagre_of_card_lt_nonMeager {A : Set (ℕ → ℕ)} (hA : #A < nonMeager) :
+    IsMeagre A := by
+  by_contra h
+  exact not_le_of_gt hA (nonMeager_le_of_not_isMeagre h)
+
+/-- Attainment of `Cardinal.nonMeager`: there exists a non-meager subset of Baire space `ℕ → ℕ`
+of cardinality `nonMeager`. -/
+theorem exists_not_isMeagre_card_eq_nonMeager :
+    ∃ A : Set (ℕ → ℕ), ¬ IsMeagre A ∧ #A = nonMeager := by
+  obtain ⟨A, hA, hcard⟩ := csInf_mem nonempty_setOf_card_not_isMeagre_baire
+  exact ⟨A, hA, hcard⟩
+
+/-- Threshold characterization of `Cardinal.nonMeager`: `κ < nonMeager` if and only if every
+subset of Baire space `ℕ → ℕ` of cardinality at most `κ` is meager. -/
+theorem lt_nonMeager_iff {κ : Cardinal.{0}} :
+    κ < nonMeager ↔ ∀ A : Set (ℕ → ℕ), #A ≤ κ → IsMeagre A := by
+  refine ⟨fun hlt A hle ↦ isMeagre_of_card_lt_nonMeager (hle.trans_lt hlt), fun h ↦ ?_⟩
+  by_contra! hle
+  obtain ⟨A, hA, hcard⟩ := exists_not_isMeagre_card_eq_nonMeager
+  exact hA (h A (hcard ▸ hle))
+
+private lemma isMeagre_image_homeomorph {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    (e : X ≃ₜ Y) {A : Set X} (hA : IsMeagre A) : IsMeagre (e '' A) := by
+  obtain ⟨S, hSnd, hScnt, hsub⟩ := isMeagre_iff_countable_union_isNowhereDense.mp hA
+  refine isMeagre_iff_countable_union_isNowhereDense.mpr
+    ⟨(fun t ↦ e '' t) '' S, ?_, hScnt.image _, fun y hy ↦ ?_⟩
+  · rintro _ ⟨t, htS, rfl⟩
+    have hnd := hSnd t htS
+    rw [IsNowhereDense, ← e.image_closure, ← e.image_interior, hnd]
+    simp
+  · obtain ⟨x, hxA, rfl⟩ := hy
+    obtain ⟨t, htS, hxt⟩ := mem_sUnion.mp (hsub hxA)
+    exact mem_sUnion.mpr ⟨e '' t, ⟨t, htS, rfl⟩, ⟨x, hxt, rfl⟩⟩
+
+private lemma isMeagre_image_homeomorph_iff {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] (e : X ≃ₜ Y) (A : Set X) : IsMeagre (e '' A) ↔ IsMeagre A := by
+  refine ⟨fun h ↦ ?_, isMeagre_image_homeomorph e⟩
+  have h' := isMeagre_image_homeomorph e.symm h
+  rwa [Set.image_image, show (fun x ↦ e.symm (e x)) = id from funext e.symm_apply_apply,
+    Set.image_id] at h'
+
+private lemma perfectSpace_cantor_local : PerfectSpace (ℕ → Bool) where
+  univ_preperfect := preperfect_iff_nhds.mpr fun x _ U hU ↦ by
+    obtain ⟨W, hWU, hWo, hxW⟩ := mem_nhds_iff.mp hU
+    obtain ⟨I, u, hu, hsub⟩ := isOpen_pi_iff.mp hWo x hxW
+    let N : ℕ := I.sup id + 1
+    let y : ℕ → Bool := fun n ↦ if n = N then !x N else x n
+    refine ⟨y, ⟨hWU (hsub fun i hi ↦ ?_), mem_univ y⟩, fun hxy ↦ ?_⟩
+    · have hiN : i ≠ N := ne_of_lt (Nat.lt_succ_of_le (Finset.le_sup (f := id) hi))
+      simpa [y, hiN] using (hu i hi).2
+    · have hN := congrFun hxy N
+      cases h : x N <;> simp [y, h] at hN
+
+private lemma countable_compl_infinitelyManyTrue_local :
+    Descriptive.infinitelyManyTrueᶜ.Countable := by
+  have hcnt : {x : ℕ → Bool | ∃ m : ℕ, ∀ n ≥ m, x n = false}.Countable := by
+    have heq : {x : ℕ → Bool | ∃ m : ℕ, ∀ n ≥ m, x n = false} =
+        ⋃ m : ℕ, {x : ℕ → Bool | ∀ n ≥ m, x n = false} := by ext x; simp
+    rw [heq]
+    refine countable_iUnion fun m ↦ Function.Injective.countable
+      (f := fun (x : {x : ℕ → Bool | ∀ n ≥ m, x n = false}) (i : Fin m) ↦ x.1 i.1) ?_
+    rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy
+    ext n
+    exact if hlt : n < m then congrFun hxy ⟨n, hlt⟩
+      else (hx n (le_of_not_gt hlt)).trans (hy n (le_of_not_gt hlt)).symm
+  refine hcnt.mono fun x hx ↦ ?_
+  rw [mem_compl_iff, Descriptive.mem_infinitelyManyTrue_iff] at hx
+  push Not at hx
+  simpa using hx
+
+/-- **Cantor-space invariance of $\mathrm{non}(\mathcal{M})$**: `Cardinal.nonMeager` equals the
+minimum cardinality of a non-meager subset of Cantor space `ℕ → Bool`. -/
+theorem nonMeager_eq_sInf_cantor :
+    nonMeager = sInf {#A | (A : Set (ℕ → Bool)) (_ : ¬ IsMeagre A)} := by
+  have _ : PerfectSpace (ℕ → Bool) := perfectSpace_cantor_local
+  have hcompl_meagre : IsMeagre Descriptive.infinitelyManyTrueᶜ :=
+    countable_compl_infinitelyManyTrue_local.isMeagre
+  have hd : Dense Descriptive.infinitelyManyTrue :=
+    dense_of_mem_residual (by simpa [IsMeagre] using hcompl_meagre)
+  let e := Descriptive.baireHomeomorphInfinitelyManyTrue
+  let S : Set Cardinal.{0} := {#A | (A : Set (ℕ → Bool)) (_ : ¬ IsMeagre A)}
+  have hne_cantor : S.Nonempty := by
+    obtain ⟨A, hA, _⟩ := exists_not_isMeagre_card_eq_nonMeager
+    refine ⟨#(Subtype.val '' (e '' A)), Subtype.val '' (e '' A), ?_, rfl⟩
+    rw [← Topology.isMeagre_subtype_iff_image_val hd, isMeagre_image_homeomorph_iff]
+    exact hA
+  refine le_antisymm (le_csInf hne_cantor ?_) ?_
+  · rintro _ ⟨B, hB, rfl⟩
+    let B' : Set Descriptive.infinitelyManyTrue := Subtype.val ⁻¹' B
+    have hB'_not : ¬ IsMeagre B' := by
+      intro hB'm
+      have himg : IsMeagre (B ∩ Descriptive.infinitelyManyTrue) := by
+        have heq : Subtype.val '' B' = B ∩ Descriptive.infinitelyManyTrue := by
+          ext x
+          simp [B', and_comm]
+        rw [← heq]
+        exact (Topology.isMeagre_subtype_iff_image_val hd B').mp hB'm
+      have hdecomp : B = (B ∩ Descriptive.infinitelyManyTrue) ∪
+          (B ∩ Descriptive.infinitelyManyTrueᶜ) := (inter_union_compl B _).symm
+      exact hB (hdecomp ▸ himg.union (hcompl_meagre.mono inter_subset_right))
+    let A : Set (ℕ → ℕ) := e.symm '' B'
+    have hA_not : ¬ IsMeagre A := by rwa [isMeagre_image_homeomorph_iff]
+    have hcard : #A ≤ #B := by
+      calc #A = #B' := Cardinal.mk_image_eq e.symm.injective
+        _ = #(Subtype.val '' B') := (Cardinal.mk_image_eq Subtype.val_injective).symm
+        _ ≤ #B := Cardinal.mk_le_mk_of_subset (image_preimage_subset _ _)
+    exact (nonMeager_le_of_not_isMeagre hA_not).trans hcard
+  · obtain ⟨A, hA, hcard⟩ := exists_not_isMeagre_card_eq_nonMeager
+    let B : Set (ℕ → Bool) := Subtype.val '' (e '' A)
+    have hB : ¬ IsMeagre B := by
+      rw [← Topology.isMeagre_subtype_iff_image_val hd, isMeagre_image_homeomorph_iff]
+      exact hA
+    have hB_card : #B = nonMeager := by
+      calc #B = #(e '' A) := Cardinal.mk_image_eq Subtype.val_injective
+        _ = #A := Cardinal.mk_image_eq e.injective
+        _ = nonMeager := hcard
+    exact (csInf_le (OrderBot.bddBelow S) ⟨B, hB, rfl⟩).trans_eq hB_card
+
+/-- Every non-meager subset of Cantor space `ℕ → Bool` has cardinality at least `nonMeager`. -/
+theorem nonMeager_le_of_not_isMeagre_cantor {A : Set (ℕ → Bool)} (hA : ¬ IsMeagre A) :
+    nonMeager ≤ #A := by
+  rw [nonMeager_eq_sInf_cantor]
+  exact csInf_le (OrderBot.bddBelow _) ⟨A, hA, rfl⟩
+
+/-- Every subset of Cantor space `ℕ → Bool` of cardinality strictly less than `nonMeager` is
+meager. -/
+theorem isMeagre_cantor_of_card_lt_nonMeager {A : Set (ℕ → Bool)} (hA : #A < nonMeager) :
+    IsMeagre A := by
+  by_contra h
+  exact not_le_of_gt hA (nonMeager_le_of_not_isMeagre_cantor h)
+
+/-- **Cichoń-diagram inequality $\mathfrak{b} \le \mathrm{non}(\mathcal{M})$**: every subset of
+Baire space of cardinality strictly less than the bounding number is eventually bounded, hence a
+subset of a countable union of compact nowhere-dense boxes, hence meager. -/
+theorem boundingNumber_le_nonMeager : boundingNumber ≤ nonMeager := by
+  by_contra! hlt
+  obtain ⟨A, hA, hcard⟩ := exists_not_isMeagre_card_eq_nonMeager
+  have hbd : Topology.IsEventuallyBoundedSeq A :=
+    isEventuallyBoundedSeq_of_card_lt_boundingNumber (hcard ▸ hlt)
+  obtain ⟨g, hg⟩ := Topology.isEventuallyBoundedSeq_iff.mp hbd
+  let box : ℕ → ℕ → Set (ℕ → ℕ) :=
+    fun m M ↦ {f : ℕ → ℕ | f ≤ fun n ↦ if n < m then M else g n}
+  have hsub : A ⊆ ⋃ m : ℕ, ⋃ M : ℕ, box m M := by
+    intro f hfA
+    obtain ⟨m, hm⟩ := eventually_atTop.mp (hg f hfA)
+    let M : ℕ := (Finset.range m).sup f
+    refine mem_iUnion.mpr ⟨m, mem_iUnion.mpr ⟨M, fun n ↦ ?_⟩⟩
+    dsimp only
+    split_ifs with hn
+    · exact Finset.le_sup (f := f) (Finset.mem_range.mpr hn)
+    · exact hm n (le_of_not_gt hn)
+  have hmeagre : IsMeagre (⋃ m : ℕ, ⋃ M : ℕ, box m M) :=
+    isMeagre_iUnion fun m ↦ isMeagre_iUnion fun M ↦
+      (PaperLib.Cardinal.Baire.isNowhereDense_of_isCompact_baire
+        (Descriptive.isCompact_Iic_baire _)).isMeagre
+  exact hA (hmeagre.mono hsub)
+
+/-- Lower bound $\aleph_1 \le \mathrm{non}(\mathcal{M})$. -/
+theorem aleph_one_le_nonMeager : ℵ₁ ≤ nonMeager :=
+  aleph_one_le_boundingNumber.trans boundingNumber_le_nonMeager
+
+/-- Strict uncountability $\aleph_0 < \mathrm{non}(\mathcal{M})$. -/
+theorem aleph0_lt_nonMeager : ℵ₀ < nonMeager :=
+  aleph0_lt_boundingNumber.trans_le boundingNumber_le_nonMeager
+
+/-- Upper bound $\mathrm{non}(\mathcal{M}) \le \mathfrak{c}$. -/
+theorem nonMeager_le_continuum : nonMeager ≤ 𝔠 := by
+  calc nonMeager ≤ #(Set.univ : Set (ℕ → ℕ)) :=
+        nonMeager_le_of_not_isMeagre PaperLib.Cardinal.Baire.not_isMeagre_univ_baire
+    _ = #(ℕ → ℕ) := Cardinal.mk_univ
+    _ = 𝔠 := by
+        rw [Cardinal.mk_pi, Cardinal.prod_const, Cardinal.mk_denumerable, Cardinal.lift_id,
+          Cardinal.aleph0_power_aleph0]
+
+end NonMeagerBasic
+
+/-! ### Summable slaloms and witness examples -/
+
+section SummableSlalom
+
+/-- A slalom `S : ℕ → Finset ℕ` is *summable* (with quadratic weights) if
+`∑' n, ((S n).card : ℝ) / ((n : ℝ) + 1) ^ 2` converges. -/
+def IsSummableSlalom (S : ℕ → Finset ℕ) : Prop :=
+  Summable fun n : ℕ ↦ ((S n).card : ℝ) / ((n : ℝ) + 1) ^ 2
+
+/-- Definitional formula for `Cardinal.IsSummableSlalom`. -/
+theorem isSummableSlalom_def (S : ℕ → Finset ℕ) :
+    IsSummableSlalom S = Summable (fun n : ℕ ↦ ((S n).card : ℝ) / ((n : ℝ) + 1) ^ 2) := by
+  rfl
+
+/-- Characterization of `Cardinal.IsSummableSlalom`. -/
+@[simp, grind =]
+theorem isSummableSlalom_iff {S : ℕ → Finset ℕ} :
+    IsSummableSlalom S ↔ Summable (fun n : ℕ ↦ ((S n).card : ℝ) / ((n : ℝ) + 1) ^ 2) := by
+  rfl
+
+/-- Every singleton slalom `fun n ↦ {g n}` is a summable slalom. -/
+theorem isSummableSlalom_singleton (g : ℕ → ℕ) :
+    IsSummableSlalom (fun n ↦ {g n}) := by
+  rw [isSummableSlalom_iff]
+  have hsum : Summable (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) ^ 2)) := by simp
+  have hshift := (summable_nat_add_iff 1).mpr hsum
+  refine hshift.congr fun n ↦ ?_
+  simp [Nat.cast_add, Nat.cast_one]
+
+/-- The quadratically growing slalom `fun n ↦ Finset.range ((n + 1) ^ 2)` is not summable. -/
+theorem not_isSummableSlalom_range_sq :
+    ¬ IsSummableSlalom (fun n ↦ Finset.range ((n + 1) ^ 2)) := by
+  rw [isSummableSlalom_iff]
+  intro hsum
+  have hconst : (fun n : ℕ ↦ ((Finset.range ((n + 1) ^ 2)).card : ℝ) / ((n : ℝ) + 1) ^ 2) =
+      fun _ ↦ (1 : ℝ) := by
+    ext n
+    have hpos : (0 : ℝ) < ((n : ℝ) + 1) ^ 2 := by positivity
+    rw [Finset.card_range, Nat.cast_pow, Nat.cast_add, Nat.cast_one, div_self hpos.ne']
+  rw [hconst] at hsum
+  have hzero := hsum.tendsto_atTop_zero
+  exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hzero)
+
+end SummableSlalom
+
+/-! ### Private combinatorial helpers for the slalom characterizations -/
+
+section SlalomHelpers
+
+/-- Meagerness in Baire space `ℕ → ℕ` of the set of sequences eventually different from `f`. -/
+private lemma isMeagre_eventually_ne_baire (f : ℕ → ℕ) :
+    IsMeagre {g : ℕ → ℕ | ∀ᶠ n in atTop, f n ≠ g n} := by
+  let E : ℕ → Set (ℕ → ℕ) := fun m ↦ {g : ℕ → ℕ | ∀ n ≥ m, f n ≠ g n}
+  have hsub : {g : ℕ → ℕ | ∀ᶠ n in atTop, f n ≠ g n} ⊆ ⋃ m : ℕ, E m := fun g hg ↦ by
+    obtain ⟨m, hm⟩ := eventually_atTop.mp hg
+    exact mem_iUnion.mpr ⟨m, hm⟩
+  refine (isMeagre_iUnion fun m ↦ ?_).mono hsub
+  have hEo_compl : IsOpen (E m)ᶜ := by
+    have heq : (E m)ᶜ = ⋃ n : {n : ℕ // m ≤ n}, {g : ℕ → ℕ | g n.1 = f n.1} := by
+      ext g
+      simp only [E, mem_compl_iff, mem_ofPred_eq, mem_iUnion, Subtype.exists]
+      push Not
+      exact ⟨fun ⟨n, hn, hfg⟩ ↦ ⟨n, hn, hfg.symm⟩, fun ⟨n, hn, hgf⟩ ↦ ⟨n, hn, hgf.symm⟩⟩
+    rw [heq]
+    exact isOpen_iUnion fun n ↦ (isOpen_discrete ({f n.1} : Set ℕ)).preimage
+      (continuous_apply (A := fun _ : ℕ ↦ ℕ) n.1)
+  have hEd_compl : Dense (E m)ᶜ := by
+    rw [dense_iff_inter_open]
+    rintro U hUo ⟨h, hhU⟩
+    obtain ⟨I, t, ht, hsubU⟩ := isOpen_pi_iff.mp hUo h hhU
+    let N : ℕ := max m (I.sup id + 1)
+    let g : ℕ → ℕ := fun i ↦ if i = N then f N else h i
+    have hgU : g ∈ U := hsubU fun i hi ↦ by
+      have hiN : i ≠ N := ne_of_lt (Nat.lt_of_lt_of_le
+        (Nat.lt_succ_of_le (Finset.le_sup (f := id) hi)) (le_max_right _ _))
+      simpa [g, hiN] using (ht i hi).2
+    exact ⟨g, hgU, fun hgE ↦ hgE N (le_max_left _ _) (by simp [g])⟩
+  have hnd := (isClosed_compl_and_isNowhereDense_compl.mpr ⟨hEo_compl, hEd_compl⟩).2
+  rw [compl_compl] at hnd
+  exact hnd.isMeagre
+
+private lemma exists_frequently_eq_of_not_isMeagre {𝒢 : Set (ℕ → ℕ)} (h𝒢 : ¬ IsMeagre 𝒢)
+    (f : ℕ → ℕ) : ∃ g ∈ 𝒢, ∃ᶠ n in atTop, f n = g n := by
+  have hnsub : ¬ (𝒢 ⊆ {g : ℕ → ℕ | ∀ᶠ n in atTop, f n ≠ g n}) :=
+    fun hsub ↦ h𝒢 ((isMeagre_eventually_ne_baire f).mono hsub)
+  rw [Set.not_subset] at hnsub
+  obtain ⟨g, hg𝒢, hnot⟩ := hnsub
+  refine ⟨g, hg𝒢, ?_⟩
+  rw [mem_ofPred_eq, Filter.not_eventually] at hnot
+  exact hnot.mono fun _ hn ↦ not_ne_iff.mp hn
+
+/-- All binary words of a prescribed length `K : ℕ`. -/
+private def allBoolWords : ℕ → List (List Bool)
+  | 0 => [[]]
+  | K + 1 => (allBoolWords K).map (false :: ·) ++ (allBoolWords K).map (true :: ·)
+
+private lemma mem_allBoolWords_of_length {K : ℕ} {p : List Bool} (hp : p.length = K) :
+    p ∈ allBoolWords K := by
+  induction K generalizing p with
+  | zero => cases p with | nil => simp [allBoolWords] | cons _ _ => simp at hp
+  | succ K ih =>
+    cases p with
+    | nil => simp at hp
+    | cons b p' =>
+      have hp' : p'.length = K := by simpa using hp
+      cases b <;> simp [allBoolWords, ih hp']
+
+private lemma exists_ext_disjoint_closed_nowhereDense {C : Set (ℕ → Bool)} (hCc : IsClosed C)
+    (hCnd : IsNowhereDense C) (p : List Bool) :
+    ∃ u : List Bool, Disjoint (PiNat.wordCylinder (p ++ u)) C := by
+  obtain ⟨hCo, hCd⟩ := isClosed_isNowhereDense_iff_compl.mp ⟨hCc, hCnd⟩
+  obtain ⟨x, hxp, hxC⟩ := hCd.inter_open_nonempty (PiNat.wordCylinder p)
+    (PiNat.isOpen_wordCylinder p) (PiNat.wordCylinder_nonempty p)
+  obtain ⟨I, v, hv, hsub⟩ := isOpen_pi_iff.mp hCo x hxC
+  let L : ℕ := max (I.sup id + 1) p.length
+  let q : List Bool := (PiNat.res x L).reverse
+  have hsub_cyl : PiNat.wordCylinder q ⊆ Cᶜ := by
+    rw [PiNat.wordCylinder_reverse_res]
+    intro z hz
+    refine hsub fun i hi ↦ ?_
+    have hiL : i < L := Nat.lt_of_lt_of_le
+      (Nat.lt_succ_of_le (Finset.le_sup (f := id) hi)) (le_max_left _ _)
+    rw [PiNat.mem_cylinder_iff.mp hz i hiL]; exact (hv i hi).2
+  have hpq : p <+: q := by
+    rw [← PiNat.wordCylinder_subset_wordCylinder_iff, PiNat.wordCylinder_reverse_res,
+      ← PiNat.cylinder_eq_wordCylinder hxp]
+    exact PiNat.cylinder_anti x (le_max_right _ _)
+  obtain ⟨u, hu⟩ := hpq
+  rw [← hu] at hsub_cyl
+  exact ⟨u, subset_compl_iff_disjoint_right.mp hsub_cyl⟩
+
+private lemma exists_word_avoiding_closed_nowhereDense {C : Set (ℕ → Bool)} (hCc : IsClosed C)
+    (hCnd : IsNowhereDense C) (K : ℕ) :
+    ∃ w : List Bool, 0 < w.length ∧
+      ∀ x : ℕ → Bool, (∀ j : Fin w.length, x (K + j.1) = w[j]) → x ∉ C := by
+  have hlist : ∀ ps : List (List Bool),
+      ∃ w : List Bool, 0 < w.length ∧ ∀ p ∈ ps, Disjoint (PiNat.wordCylinder (p ++ w)) C := by
+    intro ps
+    induction ps with
+    | nil => exact ⟨[false], by simp, by simp⟩
+    | cons p ps ih =>
+      obtain ⟨w', hw'pos, hw'⟩ := ih
+      obtain ⟨u, hu⟩ := exists_ext_disjoint_closed_nowhereDense hCc hCnd (p ++ w')
+      refine ⟨w' ++ u, by simp; omega, fun q hq ↦ ?_⟩
+      rcases List.mem_cons.mp hq with rfl | hqps
+      · simpa [List.append_assoc] using hu
+      · have hpref : q ++ w' <+: q ++ (w' ++ u) := by
+          rw [← List.append_assoc]; exact List.prefix_append _ _
+        exact (hw' q hqps).mono_left hpref.wordCylinder_subset
+  obtain ⟨w, hwpos, hw⟩ := hlist (allBoolWords K)
+  refine ⟨w, hwpos, fun x hx hxC ↦ ?_⟩
+  let p : List Bool := List.ofFn (fun i : Fin K ↦ x i.1)
+  have hp_mem : p ∈ allBoolWords K := mem_allBoolWords_of_length (by simp [p])
+  have hx_cyl : x ∈ PiNat.wordCylinder (p ++ w) := by
+    rw [PiNat.mem_wordCylinder_iff]
+    intro i hi
+    rcases lt_or_ge i K with hlt | hge
+    · rw [List.getElem_append_left (by simpa [p] using hlt)]; simp [p]
+    · have hplen : p.length = K := by simp [p]
+      have hiw : i - K < w.length := by simp [p] at hi; omega
+      rw [List.getElem_append_right (hplen ▸ hge)]
+      simpa [hplen, Nat.add_sub_cancel' hge] using hx ⟨i - K, hiw⟩
+  exact Set.disjoint_left.mp (hw p hp_mem) hx_cyl hxC
+
+private noncomputable def intervalIdx (u : ℕ → ℕ) (hu : StrictMono u) (n : ℕ) : ℕ := by
+  classical
+  exact Nat.find (⟨n, Nat.lt_of_lt_of_le (Nat.lt_succ_self n) (hu.id_le _)⟩ : ∃ a, n < u (a + 1))
+
+private lemma intervalIdx_spec (u : ℕ → ℕ) (hu : StrictMono u) (hu0 : u 0 = 0) (n : ℕ) :
+    u (intervalIdx u hu n) ≤ n ∧ n < u (intervalIdx u hu n + 1) := by
+  classical
+  have hex : ∃ a, n < u (a + 1) := ⟨n, Nat.lt_of_lt_of_le (Nat.lt_succ_self n) (hu.id_le _)⟩
+  refine ⟨?_, Nat.find_spec hex⟩
+  rcases eq_or_ne (intervalIdx u hu n) 0 with h0 | h0
+  · rw [h0, hu0]; exact Nat.zero_le n
+  · obtain ⟨a, ha⟩ := Nat.exists_eq_succ_of_ne_zero h0
+    have hmin := Nat.find_min hex (ha ▸ Nat.lt_succ_self a)
+    rw [ha]; exact le_of_not_gt hmin
+
+private lemma intervalIdx_eq_iff (u : ℕ → ℕ) (hu : StrictMono u) (hu0 : u 0 = 0) {n a : ℕ} :
+    intervalIdx u hu n = a ↔ u a ≤ n ∧ n < u (a + 1) := by
+  refine ⟨fun h ↦ h ▸ intervalIdx_spec u hu hu0 n, fun ⟨hle, hlt⟩ ↦ ?_⟩
+  obtain ⟨hle', hlt'⟩ := intervalIdx_spec u hu hu0 n
+  rcases lt_trichotomy (intervalIdx u hu n) a with h1 | h1 | h1
+  · exact False.elim (not_le_of_gt hlt' ((hu.monotone (Nat.succ_le_of_lt h1)).trans hle))
+  · exact h1
+  · exact False.elim (not_le_of_gt hlt ((hu.monotone (Nat.succ_le_of_lt h1)).trans hle'))
+
+/-- Interval-avoidance witness `(k, y)` for a meager subset `M ⊆ (ℕ → Bool)`. -/
+private lemma exists_interval_avoiding_cantor {M : Set (ℕ → Bool)} (hM : IsMeagre M) :
+    ∃ (k : ℕ → ℕ) (y : ℕ → Bool), StrictMono k ∧ k 0 = 0 ∧
+      ∀ x : ℕ → Bool,
+        (∃ᶠ m in atTop, ∀ n ∈ Ico (k m) (k (m + 1)), x n = y n) → x ∉ M := by
+  classical
+  obtain ⟨S, hSnd, hScnt, hsub⟩ := isMeagre_iff_countable_union_isNowhereDense.mp hM
+  have hex_tower : ∃ C : ℕ → Set (ℕ → Bool),
+      (∀ m, IsClosed (C m) ∧ IsNowhereDense (C m)) ∧ Monotone C ∧ M ⊆ ⋃ m, C m := by
+    rcases S.eq_empty_or_nonempty with rfl | hne
+    · refine ⟨fun _ ↦ ∅, fun _ ↦ ⟨isClosed_empty, isNowhereDense_empty⟩, monotone_const, ?_⟩
+      simpa using hsub
+    · obtain ⟨g, rfl⟩ := hScnt.exists_eq_range hne
+      let C : ℕ → Set (ℕ → Bool) := fun m ↦ ⋃ j ∈ Finset.range (m + 1), closure (g j)
+      refine ⟨C, fun m ↦ ⟨(Finset.range (m + 1)).finite_toSet.isClosed_biUnion fun j _ ↦
+          isClosed_closure,
+        IsNowhereDense.biUnion fun j _ ↦ (hSnd _ ⟨j, rfl⟩).closure⟩,
+        fun m₁ m₂ hm ↦
+          biUnion_mono (Finset.range_mono (Nat.succ_le_succ hm)) fun _ _ ↦ Subset.rfl,
+        fun x hx ↦ ?_⟩
+      obtain ⟨_, ⟨j, rfl⟩, hxj⟩ := mem_sUnion.mp (hsub hx)
+      exact mem_iUnion.mpr ⟨j, mem_biUnion (Finset.mem_range.mpr (Nat.lt_succ_self j))
+        (subset_closure hxj)⟩
+  obtain ⟨C, hC, hC_mono, hMC⟩ := hex_tower
+  choose w hw_pos hw_avoid using fun m K ↦
+    exists_word_avoiding_closed_nowhereDense (hC m).1 (hC m).2 K
+  let k : ℕ → ℕ := Nat.rec 0 (fun m km ↦ km + (w m km).length)
+  have hk0 : k 0 = 0 := rfl
+  have hk_succ : ∀ m, k (m + 1) = k m + (w m (k m)).length := fun _ ↦ rfl
+  have hk_strict : StrictMono k := strictMono_nat_of_lt_succ fun m ↦
+    hk_succ m ▸ Nat.lt_add_of_pos_right (hw_pos m (k m))
+  let y : ℕ → Bool := fun n ↦
+    let m := intervalIdx k hk_strict n
+    if h : n - k m < (w m (k m)).length then (w m (k m))[n - k m] else false
+  refine ⟨k, y, hk_strict, hk0, fun x hfreq hxM ↦ ?_⟩
+  obtain ⟨m₀, hxm₀⟩ := mem_iUnion.mp (hMC hxM)
+  obtain ⟨m, hm₀, hx_eq⟩ := (frequently_atTop.mp hfreq) m₀
+  have hx_not_Cm : x ∉ C m := hw_avoid m (k m) x fun j ↦ by
+    have hn_mem : k m + j.1 ∈ Ico (k m) (k (m + 1)) := by
+      rw [mem_Ico, hk_succ]
+      exact ⟨Nat.le_add_right _ _, Nat.add_lt_add_left j.2 _⟩
+    have hm_idx : intervalIdx k hk_strict (k m + j.1) = m :=
+      (intervalIdx_eq_iff k hk_strict hk0).mpr hn_mem
+    rw [hx_eq (k m + j.1) hn_mem]
+    dsimp only [y]
+    rw [hm_idx]
+    simp [Nat.add_sub_cancel_left (k m) j.1, j.2]
+  exact hx_not_Cm (hC_mono hm₀ hxm₀)
+
+/-- Strictly increasing envelope `w'(n) = sup_{i ≤ n} w i + n + 1` of `w : ℕ → ℕ`. -/
+private def strictEnv (w : ℕ → ℕ) (n : ℕ) : ℕ :=
+  (Finset.range (n + 1)).sup w + n + 1
+
+private lemma le_strictEnv (w : ℕ → ℕ) (n : ℕ) : w n ≤ strictEnv w n := by
+  have h : w n ≤ (Finset.range (n + 1)).sup w :=
+    Finset.le_sup (f := w) (Finset.mem_range.mpr (Nat.lt_succ_self n))
+  dsimp only [strictEnv]; omega
+
+private lemma lt_strictEnv (w : ℕ → ℕ) (n : ℕ) : n < strictEnv w n := by
+  dsimp only [strictEnv]; omega
+
+private lemma strictMono_strictEnv (w : ℕ → ℕ) : StrictMono (strictEnv w) := fun m n hmn ↦ by
+  have hsup : (Finset.range (m + 1)).sup w ≤ (Finset.range (n + 1)).sup w :=
+    Finset.sup_mono (Finset.range_mono (Nat.succ_le_succ hmn.le))
+  dsimp only [strictEnv]; omega
+
+/-- Iterated interval partition `uOf w a = (strictEnv w)^[a] 0`. -/
+private def uOf (w : ℕ → ℕ) (a : ℕ) : ℕ :=
+  (strictEnv w)^[a] 0
+
+private lemma uOf_zero (w : ℕ → ℕ) : uOf w 0 = 0 := rfl
+
+private lemma uOf_succ (w : ℕ → ℕ) (a : ℕ) : uOf w (a + 1) = strictEnv w (uOf w a) :=
+  Function.iterate_succ_apply' (strictEnv w) a 0
+
+private lemma strictMono_uOf (w : ℕ → ℕ) : StrictMono (uOf w) :=
+  strictMono_nat_of_lt_succ fun a ↦ uOf_succ w a ▸ lt_strictEnv w (uOf w a)
+
+/-- Interval-unboundedness of `{uOf w | w ∈ ℬ₀}` for any unbounded family `ℬ₀`: for every
+monotone `f : ℕ → ℕ`, some `w ∈ ℬ₀` satisfies `f (uOf w a) ≤ uOf w (a + 1)` infinitely often. -/
+private lemma exists_frequently_le_uOf {ℬ₀ : Set (ℕ → ℕ)}
+    (hℬ₀ : ¬ Topology.IsEventuallyBoundedSeq ℬ₀) {f : ℕ → ℕ} (hf : Monotone f) :
+    ∃ w ∈ ℬ₀, ∃ᶠ a in atTop, f (uOf w a) ≤ uOf w (a + 1) := by
+  by_contra! hall
+  refine hℬ₀ (Topology.isEventuallyBoundedSeq_iff.mpr ⟨fun x ↦ f (f x), fun w hw ↦ ?_⟩)
+  obtain ⟨a₀, ha₀⟩ := eventually_atTop.mp (hall w hw)
+  refine eventually_atTop.mpr ⟨uOf w a₀, fun x hx ↦ ?_⟩
+  let a := intervalIdx (uOf w) (strictMono_uOf w) x
+  obtain ⟨ha_le, ha_lt⟩ := intervalIdx_spec (uOf w) (strictMono_uOf w) (uOf_zero w) x
+  have ha_ge : a₀ ≤ a :=
+    Nat.lt_succ_iff.mp ((strictMono_uOf w).lt_iff_lt.mp (hx.trans_lt ha_lt))
+  have hstep1 : uOf w (a + 1) < f (uOf w a) := ha₀ a ha_ge
+  have hstep2 : uOf w (a + 2) < f (uOf w (a + 1)) := ha₀ (a + 1) (ha_ge.trans (Nat.le_succ a))
+  calc w x ≤ strictEnv w x := le_strictEnv w x
+    _ ≤ strictEnv w (uOf w (a + 1)) := (strictMono_strictEnv w).monotone ha_lt.le
+    _ = uOf w (a + 2) := (uOf_succ w (a + 1)).symm
+    _ ≤ f (uOf w (a + 1)) := hstep2.le
+    _ ≤ f (f (uOf w a)) := hf hstep1.le
+    _ ≤ f (f x) := hf (hf ha_le)
+
+/-- Truncate a slalom `S` to have `(truncSlalom H S n).card ≤ H n` at every coordinate `n`. -/
+private def truncSlalom (H : ℕ → ℕ) (S : ℕ → Finset ℕ) (n : ℕ) : Finset ℕ :=
+  if (S n).card ≤ H n then S n else ∅
+
+private lemma card_truncSlalom_le (H : ℕ → ℕ) (S : ℕ → Finset ℕ) (n : ℕ) :
+    (truncSlalom H S n).card ≤ H n := by
+  dsimp only [truncSlalom]; split_ifs with h
+  · exact h
+  · simp
+
+private lemma frequently_mem_truncSlalom {H : ℕ → ℕ} {S : ℕ → Finset ℕ} {f : ℕ → ℕ}
+    (hbd : ∀ᶠ n in atTop, (S n).card ≤ H n) (hfreq : ∃ᶠ n in atTop, f n ∈ S n) :
+    ∃ᶠ n in atTop, f n ∈ truncSlalom H S n :=
+  (hfreq.and_eventually hbd).mono fun _ ⟨hmem, hle⟩ ↦ by simpa [truncSlalom, hle] using hmem
+
+/-- Single-code greedy slalom update on block `t`. -/
+private noncomputable def slalomStepVal (t : ℕ) (st : Finset ℕ × (ℕ → List Bool)) (v : ℕ) :
+    Finset ℕ × (ℕ → List Bool) := by
+  classical
+  exact match Encodable.decode (α := ℕ × List (ℕ × List Bool)) v with
+  | some (t', L) =>
+    if h : t' = t ∧ ∃ p ∈ L, p.1 ∉ st.1 then
+      let p := h.2.choose
+      (insert p.1 st.1, Function.update st.2 p.1 p.2)
+    else st
+  | none => st
+
+private lemma card_slalomStepVal_le (t : ℕ) (st : Finset ℕ × (ℕ → List Bool)) (v : ℕ) :
+    (slalomStepVal t st v).1.card ≤ st.1.card + 1 := by
+  classical
+  dsimp only [slalomStepVal]
+  cases Encodable.decode (α := ℕ × List (ℕ × List Bool)) v with
+  | none => exact Nat.le_succ _
+  | some val =>
+    rcases val with ⟨t', L⟩; dsimp only; split_ifs
+    · exact Finset.card_insert_le _ _
+    · exact Nat.le_succ _
+
+private lemma subset_slalomStepVal (t : ℕ) (st : Finset ℕ × (ℕ → List Bool)) (v : ℕ) :
+    st.1 ⊆ (slalomStepVal t st v).1 := by
+  classical
+  dsimp only [slalomStepVal]
+  cases Encodable.decode (α := ℕ × List (ℕ × List Bool)) v with
+  | none => exact Subset.rfl
+  | some val =>
+    rcases val with ⟨t', L⟩; dsimp only; split_ifs
+    · exact Finset.subset_insert _ _
+    · exact Subset.rfl
+
+private lemma slalomStepVal_snd_eq_of_mem (t : ℕ) (st : Finset ℕ × (ℕ → List Bool)) (v : ℕ)
+    {a : ℕ} (ha : a ∈ st.1) : (slalomStepVal t st v).2 a = st.2 a := by
+  classical
+  dsimp only [slalomStepVal]
+  cases Encodable.decode (α := ℕ × List (ℕ × List Bool)) v with
+  | none => rfl
+  | some val =>
+    rcases val with ⟨t', L⟩; dsimp only; split_ifs with h
+    · have hne : h.2.choose.1 ≠ a := fun heq ↦ h.2.choose_spec.2 (heq ▸ ha)
+      exact Function.update_of_ne hne.symm _ _
+    · rfl
+
+/-- Folded greedy slalom update over a list of codes `vs`. -/
+private noncomputable def slalomStepList (t : ℕ) (st : Finset ℕ × (ℕ → List Bool))
+    (vs : List ℕ) : Finset ℕ × (ℕ → List Bool) :=
+  vs.foldl (slalomStepVal t) st
+
+private lemma card_slalomStepList_le (t : ℕ) (st : Finset ℕ × (ℕ → List Bool)) (vs : List ℕ) :
+    (slalomStepList t st vs).1.card ≤ st.1.card + vs.length := by
+  induction vs generalizing st with
+  | nil => simp [slalomStepList]
+  | cons v vs ih =>
+    simp only [slalomStepList, List.foldl_cons, List.length_cons]
+    have h1 := ih (slalomStepVal t st v)
+    have h2 := card_slalomStepVal_le t st v
+    dsimp only [slalomStepList] at h1; omega
+
+private lemma subset_slalomStepList (t : ℕ) (st : Finset ℕ × (ℕ → List Bool)) (vs : List ℕ) :
+    st.1 ⊆ (slalomStepList t st vs).1 := by
+  induction vs generalizing st with
+  | nil => exact Subset.rfl
+  | cons v vs ih => exact (subset_slalomStepVal t st v).trans (ih (slalomStepVal t st v))
+
+private lemma slalomStepList_snd_eq_of_mem (t : ℕ) (st : Finset ℕ × (ℕ → List Bool))
+    (vs : List ℕ) {a : ℕ} (ha : a ∈ st.1) :
+    (slalomStepList t st vs).2 a = st.2 a := by
+  induction vs generalizing st with
+  | nil => rfl
+  | cons v vs ih =>
+    simp only [slalomStepList, List.foldl_cons]
+    exact (ih (slalomStepVal t st v) (subset_slalomStepVal t st v ha)).trans
+      (slalomStepVal_snd_eq_of_mem t st v ha)
+
+private lemma slalomStepList_hit (t : ℕ) (st : Finset ℕ × (ℕ → List Bool)) (vs : List ℕ)
+    {v : ℕ} {L : List (ℕ × List Bool)} (hv : v ∈ vs)
+    (hlen : st.1.card + vs.length ≤ L.length) (hnodup : (L.map Prod.fst).Nodup)
+    (hdec : Encodable.decode (α := ℕ × List (ℕ × List Bool)) v = some (t, L)) :
+    ∃ p ∈ L, p.1 ∈ (slalomStepList t st vs).1 ∧ (slalomStepList t st vs).2 p.1 = p.2 := by
+  induction vs generalizing st with
+  | nil => simp at hv
+  | cons w ws ih =>
+    rcases List.mem_cons.mp hv with rfl | hvws
+    · classical
+      have hex : ∃ p ∈ L, p.1 ∉ st.1 := by
+        by_contra! hall
+        have hsub : (L.map Prod.fst).toFinset ⊆ st.1 := fun a ha ↦ by
+          obtain ⟨p, hpL, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp ha)
+          exact hall p hpL
+        have hcard1 : (L.map Prod.fst).toFinset.card = L.length := by
+          rw [List.toFinset_card_of_nodup hnodup, List.length_map]
+        have hcard2 : (L.map Prod.fst).toFinset.card ≤ st.1.card := Finset.card_le_card hsub
+        simp only [List.length_cons] at hlen; omega
+      have hcond : t = t ∧ ∃ p ∈ L, p.1 ∉ st.1 := ⟨rfl, hex⟩
+      let p := hcond.2.choose
+      have hstep : slalomStepVal t st v = (insert p.1 st.1, Function.update st.2 p.1 p.2) := by
+        simp [slalomStepVal, hdec, hex, p]
+      have hp_mem : p.1 ∈ (slalomStepVal t st v).1 := hstep ▸ Finset.mem_insert_self _ _
+      have hp_val : (slalomStepVal t st v).2 p.1 = p.2 := by rw [hstep]; simp
+      refine ⟨p, hcond.2.choose_spec.1, ?_, ?_⟩
+      · simpa [slalomStepList] using subset_slalomStepList t (slalomStepVal t st v) ws hp_mem
+      · simpa [slalomStepList] using
+          (slalomStepList_snd_eq_of_mem t (slalomStepVal t st v) ws hp_mem).trans hp_val
+    · have hcard : (slalomStepVal t st w).1.card + ws.length ≤ L.length := by
+        have h1 := card_slalomStepVal_le t st w
+        simp only [List.length_cons] at hlen; omega
+      simpa [slalomStepList] using ih (slalomStepVal t st w) hvws hcard
+
+/-- Cumulative greedy slalom state over `r` steps for a finite-set slalom `S'`. -/
+private noncomputable def slalomStateSet (S' : ℕ → Finset ℕ) (t : ℕ) :
+    ℕ → Finset ℕ × (ℕ → List Bool)
+  | 0 => (∅, fun _ ↦ [])
+  | r + 1 => slalomStepList t (slalomStateSet S' t r) (S' r).toList
+
+private lemma card_slalomStateSet_le {H : ℕ → ℕ} {S' : ℕ → Finset ℕ}
+    (hS' : ∀ j, (S' j).card ≤ H j) (t r : ℕ) :
+    (slalomStateSet S' t r).1.card ≤ ∑ j ∈ Finset.range r, H j := by
+  induction r with
+  | zero => simp [slalomStateSet]
+  | succ r ih =>
+    dsimp only [slalomStateSet]
+    have h1 := card_slalomStepList_le t (slalomStateSet S' t r) (S' r).toList
+    rw [Finset.length_toList] at h1
+    rw [Finset.sum_range_succ]
+    have h2 := hS' r; omega
+
+private lemma subset_slalomStateSet_of_le (S' : ℕ → Finset ℕ) (t : ℕ) {r₁ r₂ : ℕ}
+    (hle : r₁ ≤ r₂) : (slalomStateSet S' t r₁).1 ⊆ (slalomStateSet S' t r₂).1 := by
+  induction r₂, hle using Nat.le_induction with
+  | base => exact Subset.rfl
+  | succ r _ ih => exact ih.trans (subset_slalomStepList t (slalomStateSet S' t r) (S' r).toList)
+
+private lemma slalomStateSet_snd_eq_of_mem (S' : ℕ → Finset ℕ) (t : ℕ) {r₁ r₂ : ℕ} (hle : r₁ ≤ r₂)
+    {a : ℕ} (ha : a ∈ (slalomStateSet S' t r₁).1) :
+    (slalomStateSet S' t r₂).2 a = (slalomStateSet S' t r₁).2 a := by
+  induction r₂, hle using Nat.le_induction with
+  | base => rfl
+  | succ r hr ih =>
+    have har : a ∈ (slalomStateSet S' t r).1 := subset_slalomStateSet_of_le S' t hr ha
+    exact (slalomStepList_snd_eq_of_mem t (slalomStateSet S' t r) (S' r).toList har).trans ih
+
+private lemma slalomStateSet_hit {H : ℕ → ℕ} {S' : ℕ → Finset ℕ}
+    (hS' : ∀ j, (S' j).card ≤ H j) {t r v : ℕ} {L : List (ℕ × List Bool)}
+    (hrt : r ≤ t) (hv : v ∈ S' r)
+    (hlen : (∑ j ∈ Finset.range (t + 1), H j) + 1 ≤ L.length)
+    (hnodup : (L.map Prod.fst).Nodup)
+    (hdec : Encodable.decode (α := ℕ × List (ℕ × List Bool)) v = some (t, L)) :
+    ∃ p ∈ L, (slalomStateSet S' t (t + 1)).2 p.1 = p.2 := by
+  have hlen' : (slalomStateSet S' t r).1.card + (S' r).toList.length ≤ L.length := by
+    have h1 := card_slalomStateSet_le hS' t r
+    have h2 : (S' r).toList.length = (S' r).card := Finset.length_toList _
+    have h3 := hS' r
+    have h4 : ∑ j ∈ Finset.range (r + 1), H j ≤ ∑ j ∈ Finset.range (t + 1), H j :=
+      Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.succ_le_succ hrt))
+    rw [Finset.sum_range_succ] at h4; omega
+  obtain ⟨p, hpL, hp_mem, hp_val⟩ := slalomStepList_hit t (slalomStateSet S' t r) (S' r).toList
+    (Finset.mem_toList.mpr hv) hlen' hnodup hdec
+  exact ⟨p, hpL, (slalomStateSet_snd_eq_of_mem S' t (Nat.succ_le_succ hrt) hp_mem).trans hp_val⟩
+
+end SlalomHelpers
+
+/-! ### Bounded slalom, hitting-family, and summable slalom characterizations -/
+
+section SlalomCharacterizations
+
+/-- **General $H$-bounded slalom characterization of $\mathrm{non}(\mathcal{M})$**: for every
+positive bound `H : ℕ → ℕ`, `nonMeager` equals the minimum cardinality of a family `𝒮` of
+eventually `H`-bounded slaloms hitting every `f : ℕ → ℕ` infinitely often. -/
+theorem nonMeager_eq_sInf_bounded_slalom (H : ℕ → ℕ) (hH : ∀ n, 1 ≤ H n) :
+    nonMeager =
+      sInf {#𝒮 | (𝒮 : Set (ℕ → Finset ℕ))
+        (_ : ∀ S ∈ 𝒮, ∀ᶠ n in atTop, (S n).card ≤ H n)
+        (_ : ∀ f : ℕ → ℕ, ∃ S ∈ 𝒮, ∃ᶠ n in atTop, f n ∈ S n)} := by
+  let T : Set Cardinal.{0} :=
+    {#𝒮 | (𝒮 : Set (ℕ → Finset ℕ))
+      (_ : ∀ S ∈ 𝒮, ∀ᶠ n in atTop, (S n).card ≤ H n)
+      (_ : ∀ f : ℕ → ℕ, ∃ S ∈ 𝒮, ∃ᶠ n in atTop, f n ∈ S n)}
+  have hmem_upper : ∃ κ ∈ T, κ ≤ nonMeager := by
+    obtain ⟨𝒢, h𝒢, hcard⟩ := exists_not_isMeagre_card_eq_nonMeager
+    let φ : (ℕ → ℕ) → (ℕ → Finset ℕ) := fun g n ↦ {g n}
+    refine ⟨#(φ '' 𝒢), ⟨φ '' 𝒢, ?_, ?_, rfl⟩, Cardinal.mk_image_le.trans_eq hcard⟩
+    · rintro _ ⟨g, -, rfl⟩
+      exact Eventually.of_forall fun n ↦ by simpa [φ] using hH n
+    · intro f
+      obtain ⟨g, hg𝒢, hfg⟩ := exists_frequently_eq_of_not_isMeagre h𝒢 f
+      exact ⟨φ g, ⟨g, hg𝒢, rfl⟩, hfg.mono fun n hn ↦ by simp [φ, hn]⟩
+  obtain ⟨κ₀, hκ₀T, hκ₀_le⟩ := hmem_upper
+  refine le_antisymm (le_csInf ⟨κ₀, hκ₀T⟩ ?_) ((csInf_le (OrderBot.bddBelow T) hκ₀T).trans hκ₀_le)
+  rintro _ ⟨𝒮, hbd, hhit, rfl⟩
+  have hbd_le : boundingNumber ≤ #𝒮 := by
+    by_contra! hlt
+    let hs : 𝒮 → ℕ → ℕ := fun S n ↦ (S.1 n).sup id + 1
+    obtain ⟨f, hf⟩ := exists_eventually_le_of_mk_lt_boundingNumber₀ hs hlt
+    obtain ⟨S, hS𝒮, hfreq⟩ := hhit f
+    obtain ⟨n, hn_mem, hn_le⟩ := (hfreq.and_eventually (hf ⟨S, hS𝒮⟩)).exists
+    have hle_sup : f n ≤ (S n).sup id := Finset.le_sup (f := id) hn_mem
+    dsimp only [hs] at hn_le; omega
+  have hinf : ℵ₀ ≤ #𝒮 := aleph0_lt_boundingNumber.le.trans hbd_le
+  obtain ⟨ℬ₀, hℬ₀, hℬ₀_card⟩ := exists_not_isEventuallyBoundedSeq_card_eq_boundingNumber
+  let mkCantor : (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → Finset ℕ) → (ℕ → Bool) := fun w₁ w₂ S n ↦
+    let u := uOf w₁
+    let b := uOf w₂
+    let a := intervalIdx u (strictMono_uOf w₁) n
+    let t := intervalIdx b (strictMono_uOf w₂) a
+    let w := (slalomStateSet (truncSlalom H S) t (t + 1)).2 a
+    if h : n - u a < w.length then w[n - u a] else false
+  let X : Set (ℕ → Bool) :=
+    range fun p : (ℬ₀ × ℬ₀) × 𝒮 ↦ mkCantor p.1.1.1 p.1.2.1 p.2.1
+  have hX_card : #X ≤ #𝒮 := by
+    calc #X ≤ #((ℬ₀ × ℬ₀) × 𝒮) := Cardinal.mk_range_le
+      _ = (#ℬ₀ * #ℬ₀) * #𝒮 := by simp [Cardinal.mk_prod]
+      _ = (boundingNumber * boundingNumber) * #𝒮 := by rw [hℬ₀_card]
+      _ ≤ (#𝒮 * #𝒮) * #𝒮 := mul_le_mul' (mul_le_mul' hbd_le hbd_le) le_rfl
+      _ = #𝒮 := by rw [Cardinal.mul_eq_self hinf, Cardinal.mul_eq_self hinf]
+  have hX_not_meagre : ¬ IsMeagre X := by
+    intro hXm
+    classical
+    obtain ⟨k, y, hk_strict, hk0, hy_avoid⟩ := exists_interval_avoiding_cantor hXm
+    let f₁ : ℕ → ℕ := fun n ↦
+      k (Nat.find (⟨n, hk_strict.id_le n⟩ : ∃ m, n ≤ k m) + 1)
+    have hf₁_mono : Monotone f₁ := fun n₁ n₂ hle ↦ by
+      have hex₁ : ∃ m, n₁ ≤ k m := ⟨n₁, hk_strict.id_le n₁⟩
+      have hex₂ : ∃ m, n₂ ≤ k m := ⟨n₂, hk_strict.id_le n₂⟩
+      have hmin : Nat.find hex₁ ≤ Nat.find hex₂ :=
+        Nat.find_min' hex₁ (hle.trans (Nat.find_spec hex₂))
+      exact hk_strict.monotone (Nat.succ_le_succ hmin)
+    obtain ⟨w₁, hw₁, hw₁_freq⟩ := exists_frequently_le_uOf hℬ₀ hf₁_mono
+    let u : ℕ → ℕ := uOf w₁
+    have hu_strict : StrictMono u := strictMono_uOf w₁
+    have hu0 : u 0 = 0 := uOf_zero w₁
+    let J : Set ℕ := {a : ℕ | ∃ m : ℕ, u a ≤ k m ∧ k (m + 1) ≤ u (a + 1)}
+    have hJ_freq : ∃ᶠ a in atTop, a ∈ J :=
+      hw₁_freq.mono fun a ha ↦
+        ⟨Nat.find (⟨u a, hk_strict.id_le (u a)⟩ : ∃ m, u a ≤ k m),
+          Nat.find_spec (⟨u a, hk_strict.id_le (u a)⟩ : ∃ m, u a ≤ k m), ha⟩
+    have hJ_inf : (Set.ofPred (· ∈ J)).Infinite := Set.infinite_iff_exists_gt.mpr fun m ↦ by
+      obtain ⟨a, ha_ge, haJ⟩ := (frequently_atTop.mp hJ_freq) (m + 1)
+      exact ⟨a, haJ, ha_ge⟩
+    let B : ℕ → ℕ := fun n ↦ ∑ j ∈ Finset.range (n + 1), H j
+    have hB_mono : Monotone B := fun n₁ n₂ hle ↦
+      Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.succ_le_succ hle))
+    let f₂ : ℕ → ℕ := fun n ↦ Nat.nth (· ∈ J) (n + B n + 1) + 1
+    have hf₂_mono : Monotone f₂ := fun n₁ n₂ hle ↦ by
+      have hB := hB_mono hle
+      exact Nat.succ_le_succ ((Nat.nth_strictMono hJ_inf).monotone (by omega))
+    obtain ⟨w₂, hw₂, hw₂_freq⟩ := exists_frequently_le_uOf hℬ₀ hf₂_mono
+    let b : ℕ → ℕ := uOf w₂
+    have hb_strict : StrictMono b := strictMono_uOf w₂
+    have hb0 : b 0 = 0 := uOf_zero w₂
+    let K : Set ℕ := {t : ℕ | f₂ (b t) ≤ b (t + 1)}
+    have hK_ex : ∀ r : ℕ, ∃ t, r ≤ t ∧ t ∈ K := fun r ↦ (frequently_atTop.mp hw₂_freq) r
+    let wordAt : ℕ → List Bool := fun a ↦
+      List.ofFn (fun l : Fin (u (a + 1) - u a) ↦ y (u a + l.1))
+    let pkt : ℕ → ℕ × List (ℕ × List Bool) := fun r ↦
+      let t := Nat.find (hK_ex r)
+      (t, List.ofFn (fun j : Fin (B t + 1) ↦
+        let a := Nat.nth (· ∈ J) (b t + j.1)
+        (a, wordAt a)))
+    let F : ℕ → ℕ := fun r ↦ Encodable.encode (pkt r)
+    obtain ⟨S, hS𝒮, hS_freq⟩ := hhit F
+    have hS'_freq : ∃ᶠ r in atTop, F r ∈ truncSlalom H S r :=
+      frequently_mem_truncSlalom (hbd S hS𝒮) hS_freq
+    let x : ℕ → Bool := mkCantor w₁ w₂ S
+    have hxX : x ∈ X := ⟨((⟨w₁, hw₁⟩, ⟨w₂, hw₂⟩), ⟨S, hS𝒮⟩), rfl⟩
+    refine hy_avoid x ?_ hxX
+    rw [frequently_atTop]
+    intro m₀
+    obtain ⟨r, hr_ge, hFr⟩ := (frequently_atTop.mp hS'_freq) (k m₀ + 1)
+    let t := Nat.find (hK_ex r)
+    have hspec_t : r ≤ t ∧ t ∈ K := Nat.find_spec (hK_ex r)
+    have hrt : r ≤ t := hspec_t.1
+    have htK : Nat.nth (· ∈ J) (b t + B (b t) + 1) + 1 ≤ b (t + 1) := hspec_t.2
+    let L : List (ℕ × List Bool) := List.ofFn (fun j : Fin (B t + 1) ↦
+      let a := Nat.nth (· ∈ J) (b t + j.1)
+      (a, wordAt a))
+    have hdec : Encodable.decode (α := ℕ × List (ℕ × List Bool)) (F r) = some (t, L) :=
+      Encodable.encodek (pkt r)
+    have hnodup : (L.map Prod.fst).Nodup := by
+      have hmap : L.map Prod.fst =
+          List.ofFn (fun j : Fin (B t + 1) ↦ Nat.nth (· ∈ J) (b t + j.1)) := by
+        simp only [L, List.map_ofFn]; rfl
+      rw [hmap, List.nodup_ofFn]
+      intro j₁ j₂ h_eq
+      have hinj := (Nat.nth_strictMono hJ_inf).injective h_eq
+      ext; omega
+    obtain ⟨p, hpL, hslot⟩ := slalomStateSet_hit (card_truncSlalom_le H S) hrt hFr
+      (by simp [L, B]) hnodup hdec
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hpL
+    let a := Nat.nth (· ∈ J) (b t + j.1)
+    change (slalomStateSet (truncSlalom H S) t (t + 1)).2 a = wordAt a at hslot
+    have haJ : a ∈ J := Nat.nth_mem_of_infinite hJ_inf (b t + j.1)
+    have ha_ge_bt : b t ≤ a :=
+      (Nat.le_add_right (b t) j.1).trans ((Nat.nth_strictMono hJ_inf).id_le _)
+    have ha_lt_bt1 : a < b (t + 1) := by
+      have hBt_le : B t ≤ B (b t) := hB_mono (hb_strict.id_le t)
+      have hj_le : j.1 ≤ B t := Nat.lt_succ_iff.mp j.2
+      have hnth_lt : a < Nat.nth (· ∈ J) (b t + B (b t) + 1) :=
+        Nat.nth_strictMono hJ_inf (by omega)
+      omega
+    have ht_idx : intervalIdx b hb_strict a = t :=
+      (intervalIdx_eq_iff b hb_strict hb0).mpr ⟨ha_ge_bt, ha_lt_bt1⟩
+    obtain ⟨m, hua_km, hkm1_ua1⟩ := haJ
+    have hm_ge : m₀ ≤ m := by
+      have hgt : k m₀ < k m :=
+        Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le hr_ge
+          ((hrt.trans (hb_strict.id_le t)).trans (ha_ge_bt.trans (hu_strict.id_le a)))) hua_km
+      exact le_of_lt (hk_strict.lt_iff_lt.mp hgt)
+    refine ⟨m, hm_ge, fun n hn ↦ ?_⟩
+    have hn_u : n ∈ Ico (u a) (u (a + 1)) := ⟨hua_km.trans hn.1, hn.2.trans_le hkm1_ua1⟩
+    have ha_idx : intervalIdx u hu_strict n = a :=
+      (intervalIdx_eq_iff u hu_strict hu0).mpr hn_u
+    have hlen_lt : n - u a < u (a + 1) - u a := by
+      have h1 : u a ≤ n := hn_u.1; have h2 : n < u (a + 1) := hn_u.2; omega
+    change (let w := (slalomStateSet (truncSlalom H S)
+      (intervalIdx b hb_strict (intervalIdx u hu_strict n))
+      (intervalIdx b hb_strict (intervalIdx u hu_strict n) + 1)).2 (intervalIdx u hu_strict n)
+      if h : n - u (intervalIdx u hu_strict n) < w.length then
+        w[n - u (intervalIdx u hu_strict n)]
+      else false) = y n
+    rw [ha_idx, ht_idx, hslot]
+    simp [wordAt, hlen_lt, Nat.add_sub_cancel' hn_u.1]
+  exact (nonMeager_le_of_not_isMeagre_cantor hX_not_meagre).trans hX_card
+
+/-- **Bartoszyński–Miller theorem**: `Cardinal.nonMeager` equals the minimum cardinality of a
+family `𝒢 ⊆ (ℕ → ℕ)` hitting every `f : ℕ → ℕ` infinitely often. -/
+theorem nonMeager_eq_sInf_hitting_family :
+    nonMeager =
+      sInf {#𝒢 | (𝒢 : Set (ℕ → ℕ)) (_ : ∀ f : ℕ → ℕ, ∃ g ∈ 𝒢, ∃ᶠ n in atTop, f n = g n)} := by
+  let T : Set Cardinal.{0} :=
+    {#𝒢 | (𝒢 : Set (ℕ → ℕ)) (_ : ∀ f : ℕ → ℕ, ∃ g ∈ 𝒢, ∃ᶠ n in atTop, f n = g n)}
+  have hTne : T.Nonempty :=
+    ⟨#(Set.univ : Set (ℕ → ℕ)), Set.univ,
+      fun f ↦ ⟨f, mem_univ f, Frequently.of_forall fun _ ↦ rfl⟩, rfl⟩
+  refine le_antisymm (le_csInf hTne ?_) ?_
+  · rintro _ ⟨𝒢, h𝒢, rfl⟩
+    let φ : (ℕ → ℕ) → (ℕ → Finset ℕ) := fun g n ↦ {g n}
+    let T₁ : Set Cardinal.{0} :=
+      {#𝒮 | (𝒮 : Set (ℕ → Finset ℕ)) (_ : ∀ S ∈ 𝒮, ∀ᶠ n in atTop, (S n).card ≤ 1)
+        (_ : ∀ f : ℕ → ℕ, ∃ S ∈ 𝒮, ∃ᶠ n in atTop, f n ∈ S n)}
+    rw [nonMeager_eq_sInf_bounded_slalom (fun _ ↦ 1) (fun _ ↦ le_rfl)]
+    refine (csInf_le (OrderBot.bddBelow T₁) ⟨φ '' 𝒢, ?_, ?_, rfl⟩).trans Cardinal.mk_image_le
+    · rintro _ ⟨g, -, rfl⟩
+      exact Eventually.of_forall fun _ ↦ by simp [φ]
+    · intro f
+      obtain ⟨g, hg𝒢, hfg⟩ := h𝒢 f
+      exact ⟨φ g, ⟨g, hg𝒢, rfl⟩, hfg.mono fun n hn ↦ by simp [φ, hn]⟩
+  · obtain ⟨𝒢, h𝒢, hcard⟩ := exists_not_isMeagre_card_eq_nonMeager
+    exact (csInf_le (OrderBot.bddBelow T)
+      ⟨𝒢, exists_frequently_eq_of_not_isMeagre h𝒢, rfl⟩).trans_eq hcard
+
+/-- **Bartoszyński–Judah summable-slalom characterization**: `Cardinal.nonMeager` equals the
+minimum cardinality of a family of summable slaloms hitting every `f : ℕ → ℕ` infinitely often. -/
+theorem nonMeager_eq_sInf_summableSlalom :
+    nonMeager =
+      sInf {#𝒮 | (𝒮 : Set (ℕ → Finset ℕ)) (_ : ∀ S ∈ 𝒮, IsSummableSlalom S)
+        (_ : ∀ f : ℕ → ℕ, ∃ S ∈ 𝒮, ∃ᶠ n in atTop, f n ∈ S n)} := by
+  let T : Set Cardinal.{0} :=
+    {#𝒮 | (𝒮 : Set (ℕ → Finset ℕ)) (_ : ∀ S ∈ 𝒮, IsSummableSlalom S)
+      (_ : ∀ f : ℕ → ℕ, ∃ S ∈ 𝒮, ∃ᶠ n in atTop, f n ∈ S n)}
+  have hmem_upper : ∃ κ ∈ T, κ ≤ nonMeager := by
+    obtain ⟨𝒢, h𝒢, hcard⟩ := exists_not_isMeagre_card_eq_nonMeager
+    let φ : (ℕ → ℕ) → (ℕ → Finset ℕ) := fun g n ↦ {g n}
+    refine ⟨#(φ '' 𝒢), ⟨φ '' 𝒢, ?_, ?_, rfl⟩, Cardinal.mk_image_le.trans_eq hcard⟩
+    · rintro _ ⟨g, -, rfl⟩
+      exact isSummableSlalom_singleton g
+    · intro f
+      obtain ⟨g, hg𝒢, hfg⟩ := exists_frequently_eq_of_not_isMeagre h𝒢 f
+      exact ⟨φ g, ⟨g, hg𝒢, rfl⟩, hfg.mono fun n hn ↦ by simp [φ, hn]⟩
+  obtain ⟨κ₀, hκ₀T, hκ₀_le⟩ := hmem_upper
+  refine le_antisymm (le_csInf ⟨κ₀, hκ₀T⟩ ?_) ((csInf_le (OrderBot.bddBelow T) hκ₀T).trans hκ₀_le)
+  rintro _ ⟨𝒮, hC, hhit, rfl⟩
+  rw [nonMeager_eq_sInf_bounded_slalom (fun n ↦ (n + 1) ^ 2)
+    (fun n ↦ Nat.one_le_pow 2 (n + 1) (Nat.succ_pos n))]
+  refine csInf_le (OrderBot.bddBelow _) ⟨𝒮, fun S hS𝒮 ↦ ?_, hhit, rfl⟩
+  have htend := (isSummableSlalom_iff.mp (hC S hS𝒮)).tendsto_atTop_zero
+  have hlt1 : ∀ᶠ n in atTop, ((S n).card : ℝ) / ((n : ℝ) + 1) ^ 2 < 1 :=
+    htend.eventually (Iio_mem_nhds zero_lt_one)
+  refine hlt1.mono fun n hn ↦ ?_
+  have hpos : (0 : ℝ) < ((n : ℝ) + 1) ^ 2 := by positivity
+  have hreal : ((S n).card : ℝ) < ((n : ℝ) + 1) ^ 2 := (div_lt_one hpos).mp hn
+  have hnat : ((S n).card : ℝ) < (((n + 1) ^ 2 : ℕ) : ℝ) := by
+    simpa [Nat.cast_pow, Nat.cast_add, Nat.cast_one] using hreal
+  exact (Nat.cast_lt.mp hnat).le
+
+/-- Every family of summable slaloms hitting all sequences `f : ℕ → ℕ` infinitely often has
+cardinality at least `nonMeager`. -/
+theorem nonMeager_le_of_hitting_summableSlalom {𝒮 : Set (ℕ → Finset ℕ)}
+    (hC : ∀ S ∈ 𝒮, IsSummableSlalom S)
+    (hhit : ∀ f : ℕ → ℕ, ∃ S ∈ 𝒮, ∃ᶠ n in atTop, f n ∈ S n) :
+    nonMeager ≤ #𝒮 := by
+  rw [nonMeager_eq_sInf_summableSlalom]
+  exact csInf_le (OrderBot.bddBelow _) ⟨𝒮, hC, hhit, rfl⟩
+
+/-- **Avoidance below $\mathrm{non}(\mathcal{M})$**: for every family `𝒮` of fewer than
+`nonMeager` summable slaloms, there exists `f : ℕ → ℕ` eventually avoiding every `S ∈ 𝒮`. -/
+theorem exists_eventually_notMem_of_card_lt_nonMeager_summableSlalom {𝒮 : Set (ℕ → Finset ℕ)}
+    (hC : ∀ S ∈ 𝒮, IsSummableSlalom S) (hcard : #𝒮 < nonMeager) :
+    ∃ f : ℕ → ℕ, ∀ S ∈ 𝒮, ∀ᶠ n in atTop, f n ∉ S n := by
+  by_contra! hhit
+  have hhit' : ∀ f : ℕ → ℕ, ∃ S ∈ 𝒮, ∃ᶠ n in atTop, f n ∈ S n := fun f ↦ by
+    obtain ⟨S, hS𝒮, hnot⟩ := hhit f
+    exact ⟨S, hS𝒮, by simpa [Filter.not_eventually] using hnot⟩
+  exact not_le_of_gt hcard (nonMeager_le_of_hitting_summableSlalom hC hhit')
+
+end SlalomCharacterizations
+
+end Cardinal
+end

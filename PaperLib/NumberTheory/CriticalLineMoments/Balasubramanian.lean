@@ -1,0 +1,455 @@
+module
+
+public import PaperLib.NumberTheory.CriticalLineMoments.ReverseIteration
+
+import PaperLib.NumberTheory.CriticalLineMoments.MeanSquareZeta.SmoothedSecondMoment
+import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaFourthMoment
+
+/-!
+# Balasubramanian's Critical-Line Second-Moment Theorem and Segment Remainders
+
+This module formalizes Balasubramanian's $O(T^{1/3 + \delta})$ remainder theorem for the
+critical-line mean square of $\zeta(1/2 + it)$ in `namespace RiemannZeta`, together with:
+
+1. **Unconditional base-case and sharpness results** (under standard Lean axioms):
+   - `RiemannZeta.exists_zetaMeanSq_le_mul_log_sq`: unconditional $O(T (\log T)^2)$ upper bound on
+     `zetaMeanSq T` via Ingham's fourth-moment bound and AM–GM / Cauchy–Schwarz;
+   - `RiemannZeta.atkinsonMain_sub_hardyLittlewoodMain`: exact identity
+     `atkinsonMain T - hardyLittlewoodMain T = (1 - Real.eulerMascheroniConstant) * T`;
+   - `RiemannZeta.not_balasubramanian_secondMoment_at_two`: hypothesis-sharpness witness showing
+     the $O(T^{1/3 + \delta})$ asymptotic fails along $\mathrm{Re}(s) = 2$ for all $\delta \le 2/3$;
+   - `RiemannZeta.not_atkinsonMain_sub_hardyLittlewoodMain_isBigO`: hypothesis-sharpness witness
+     showing the $O(T^{1/3 + \delta})$ asymptotic ($\delta < 2/3$) distinguishes the Atkinson and
+     Hardy–Littlewood linear constants.
+2. **Balasubramanian's critical-line second-moment theorem** (R. Balasubramanian, 1978):
+   - `RiemannZeta.riemannZeta_balasubramanian_secondMoment`:
+     $\int_0^T \lvert \zeta(1/2 + it) \rvert^2\,dt = T \log T + (2\gamma - 1 - \log(2\pi)) T +
+     O(T^{1/3 + \delta})$ for every $\delta > 0$, proved constructively via Gaussian-Mellin
+     cutoff contour shifting, oscillatory integration by parts, van der Corput near-diagonal
+     exponential-sum bounds, and dyadic Gaussian smoothing.
+3. **Corollaries for Jacob's ladder reverse-iteration segments**:
+   - `RiemannZeta.isBigO_integral_criticalLine_revIter_sub` and
+     `RiemannZeta.isBigO_integral_criticalLine_revIter_one_sub` (the $O(T^{1/3 + \delta})$
+     almost-linear increment bound on $[\overset{r-1}{T}, \overset{r}{T}]$);
+   - `RiemannZeta.isEquivalent_integral_criticalLine_revIter`,
+     `RiemannZeta.isEquivalent_integral_criticalLine_revIter_mul_self`, and
+     `RiemannZeta.isEquivalent_integral_criticalLine_revIter_one`;
+   - `RiemannZeta.tendsto_avg_integral_criticalLine_revIter_one_scaled` and
+     `RiemannZeta.tendsto_avg_integral_criticalLine_revIter_one_mul`.
+
+## Main declarations
+
+- `RiemannZeta.exists_zetaMeanSq_le_mul_log_sq`,
+  `RiemannZeta.atkinsonMain_sub_hardyLittlewoodMain`,
+  `RiemannZeta.not_balasubramanian_secondMoment_at_two`,
+  `RiemannZeta.not_atkinsonMain_sub_hardyLittlewoodMain_isBigO`
+- `RiemannZeta.riemannZeta_balasubramanian_secondMoment`
+- `RiemannZeta.isBigO_integral_criticalLine_revIter_sub`,
+  `RiemannZeta.isBigO_integral_criticalLine_revIter_one_sub`,
+  `RiemannZeta.isEquivalent_integral_criticalLine_revIter`,
+  `RiemannZeta.isEquivalent_integral_criticalLine_revIter_mul_self`,
+  `RiemannZeta.isEquivalent_integral_criticalLine_revIter_one`,
+  `RiemannZeta.tendsto_avg_integral_criticalLine_revIter_one_scaled`,
+  `RiemannZeta.tendsto_avg_integral_criticalLine_revIter_one_mul`
+-/
+
+public section
+
+open Asymptotics Complex Filter MeasureTheory Real Set Topology
+
+namespace RiemannZeta
+
+/-! ### 1. Unconditional Base-Case Bound and Hypothesis Sharpness (Standard Lean Axioms) -/
+
+/-- Unconditional critical-line second-moment upper bound via Ingham's fourth-moment bound and
+AM–GM / Cauchy–Schwarz (under standard Lean axioms): there exists `C > 0` such that
+`zetaMeanSq T ≤ C * T * (Real.log T) ^ 2` for all `T ≥ 2`. -/
+theorem exists_zetaMeanSq_le_mul_log_sq :
+    ∃ C : ℝ, 0 < C ∧ ∀ T : ℝ, 2 ≤ T → zetaMeanSq T ≤ C * T * (Real.log T) ^ 2 := by
+  obtain ⟨C₄, hC₄_pos, hC₄⟩ := exists_integral_norm_riemannZeta_pow_four_le
+  refine ⟨Real.sqrt C₄, Real.sqrt_pos.mpr hC₄_pos, fun T hT ↦ ?_⟩
+  have hT_pos : 0 < T := by linarith
+  have hlog_pos : 0 < Real.log T := Real.log_pos (by linarith)
+  have hf2_cont : Continuous fun t : ℝ ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 :=
+    continuous_norm_riemannZeta_half_add_mul_I_sq
+  have hf4_cont : Continuous fun t : ℝ ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4 := by
+    have hsq :
+        (fun t : ℝ ↦ ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4) =
+          fun t : ℝ ↦ (‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2) ^ 2 := by
+      ext t
+      ring
+    rw [hsq]
+    exact hf2_cont.pow 2
+  have hadd4 := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+    (hf4_cont.intervalIntegrable (-T) 0) (hf4_cont.intervalIntegrable 0 T)
+  have hnonneg_neg :
+      0 ≤ ∫ t in (-T)..0, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4 :=
+    intervalIntegral.integral_nonneg (by linarith) fun _ _ ↦ by positivity
+  have hint4_le :
+      ∫ t in (0 : ℝ)..T, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4 ≤
+        C₄ * T * (Real.log T) ^ 4 := by
+    have h4 := hC₄ T hT
+    linarith
+  let L : ℝ := Real.sqrt C₄ * (Real.log T) ^ 2
+  have hL_pos : 0 < L := mul_pos (Real.sqrt_pos.mpr hC₄_pos) (pow_pos hlog_pos 2)
+  have hL_sq : L ^ 2 = C₄ * (Real.log T) ^ 4 := by
+    dsimp only [L]
+    rw [mul_pow, Real.sq_sqrt hC₄_pos.le, ← pow_mul]
+  have hpt :
+      ∀ t ∈ Set.Icc (0 : ℝ) T,
+        2 * L * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
+          ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4 + L ^ 2 := fun t _ ↦ by
+    have hsq : 0 ≤ (‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 - L) ^ 2 := sq_nonneg _
+    have hpow : ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4 =
+        (‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2) ^ 2 := by ring
+    linarith
+  have hint_mono :
+      ∫ t in (0 : ℝ)..T, 2 * L * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 ≤
+        ∫ t in (0 : ℝ)..T, (‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4 + L ^ 2) :=
+    intervalIntegral.integral_mono_on hT_pos.le
+      ((continuous_const.mul hf2_cont).intervalIntegrable 0 T)
+      ((hf4_cont.add continuous_const).intervalIntegrable 0 T)
+      hpt
+  have hlhs :
+      ∫ t in (0 : ℝ)..T, 2 * L * ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 =
+        2 * L * zetaMeanSq T := by
+    rw [intervalIntegral.integral_const_mul, zetaMeanSq_def]
+  have hrhs :
+      ∫ t in (0 : ℝ)..T, (‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4 + L ^ 2) =
+        (∫ t in (0 : ℝ)..T, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4) + L ^ 2 * T := by
+    rw [intervalIntegral.integral_add (hf4_cont.intervalIntegrable 0 T) intervalIntegrable_const,
+      intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm T (L ^ 2)]
+  rw [hlhs, hrhs] at hint_mono
+  have hbound : 2 * L * zetaMeanSq T ≤ 2 * L * (Real.sqrt C₄ * T * (Real.log T) ^ 2) := by
+    calc
+      2 * L * zetaMeanSq T ≤
+          (∫ t in (0 : ℝ)..T, ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 4) + L ^ 2 * T :=
+        hint_mono
+      _ ≤ C₄ * T * (Real.log T) ^ 4 + (C₄ * (Real.log T) ^ 4) * T := by
+        rw [hL_sq]
+        linarith
+      _ = 2 * L * (Real.sqrt C₄ * T * (Real.log T) ^ 2) := by
+        dsimp only [L]
+        rw [show 2 * (Real.sqrt C₄ * (Real.log T) ^ 2) *
+              (Real.sqrt C₄ * T * (Real.log T) ^ 2) =
+            2 * (Real.sqrt C₄) ^ 2 * T * (Real.log T) ^ 4 by ring,
+          Real.sq_sqrt hC₄_pos.le]
+        ring
+  exact le_of_mul_le_mul_left hbound (by positivity)
+
+/-- Exact algebraic difference between Atkinson's and Hardy–Littlewood's critical-line main terms:
+`atkinsonMain T - hardyLittlewoodMain T = (1 - Real.eulerMascheroniConstant) * T`. -/
+theorem atkinsonMain_sub_hardyLittlewoodMain (T : ℝ) :
+    atkinsonMain T - hardyLittlewoodMain T = (1 - Real.eulerMascheroniConstant) * T := by
+  rw [atkinsonMain_def, hardyLittlewoodMain_def]
+  ring
+
+/-- Unconditional hypothesis-sharpness witness under standard Lean axioms: shifting off the
+critical line to `σ = 2` violates the `O(T ^ (1 / 3 + δ))` asymptotic for all `δ ≤ 2 / 3`. -/
+theorem not_balasubramanian_secondMoment_at_two {δ : ℝ} (hδ : δ ≤ 2 / 3) :
+    ¬ ((fun T : ℝ ↦
+        (∫ t in (0 : ℝ)..T, ‖riemannZeta (2 + (t : ℂ) * I)‖ ^ 2) - hardyLittlewoodMain T)
+      =O[Filter.atTop] fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ)) := by
+  intro hO
+  obtain ⟨C, hC⟩ := hO.bound
+  let K : ℝ := |2 * Real.eulerMascheroniConstant - 1 - Real.log (2 * Real.pi)| + 4 + max C 0
+  obtain ⟨T, hT_bnd, hT_log, hT_ge2⟩ :=
+    (hC.and ((Real.tendsto_log_atTop.eventually_gt_atTop (K + 1)).and
+      (eventually_ge_atTop (2 : ℝ)))).exists
+  have hT_pos : 0 < T := by linarith
+  have hint_le := integral_norm_riemannZeta_two_sq_le hT_pos.le
+  have hint_nn : 0 ≤ ∫ t in (0 : ℝ)..T, ‖riemannZeta (2 + (t : ℂ) * I)‖ ^ 2 :=
+    intervalIntegral.integral_nonneg hT_pos.le fun _ _ ↦ sq_nonneg _
+  have hHL_ge : T * Real.log T - (|2 * Real.eulerMascheroniConstant - 1 -
+      Real.log (2 * Real.pi)| + 4) * T ≤
+      hardyLittlewoodMain T - ∫ t in (0 : ℝ)..T, ‖riemannZeta (2 + (t : ℂ) * I)‖ ^ 2 := by
+    rw [hardyLittlewoodMain_def]
+    have hcoeff : -|2 * Real.eulerMascheroniConstant - 1 - Real.log (2 * Real.pi)| ≤
+        2 * Real.eulerMascheroniConstant - 1 - Real.log (2 * Real.pi) := neg_abs_le _
+    have hmul : -|2 * Real.eulerMascheroniConstant - 1 - Real.log (2 * Real.pi)| * T ≤
+        (2 * Real.eulerMascheroniConstant - 1 - Real.log (2 * Real.pi)) * T :=
+      mul_le_mul_of_nonneg_right hcoeff hT_pos.le
+    linarith
+  have hrpow_le : T ^ ((1 / 3 : ℝ) + δ) ≤ T := by
+    calc
+      T ^ ((1 / 3 : ℝ) + δ) ≤ T ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+      _ = T := Real.rpow_one T
+  have hnorm_rhs : ‖T ^ ((1 / 3 : ℝ) + δ)‖ = T ^ ((1 / 3 : ℝ) + δ) :=
+    Real.norm_of_nonneg (Real.rpow_nonneg hT_pos.le _)
+  rw [Real.norm_eq_abs, hnorm_rhs] at hT_bnd
+  have hdiff_le :
+      hardyLittlewoodMain T - ∫ t in (0 : ℝ)..T, ‖riemannZeta (2 + (t : ℂ) * I)‖ ^ 2 ≤
+        max C 0 * T := by
+    have hle := (abs_le.mp hT_bnd).1
+    have h1 : C * T ^ ((1 / 3 : ℝ) + δ) ≤ max C 0 * T ^ ((1 / 3 : ℝ) + δ) :=
+      mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hT_pos.le _)
+    have h2 : max C 0 * T ^ ((1 / 3 : ℝ) + δ) ≤ max C 0 * T :=
+      mul_le_mul_of_nonneg_left hrpow_le (le_max_right _ _)
+    linarith
+  have hlog_mul : K * T < T * Real.log T := by nlinarith
+  dsimp only [K] at hlog_mul
+  linarith
+
+/-- Unconditional hypothesis-sharpness witness under standard Lean axioms: replacing
+`hardyLittlewoodMain` by `atkinsonMain` violates any `O(T ^ (1 / 3 + δ))` error scale with
+`δ < 2 / 3`, because their difference `(1 - γ) * T` grows linearly. -/
+theorem not_atkinsonMain_sub_hardyLittlewoodMain_isBigO {δ : ℝ} (hδ : δ < 2 / 3) :
+    ¬ ((fun T : ℝ ↦ atkinsonMain T - hardyLittlewoodMain T) =O[Filter.atTop]
+        fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ)) := by
+  intro hO
+  obtain ⟨C, hC⟩ := hO.bound
+  have h1γ_pos : 0 < 1 - Real.eulerMascheroniConstant := by
+    linarith [Real.eulerMascheroniConstant_lt_two_thirds]
+  have hexp_pos : 0 < (2 / 3 : ℝ) - δ := by linarith
+  have htend : Filter.Tendsto (fun T : ℝ ↦ T ^ ((2 / 3 : ℝ) - δ)) Filter.atTop Filter.atTop :=
+    tendsto_rpow_atTop hexp_pos
+  obtain ⟨T, hT_bnd, hT_pow, hT_pos⟩ :=
+    (hC.and ((htend.eventually_gt_atTop ((max C 0 + 1) / (1 - Real.eulerMascheroniConstant))).and
+      (eventually_gt_atTop (0 : ℝ)))).exists
+  rw [atkinsonMain_sub_hardyLittlewoodMain, Real.norm_eq_abs,
+    abs_of_pos (mul_pos h1γ_pos hT_pos),
+    Real.norm_of_nonneg (Real.rpow_nonneg hT_pos.le _)] at hT_bnd
+  have hle_max : (1 - Real.eulerMascheroniConstant) * T ≤ max C 0 * T ^ ((1 / 3 : ℝ) + δ) :=
+    hT_bnd.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+      (Real.rpow_nonneg hT_pos.le _))
+  have hT_split : T = T ^ ((2 / 3 : ℝ) - δ) * T ^ ((1 / 3 : ℝ) + δ) := by
+    rw [← Real.rpow_add hT_pos]
+    norm_num
+  have hgt_max : max C 0 + 1 < (1 - Real.eulerMascheroniConstant) * T ^ ((2 / 3 : ℝ) - δ) := by
+    have hmul := mul_lt_mul_of_pos_left hT_pow h1γ_pos
+    rwa [mul_div_cancel₀ _ h1γ_pos.ne'] at hmul
+  have hpow_pos : 0 < T ^ ((1 / 3 : ℝ) + δ) := Real.rpow_pos_of_pos hT_pos _
+  have hcontra :
+      max C 0 * T ^ ((1 / 3 : ℝ) + δ) < (1 - Real.eulerMascheroniConstant) * T := by
+    calc
+      max C 0 * T ^ ((1 / 3 : ℝ) + δ)
+          < (max C 0 + 1) * T ^ ((1 / 3 : ℝ) + δ) :=
+        mul_lt_mul_of_pos_right (by linarith) hpow_pos
+      _ < ((1 - Real.eulerMascheroniConstant) * T ^ ((2 / 3 : ℝ) - δ)) * T ^ ((1 / 3 : ℝ) + δ) :=
+        mul_lt_mul_of_pos_right hgt_max hpow_pos
+      _ = (1 - Real.eulerMascheroniConstant) * T := by
+        rw [mul_assoc, ← hT_split]
+  linarith
+
+/-! ### 2. Balasubramanian's Critical-Line Second-Moment Theorem (1978) -/
+
+/-- **Balasubramanian's critical-line second-moment asymptotic** (R. Balasubramanian,
+*An improvement on a theorem of Titchmarsh on the mean square of $\lvert \zeta(1/2 + it) \rvert$*,
+Proc. London Math. Soc. (3) **36** (1978), 540–576): for every `δ > 0`,
+$$\int_0^T \left\lvert \zeta\!\left(\tfrac{1}{2} + it\right) \right\rvert^2 dt
+  = T \log T + (2\gamma - 1 - \log(2\pi))\,T + O\!\left(T^{1/3 + \delta}\right)
+  \qquad (T \to +\infty).$$ -/
+theorem riemannZeta_balasubramanian_secondMoment {δ : ℝ} (hδ : 0 < δ) :
+    (fun T : ℝ ↦ zetaMeanSq T - hardyLittlewoodMain T) =O[Filter.atTop]
+      fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ) :=
+  zetaMeanSq_sub_hardyLittlewoodMain_isBigO_one_third_add hδ
+
+/-! ### 3. Corollaries for Jacob's Ladder Reverse-Iteration Segments -/
+
+private lemma isBigO_one_rpow_third_add {δ : ℝ} (hδ : 0 < δ) :
+    (fun _ : ℝ ↦ (1 : ℝ)) =O[Filter.atTop] fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ) := by
+  refine Asymptotics.IsBigO.of_bound 1 ?_
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with T hT
+  have hexp : 0 ≤ (1 / 3 : ℝ) + δ := by positivity
+  rw [norm_one, one_mul, Real.norm_of_nonneg (Real.rpow_nonneg (zero_le_one.trans hT) _)]
+  exact Real.one_le_rpow hT hexp
+
+/-- Moser's sharpened critical-line segment remainder bound: for every admissible cutoff `μ`,
+`r ≥ 1`, and `δ > 0`,
+$$\int_{\overset{r-1}{T}}^{\overset{r}{T}} \left\lvert \zeta\!\left(\tfrac{1}{2} + it\right)
+  \right\rvert^2 dt - (1 - \gamma)\,\overset{r-1}{T} = O\!\left(T^{1/3 + \delta}\right)
+  \qquad (T \to +\infty).$$ -/
+theorem isBigO_integral_criticalLine_revIter_sub {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {r : ℕ} (hr : 1 ≤ r) {δ : ℝ} (hδ : 0 < δ) :
+    (fun T : ℝ ↦
+        (∫ t in (jacobsLadderRevIter μ (r - 1) T)..(jacobsLadderRevIter μ r T),
+            ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2) -
+          (1 - Real.eulerMascheroniConstant) * jacobsLadderRevIter μ (r - 1) T)
+      =O[Filter.atTop] fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ) := by
+  let u : ℝ → ℝ := jacobsLadderRevIter μ (r - 1)
+  let v : ℝ → ℝ := jacobsLadderRevIter μ r
+  have hv_log :
+      (fun T : ℝ ↦ Real.log (v T) / v T) =O[Filter.atTop] fun _ : ℝ ↦ (1 : ℝ) :=
+    (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.isBigO_one ℝ).comp_tendsto
+      (tendsto_jacobsLadderRevIter_atTop hμ r)
+  have hp1 :
+      (fun T : ℝ ↦ zetaMeanSq (v T) - (atkinsonMain (jacobsLadder μ (v T)) + koberAtkinsonConst))
+        =O[Filter.atTop] fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ) :=
+    ((zetaMeanSq_sub_atkinsonMain_jacobsLadder_isBigO hμ).comp_tendsto
+      (tendsto_jacobsLadderRevIter_atTop hμ r)).trans
+      (hv_log.trans (isBigO_one_rpow_third_add hδ))
+  have hp2 :
+      (fun _ : ℝ ↦ koberAtkinsonConst) =O[Filter.atTop] fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ) :=
+    (Asymptotics.isBigO_const_const koberAtkinsonConst one_ne_zero Filter.atTop).trans
+      (isBigO_one_rpow_third_add hδ)
+  have hu_le : (fun T : ℝ ↦ u T ^ ((1 / 3 : ℝ) + δ)) =O[Filter.atTop]
+      fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ) := by
+    have hbd := (jacobsLadderRevIter_isEquivalent_id hμ (r - 1)).isLittleO.bound
+      (by norm_num : (0 : ℝ) < 1 / 2)
+    refine Asymptotics.IsBigO.of_bound ((2 : ℝ) ^ ((1 / 3 : ℝ) + δ)) ?_
+    filter_upwards [hbd, eventually_gt_atTop (0 : ℝ)] with T hT hT_pos
+    rw [Real.norm_eq_abs, id_eq, Real.norm_of_nonneg hT_pos.le] at hT
+    dsimp only [Pi.sub_apply, id_eq] at hT
+    have hu_nonneg : 0 ≤ u T := by
+      change 0 ≤ jacobsLadderRevIter μ (r - 1) T
+      linarith [(abs_le.mp hT).1]
+    have hu_hi : u T ≤ 2 * T := by
+      change jacobsLadderRevIter μ (r - 1) T ≤ 2 * T
+      linarith [(abs_le.mp hT).2]
+    rw [Real.norm_of_nonneg (Real.rpow_nonneg hu_nonneg _),
+      Real.norm_of_nonneg (Real.rpow_nonneg hT_pos.le _),
+      ← Real.mul_rpow (by norm_num) hT_pos.le]
+    exact Real.rpow_le_rpow hu_nonneg hu_hi (by positivity)
+  have hp3 :
+      (fun T : ℝ ↦ zetaMeanSq (u T) - hardyLittlewoodMain (u T)) =O[Filter.atTop]
+        fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ) :=
+    ((riemannZeta_balasubramanian_secondMoment hδ).comp_tendsto
+      (tendsto_jacobsLadderRevIter_atTop hμ (r - 1))).trans hu_le
+  have hcomb := (hp1.add hp2).sub hp3
+  refine hcomb.congr' ?_ (Eventually.of_forall fun _ ↦ rfl)
+  filter_upwards [eventually_jacobsLadderRevIter_spec hμ r] with T ⟨_, hrev, _⟩
+  have hr_sub : (r - 1) + 1 = r := Nat.sub_add_cancel hr
+  have hφ : jacobsLadder μ (v T) = u T := by
+    have h := (hrev (r - 1) (by omega)).1
+    rwa [hr_sub] at h
+  have hint_sub :
+      ∫ t in (u T)..(v T), ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2 =
+        zetaMeanSq (v T) - zetaMeanSq (u T) := by
+    rw [zetaMeanSq_def, zetaMeanSq_def]
+    exact (intervalIntegral.integral_interval_sub_left (μ := volume)
+      (continuous_norm_riemannZeta_half_add_mul_I_sq.intervalIntegrable 0 (v T))
+      (continuous_norm_riemannZeta_half_add_mul_I_sq.intervalIntegrable 0 (u T))).symm
+  rw [hint_sub, hφ]
+  have hlin := atkinsonMain_sub_hardyLittlewoodMain (u T)
+  linarith
+
+/-- First-segment (`r = 1`) specialization of `isBigO_integral_criticalLine_revIter_sub`:
+for every admissible cutoff `μ` and `δ > 0`,
+$$\int_T^{\overset{1}{T}} \left\lvert \zeta\!\left(\tfrac{1}{2} + it\right) \right\rvert^2 dt -
+  (1 - \gamma)\,T = O\!\left(T^{1/3 + \delta}\right) \qquad (T \to +\infty).$$ -/
+theorem isBigO_integral_criticalLine_revIter_one_sub {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {δ : ℝ} (hδ : 0 < δ) :
+    (fun T : ℝ ↦
+        (∫ t in T..(jacobsLadderRevIter μ 1 T),
+            ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2) -
+          (1 - Real.eulerMascheroniConstant) * T)
+      =O[Filter.atTop] fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + δ) := by
+  simpa only [Nat.sub_self, jacobsLadderRevIter_zero] using
+    isBigO_integral_criticalLine_revIter_sub hμ (r := 1) le_rfl hδ
+
+/-- Almost-linear critical-line segment asymptotic on `[jacobsLadderRevIter μ (r - 1) T,
+jacobsLadderRevIter μ r T]` for `r ≥ 1`:
+$$\int_{\overset{r-1}{T}}^{\overset{r}{T}} \left\lvert \zeta\!\left(\tfrac{1}{2} + it\right)
+  \right\rvert^2 dt \sim (1 - \gamma)\,\overset{r-1}{T} \qquad (T \to +\infty).$$ -/
+theorem isEquivalent_integral_criticalLine_revIter {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {r : ℕ} (hr : 1 ≤ r) :
+    (fun T : ℝ ↦
+        ∫ t in (jacobsLadderRevIter μ (r - 1) T)..(jacobsLadderRevIter μ r T),
+          ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2)
+      ~[Filter.atTop] fun T : ℝ ↦
+        (1 - Real.eulerMascheroniConstant) * jacobsLadderRevIter μ (r - 1) T := by
+  have h1γ_pos : 0 < 1 - Real.eulerMascheroniConstant := by
+    linarith [Real.eulerMascheroniConstant_lt_two_thirds]
+  have hbig := isBigO_integral_criticalLine_revIter_sub hμ hr (by norm_num : (0 : ℝ) < 1 / 6)
+  have hsqrt_lo : (fun T : ℝ ↦ T ^ ((1 / 3 : ℝ) + 1 / 6)) =o[Filter.atTop] id := by
+    refine Asymptotics.isLittleO_of_tendsto' ?_ ?_
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT hid
+      exact (hT.ne' hid).elim
+    · refine (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with T hT
+      dsimp only [id_eq]
+      rw [show (1 / 3 : ℝ) + 1 / 6 = 1 / 2 by norm_num,
+        show (-(1 / 2 : ℝ)) = 1 / 2 - 1 by norm_num, Real.rpow_sub hT, Real.rpow_one]
+  have hid_big : (id : ℝ → ℝ) =O[Filter.atTop]
+      fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * jacobsLadderRevIter μ (r - 1) T := by
+    have heq_id := (jacobsLadderRevIter_isEquivalent_id hμ (r - 1)).symm.isBigO
+    have hscale : jacobsLadderRevIter μ (r - 1) =O[Filter.atTop]
+        fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * jacobsLadderRevIter μ (r - 1) T := by
+      refine Asymptotics.IsBigO.of_bound (1 - Real.eulerMascheroniConstant)⁻¹ ?_
+      filter_upwards with T
+      simp only [Real.norm_eq_abs, norm_mul, abs_of_pos h1γ_pos, ← mul_assoc,
+        inv_mul_cancel₀ h1γ_pos.ne', one_mul, le_rfl]
+    exact heq_id.trans hscale
+  exact Asymptotics.IsLittleO.isEquivalent ((hbig.trans_isLittleO hsqrt_lo).trans_isBigO hid_big)
+
+/-- Base-variable critical-line segment asymptotic on `[jacobsLadderRevIter μ (r - 1) T,
+jacobsLadderRevIter μ r T]` for `r ≥ 1`:
+$$\int_{\overset{r-1}{T}}^{\overset{r}{T}} \left\lvert \zeta\!\left(\tfrac{1}{2} + it\right)
+  \right\rvert^2 dt \sim (1 - \gamma)\,T \qquad (T \to +\infty).$$ -/
+theorem isEquivalent_integral_criticalLine_revIter_mul_self {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {r : ℕ} (hr : 1 ≤ r) :
+    (fun T : ℝ ↦
+        ∫ t in (jacobsLadderRevIter μ (r - 1) T)..(jacobsLadderRevIter μ r T),
+          ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2)
+      ~[Filter.atTop] fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * T :=
+  (isEquivalent_integral_criticalLine_revIter hμ hr).trans
+    (Asymptotics.IsEquivalent.refl.mul (jacobsLadderRevIter_isEquivalent_id hμ (r - 1)))
+
+/-- First-segment (`r = 1`) almost-linear critical-line integral asymptotic:
+$$\int_T^{\overset{1}{T}} \left\lvert \zeta\!\left(\tfrac{1}{2} + it\right) \right\rvert^2 dt
+  \sim (1 - \gamma)\,T \qquad (T \to +\infty).$$ -/
+theorem isEquivalent_integral_criticalLine_revIter_one {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) :
+    (fun T : ℝ ↦
+        ∫ t in T..(jacobsLadderRevIter μ 1 T),
+          ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2)
+      ~[Filter.atTop] fun T : ℝ ↦ (1 - Real.eulerMascheroniConstant) * T := by
+  simpa only [Nat.sub_self, jacobsLadderRevIter_zero] using
+    isEquivalent_integral_criticalLine_revIter_mul_self hμ (r := 1) le_rfl
+
+/-- Unnormalized scaled limit for the first Jacob's ladder reverse-iteration segment: for `x > 0`,
+`(1 / τ) * ∫ t in (x * τ)..(jacobsLadderRevIter μ 1 (x * τ)), ‖ζ(1/2 + it)‖^2 →
+x * (1 - Real.eulerMascheroniConstant)` as `τ → +∞`. -/
+theorem tendsto_avg_integral_criticalLine_revIter_one_mul {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {x : ℝ} (hx : 0 < x) :
+    Filter.Tendsto
+      (fun τ : ℝ ↦
+        (1 / τ) *
+          ∫ t in (x * τ)..(jacobsLadderRevIter μ 1 (x * τ)),
+            ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2)
+      Filter.atTop (𝓝 (x * (1 - Real.eulerMascheroniConstant))) := by
+  have h1γ_pos : 0 < 1 - Real.eulerMascheroniConstant := by
+    linarith [Real.eulerMascheroniConstant_lt_two_thirds]
+  have hequiv := (isEquivalent_integral_criticalLine_revIter_one hμ).comp_tendsto
+    (tendsto_id.const_mul_atTop hx)
+  have hquot :
+      Filter.Tendsto
+        (fun τ : ℝ ↦
+          (∫ t in (x * τ)..(jacobsLadderRevIter μ 1 (x * τ)),
+              ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2) /
+            ((1 - Real.eulerMascheroniConstant) * (x * τ)))
+        Filter.atTop (𝓝 1) := by
+    refine (Asymptotics.isEquivalent_iff_tendsto_one ?_).mp hequiv
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with τ hτ
+    exact mul_ne_zero h1γ_pos.ne' (mul_pos hx hτ).ne'
+  have hmul := hquot.const_mul (x * (1 - Real.eulerMascheroniConstant))
+  rw [mul_one] at hmul
+  refine hmul.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with τ hτ
+  have halg : ∀ A : ℝ,
+      x * (1 - Real.eulerMascheroniConstant) *
+          (A / ((1 - Real.eulerMascheroniConstant) * (x * τ))) =
+        (1 / τ) * A := fun A ↦ by
+    field_simp [h1γ_pos.ne', hx.ne', hτ.ne']
+  exact halg _
+
+/-- Normalized scaled limit for the first Jacob's ladder reverse-iteration segment: for `x > 0`,
+`(1 / τ) * ∫ t in (x / (1 - Real.eulerMascheroniConstant) * τ)..
+(jacobsLadderRevIter μ 1 (x / (1 - Real.eulerMascheroniConstant) * τ)), ‖ζ(1/2 + it)‖^2 → x`
+as `τ → +∞`. -/
+theorem tendsto_avg_integral_criticalLine_revIter_one_scaled {μ : ℝ → ℝ}
+    (hμ : IsAdmissibleLadderCutoff μ) {x : ℝ} (hx : 0 < x) :
+    Filter.Tendsto
+      (fun τ : ℝ ↦
+        (1 / τ) *
+          ∫ t in (x / (1 - Real.eulerMascheroniConstant) * τ)..
+              (jacobsLadderRevIter μ 1 (x / (1 - Real.eulerMascheroniConstant) * τ)),
+            ‖riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)‖ ^ 2)
+      Filter.atTop (𝓝 x) := by
+  have h1γ_pos : 0 < 1 - Real.eulerMascheroniConstant := by
+    linarith [Real.eulerMascheroniConstant_lt_two_thirds]
+  simpa only [div_mul_cancel₀ x h1γ_pos.ne'] using
+    tendsto_avg_integral_criticalLine_revIter_one_mul hμ (div_pos hx h1γ_pos)
+
+end RiemannZeta

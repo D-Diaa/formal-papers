@@ -1,0 +1,28 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Dynamics.FixedPoint.HomogeneousGreenGauge
+
+/-!
+# Backward-Compatible Forwarding Shim for `PaperLib.Dynamics.FixedPoint.HomogeneousGreenGauge`
+
+Relocated from `Dynamics/DiscreteStability` to the canonical `Dynamics/FixedPoint` hub
+(`PaperLib.Dynamics.FixedPoint.HomogeneousGreenGauge`), generalizing
+`apply_zero_of_continuousOn_nonnegOrthant` and `simplexCrit` to arbitrary `n : ℕ` without
+requiring `1 ≤ n` (under standard Lean axioms). All public declarations in `PaperLib.Dynamics` are
+re-exported via `public import`.
+-/
+
+public section
+
+namespace PaperLib.Dynamics.DiscreteStability
+
+/-- Backward-compatible alias for `PaperLib.Dynamics.homogGreenGauge`
+(relocated to `PaperLib.Dynamics.FixedPoint.HomogeneousGreenGauge`). -/
+noncomputable abbrev compatForwardHomogGreenGauge := @PaperLib.Dynamics.homogGreenGauge
+
+end PaperLib.Dynamics.DiscreteStability

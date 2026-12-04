@@ -1,0 +1,953 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.Analysis.GradientFlow.HilbertSubdifferential
+public import PaperLib.Analysis.Variational.BallMajumdar.Boltzmann
+public import PaperLib.Analysis.Variational.MoreauDecomposition
+
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import TauCeti.Analysis.Convex.FenchelMoreau
+
+/-!
+# The Ball–Majumdar Singular Entropic Potential and Legendre–Fenchel Duality
+
+Formalization of the Ball–Majumdar singular entropic potential `Matrix.ballMajumdarPotential` on
+`Matrix.QTensorSpace 3`, establishing the Gibbs–Kullback–Leibler duality identity, exact global
+Legendre–Fenchel conjugate representation against `Matrix.boltzmannLogPartition`, $C^\infty$
+smoothness and exact gradient on `Matrix.physicalQTensorSet`, properness, convexity, global lower
+semicontinuity, singleton subdifferential characterization, boundary potential blowup, and compact
+interior sublevel sets.
+
+## Main declarations
+
+* `Matrix.ballMajumdarAdmissible`, `Matrix.ballMajumdarPotential`,
+  `Matrix.ballMajumdarPotentialReal`: admissible $\mathbb{S}^2$ probability densities and the
+  Ball–Majumdar singular entropic potential (`⊤` outside `physicalQTensorSet` and on densities with
+  non-integrable `ρ log ρ`).
+* `Matrix.ballMajumdarPotential_eq_boltzmann`, `Matrix.ballMajumdarPotentialReal_eq_boltzmann`,
+  `Matrix.inner_sub_boltzmannLogPartition_le`, `Matrix.ballMajumdarPotential_eq_fenchelConjugate`:
+  Gibbs–KL identity and global Legendre–Fenchel conjugate representation.
+* `Matrix.contDiffOn_ballMajumdarPotentialReal`, `Matrix.hasFDerivAt_ballMajumdarPotentialReal`,
+  `Matrix.hasGradientAt_ballMajumdarPotentialReal`: $C^\infty$ smoothness and exact gradient
+  `ballMajumdarGrad` on `physicalQTensorSet`.
+* `Matrix.isProper_ballMajumdarPotential`, `Matrix.convex_epigraph_ballMajumdarPotential`,
+  `Matrix.lowerSemicontinuous_ballMajumdarPotential`,
+  `Matrix.subdifferential_ballMajumdarPotential_eq_singleton`,
+  `Matrix.strongSubdifferential_zero_ballMajumdarPotential_eq_singleton`: global convex-analytic and
+  subdifferential properties.
+* `Matrix.tendsto_ballMajumdarPotentialReal_atTop_of_eigenvalue_zero`,
+  `Matrix.isCompact_sublevel_ballMajumdarPotential`,
+  `Matrix.exists_pos_margin_of_ballMajumdarPotentialReal_le`,
+  `Matrix.ballMajumdarPotential_witness`: boundary blowup, compact interior sublevel sets, and
+  non-vacuity / separating witnesses.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter MeasureTheory Metric Set Topology
+open scoped ContDiff ENNReal InnerProductSpace Matrix NNReal Real
+
+namespace Matrix
+
+local notation "E3" => EuclideanSpace ℝ (Fin 3)
+
+/-! ### 1. Admissible Densities, Singular Entropic Potential, and Gibbs–Fenchel Duality -/
+
+section PotentialAndDuality
+
+/-- Set of admissible probability densities on $\mathbb{S}^2$ with second-moment tensor `Q`. -/
+def ballMajumdarAdmissible (Q : QTensorSpace 3) : Set (E3 → ℝ) :=
+  {ρ | Measurable ρ ∧ (∀ p, 0 ≤ ρ p) ∧ Integrable ρ sphereAreaMeasure ∧
+    ∫ p, ρ p ∂sphereAreaMeasure = 1 ∧
+    ∫ p, ρ p • rankOneQTensor p ∂sphereAreaMeasure = Q}
+
+theorem ballMajumdarAdmissible_def (Q : QTensorSpace 3) :
+    ballMajumdarAdmissible Q =
+      {ρ : E3 → ℝ | Measurable ρ ∧ (∀ p, 0 ≤ ρ p) ∧ Integrable ρ sphereAreaMeasure ∧
+        ∫ p, ρ p ∂sphereAreaMeasure = 1 ∧
+        ∫ p, ρ p • rankOneQTensor p ∂sphereAreaMeasure = Q} := rfl
+
+@[simp, grind =]
+theorem mem_ballMajumdarAdmissible_iff (Q : QTensorSpace 3) (ρ : E3 → ℝ) :
+    ρ ∈ ballMajumdarAdmissible Q ↔
+      Measurable ρ ∧ (∀ p, 0 ≤ ρ p) ∧ Integrable ρ sphereAreaMeasure ∧
+        ∫ p, ρ p ∂sphereAreaMeasure = 1 ∧
+        ∫ p, ρ p • rankOneQTensor p ∂sphereAreaMeasure = Q := Iff.rfl
+
+/-- **Ball–Majumdar singular entropic potential** `ψ : QTensorSpace 3 → EReal`, defined as the
+minimum Boltzmann entropy `∫_{S²} ρ log ρ dσ` over admissible densities `ρ` with moment `Q` for
+`Q ∈ physicalQTensorSet`, and `⊤` outside `physicalQTensorSet`. Non-integrable `ρ log ρ`
+contributes `⊤` rather than the totalized Bochner default `0`. -/
+def ballMajumdarPotential (Q : QTensorSpace 3) : EReal := by
+  classical exact
+    if Q ∈ physicalQTensorSet then
+      ⨅ ρ ∈ ballMajumdarAdmissible Q,
+        if Integrable (fun p ↦ ρ p * Real.log (ρ p)) sphereAreaMeasure then
+          ((∫ p, ρ p * Real.log (ρ p) ∂sphereAreaMeasure : ℝ) : EReal)
+        else ⊤
+    else ⊤
+
+theorem ballMajumdarPotential_def (Q : QTensorSpace 3) :
+    ballMajumdarPotential Q =
+      @ite EReal (Q ∈ physicalQTensorSet) (Classical.propDecidable _)
+        (⨅ ρ ∈ ballMajumdarAdmissible Q,
+          @ite EReal (Integrable (fun p ↦ ρ p * Real.log (ρ p)) sphereAreaMeasure)
+            (Classical.propDecidable _)
+            ((∫ p, ρ p * Real.log (ρ p) ∂sphereAreaMeasure : ℝ) : EReal) ⊤)
+        ⊤ := rfl
+
+/-- Real-valued restriction `(ballMajumdarPotential Q).toReal`. -/
+def ballMajumdarPotentialReal (Q : QTensorSpace 3) : ℝ :=
+  (ballMajumdarPotential Q).toReal
+
+theorem ballMajumdarPotentialReal_def (Q : QTensorSpace 3) :
+    ballMajumdarPotentialReal Q = (ballMajumdarPotential Q).toReal := rfl
+
+/-- Outside `physicalQTensorSet`, `ballMajumdarPotential Q = ⊤`. -/
+theorem ballMajumdarPotential_eq_top_of_notMem {Q : QTensorSpace 3}
+    (hQ : Q ∉ physicalQTensorSet) : ballMajumdarPotential Q = ⊤ := by
+  rw [ballMajumdarPotential_def, ite_eq_right hQ]
+
+private lemma mul_log_sub_mul_log_ge {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
+    a - b ≤ a * Real.log a - a * Real.log b := by
+  rcases ha.eq_or_lt with rfl | ha_pos
+  · simp [hb.le]
+  · have hlog := Real.log_le_sub_one_of_pos (div_pos hb ha_pos)
+    rw [Real.log_div hb.ne' ha_pos.ne'] at hlog
+    have hmul := mul_le_mul_of_nonneg_left hlog ha_pos.le
+    have hrhs : a * (b / a - 1) = b - a := by field_simp [ha_pos.ne']
+    linarith
+
+/-- **Gibbs–KL duality identity**: on `physicalQTensorSet`, the Ball–Majumdar potential equals the
+exact Boltzmann Legendre dual
+`⟪ballMajumdarGrad Q, Q⟫_ℝ - boltzmannLogPartition (ballMajumdarGrad Q)`. -/
+theorem ballMajumdarPotential_eq_boltzmann {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet) :
+    ballMajumdarPotential Q =
+      ((⟪ballMajumdarGrad Q, Q⟫_ℝ - boltzmannLogPartition (ballMajumdarGrad Q) : ℝ) : EReal) := by
+  let Λ : QTensorSpace 3 := ballMajumdarGrad Q
+  let Z : ℝ := boltzmannPartition Λ
+  have hZ : 0 < Z := boltzmannPartition_pos Λ
+  let ρopt : E3 → ℝ := fun p ↦ Z⁻¹ * Real.exp ⟪Λ, rankOneQTensor p⟫_ℝ
+  have hρopt_cont : Continuous ρopt :=
+    continuous_const.mul
+      (Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+        continuous_rankOneQTensor))
+  have hρopt_pos : ∀ p, 0 < ρopt p := fun p ↦ mul_pos (inv_pos.mpr hZ) (Real.exp_pos _)
+  have hρopt_log : ∀ p, Real.log (ρopt p) = ⟪Λ, rankOneQTensor p⟫_ℝ - boltzmannLogPartition Λ :=
+    fun p ↦ by
+      dsimp [ρopt, Z]
+      rw [boltzmannLogPartition_def, Real.log_mul (inv_pos.mpr hZ).ne' (Real.exp_pos _).ne',
+        Real.log_inv, Real.log_exp]
+      ring
+  have hρopt_adm : ρopt ∈ ballMajumdarAdmissible Q := by
+    refine ⟨hρopt_cont.measurable, fun p ↦ (hρopt_pos p).le,
+      integrable_sphereAreaMeasure_of_continuous hρopt_cont, ?_, ?_⟩
+    · dsimp [ρopt, Z]
+      rw [integral_const_mul, ← boltzmannPartition_def, inv_mul_cancel₀ hZ.ne']
+    · dsimp [ρopt, Z]
+      simp_rw [mul_smul]
+      rw [integral_smul, ← boltzmannGrad_def]
+      exact boltzmannGrad_ballMajumdarGrad hQ
+  have hρopt_ip_int : Integrable (fun p ↦ ρopt p * ⟪Λ, rankOneQTensor p⟫_ℝ) sphereAreaMeasure :=
+    integrable_sphereAreaMeasure_of_continuous
+      (hρopt_cont.mul ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+        continuous_rankOneQTensor))
+  have hρopt_const_int : Integrable (fun p ↦ ρopt p * boltzmannLogPartition Λ) sphereAreaMeasure :=
+    integrable_sphereAreaMeasure_of_continuous (hρopt_cont.mul continuous_const)
+  have hρopt_ent_int : Integrable (fun p ↦ ρopt p * Real.log (ρopt p)) sphereAreaMeasure := by
+    have heq : (fun p ↦ ρopt p * Real.log (ρopt p)) =
+        fun p ↦ ρopt p * ⟪Λ, rankOneQTensor p⟫_ℝ - ρopt p * boltzmannLogPartition Λ := by
+      ext p; rw [hρopt_log, mul_sub]
+    rw [heq]
+    exact hρopt_ip_int.sub hρopt_const_int
+  have hρopt_ent : ∫ p, ρopt p * Real.log (ρopt p) ∂sphereAreaMeasure =
+      ⟪Λ, Q⟫_ℝ - boltzmannLogPartition Λ := by
+    have heq : (fun p ↦ ρopt p * Real.log (ρopt p)) =
+        fun p ↦ ρopt p * ⟪Λ, rankOneQTensor p⟫_ℝ - ρopt p * boltzmannLogPartition Λ := by
+      ext p; rw [hρopt_log, mul_sub]
+    rw [heq, integral_sub hρopt_ip_int hρopt_const_int, integral_mul_const, hρopt_adm.2.2.2.1,
+      one_mul]
+    have hcomm := ContinuousLinearMap.integral_comp_comm (innerSL ℝ Λ)
+      (integrable_sphereAreaMeasure_of_continuous
+        (f := fun p : E3 ↦ ρopt p • rankOneQTensor p) (hρopt_cont.smul continuous_rankOneQTensor))
+    simp only [innerSL_apply_apply] at hcomm
+    have hcomm' : ∫ p, ρopt p * ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure = ⟪Λ, Q⟫_ℝ := by
+      have h1 : ∫ p, ρopt p * ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure =
+          ∫ x, ⟪Λ, ρopt x • rankOneQTensor x⟫_ℝ ∂sphereAreaMeasure := by
+        refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+        change ρopt p * ⟪Λ, rankOneQTensor p⟫_ℝ = ⟪Λ, ρopt p • rankOneQTensor p⟫_ℝ
+        exact (real_inner_smul_right _ _ _).symm
+      rw [h1, hcomm, hρopt_adm.2.2.2.2]
+    rw [hcomm']
+  let entTerm : (E3 → ℝ) → EReal := fun ρ ↦
+    @ite EReal (Integrable (fun p ↦ ρ p * Real.log (ρ p)) sphereAreaMeasure)
+      (Classical.propDecidable _)
+      ((∫ p, ρ p * Real.log (ρ p) ∂sphereAreaMeasure : ℝ) : EReal) ⊤
+  have hdef : ballMajumdarPotential Q = ⨅ ρ ∈ ballMajumdarAdmissible Q, entTerm ρ := by
+    rw [ballMajumdarPotential_def, ite_eq_left hQ]
+  rw [hdef]
+  refine le_antisymm ?_ ?_
+  · have hle : (⨅ ρ ∈ ballMajumdarAdmissible Q, entTerm ρ) ≤ entTerm ρopt :=
+      biInf_le entTerm hρopt_adm
+    have hval : entTerm ρopt =
+        ((⟪ballMajumdarGrad Q, Q⟫_ℝ : ℝ) : EReal) -
+          ((boltzmannLogPartition (ballMajumdarGrad Q) : ℝ) : EReal) := by
+      dsimp [entTerm]
+      rw [ite_eq_left hρopt_ent_int, hρopt_ent, EReal.coe_sub]
+    exact hle.trans_eq hval
+  · refine le_iInf₂ fun ρ hρ ↦ ?_
+    dsimp [entTerm]
+    by_cases hint : Integrable (fun p ↦ ρ p * Real.log (ρ p)) sphereAreaMeasure
+    · rw [ite_eq_left hint, ← EReal.coe_sub, EReal.coe_le_coe_iff]
+      have hρ_ip_int : Integrable (fun p ↦ ρ p * ⟪Λ, rankOneQTensor p⟫_ℝ) sphereAreaMeasure := by
+        refine (hρ.2.2.1.norm.const_mul (‖Λ‖ * Real.sqrt (2 / 3))).mono'
+          (hρ.2.2.1.aestronglyMeasurable.mul
+            ((continuous_const : Continuous fun _ : E3 ↦ Λ).inner
+              continuous_rankOneQTensor).aestronglyMeasurable) ?_
+        filter_upwards [ae_norm_eq_one_sphereAreaMeasure] with p hp
+        rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs]
+        calc |ρ p| * |⟪Λ, rankOneQTensor p⟫_ℝ|
+            ≤ |ρ p| * (‖Λ‖ * ‖rankOneQTensor p‖) :=
+              mul_le_mul_of_nonneg_left (abs_real_inner_le_norm _ _) (abs_nonneg _)
+          _ = ‖Λ‖ * Real.sqrt (2 / 3) * |ρ p| := by
+              rw [norm_rankOneQTensor_of_mem_sphere (mem_sphere_zero_iff_norm.mpr hp)]; ring
+      have hρ_vec_int : Integrable (fun p ↦ ρ p • rankOneQTensor p) sphereAreaMeasure := by
+        refine (hρ.2.2.1.norm.const_mul (Real.sqrt (2 / 3))).mono'
+          (hρ.2.2.1.aestronglyMeasurable.smul continuous_rankOneQTensor.aestronglyMeasurable) ?_
+        filter_upwards [ae_norm_eq_one_sphereAreaMeasure] with p hp
+        rw [norm_smul, norm_rankOneQTensor_of_mem_sphere (mem_sphere_zero_iff_norm.mpr hp),
+          mul_comm]
+      have hρ_pair : ∫ p, ρ p * ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure = ⟪Λ, Q⟫_ℝ := by
+        have hcomm := ContinuousLinearMap.integral_comp_comm (innerSL ℝ Λ) hρ_vec_int
+        simp only [innerSL_apply_apply] at hcomm
+        have h1 : ∫ p, ρ p * ⟪Λ, rankOneQTensor p⟫_ℝ ∂sphereAreaMeasure =
+            ∫ x, ⟪Λ, ρ x • rankOneQTensor x⟫_ℝ ∂sphereAreaMeasure := by
+          refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+          change ρ p * ⟪Λ, rankOneQTensor p⟫_ℝ = ⟪Λ, ρ p • rankOneQTensor p⟫_ℝ
+          exact (real_inner_smul_right _ _ _).symm
+        rw [h1, hcomm, hρ.2.2.2.2]
+      have hρ_log_int : Integrable (fun p ↦ ρ p * Real.log (ρopt p)) sphereAreaMeasure := by
+        have heq : (fun p ↦ ρ p * Real.log (ρopt p)) =
+            fun p ↦ ρ p * ⟪Λ, rankOneQTensor p⟫_ℝ - ρ p * boltzmannLogPartition Λ := by
+          ext p; rw [hρopt_log, mul_sub]
+        rw [heq]
+        exact hρ_ip_int.sub (hρ.2.2.1.mul_const _)
+      have hρ_log_val : ∫ p, ρ p * Real.log (ρopt p) ∂sphereAreaMeasure =
+          ⟪Λ, Q⟫_ℝ - boltzmannLogPartition Λ := by
+        have heq : (fun p ↦ ρ p * Real.log (ρopt p)) =
+            fun p ↦ ρ p * ⟪Λ, rankOneQTensor p⟫_ℝ - ρ p * boltzmannLogPartition Λ := by
+          ext p; rw [hρopt_log, mul_sub]
+        rw [heq, integral_sub hρ_ip_int (hρ.2.2.1.mul_const _), integral_mul_const,
+          hρ.2.2.2.1, one_mul, hρ_pair]
+      have hkl : ∫ p, (ρ p - ρopt p) ∂sphereAreaMeasure ≤
+          ∫ p, (ρ p * Real.log (ρ p) - ρ p * Real.log (ρopt p)) ∂sphereAreaMeasure :=
+        integral_mono (hρ.2.2.1.sub hρopt_adm.2.2.1) (hint.sub hρ_log_int) fun p ↦
+          mul_log_sub_mul_log_ge (hρ.2.1 p) (hρopt_pos p)
+      rw [integral_sub hρ.2.2.1 hρopt_adm.2.2.1, hρ.2.2.2.1, hρopt_adm.2.2.2.1, sub_self,
+        integral_sub hint hρ_log_int, hρ_log_val] at hkl
+      linarith
+    · rw [ite_eq_right hint]; exact le_top
+
+/-- Exact Boltzmann formula for `ballMajumdarPotentialReal` on `physicalQTensorSet`. -/
+theorem ballMajumdarPotentialReal_eq_boltzmann {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet) :
+    ballMajumdarPotentialReal Q =
+      ⟪ballMajumdarGrad Q, Q⟫_ℝ - boltzmannLogPartition (ballMajumdarGrad Q) := by
+  rw [ballMajumdarPotentialReal_def, ballMajumdarPotential_eq_boltzmann hQ, EReal.toReal_coe]
+
+/-- Coercion of `ballMajumdarPotentialReal Q` back to `ballMajumdarPotential Q` on
+`physicalQTensorSet`. -/
+theorem coe_ballMajumdarPotentialReal {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet) :
+    (ballMajumdarPotentialReal Q : EReal) = ballMajumdarPotential Q := by
+  rw [ballMajumdarPotentialReal_eq_boltzmann hQ, ballMajumdarPotential_eq_boltzmann hQ]
+
+/-- Exact finite-domain characterization: `ballMajumdarPotential Q ≠ ⊤ ↔ Q ∈ physicalQTensorSet`.
+-/
+theorem ballMajumdarPotential_ne_top_iff (Q : QTensorSpace 3) :
+    ballMajumdarPotential Q ≠ ⊤ ↔ Q ∈ physicalQTensorSet := by
+  by_cases hQ : Q ∈ physicalQTensorSet
+  · rw [ballMajumdarPotential_eq_boltzmann hQ]
+    exact ⟨fun _ ↦ hQ, fun _ ↦ EReal.coe_ne_top _⟩
+  · simp [hQ, ballMajumdarPotential_eq_top_of_notMem hQ]
+
+/-- Fenchel–Young lower bound on `physicalQTensorSet`: for every `Λ` and `Q ∈ physicalQTensorSet`,
+`⟪Λ, Q⟫_ℝ - boltzmannLogPartition Λ ≤ ballMajumdarPotentialReal Q`. -/
+theorem inner_sub_boltzmannLogPartition_le {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet)
+    (Λ : QTensorSpace 3) :
+    ⟪Λ, Q⟫_ℝ - boltzmannLogPartition Λ ≤ ballMajumdarPotentialReal Q := by
+  let Λopt : QTensorSpace 3 := ballMajumdarGrad Q
+  rw [ballMajumdarPotentialReal_eq_boltzmann hQ]
+  change ⟪Λ, Q⟫_ℝ - boltzmannLogPartition Λ ≤ ⟪Λopt, Q⟫_ℝ - boltzmannLogPartition Λopt
+  let H : QTensorSpace 3 := Λ - Λopt
+  let f : ℝ → ℝ := fun t ↦ boltzmannLogPartition (Λopt + t • H) - ⟪Λopt + t • H, Q⟫_ℝ
+  have hderiv : ∀ t : ℝ, HasDerivAt f ⟪boltzmannGrad (Λopt + t • H) - Q, H⟫_ℝ t := fun t ↦ by
+    have hline : HasDerivAt (fun s : ℝ ↦ Λopt + s • H) H t := by
+      simpa using (hasDerivAt_id t).smul_const H |>.const_add Λopt
+    have h1 := (hasFDerivAt_boltzmannLogPartition (Λopt + t • H)).comp_hasDerivAt t hline
+    have h2 : HasDerivAt (fun s : ℝ ↦ ⟪Λopt + s • H, Q⟫_ℝ) ⟪H, Q⟫_ℝ t := by
+      have hp := (innerSL ℝ Q).hasFDerivAt.comp_hasDerivAt t hline
+      exact hp.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ by simp [real_inner_comm])
+        |>.congr_deriv (by simp [real_inner_comm])
+    exact (h1.sub h2).congr_deriv (by simp [inner_sub_left, real_inner_comm])
+  have hnonneg : ∀ t ∈ Set.Ici (0 : ℝ), 0 ≤ deriv f t := fun t ht ↦ by
+    rw [(hderiv t).deriv]
+    have hQeq : Q = boltzmannGrad Λopt := (boltzmannGrad_ballMajumdarGrad hQ).symm
+    rw [hQeq]
+    rcases (ht : 0 ≤ t).eq_or_lt with rfl | ht_pos
+    · simp
+    · by_cases hH : H = 0
+      · simp [hH]
+      · have hsm := boltzmannGrad_strictMono (show Λopt + t • H ≠ Λopt by
+          intro heq; exact hH ((smul_eq_zero.mp (by simpa using heq)).resolve_left ht_pos.ne'))
+        rw [add_sub_cancel_left, real_inner_smul_right] at hsm
+        exact (pos_iff_pos_of_mul_pos hsm).mp ht_pos |>.le
+  have hmono : MonotoneOn f (Set.Ici 0) :=
+    monotoneOn_of_deriv_nonneg (convex_Ici 0)
+      (fun t _ ↦ (hderiv t).continuousAt.continuousWithinAt)
+      (fun t _ ↦ (hderiv t).differentiableAt.differentiableWithinAt)
+      (fun t ht ↦ hnonneg t (interior_subset ht))
+  have hle := hmono (le_rfl : (0 : ℝ) ∈ Set.Ici 0) (zero_le_one : (1 : ℝ) ∈ Set.Ici 0) zero_le_one
+  simp only [f, zero_smul, add_zero, one_smul, H, add_sub_cancel] at hle
+  linarith
+
+private lemma exists_orth_rankOneQTensor_eq_e2 {v : E3} (hv : ‖v‖ = 1) :
+    ∃ U : Matrix.orthogonalGroup (Fin 3) ℝ,
+      (rankOneQTensor v).conj U = rankOneQTensor (EuclideanSpace.single 2 (1 : ℝ)) := by
+  obtain ⟨U, hU⟩ := (rankOneQTensor v).exists_orthogonal_diag
+  let w : E3 := orthEquiv U v
+  have hw_norm : ‖w‖ = 1 := by simp [w, hv]
+  have hw_sq : w 0 ^ 2 + w 1 ^ 2 + w 2 ^ 2 = 1 := by
+    have h := EuclideanSpace.norm_sq_eq w
+    rw [hw_norm, one_pow, Fin.sum_univ_three] at h
+    simpa [Real.norm_eq_abs, sq_abs] using h.symm
+  have hoff : ∀ i j : Fin 3, i ≠ j → w i * w j = 0 := fun i j hij ↦ by
+    have hEq : (rankOneQTensor w).val = Matrix.diagonal (rankOneQTensor v).eigenvalue := by
+      dsimp [w]; rw [rankOneQTensor_orthEquiv U v]; exact hU
+    have h1 := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ ↦ M i j) hEq
+    simpa [rankOneQTensor_val_apply, hij, Matrix.diagonal_apply] using h1
+  have hex : ∃ k : Fin 3, w k ^ 2 = 1 ∧ ∀ j : Fin 3, j ≠ k → w j = 0 := by
+    by_cases h0 : w 0 ≠ 0
+    · have h1 : w 1 = 0 := (mul_eq_zero.mp (hoff 0 1 (by decide))).resolve_left h0
+      have h2 : w 2 = 0 := (mul_eq_zero.mp (hoff 0 2 (by decide))).resolve_left h0
+      refine ⟨0, by nlinarith, fun j hj ↦ ?_⟩
+      fin_cases j
+      · exact absurd rfl hj
+      · exact h1
+      · exact h2
+    · push Not at h0
+      by_cases h1 : w 1 ≠ 0
+      · have h2 : w 2 = 0 := (mul_eq_zero.mp (hoff 1 2 (by decide))).resolve_left h1
+        refine ⟨1, by nlinarith, fun j hj ↦ ?_⟩
+        fin_cases j
+        · exact h0
+        · exact absurd rfl hj
+        · exact h2
+      · push Not at h1
+        refine ⟨2, by nlinarith, fun j hj ↦ ?_⟩
+        fin_cases j
+        · exact h0
+        · exact h1
+        · exact absurd rfl hj
+  obtain ⟨k, hk1, hk0⟩ := hex
+  let S_mat : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦
+    if i = Equiv.swap k 2 j then 1 else 0
+  have hS_orth : S_mat ∈ Matrix.orthogonalGroup (Fin 3) ℝ := by
+    rw [Matrix.mem_orthogonalGroup_iff]
+    ext i j
+    simp only [S_mat, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply, mul_ite, mul_one,
+      mul_zero, Matrix.one_apply]
+    rw [Finset.sum_eq_single (Equiv.swap k 2 j)]
+    · simp
+    · intro x _ hx
+      rw [ite_eq_right fun h ↦ hx ((Equiv.swap k 2).injective (by simpa using h.symm))]
+    · intro hi; exact absurd (Finset.mem_univ _) hi
+  let S : Matrix.orthogonalGroup (Fin 3) ℝ := ⟨S_mat, hS_orth⟩
+  refine ⟨S * U, ?_⟩
+  rw [QTensorSpace.conj_mul, ← rankOneQTensor_orthEquiv U v, ← rankOneQTensor_orthEquiv S w]
+  have hSw : ∀ i : Fin 3, orthEquiv S w i = w (Equiv.swap k 2 i) := fun i ↦ by
+    simp only [orthEquiv_apply, S, S_mat, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul,
+      one_mul, zero_mul]
+    rw [Finset.sum_eq_single (Equiv.swap k 2 i)]
+    · simp
+    · intro x _ hx
+      rw [ite_eq_right fun h ↦ hx (by simpa [eq_comm] using congrArg (Equiv.swap k 2) h)]
+    · intro hi; exact absurd (Finset.mem_univ _) hi
+  have hSw_norm : ‖orthEquiv S w‖ = 1 := by simp [hw_norm]
+  ext i j
+  rw [rankOneQTensor_val_apply, rankOneQTensor_val_apply, hSw_norm,
+    show ‖EuclideanSpace.single (2 : Fin 3) (1 : ℝ)‖ = 1 by simp, hSw i, hSw j]
+  by_cases hi : i = 2 <;> by_cases hj : j = 2
+  · subst hi hj
+    have he2 : (EuclideanSpace.single (2 : Fin 3) (1 : ℝ)) 2 = 1 := by simp [EuclideanSpace.single]
+    rw [Equiv.swap_apply_right, he2]
+    simp only [↓reduceIte, mul_one]
+    linear_combination hk1
+  · subst hi
+    have hneq : Equiv.swap k 2 j ≠ k := fun h ↦ hj (by simpa using congrArg (Equiv.swap k 2) h)
+    simp [hk0 _ hneq, Ne.symm hj]
+  · subst hj
+    have hneq : Equiv.swap k 2 i ≠ k := fun h ↦ hi (by simpa using congrArg (Equiv.swap k 2) h)
+    simp [hk0 _ hneq, hi]
+  · have hneqi : Equiv.swap k 2 i ≠ k := fun h ↦ hi (by simpa using congrArg (Equiv.swap k 2) h)
+    simp [hk0 _ hneqi, hi, hj]
+
+/-- One-dimensional Gaussian integral identity for `boltzmannPartition (-t • rankOneQTensor v)`. -/
+private lemma boltzmannPartition_neg_smul_rankOne {v : E3} (hv : ‖v‖ = 1) (t : ℝ) :
+    boltzmannPartition (-t • rankOneQTensor v) =
+      Real.exp (t / 3) * (2 * Real.pi * ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2)) := by
+  obtain ⟨U, hU⟩ := exists_orth_rankOneQTensor_eq_e2 hv
+  have hconj : (-t • rankOneQTensor v).conj U =
+      -t • rankOneQTensor (EuclideanSpace.single 2 (1 : ℝ)) := by
+    rw [← QTensorSpace.conjLIE_apply, map_smul, QTensorSpace.conjLIE_apply, hU]
+  rw [← boltzmannPartition_conj _ U, hconj, boltzmannPartition_def]
+  have hint : Integrable (fun p : E3 ↦
+      Real.exp ⟪-t • rankOneQTensor (EuclideanSpace.single 2 (1 : ℝ)), rankOneQTensor p⟫_ℝ)
+      sphereAreaMeasure :=
+    integrable_sphereAreaMeasure_of_continuous
+      (Real.continuous_exp.comp ((continuous_const : Continuous fun _ : E3 ↦
+        -t • rankOneQTensor (EuclideanSpace.single 2 (1 : ℝ))).inner continuous_rankOneQTensor))
+  rw [integral_sphereAreaMeasure_spherical hint]
+  have hval : ∀ θ φ : ℝ,
+      Real.exp ⟪-t • rankOneQTensor (EuclideanSpace.single 2 (1 : ℝ)),
+          rankOneQTensor (PaperLib.SphericalHarmonic.sphereParam θ φ)⟫_ℝ =
+        Real.exp (t / 3) * Real.exp (-t * Real.sin φ ^ 2) := fun θ φ ↦ by
+    rw [real_inner_smul_left, inner_rankOneQTensor_rankOneQTensor,
+      PaperLib.SphericalHarmonic.norm_sphereParam,
+      show ‖EuclideanSpace.single (2 : Fin 3) (1 : ℝ)‖ = 1 by simp]
+    have hip :
+        ⟪EuclideanSpace.single (2 : Fin 3) (1 : ℝ), PaperLib.SphericalHarmonic.sphereParam θ φ⟫_ℝ =
+        Real.sin φ := by
+      rw [EuclideanSpace.inner_single_left]; simp
+    rw [hip, ← Real.exp_add]
+    congr 1; ring
+  have hinner_int : ∀ φ : ℝ,
+      Real.cos φ * ∫ θ in (-Real.pi)..Real.pi,
+        Real.exp ⟪-t • rankOneQTensor (EuclideanSpace.single 2 (1 : ℝ)),
+          rankOneQTensor (PaperLib.SphericalHarmonic.sphereParam θ φ)⟫_ℝ =
+      Real.exp (t / 3) * (2 * Real.pi) * (Real.exp (-t * Real.sin φ ^ 2) * Real.cos φ) :=
+    fun φ ↦ by
+      simp_rw [hval, intervalIntegral.integral_const, smul_eq_mul]
+      ring
+  simp_rw [hinner_int, intervalIntegral.integral_const_mul]
+  have hsub := intervalIntegral.integral_comp_mul_deriv'
+    (a := -Real.pi / 2) (b := Real.pi / 2)
+    (f := Real.sin) (f' := Real.cos) (g := fun s : ℝ ↦ Real.exp (-t * s ^ 2))
+    (fun x _ ↦ Real.hasDerivAt_sin x)
+    Real.continuous_cos.continuousOn
+    (by fun_prop)
+  have hsin_bounds : Real.sin (-Real.pi / 2) = -1 ∧ Real.sin (Real.pi / 2) = 1 := by
+    rw [show (-Real.pi / 2 : ℝ) = -(Real.pi / 2) by ring, Real.sin_neg, Real.sin_pi_div_two]
+    exact ⟨rfl, rfl⟩
+  rw [hsin_bounds.1, hsin_bounds.2] at hsub
+  dsimp only [Function.comp_def] at hsub
+  rw [hsub]
+  ring
+
+private lemma tendsto_integral_exp_neg_mul_sq_atTop :
+    Tendsto (fun t : ℝ ↦ ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2)) atTop (𝓝 0) := by
+  refine squeeze_zero' (Eventually.of_forall fun t ↦
+    intervalIntegral.integral_nonneg (by norm_num) fun s _ ↦ (Real.exp_pos _).le) ?_ ?_
+    (g := fun t : ℝ ↦ 2 * t ^ (-(1 / 4 : ℝ)) + 2 * Real.exp (-t ^ (1 / 2 : ℝ)))
+  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht
+    let ε : ℝ := t ^ (-(1 / 4 : ℝ))
+    have ht_pos : 0 < t := lt_of_lt_of_le zero_lt_one ht
+    have hε_pos : 0 < ε := Real.rpow_pos_of_pos ht_pos _
+    have hε_le : ε ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos ht (by norm_num)
+    have hsplit : ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2) =
+        2 * ∫ s in (0 : ℝ)..1, Real.exp (-t * s ^ 2) := by
+      have hcont : Continuous (fun s : ℝ ↦ Real.exp (-t * s ^ 2)) := by fun_prop
+      rw [← intervalIntegral.integral_add_adjacent_intervals
+        (hcont.intervalIntegrable (-1) 0) (hcont.intervalIntegrable 0 1)]
+      have hsym : ∫ s in (-1 : ℝ)..0, Real.exp (-t * s ^ 2) =
+          ∫ s in (0 : ℝ)..1, Real.exp (-t * s ^ 2) := by
+        have h := (intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := 1)
+          (fun s : ℝ ↦ Real.exp (-t * s ^ 2))).symm
+        rw [neg_zero] at h
+        refine h.trans (intervalIntegral.integral_congr fun s _ ↦ ?_)
+        rw [neg_sq]
+      rw [hsym, two_mul]
+    rw [hsplit]
+    have hcont : Continuous (fun s : ℝ ↦ Real.exp (-t * s ^ 2)) := by fun_prop
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hcont.intervalIntegrable 0 ε) (hcont.intervalIntegrable ε 1)]
+    have hpart1 : ∫ s in (0 : ℝ)..ε, Real.exp (-t * s ^ 2) ≤ ε := by
+      calc ∫ s in (0 : ℝ)..ε, Real.exp (-t * s ^ 2)
+          ≤ ∫ _s in (0 : ℝ)..ε, (1 : ℝ) :=
+            intervalIntegral.integral_mono_on hε_pos.le (hcont.intervalIntegrable 0 ε)
+              intervalIntegrable_const fun s _ ↦
+                Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg s])
+        _ = ε := by simp
+    have hpart2 : ∫ s in ε..1, Real.exp (-t * s ^ 2) ≤ Real.exp (-t ^ (1 / 2 : ℝ)) := by
+      have htsq : t * ε ^ 2 = t ^ (1 / 2 : ℝ) := by
+        dsimp [ε]
+        rw [← Real.rpow_natCast, ← Real.rpow_mul ht_pos.le]
+        nth_rw 1 [← Real.rpow_one t]
+        rw [← Real.rpow_add ht_pos]; norm_num
+      calc ∫ s in ε..1, Real.exp (-t * s ^ 2)
+          ≤ ∫ _s in ε..1, Real.exp (-t ^ (1 / 2 : ℝ)) :=
+            intervalIntegral.integral_mono_on hε_le (hcont.intervalIntegrable ε 1)
+              intervalIntegrable_const fun s hs ↦
+                Real.exp_le_exp.mpr (by
+                  have hssq : ε ^ 2 ≤ s ^ 2 := sq_le_sq' (by linarith [hs.1]) hs.1
+                  nlinarith)
+        _ = (1 - ε) * Real.exp (-t ^ (1 / 2 : ℝ)) := by simp
+        _ ≤ 1 * Real.exp (-t ^ (1 / 2 : ℝ)) :=
+            mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
+        _ = Real.exp (-t ^ (1 / 2 : ℝ)) := one_mul _
+    linarith
+  · have h1 : Tendsto (fun t : ℝ ↦ 2 * t ^ (-(1 / 4 : ℝ))) atTop (𝓝 0) := by
+      simpa using (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 4)).const_mul 2
+    have h2 : Tendsto (fun t : ℝ ↦ 2 * Real.exp (-t ^ (1 / 2 : ℝ))) atTop (𝓝 0) := by
+      have hpow : Tendsto (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) atTop atTop :=
+        tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)
+      simpa using (Real.tendsto_exp_neg_atTop_nhds_zero.comp hpow).const_mul 2
+    simpa using h1.add h2
+
+/-- **Exact Fenchel–Legendre duality on all of `QTensorSpace 3`**: `ballMajumdarPotential` equals
+the Legendre–Fenchel conjugate of `boltzmannLogPartition` everywhere on `QTensorSpace 3`. -/
+theorem ballMajumdarPotential_eq_fenchelConjugate :
+    ballMajumdarPotential =
+      TauCeti.fenchelConjugate (innerₗ (QTensorSpace 3))
+        (fun Λ ↦ (boltzmannLogPartition Λ : EReal)) := by
+  ext Q
+  rw [TauCeti.fenchelConjugate_apply]
+  by_cases hQ : Q ∈ physicalQTensorSet
+  · rw [ballMajumdarPotential_eq_boltzmann hQ]
+    refine le_antisymm ?_ ?_
+    · refine le_iSup_of_le (ballMajumdarGrad Q) ?_
+      simp [innerₗ_apply_apply, EReal.coe_sub]
+    · refine iSup_le fun Λ ↦ ?_
+      simp only [innerₗ_apply_apply, ← EReal.coe_sub, EReal.coe_le_coe_iff]
+      simpa [ballMajumdarPotentialReal_eq_boltzmann hQ] using
+        inner_sub_boltzmannLogPartition_le hQ Λ
+  · rw [ballMajumdarPotential_eq_top_of_notMem hQ, eq_comm]
+    by_contra hne_top
+    let S : EReal := ⨆ Λ : QTensorSpace 3,
+      ((innerₗ (QTensorSpace 3) Λ Q : ℝ) : EReal) - (boltzmannLogPartition Λ : EReal)
+    change S ≠ ⊤ at hne_top
+    have hS_ne_bot : S ≠ ⊥ := by
+      have h0 : ((-Real.log (4 * Real.pi) : ℝ) : EReal) ≤ S := by
+        dsimp [S]
+        refine le_iSup_of_le (0 : QTensorSpace 3) ?_
+        simp
+      exact ne_bot_of_le_ne_bot (EReal.coe_ne_bot _) h0
+    let r : ℝ := S.toReal + 1
+    have heig : Q.eigenvalue 0 + 1 / 3 ≤ 0 := by
+      rw [mem_physicalQTensorSet_iff_neg_one_third_lt] at hQ
+      linarith
+    obtain ⟨v, hv, _, hq⟩ := Q.exists_unit_eigenvector 0
+    have hinner_v : ⟪rankOneQTensor v, Q⟫_ℝ = Q.eigenvalue 0 := by
+      rw [real_inner_comm, inner_rankOneQTensor, hq]
+    have hlim : Tendsto (fun t : ℝ ↦ 2 * Real.pi * ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2))
+        atTop (𝓝 0) := by
+      simpa using tendsto_integral_exp_neg_mul_sq_atTop.const_mul (2 * Real.pi)
+    have hev := (hlim.eventually (Iio_mem_nhds (Real.exp_pos (-r)))).and
+      (eventually_gt_atTop (0 : ℝ))
+    obtain ⟨t, ht_lt, ht_pos⟩ := hev.exists
+    have hI_pos : 0 < ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2) :=
+      intervalIntegral.integral_pos (by norm_num)
+        (by fun_prop : Continuous fun s : ℝ ↦ Real.exp (-t * s ^ 2)).continuousOn
+        (fun s _ ↦ (Real.exp_pos _).le) ⟨0, by norm_num, Real.exp_pos _⟩
+    have h2πI_pos : 0 < 2 * Real.pi * ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2) :=
+      mul_pos Real.two_pi_pos hI_pos
+    have hlog : Real.log (2 * Real.pi * ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2)) < -r := by
+      rw [← Real.log_exp (-r)]
+      exact Real.log_lt_log h2πI_pos ht_lt
+    have htest : (r : EReal) ≤ S := by
+      dsimp [S]
+      refine le_iSup_of_le (-t • rankOneQTensor v) ?_
+      simp only [← EReal.coe_sub, EReal.coe_le_coe_iff]
+      rw [real_inner_smul_left, hinner_v, boltzmannLogPartition_def,
+        boltzmannPartition_neg_smul_rankOne hv t,
+        Real.log_mul (Real.exp_pos _).ne' h2πI_pos.ne', Real.log_exp]
+      nlinarith
+    rw [← EReal.coe_toReal hne_top hS_ne_bot, EReal.coe_le_coe_iff] at htest
+    dsimp [r] at htest
+    linarith
+
+end PotentialAndDuality
+
+/-! ### 2. Smoothness, Convexity, Subdifferential, and Boundary Blowup -/
+
+section GlobalProperties
+
+/-- `ballMajumdarPotential 0 = (-log (4 * π) : ℝ)`. -/
+@[simp]
+theorem ballMajumdarPotential_zero :
+    ballMajumdarPotential 0 = ((-Real.log (4 * Real.pi) : ℝ) : EReal) := by
+  rw [ballMajumdarPotential_eq_boltzmann zero_mem_physicalQTensorSet, ballMajumdarGrad_zero,
+    inner_zero_left, boltzmannLogPartition_zero, zero_sub]
+
+/-- `ballMajumdarPotentialReal 0 = -log (4 * π)`. -/
+@[simp]
+theorem ballMajumdarPotentialReal_zero :
+    ballMajumdarPotentialReal 0 = -Real.log (4 * Real.pi) := by
+  rw [ballMajumdarPotentialReal_def, ballMajumdarPotential_zero, EReal.toReal_coe]
+
+/-- Global sharp lower bound `(-log (4 * π) : EReal) ≤ ballMajumdarPotential Q` for all `Q`. -/
+theorem neg_log_four_pi_le_ballMajumdarPotential (Q : QTensorSpace 3) :
+    ((-Real.log (4 * Real.pi) : ℝ) : EReal) ≤ ballMajumdarPotential Q := by
+  rw [ballMajumdarPotential_eq_fenchelConjugate, TauCeti.fenchelConjugate_apply]
+  refine le_iSup_of_le (0 : QTensorSpace 3) ?_
+  simp
+
+/-- Elementary comparison `-4 * π² / e ≤ -log (4 * π) - 1`. -/
+theorem neg_four_pi_sq_div_exp_le_neg_log_four_pi_sub_one :
+    -4 * Real.pi ^ 2 / Real.exp 1 ≤ -Real.log (4 * Real.pi) - 1 := by
+  have hlog : Real.log (4 * Real.pi) ≤ 4 * Real.pi - 1 :=
+    Real.log_le_sub_one_of_pos (by positivity)
+  have hexp_lt : Real.exp 1 < Real.pi :=
+    lt_trans Real.exp_one_lt_three Real.pi_gt_three
+  have hpi_le : 4 * Real.pi ≤ 4 * Real.pi ^ 2 / Real.exp 1 := by
+    rw [le_div_iff₀ (Real.exp_pos 1)]
+    have hmul := mul_le_mul_of_nonneg_left hexp_lt.le (show (0 : ℝ) ≤ 4 * Real.pi by positivity)
+    calc 4 * Real.pi * Real.exp 1 ≤ 4 * Real.pi * Real.pi := hmul
+      _ = 4 * Real.pi ^ 2 := by ring
+  have hneg_le : -(4 * Real.pi ^ 2 / Real.exp 1) ≤ -Real.log (4 * Real.pi) - 1 := by linarith
+  linarith [show -4 * Real.pi ^ 2 / Real.exp 1 = -(4 * Real.pi ^ 2 / Real.exp 1) by ring]
+
+/-- Global lower bound `(-4 * π² / e : EReal) ≤ ballMajumdarPotential Q` for all `Q`. -/
+theorem neg_four_pi_sq_div_exp_le_ballMajumdarPotential (Q : QTensorSpace 3) :
+    ((-4 * Real.pi ^ 2 / Real.exp 1 : ℝ) : EReal) ≤ ballMajumdarPotential Q := by
+  refine le_trans (EReal.coe_le_coe_iff.mpr ?_) (neg_log_four_pi_le_ballMajumdarPotential Q)
+  linarith [neg_four_pi_sq_div_exp_le_neg_log_four_pi_sub_one]
+
+/-- `ballMajumdarPotential` is proper (`TauCeti.IsProper`). -/
+theorem isProper_ballMajumdarPotential : TauCeti.IsProper ballMajumdarPotential := by
+  rw [TauCeti.isProper_iff]
+  exact ⟨fun Q ↦ ne_bot_of_le_ne_bot (EReal.coe_ne_bot _)
+    (neg_log_four_pi_le_ballMajumdarPotential Q), ⟨0, by simp⟩⟩
+
+/-- `ballMajumdarPotential` has convex real epigraph. -/
+theorem convex_epigraph_ballMajumdarPotential :
+    Convex ℝ {p : QTensorSpace 3 × ℝ | ballMajumdarPotential p.1 ≤ p.2} := by
+  rw [ballMajumdarPotential_eq_fenchelConjugate]
+  exact TauCeti.convex_epigraph_fenchelConjugate (innerₗ (QTensorSpace 3)) _
+
+/-- `ballMajumdarPotential` is globally lower semicontinuous on `QTensorSpace 3`. -/
+theorem lowerSemicontinuous_ballMajumdarPotential :
+    LowerSemicontinuous ballMajumdarPotential := by
+  rw [ballMajumdarPotential_eq_fenchelConjugate]
+  exact TauCeti.lowerSemicontinuous_fenchelConjugate_innerₗ
+    (fun Λ : QTensorSpace 3 ↦ (boltzmannLogPartition Λ : EReal))
+
+/-- $O(3)$-invariance of `ballMajumdarPotential`. -/
+theorem ballMajumdarPotential_conj (Q : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    ballMajumdarPotential (Q.conj U) = ballMajumdarPotential Q := by
+  by_cases hQ : Q ∈ physicalQTensorSet
+  · rw [ballMajumdarPotential_eq_boltzmann (conj_mem_physicalQTensorSet U hQ),
+      ballMajumdarPotential_eq_boltzmann hQ, ballMajumdarGrad_conj, QTensorSpace.inner_conj,
+      boltzmannLogPartition_conj]
+  · have hQU : Q.conj U ∉ physicalQTensorSet := fun h ↦ by
+      have := conj_mem_physicalQTensorSet U⁻¹ h
+      rw [QTensorSpace.conj_inv_conj] at this
+      exact hQ this
+    rw [ballMajumdarPotential_eq_top_of_notMem hQU, ballMajumdarPotential_eq_top_of_notMem hQ]
+
+/-- $O(3)$-invariance of `ballMajumdarPotentialReal`. -/
+theorem ballMajumdarPotentialReal_conj (Q : QTensorSpace 3) (U : Matrix.orthogonalGroup (Fin 3) ℝ) :
+    ballMajumdarPotentialReal (Q.conj U) = ballMajumdarPotentialReal Q := by
+  rw [ballMajumdarPotentialReal_def, ballMajumdarPotentialReal_def, ballMajumdarPotential_conj]
+
+/-- Smoothness (`ContDiffOn ℝ ⊤`) of `ballMajumdarPotentialReal` on `physicalQTensorSet`. -/
+theorem contDiffOn_ballMajumdarPotentialReal :
+    ContDiffOn ℝ (⊤ : ℕ∞) ballMajumdarPotentialReal physicalQTensorSet := by
+  have hform : ContDiffOn ℝ (⊤ : ℕ∞)
+      (fun Q : QTensorSpace 3 ↦
+        ⟪ballMajumdarGrad Q, Q⟫_ℝ - boltzmannLogPartition (ballMajumdarGrad Q))
+      physicalQTensorSet :=
+    (contDiffOn_ballMajumdarGrad.inner ℝ contDiffOn_id).sub
+      (contDiff_boltzmannLogPartition.comp_contDiffOn contDiffOn_ballMajumdarGrad)
+  exact hform.congr fun Q hQ ↦ ballMajumdarPotentialReal_eq_boltzmann hQ
+
+/-- Exact Fréchet derivative of `ballMajumdarPotentialReal` on `physicalQTensorSet`:
+`HasFDerivAt ballMajumdarPotentialReal (innerSL ℝ (ballMajumdarGrad Q)) Q`. -/
+theorem hasFDerivAt_ballMajumdarPotentialReal {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet) :
+    HasFDerivAt ballMajumdarPotentialReal (innerSL ℝ (ballMajumdarGrad Q)) Q := by
+  have hgrad_cd : ContDiffAt ℝ (⊤ : ℕ∞) ballMajumdarGrad Q :=
+    contDiffOn_ballMajumdarGrad.contDiffAt (isOpen_physicalQTensorSet.mem_nhds hQ)
+  have hgrad_diff : DifferentiableAt ℝ ballMajumdarGrad Q :=
+    hgrad_cd.differentiableAt (by simp)
+  let L : QTensorSpace 3 →L[ℝ] QTensorSpace 3 := fderiv ℝ ballMajumdarGrad Q
+  have hgrad_fd : HasFDerivAt ballMajumdarGrad L Q := hgrad_diff.hasFDerivAt
+  have h1 : HasFDerivAt (fun P : QTensorSpace 3 ↦ ⟪ballMajumdarGrad P, P⟫_ℝ)
+      ((innerSL ℝ Q).comp L + innerSL ℝ (ballMajumdarGrad Q)) Q := by
+    have h := hgrad_fd.inner ℝ (hasFDerivAt_id Q)
+    refine h.congr_fderiv ?_
+    ext H
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
+      ContinuousLinearMap.id_apply, fderivInnerCLM_apply, add_apply, innerSL_apply_apply, id_eq]
+    rw [real_inner_comm H (ballMajumdarGrad Q), real_inner_comm (L H) Q, add_comm]
+  have h2 : HasFDerivAt (fun P : QTensorSpace 3 ↦ boltzmannLogPartition (ballMajumdarGrad P))
+      ((innerSL ℝ Q).comp L) Q := by
+    have h := (hasFDerivAt_boltzmannLogPartition (ballMajumdarGrad Q)).comp Q hgrad_fd
+    rwa [boltzmannGrad_ballMajumdarGrad hQ] at h
+  have hsub : HasFDerivAt
+      (fun P : QTensorSpace 3 ↦
+        ⟪ballMajumdarGrad P, P⟫_ℝ - boltzmannLogPartition (ballMajumdarGrad P))
+      (innerSL ℝ (ballMajumdarGrad Q)) Q :=
+    (h1.sub h2).congr_fderiv (by ext H; simp)
+  exact hsub.congr_of_eventuallyEq
+    (Filter.mem_of_superset (isOpen_physicalQTensorSet.mem_nhds hQ) fun P hP ↦
+      ballMajumdarPotentialReal_eq_boltzmann hP)
+
+/-- Exact Hilbert gradient of `ballMajumdarPotentialReal` on `physicalQTensorSet`. -/
+theorem hasGradientAt_ballMajumdarPotentialReal {Q : QTensorSpace 3}
+    (hQ : Q ∈ physicalQTensorSet) :
+    HasGradientAt ballMajumdarPotentialReal (ballMajumdarGrad Q) Q := by
+  rw [hasGradientAt_iff_hasFDerivAt]
+  exact (hasFDerivAt_ballMajumdarPotentialReal hQ).congr_fderiv (by ext H; simp)
+
+/-- Strict convexity lower bound for `ballMajumdarPotentialReal`: for distinct
+`P, Q ∈ physicalQTensorSet`, `ballMajumdarPotentialReal Q + ⟪ballMajumdarGrad Q, P - Q⟫_ℝ <
+ballMajumdarPotentialReal P`. -/
+theorem ballMajumdarPotentialReal_add_inner_lt {P Q : QTensorSpace 3}
+    (hP : P ∈ physicalQTensorSet) (hQ : Q ∈ physicalQTensorSet) (hne : P ≠ Q) :
+    ballMajumdarPotentialReal Q + ⟪ballMajumdarGrad Q, P - Q⟫_ℝ <
+      ballMajumdarPotentialReal P := by
+  let H : QTensorSpace 3 := P - Q
+  let f : ℝ → ℝ := fun t ↦
+    ballMajumdarPotentialReal (Q + t • H) - ballMajumdarPotentialReal Q -
+      t * ⟪ballMajumdarGrad Q, H⟫_ℝ
+  have hseg : ∀ t ∈ Set.Icc (0 : ℝ) 1, Q + t • H ∈ physicalQTensorSet := fun t ht ↦ by
+    have heq : Q + t • H = (1 - t) • Q + t • P := by dsimp [H]; module
+    rw [heq]
+    exact convex_physicalQTensorSet hQ hP (by linarith [ht.2]) ht.1 (by ring)
+  have hderiv : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivAt f ⟪ballMajumdarGrad (Q + t • H) - ballMajumdarGrad Q, H⟫_ℝ t := fun t ht ↦ by
+    have hline : HasDerivAt (fun s : ℝ ↦ Q + s • H) H t := by
+      simpa using (hasDerivAt_id t).smul_const H |>.const_add Q
+    have h1 := (hasFDerivAt_ballMajumdarPotentialReal (hseg t ht)).comp_hasDerivAt t hline
+    have h2 := ((hasDerivAt_id t).mul_const ⟪ballMajumdarGrad Q, H⟫_ℝ)
+    exact ((h1.sub_const _).sub h2).congr_deriv (by simp [inner_sub_left])
+  have hpos_deriv : ∀ t ∈ Set.Ioo (0 : ℝ) 1, 0 < deriv f t := fun t ht ↦ by
+    rw [(hderiv t (Ioo_subset_Icc_self ht)).deriv]
+    have hne_t : Q + t • H ≠ Q := fun h ↦ by
+      have : t • H = 0 := by simpa using h
+      exact (sub_ne_zero.mpr hne) ((smul_eq_zero.mp this).resolve_left ht.1.ne')
+    have hsm := ballMajumdarGrad_strictMono (hseg t (Ioo_subset_Icc_self ht)) hQ hne_t
+    rw [add_sub_cancel_left, real_inner_smul_right] at hsm
+    exact (pos_iff_pos_of_mul_pos hsm).mp ht.1
+  have hstrict : StrictMonoOn f (Set.Icc 0 1) :=
+    strictMonoOn_of_deriv_pos (convex_Icc 0 1)
+      (fun t ht ↦ (hderiv t ht).continuousAt.continuousWithinAt)
+      (fun t ht ↦ hpos_deriv t (by simpa [interior_Icc] using ht))
+  have hlt := hstrict ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ zero_lt_one
+  simp only [f, zero_smul, add_zero, sub_self, zero_mul, one_smul, one_mul, H,
+    add_sub_cancel] at hlt
+  linarith
+
+/-- Strict convexity of `ballMajumdarPotentialReal` on `physicalQTensorSet`: every nonzero
+`Q ∈ physicalQTensorSet` has strictly larger potential than `0`. -/
+theorem ballMajumdarPotentialReal_zero_lt {Q : QTensorSpace 3} (hQ : Q ∈ physicalQTensorSet)
+    (hQ0 : Q ≠ 0) : ballMajumdarPotentialReal 0 < ballMajumdarPotentialReal Q := by
+  have h := ballMajumdarPotentialReal_add_inner_lt hQ zero_mem_physicalQTensorSet hQ0
+  simpa [ballMajumdarGrad_zero] using h
+
+/-- Exact subdifferential characterization on `physicalQTensorSet`:
+`TauCeti.subdifferential (innerₗ (QTensorSpace 3)) ballMajumdarPotential Q = {ballMajumdarGrad Q}`.
+-/
+theorem subdifferential_ballMajumdarPotential_eq_singleton {Q : QTensorSpace 3}
+    (hQ : Q ∈ physicalQTensorSet) :
+    TauCeti.subdifferential (innerₗ (QTensorSpace 3)) ballMajumdarPotential Q =
+      {ballMajumdarGrad Q} := by
+  ext G
+  simp only [Set.mem_singleton_iff, TauCeti.mem_subdifferential_iff, innerₗ_apply_apply]
+  constructor
+  · rintro ⟨-, -, hsub⟩
+    have hgrad := hasFDerivAt_ballMajumdarPotentialReal hQ
+    have hle_dir : ∀ H : QTensorSpace 3, ⟪H, G⟫_ℝ ≤ ⟪ballMajumdarGrad Q, H⟫_ℝ := fun H ↦ by
+      have h1 : HasDerivAt (fun t : ℝ ↦ Q + t • H) H 0 := by
+        simpa using (hasDerivAt_id (0 : ℝ)).smul_const H |>.const_add Q
+      have hgrad0 : HasFDerivAt ballMajumdarPotentialReal (innerSL ℝ (ballMajumdarGrad Q))
+          (Q + (0 : ℝ) • H) := by simpa using hgrad
+      have hline : HasDerivAt (ballMajumdarPotentialReal ∘ fun t : ℝ ↦ Q + t • H)
+          ((innerSL ℝ (ballMajumdarGrad Q)) H) 0 := hgrad0.comp_hasDerivAt 0 h1
+      have hslope := (hasDerivAt_iff_tendsto_slope_left_right.mp hline).2
+      have hev_mem : ∀ᶠ t : ℝ in 𝓝[>] 0, Q + t • H ∈ physicalQTensorSet := by
+        have hcont : ContinuousAt (fun t : ℝ ↦ Q + t • H) 0 := by fun_prop
+        exact (hcont.tendsto.mono_left nhdsWithin_le_nhds).eventually
+          (isOpen_physicalQTensorSet.mem_nhds (by simpa using hQ))
+      have hge := ge_of_tendsto hslope (by
+        filter_upwards [hev_mem, self_mem_nhdsWithin] with t ht_mem ht_pos
+        have ht_pos' : 0 < t := ht_pos
+        have hineq := hsub (Q + t • H)
+        rw [← coe_ballMajumdarPotentialReal hQ, ← coe_ballMajumdarPotentialReal ht_mem,
+          ← EReal.coe_add, EReal.coe_le_coe_iff, add_sub_cancel_left, real_inner_smul_left] at hineq
+        simp only [Function.comp_apply, slope_def_module, sub_zero, zero_smul, add_zero,
+          smul_eq_mul]
+        rw [le_inv_mul_iff₀ ht_pos']
+        linarith)
+      simpa using hge
+    have hinner_eq : ∀ H : QTensorSpace 3, ⟪H, G - ballMajumdarGrad Q⟫_ℝ = 0 := fun H ↦ by
+      have h1 := hle_dir H
+      have h2 := hle_dir (-H)
+      rw [inner_neg_left, inner_neg_right] at h2
+      rw [inner_sub_right, real_inner_comm (ballMajumdarGrad Q) H] at *
+      linarith
+    have hself := hinner_eq (G - ballMajumdarGrad Q)
+    rw [real_inner_self_eq_norm_sq, sq_eq_zero_iff, norm_eq_zero, sub_eq_zero] at hself
+    exact hself
+  · rintro rfl
+    refine ⟨isProper_ballMajumdarPotential.ne_bot Q, (ballMajumdarPotential_ne_top_iff Q).mpr hQ,
+      fun P ↦ ?_⟩
+    by_cases hP : P ∈ physicalQTensorSet
+    · rw [← coe_ballMajumdarPotentialReal hQ, ← coe_ballMajumdarPotentialReal hP,
+        ← EReal.coe_add, EReal.coe_le_coe_iff]
+      rcases eq_or_ne P Q with rfl | hne
+      · simp
+      · rw [real_inner_comm]
+        exact (ballMajumdarPotentialReal_add_inner_lt hP hQ hne).le
+    · rw [ballMajumdarPotential_eq_top_of_notMem hP]; exact le_top
+
+/-- Exact `0`-strong subdifferential characterization on `physicalQTensorSet`. -/
+theorem strongSubdifferential_zero_ballMajumdarPotential_eq_singleton {Q : QTensorSpace 3}
+    (hQ : Q ∈ physicalQTensorSet) :
+    TauCeti.strongSubdifferential 0 ballMajumdarPotential Q = {ballMajumdarGrad Q} := by
+  rw [TauCeti.strongSubdifferential_zero]
+  exact subdifferential_ballMajumdarPotential_eq_singleton hQ
+
+/-- Outside `physicalQTensorSet`, the subdifferential of `ballMajumdarPotential` is empty. -/
+theorem subdifferential_ballMajumdarPotential_eq_empty_of_notMem {Q : QTensorSpace 3}
+    (hQ : Q ∉ physicalQTensorSet) :
+    TauCeti.subdifferential (innerₗ (QTensorSpace 3)) ballMajumdarPotential Q = ∅ :=
+  TauCeti.subdifferential_eq_empty_of_eq_top _ (ballMajumdarPotential_eq_top_of_notMem hQ)
+
+/-- **Boundary blowup of the Ball–Majumdar potential**: along any sequence
+`Q_k ∈ physicalQTensorSet` whose smallest eigenvalue tends to `-1 / 3`,
+`ballMajumdarPotentialReal (Q_k) → +∞`. -/
+theorem tendsto_ballMajumdarPotentialReal_atTop_of_eigenvalue_zero
+    {Q : ℕ → QTensorSpace 3} (hmem : ∀ k, Q k ∈ physicalQTensorSet)
+    (heig : Tendsto (fun k ↦ (Q k).eigenvalue 0) atTop (𝓝 (-(1 / 3 : ℝ)))) :
+    Tendsto (fun k ↦ ballMajumdarPotentialReal (Q k)) atTop atTop := by
+  rw [Filter.tendsto_atTop]
+  intro M
+  have hlim : Tendsto (fun t : ℝ ↦ 2 * Real.pi * ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2))
+      atTop (𝓝 0) :=
+    by simpa using tendsto_integral_exp_neg_mul_sq_atTop.const_mul (2 * Real.pi)
+  have hev_t := (hlim.eventually (Iio_mem_nhds (Real.exp_pos (-(M + 1))))).and
+    (eventually_gt_atTop (0 : ℝ))
+  obtain ⟨t, ht_lt, ht_pos⟩ := hev_t.exists
+  have hI_pos : 0 < 2 * Real.pi * ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2) :=
+    mul_pos Real.two_pi_pos (intervalIntegral.integral_pos (by norm_num)
+      (by fun_prop : Continuous fun s : ℝ ↦ Real.exp (-t * s ^ 2)).continuousOn
+      (fun s _ ↦ (Real.exp_pos _).le) ⟨0, by norm_num, Real.exp_pos _⟩)
+  have hlog : Real.log (2 * Real.pi * ∫ s in (-1 : ℝ)..1, Real.exp (-t * s ^ 2)) < -(M + 1) := by
+    rw [← Real.log_exp (-(M + 1))]
+    exact Real.log_lt_log hI_pos ht_lt
+  have hev_k : ∀ᶠ k in atTop, (Q k).eigenvalue 0 + 1 / 3 < 1 / t := by
+    have hadd : Tendsto (fun k ↦ (Q k).eigenvalue 0 + (1 / 3 : ℝ))
+        atTop (𝓝 (-(1 / 3 : ℝ) + 1 / 3)) :=
+      heig.add (tendsto_const_nhds (x := (1 / 3 : ℝ)))
+    rw [neg_add_cancel] at hadd
+    exact hadd.eventually (Iio_mem_nhds (one_div_pos.mpr ht_pos))
+  filter_upwards [hev_k] with k hk
+  obtain ⟨v, hv, _, hq⟩ := (Q k).exists_unit_eigenvector 0
+  have hinner_v : ⟪rankOneQTensor v, Q k⟫_ℝ = (Q k).eigenvalue 0 := by
+    rw [real_inner_comm, inner_rankOneQTensor, hq]
+  have hbd := inner_sub_boltzmannLogPartition_le (hmem k) (-t • rankOneQTensor v)
+  rw [real_inner_smul_left, hinner_v, boltzmannLogPartition_def,
+    boltzmannPartition_neg_smul_rankOne hv t,
+    Real.log_mul (Real.exp_pos _).ne' hI_pos.ne', Real.log_exp] at hbd
+  have ht_mul : t * ((Q k).eigenvalue 0 + 1 / 3) < 1 := by
+    rwa [lt_div_iff₀' ht_pos] at hk
+  linarith
+
+/-- Every sublevel set `{Q ∈ physicalQTensorSet | ballMajumdarPotentialReal Q ≤ M}` is compact.
+-/
+theorem isCompact_sublevel_ballMajumdarPotential (M : ℝ) :
+    IsCompact {Q : QTensorSpace 3 | Q ∈ physicalQTensorSet ∧ ballMajumdarPotentialReal Q ≤ M} := by
+  have heq : {Q : QTensorSpace 3 | Q ∈ physicalQTensorSet ∧ ballMajumdarPotentialReal Q ≤ M} =
+      {Q : QTensorSpace 3 | ballMajumdarPotential Q ≤ (M : EReal)} := by
+    ext Q
+    simp only [Set.mem_ofPred_eq]
+    by_cases hQ : Q ∈ physicalQTensorSet
+    · rw [← coe_ballMajumdarPotentialReal hQ, EReal.coe_le_coe_iff]; simp [hQ]
+    · rw [ballMajumdarPotential_eq_top_of_notMem hQ]; simp [hQ]
+  rw [heq]
+  have hclosed : IsClosed {Q : QTensorSpace 3 | ballMajumdarPotential Q ≤ (M : EReal)} :=
+    lowerSemicontinuous_ballMajumdarPotential.isClosed_preimage (M : EReal)
+  have hsub : {Q : QTensorSpace 3 | ballMajumdarPotential Q ≤ (M : EReal)} ⊆
+      closure physicalQTensorSet := by
+    intro Q hQ
+    rw [Set.mem_ofPred_eq] at hQ
+    have hmem : Q ∈ physicalQTensorSet :=
+      (ballMajumdarPotential_ne_top_iff Q).mp (ne_top_of_le_ne_top (EReal.coe_ne_top M) hQ)
+    exact subset_closure hmem
+  exact isCompact_closure_physicalQTensorSet.of_isClosed_subset hclosed hsub
+
+/-- Every sublevel set of `ballMajumdarPotentialReal` stays uniformly separated from the physical
+boundary: `∃ ρ₀ > 0, ∀ Q ∈ physicalQTensorSet, ballMajumdarPotentialReal Q ≤ M →
+ρ₀ ≤ physicalBoundaryDistMargin Q`. -/
+theorem exists_pos_margin_of_ballMajumdarPotentialReal_le (M : ℝ) :
+    ∃ ρ₀ > 0, ∀ Q ∈ physicalQTensorSet, ballMajumdarPotentialReal Q ≤ M →
+      ρ₀ ≤ physicalBoundaryDistMargin Q := by
+  let S : Set (QTensorSpace 3) :=
+    {Q | Q ∈ physicalQTensorSet ∧ ballMajumdarPotentialReal Q ≤ M}
+  by_cases hne : S.Nonempty
+  · have hcont : Continuous physicalBoundaryDistMargin :=
+      ((QTensorSpace.continuous_eigenvalue 0).add continuous_const).min
+        (continuous_const.sub (QTensorSpace.continuous_eigenvalue 2))
+    obtain ⟨Q₀, hQ₀, hmin⟩ :=
+      (isCompact_sublevel_ballMajumdarPotential M).exists_isMinOn hne hcont.continuousOn
+    refine ⟨physicalBoundaryDistMargin Q₀, ?_, fun Q hQ hQM ↦ hmin ⟨hQ, hQM⟩⟩
+    rw [physicalBoundaryDistMargin_eq_eigenvalue_zero_add (subset_closure hQ₀.1)]
+    linarith [(mem_physicalQTensorSet_iff_neg_one_third_lt Q₀).mp hQ₀.1]
+  · refine ⟨1, zero_lt_one, fun Q hQ hQM ↦ (hne ⟨Q, hQ, hQM⟩).elim⟩
+
+end GlobalProperties
+
+/-! ### 3. Non-Vacuity and Separating Witnesses -/
+
+section Witnesses
+
+/-- Non-vacuity and separation witness for `ballMajumdarPotential`: at `0` it is finite and equals
+`-log (4 * π)` with gradient `0`, at `diag(-1/6, -1/6, 1/3)` it is strictly larger than at `0`,
+and at `QTensorSpace.diagBoundaryWitness` it takes the value `⊤`. -/
+theorem ballMajumdarPotential_witness :
+    let Q₁ : QTensorSpace 3 := (1 / 2 : ℝ) • QTensorSpace.diagBoundaryWitness
+    Q₁ ∈ physicalQTensorSet ∧
+      ballMajumdarPotential 0 = ((-Real.log (4 * Real.pi) : ℝ) : EReal) ∧
+      ballMajumdarPotentialReal 0 < ballMajumdarPotentialReal Q₁ ∧
+      ballMajumdarGrad Q₁ ≠ 0 ∧
+      ballMajumdarPotential QTensorSpace.diagBoundaryWitness = ⊤ := by
+  let Q₁ : QTensorSpace 3 := (1 / 2 : ℝ) • QTensorSpace.diagBoundaryWitness
+  have hfront := QTensorSpace.diagBoundaryWitness_mem_frontier
+  have hbd_eig : QTensorSpace.diagBoundaryWitness.eigenvalue 0 = -(1 / 3 : ℝ) := by
+    have := hfront.1
+    rwa [frontier_physicalQTensorSet_eq, Set.mem_ofPred_eq] at this
+  have hQ₁_eig : Q₁.eigenvalue 0 = -(1 / 6 : ℝ) := by
+    rw [QTensorSpace.eigenvalue_smul_of_nonneg _ (by norm_num : (0 : ℝ) ≤ 1 / 2), hbd_eig]
+    norm_num
+  have hQ₁_mem : Q₁ ∈ physicalQTensorSet := by
+    rw [mem_physicalQTensorSet_iff_neg_one_third_lt, hQ₁_eig]; norm_num
+  have hQ₁_ne : Q₁ ≠ 0 := by
+    intro h0
+    rw [h0, QTensorSpace.eigenvalue_zero_tensor] at hQ₁_eig
+    norm_num at hQ₁_eig
+  have hgrad_ne : ballMajumdarGrad Q₁ ≠ 0 := fun h0 ↦
+    hQ₁_ne (by rw [← boltzmannGrad_ballMajumdarGrad hQ₁_mem, h0, boltzmannGrad_zero])
+  have hbd_not : QTensorSpace.diagBoundaryWitness ∉ physicalQTensorSet := by
+    rw [mem_physicalQTensorSet_iff_neg_one_third_lt, hbd_eig]; norm_num
+  exact ⟨hQ₁_mem, ballMajumdarPotential_zero, ballMajumdarPotentialReal_zero_lt hQ₁_mem hQ₁_ne,
+    hgrad_ne, ballMajumdarPotential_eq_top_of_notMem hbd_not⟩
+
+end Witnesses
+
+end Matrix
+
+end
+
+end

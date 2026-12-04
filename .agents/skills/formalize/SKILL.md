@@ -1,0 +1,63 @@
+---
+name: formalize
+description: Formalizes mathematical papers, arXiv e-prints, PDFs, or LaTeX sources in Lean 4 as standalone Formal Papers packages built on Mathlib, TauCeti, cslib, cslib-frontier, and PaperLib.
+---
+
+# Formalize a Paper (`/formalize`)
+
+Formalize a work end-to-end as a standalone, `sorry`-free Lean 4 package inside **`formal-papers-<period>`**. Follow [`AGENTS.md`](../../../AGENTS.md) and [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
+
+## 1. Preflight & Package Setup
+
+1. Route and scaffold the package from a `formal-papers` checkout into **`formal-papers-<period>`** (`[<yyyy>/]{arxiv/<id>,journals/<slug>,books/<slug>,other/<slug>}/`):
+   ```bash
+   python3 scripts/doctor.py check --arxiv <id>
+   python3 scripts/new_work.py --arxiv <id> --out formal-papers-<period>
+   ```
+   (For non-arXiv works, pass `--slug`, `--year`, `--category`, and `--url`.)
+2. Enter the scaffolded package, fetch precompiled caches (`lake exe cache get` — never build `Mathlib`, `TauCeti`, or `PaperLib` from scratch), and locate the fetched `PaperLib` package directory for scripts:
+   ```bash
+   lake exe cache get
+   FP_DIR="$(for d in .lake/packages/PaperLib .lake/packages/FormalPapers .lake/packages/formal-papers; do [ -d "$d" ] && printf '%s\n' "$d" && break; done)"
+   ```
+3. Stage raw upstream manuscripts locally inside **gitignored `.source/`** only (`python3 "$FP_DIR/scripts/prepare_source.py" --arxiv <id> --out-dir .source`). **Never commit `.source/` or raw manuscript files.**
+
+## 2. Read the Source & Reuse Upstream
+
+1. Outline the compiled source before `\end{document}`:
+   ```bash
+   python3 "$FP_DIR/scripts/tex_outline.py" .source --out .lake/tex_map.md
+   ```
+2. Search upstream before defining new types or lemmas (`Mathlib`, `TauCeti`, `cslib`, `cslib-frontier`, and `PaperLib`):
+   ```bash
+   python3 "$FP_DIR/scripts/search_paper_lib.py" --repo-root "$FP_DIR" --carriers <Concept>
+   python3 "$FP_DIR/scripts/search_paper_lib.py" --repo-root "$FP_DIR" --topics <Area>
+   ```
+   Inspect read-only modules without loading full proofs using `python3 "$FP_DIR/scripts/read_lean.py" <FileOrMod>`.
+3. Keep all single-paper definitions and helpers inside `Papers/<mod_id>/` (`namespace Papers.<mod_id>`). Do not create umbrella `Papers/<mod_id>.lean` files or cross-paper imports. When adding reusable prerequisites to `PaperLib/`, follow the two-form airgap in `AGENTS.md` §3 (standalone textbook-general descriptions only, no source-paper content).
+
+## 3. Formalize Faithfully
+
+- Start every `.lean` file with `module`, minimal `public import`s (`import` for proof-only deps), and `public section` inside `namespace Papers.<mod_id>`.
+- Match every definition and theorem statement 1-to-1 to the source (no invented regularity hypotheses, surrogate definitions, unguarded totalizations like `/ 0` or `Nat.sub`, or `sorry`).
+- Add a non-degenerate joint-hypothesis witness for headline theorems that introduce custom predicates or structures.
+- Open conjectures and unrefereed preprints must be explicit `: Prop` hypotheses (never `axiom` or `megatheorem`).
+- If a source claim has a minor discrepancy or counterexample, prove a counterexample and the sharp repair (or disproof) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), and document it collegially in `README.md` under `## Formalization Notes`.
+- Include exact `arXiv:<id>vN` version tags, section-to-Lean correspondence, and required `CC BY*` / `CC0` attribution (`python3 "$FP_DIR/scripts/prepare_source.py" --offline --out-dir .source --print-attribution`). Omit hand-authored axiom lists from `formalization.yaml` and `README.md`.
+
+## 4. Verify Before Opening a PR
+
+Run inside the standalone work package (scoped — never full-repo builds):
+
+```bash
+python3 "$FP_DIR/scripts/fix_lean_lint.py" --check Papers/<mod_id>
+lake build --no-ansi -q
+lake exe runLinter --no-build Papers.<mod_id>
+lake exe module-system Papers.<mod_id>
+lake exe axioms --root Papers
+python3 "$FP_DIR/scripts/check_source_options.py" Papers/<mod_id>
+python3 "$FP_DIR/scripts/formalization_yaml.py" validate formalization.yaml
+python3 "$FP_DIR/scripts/doctor.py" check-pr --repo-dir <repo_dir> --arxiv <id>
+```
+
+Before pushing and opening your PR against `formal-papers-<period>`, inspect each elaborated declaration (`#check @decl`), unfolded definition body, and `#print axioms` footprint against the source manuscript.

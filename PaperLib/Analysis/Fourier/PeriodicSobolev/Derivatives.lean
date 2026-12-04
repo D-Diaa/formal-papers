@@ -1,0 +1,1474 @@
+module
+
+public import PaperLib.Analysis.Fourier.PeriodicSobolev.Embeddings
+public import Mathlib.Analysis.Normed.Group.AddCircle
+
+import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.MeasureTheory.Measure.Haar.Unique
+import Mathlib.MeasureTheory.Measure.OpenPos
+import TauCeti.Analysis.Fourier.Kronecker
+import TauCeti.Analysis.Fourier.Monomial
+import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
+
+/-!
+# Periodic Sobolev Spaces on Scaled Tori: Partial Derivatives, Agmon, and Hölder Embeddings
+
+This module develops spectral coordinate partial derivatives $\partial_{x_i}$ and second partial
+derivatives $\partial_{x_i}\partial_{x_j}$ on `UnitAddTorus.PeriodicSobolev d L m`
+($H^m_{\mathrm{per}}([0, L]^d)$), establishes their symmetry, Laplacian sum, integration-by-parts,
+gradient-energy, Hessian $L^2$, and gradient-versus-Laplacian Poincaré identities, constructs the
+canonical continuous representative `PeriodicSobolev.continuousRep` for $d \le 3$, and proves the
+Agmon $L^\infty$ inequality ($d \le 3$) and the $H^2_{\mathrm{per}} \hookrightarrow C^{0, 1/2}$
+($d = 3$) and $H^2_{\mathrm{per}} \hookrightarrow C^{0, \beta}$ ($d = 2$, $0 < \beta < 1$) Hölder
+embeddings.
+
+## Main declarations
+
+* `UnitAddTorus.periodicPartialL`, `UnitAddTorus.torusCosCoeff_periodicPartialL`,
+  `UnitAddTorus.torusSinCoeff_periodicPartialL`, `UnitAddTorus.norm_periodicPartialL_le`,
+  `UnitAddTorus.periodicSecondPartialL`, `UnitAddTorus.periodicSecondPartialL_comm`,
+  `UnitAddTorus.sum_periodicSecondPartialL_eq_periodicLaplacianL`,
+  `UnitAddTorus.inner_periodicPartialL_toL2`,
+  `UnitAddTorus.sum_inner_periodicPartialL_eq_periodicGradInner`,
+  `UnitAddTorus.sum_norm_sq_periodicPartialL_eq_periodicGradEnergy`,
+  `UnitAddTorus.sum_norm_sq_periodicSecondPartialL_eq_norm_sq_periodicLaplacianL`,
+  `UnitAddTorus.periodicGradEnergy_le_mul_norm_sq_periodicLaplacianL`:
+  spectral coordinate partial derivatives, Hessian $L^2$ identity, and gradient Poincaré bound.
+* `UnitAddTorus.PeriodicSobolev.continuousRep`,
+  `UnitAddTorus.PeriodicSobolev.coeFn_continuousRep_ae_eq`,
+  `UnitAddTorus.PeriodicSobolev.eq_continuousRep_of_ae_eq`,
+  `UnitAddTorus.PeriodicSobolev.continuousRep_eq_tsum`,
+  `UnitAddTorus.PeriodicSobolev.continuousRep_zero`,
+  `UnitAddTorus.PeriodicSobolev.continuousRep_add`,
+  `UnitAddTorus.PeriodicSobolev.continuousRep_smul`,
+  `UnitAddTorus.PeriodicSobolev.continuousRep_neg`,
+  `UnitAddTorus.PeriodicSobolev.continuousRep_sub`:
+  canonical continuous representative on `UnitAddTorus (Fin d)` for $d \le 3$, with Fourier
+  expansion, linearity, and uniqueness.
+* `UnitAddTorus.PeriodicSobolev.exists_agmon_linfty_bound`:
+  Agmon $L^\infty$ inequality $|u(x)| \le C \|\nabla u\|_{L^2}^{1/2} \|\Delta u\|_{L^2}^{1/2}$ for
+  zero-mean $u \in H^2_{\mathrm{per}}([0, L]^d)$ ($d \le 3$).
+* `UnitAddTorus.PeriodicSobolev.exists_holder_half_three`,
+  `UnitAddTorus.PeriodicSobolev.exists_holder_of_lt_one_two`:
+  Hölder embeddings $H^2_{\mathrm{per}}([0, L]^3) \hookrightarrow C^{0, 1/2}$ and
+  $H^2_{\mathrm{per}}([0, L]^2) \hookrightarrow C^{0, \beta}$ ($0 < \beta < 1$).
+* `UnitAddTorus.PeriodicSobolev.exists_nontrivial_partial_and_constant_witness`:
+  concrete nontrivial positive and negative witnesses on `PeriodicSobolev 1 1 2`.
+-/
+
+public section
+
+noncomputable section
+
+open Complex Filter MeasureTheory Metric Set Topology
+open scoped ENNReal InnerProductSpace NNReal
+
+namespace UnitAddTorus
+
+/-! ### 1. Spectral Coordinate Partial Derivatives -/
+
+section PartialDerivatives
+
+private theorem periodicPartial_term_le {d : ℕ} {L : ℝ} {m : ℕ} (i : Fin d)
+    (u : PeriodicSobolev d L (m + 1)) (k : Fin d → ℤ) :
+    (1 + periodicFreqSq L k) ^ m *
+        ((-(2 * Real.pi * (k i : ℝ) / L * torusSinCoeff u.val k)) ^ 2 +
+          (2 * Real.pi * (k i : ℝ) / L * torusCosCoeff u.val k) ^ 2) ≤
+      (1 + periodicFreqSq L k) ^ (m + 1) *
+        (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2) := by
+  have hω : (2 * Real.pi * (k i : ℝ) / L) ^ 2 ≤ periodicFreqSq L k := by
+    rw [periodicFreqSq_def]
+    exact Finset.single_le_sum (f := fun j : Fin d ↦ (2 * Real.pi * (k j : ℝ) / L) ^ 2)
+      (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
+  have hcs : 0 ≤ torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2 := by positivity
+  calc (1 + periodicFreqSq L k) ^ m *
+          ((-(2 * Real.pi * (k i : ℝ) / L * torusSinCoeff u.val k)) ^ 2 +
+            (2 * Real.pi * (k i : ℝ) / L * torusCosCoeff u.val k) ^ 2)
+      = (1 + periodicFreqSq L k) ^ m * (2 * Real.pi * (k i : ℝ) / L) ^ 2 *
+          (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2) := by ring
+    _ ≤ (1 + periodicFreqSq L k) ^ m * (1 + periodicFreqSq L k) *
+          (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (by linarith) (one_add_periodicFreqSq_pow_pos L m k).le) hcs
+    _ = _ := by rw [pow_succ]; ring
+
+private def periodicPartialFun {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} (i : Fin d)
+    (u : PeriodicSobolev d L (m + 1)) : PeriodicSobolev d L m :=
+  PeriodicSobolev.ofRealFourierCoeffs
+    (fun k ↦ -(2 * Real.pi * (k i : ℝ) / L * torusSinCoeff u.val k))
+    (fun k ↦ 2 * Real.pi * (k i : ℝ) / L * torusCosCoeff u.val k)
+    (fun k ↦ by simp only [Pi.neg_apply, Int.cast_neg, torusSinCoeff_neg]; ring)
+    (fun k ↦ by simp only [Pi.neg_apply, Int.cast_neg, torusCosCoeff_neg]; ring)
+    (Summable.of_nonneg_of_le
+      (fun k ↦ mul_nonneg (one_add_periodicFreqSq_pow_pos L m k).le (by positivity))
+      (periodicPartial_term_le i u) ((memPeriodicSobolev_iff L (m + 1) u.val).1 u.mem))
+
+private theorem torusCosCoeff_periodicPartialFun {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} (i : Fin d)
+    (u : PeriodicSobolev d L (m + 1)) (k : Fin d → ℤ) :
+    torusCosCoeff (periodicPartialFun i u).val k =
+      -(2 * Real.pi * (k i : ℝ) / L * torusSinCoeff u.val k) :=
+  PeriodicSobolev.torusCosCoeff_ofRealFourierCoeffs _ _ _ _ _ k
+
+private theorem torusSinCoeff_periodicPartialFun {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} (i : Fin d)
+    (u : PeriodicSobolev d L (m + 1)) (k : Fin d → ℤ) :
+    torusSinCoeff (periodicPartialFun i u).val k =
+      2 * Real.pi * (k i : ℝ) / L * torusCosCoeff u.val k :=
+  PeriodicSobolev.torusSinCoeff_ofRealFourierCoeffs _ _ _ _ _ k
+
+private theorem periodicPartial_norm_le {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {m : ℕ} (i : Fin d)
+    (u : PeriodicSobolev d L (m + 1)) : ‖periodicPartialFun i u‖ ≤ ‖u‖ := by
+  have hsq : ‖periodicPartialFun i u‖ ^ 2 ≤ ‖u‖ ^ 2 := by
+    refine hasSum_le (fun k ↦ ?_) (PeriodicSobolev.hasSum_norm_sq (periodicPartialFun i u))
+      (PeriodicSobolev.hasSum_norm_sq u)
+    rw [torusCosCoeff_periodicPartialFun, torusSinCoeff_periodicPartialFun]
+    calc L ^ d * (1 + periodicFreqSq L k) ^ m *
+          ((-(2 * Real.pi * (k i : ℝ) / L * torusSinCoeff u.val k)) ^ 2 +
+            (2 * Real.pi * (k i : ℝ) / L * torusCosCoeff u.val k) ^ 2)
+        = L ^ d * ((1 + periodicFreqSq L k) ^ m *
+            ((-(2 * Real.pi * (k i : ℝ) / L * torusSinCoeff u.val k)) ^ 2 +
+              (2 * Real.pi * (k i : ℝ) / L * torusCosCoeff u.val k) ^ 2)) := by ring
+      _ ≤ L ^ d * ((1 + periodicFreqSq L k) ^ (m + 1) *
+            (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2)) :=
+          mul_le_mul_of_nonneg_left (periodicPartial_term_le i u k) (pow_nonneg hL.out.le d)
+      _ = _ := by ring
+  nlinarith [norm_nonneg (periodicPartialFun i u), norm_nonneg u]
+
+/-- Spectral coordinate partial derivative $\partial_{x_i}$ on `PeriodicSobolev d L`, mapping
+$H^{m+1}_{\mathrm{per}}([0, L]^d) \to_L H^m_{\mathrm{per}}([0, L]^d)$. Under the real Fourier
+expansion $u(x) = \sum_k (c_k \cos(2\pi k \cdot x / L) - s_k \sin(2\pi k \cdot x / L))$,
+$\partial_{x_i} u$ has cosine coefficient $-(2\pi k_i / L)\, s_k$ and sine coefficient
+$(2\pi k_i / L)\, c_k$. -/
+def periodicPartialL (d : ℕ) (L : ℝ) [hL : Fact (0 < L)] (m : ℕ) (i : Fin d) :
+    PeriodicSobolev d L (m + 1) →L[ℝ] PeriodicSobolev d L m :=
+  LinearMap.mkContinuous
+    { toFun := periodicPartialFun i
+      map_add' := fun u v ↦ PeriodicSobolev.ext <| eq_of_torusCoeff_eq_periodic hL.out
+        (fun k ↦ by
+          simp only [PeriodicSobolev.val_add, torusCosCoeff_periodicPartialFun,
+            torusCosCoeff_add_periodic hL.out, torusSinCoeff_add_periodic hL.out]; ring)
+        (fun k ↦ by
+          simp only [PeriodicSobolev.val_add, torusSinCoeff_periodicPartialFun,
+            torusSinCoeff_add_periodic hL.out, torusCosCoeff_add_periodic hL.out]; ring)
+      map_smul' := fun r u ↦ PeriodicSobolev.ext <| eq_of_torusCoeff_eq_periodic hL.out
+        (fun k ↦ by
+          simp only [RingHom.id_apply, PeriodicSobolev.val_smul, torusCosCoeff_periodicPartialFun,
+            torusCosCoeff_smul_periodic hL.out, torusSinCoeff_smul_periodic hL.out]; ring)
+        (fun k ↦ by
+          simp only [RingHom.id_apply, PeriodicSobolev.val_smul, torusSinCoeff_periodicPartialFun,
+            torusSinCoeff_smul_periodic hL.out, torusCosCoeff_smul_periodic hL.out]; ring) }
+    1 fun u ↦ by rw [one_mul]; exact periodicPartial_norm_le i u
+
+/-- Cosine Fourier coefficients of `periodicPartialL d L m i u`. -/
+@[simp]
+theorem torusCosCoeff_periodicPartialL {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} (i : Fin d)
+    (u : PeriodicSobolev d L (m + 1)) (k : Fin d → ℤ) :
+    torusCosCoeff (periodicPartialL d L m i u).val k =
+      -(2 * Real.pi * (k i : ℝ) / L * torusSinCoeff u.val k) :=
+  torusCosCoeff_periodicPartialFun i u k
+
+/-- Sine Fourier coefficients of `periodicPartialL d L m i u`. -/
+@[simp]
+theorem torusSinCoeff_periodicPartialL {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} (i : Fin d)
+    (u : PeriodicSobolev d L (m + 1)) (k : Fin d → ℤ) :
+    torusSinCoeff (periodicPartialL d L m i u).val k =
+      2 * Real.pi * (k i : ℝ) / L * torusCosCoeff u.val k :=
+  torusSinCoeff_periodicPartialFun i u k
+
+/-- `periodicPartialL` is a contraction from $H^{m+1}_{\mathrm{per}}$ to $H^m_{\mathrm{per}}$. -/
+theorem norm_periodicPartialL_le {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ} (i : Fin d)
+    (u : PeriodicSobolev d L (m + 1)) : ‖periodicPartialL d L m i u‖ ≤ ‖u‖ :=
+  periodicPartial_norm_le i u
+
+/-- Spectral second coordinate partial derivative $\partial_{x_i} \partial_{x_j}$ mapping
+$H^{m+2}_{\mathrm{per}}([0, L]^d) \to_L H^m_{\mathrm{per}}([0, L]^d)$. -/
+def periodicSecondPartialL (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (i j : Fin d) :
+    PeriodicSobolev d L (m + 2) →L[ℝ] PeriodicSobolev d L m :=
+  (periodicPartialL d L m i).comp (periodicPartialL d L (m + 1) j)
+
+/-- Definitional unfolding of `periodicSecondPartialL`. -/
+theorem periodicSecondPartialL_def (d : ℕ) (L : ℝ) [Fact (0 < L)] (m : ℕ) (i j : Fin d) :
+    periodicSecondPartialL d L m i j =
+      (periodicPartialL d L m i).comp (periodicPartialL d L (m + 1) j) := by rfl
+
+/-- Cosine Fourier coefficients of `periodicSecondPartialL d L m i j u`. -/
+@[simp]
+theorem torusCosCoeff_periodicSecondPartialL {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ}
+    (i j : Fin d) (u : PeriodicSobolev d L (m + 2)) (k : Fin d → ℤ) :
+    torusCosCoeff (periodicSecondPartialL d L m i j u).val k =
+      -(2 * Real.pi * (k i : ℝ) / L * (2 * Real.pi * (k j : ℝ) / L) *
+        torusCosCoeff u.val k) := by
+  rw [periodicSecondPartialL_def, ContinuousLinearMap.comp_apply,
+    torusCosCoeff_periodicPartialL, torusSinCoeff_periodicPartialL]; ring
+
+/-- Sine Fourier coefficients of `periodicSecondPartialL d L m i j u`. -/
+@[simp]
+theorem torusSinCoeff_periodicSecondPartialL {d : ℕ} {L : ℝ} [Fact (0 < L)] {m : ℕ}
+    (i j : Fin d) (u : PeriodicSobolev d L (m + 2)) (k : Fin d → ℤ) :
+    torusSinCoeff (periodicSecondPartialL d L m i j u).val k =
+      -(2 * Real.pi * (k i : ℝ) / L * (2 * Real.pi * (k j : ℝ) / L) *
+        torusSinCoeff u.val k) := by
+  rw [periodicSecondPartialL_def, ContinuousLinearMap.comp_apply,
+    torusSinCoeff_periodicPartialL, torusCosCoeff_periodicPartialL]; ring
+
+/-- Symmetry of mixed second partial derivatives on `PeriodicSobolev d L (m + 2)`:
+`periodicSecondPartialL d L m i j = periodicSecondPartialL d L m j i`. -/
+theorem periodicSecondPartialL_comm {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {m : ℕ} (i j : Fin d) :
+    periodicSecondPartialL d L m i j = periodicSecondPartialL d L m j i := by
+  ext u : 1; apply PeriodicSobolev.ext
+  refine eq_of_torusCoeff_eq_periodic hL.out
+    (fun k ↦ by simp only [torusCosCoeff_periodicSecondPartialL]; ring)
+    (fun k ↦ by simp only [torusSinCoeff_periodicSecondPartialL]; ring)
+
+private theorem torusCosCoeff_finset_sum {ι : Type*} {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {m : ℕ}
+    (s : Finset ι) (f : ι → PeriodicSobolev d L m) (k : Fin d → ℤ) :
+    torusCosCoeff (∑ i ∈ s, f i).val k = ∑ i ∈ s, torusCosCoeff (f i).val k := by
+  simpa only [PeriodicSobolev.cosCoeffCLM_apply] using
+    map_sum (PeriodicSobolev.cosCoeffCLM (d := d) (L := L) (m := m) k) f s
+
+private theorem torusSinCoeff_finset_sum {ι : Type*} {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {m : ℕ}
+    (s : Finset ι) (f : ι → PeriodicSobolev d L m) (k : Fin d → ℤ) :
+    torusSinCoeff (∑ i ∈ s, f i).val k = ∑ i ∈ s, torusSinCoeff (f i).val k := by
+  simpa only [PeriodicSobolev.sinCoeffCLM_apply] using
+    map_sum (PeriodicSobolev.sinCoeffCLM (d := d) (L := L) (m := m) k) f s
+
+/-- The periodic Laplacian is the sum of pure second coordinate partial derivatives:
+`∑ i : Fin d, periodicSecondPartialL d L m i i u = periodicLaplacianL d L m u`. -/
+theorem sum_periodicSecondPartialL_eq_periodicLaplacianL {d : ℕ} {L : ℝ} [hL : Fact (0 < L)]
+    {m : ℕ} (u : PeriodicSobolev d L (m + 2)) :
+    ∑ i : Fin d, periodicSecondPartialL d L m i i u = periodicLaplacianL d L m u := by
+  apply PeriodicSobolev.ext
+  refine eq_of_torusCoeff_eq_periodic hL.out (fun k ↦ ?_) (fun k ↦ ?_)
+  · rw [torusCosCoeff_finset_sum, torusCosCoeff_periodicLaplacianL, periodicFreqSq_def,
+      Finset.sum_mul, ← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [torusCosCoeff_periodicSecondPartialL]; ring
+  · rw [torusSinCoeff_finset_sum, torusSinCoeff_periodicLaplacianL, periodicFreqSq_def,
+      Finset.sum_mul, ← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [torusSinCoeff_periodicSecondPartialL]; ring
+
+/-- Integration by parts for a spectral coordinate partial derivative on $H^1_{\mathrm{per}}$:
+`⟪(periodicPartialL d L 0 i u).toL2, v.toL2⟫_ℝ = -⟪u.toL2, (periodicPartialL d L 0 i v).toL2⟫_ℝ`. -/
+theorem inner_periodicPartialL_toL2 {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] (i : Fin d)
+    (u v : PeriodicSobolev d L 1) :
+    ⟪(periodicPartialL d L 0 i u).toL2, v.toL2⟫_ℝ =
+      -⟪u.toL2, (periodicPartialL d L 0 i v).toL2⟫_ℝ := by
+  simp only [PeriodicSobolev.toL2_apply]
+  have h1 := hasSum_inner_periodicBoxMeasure hL.out (periodicPartialL d L 0 i u).val v.val
+  have h2 := (hasSum_inner_periodicBoxMeasure hL.out u.val (periodicPartialL d L 0 i v).val).neg
+  refine h1.unique (h2.congr_fun fun k ↦ ?_)
+  rw [torusCosCoeff_periodicPartialL, torusSinCoeff_periodicPartialL,
+    torusCosCoeff_periodicPartialL, torusSinCoeff_periodicPartialL]; ring
+
+/-- The sum of $L^2$ inner products of coordinate partial derivatives equals the spectral gradient
+inner product `periodicGradInner`. -/
+theorem sum_inner_periodicPartialL_eq_periodicGradInner {d : ℕ} {L : ℝ} [hL : Fact (0 < L)]
+    (u v : PeriodicSobolev d L 1) :
+    ∑ i : Fin d, ⟪(periodicPartialL d L 0 i u).toL2, (periodicPartialL d L 0 i v).toL2⟫_ℝ =
+      periodicGradInner d L u v := by
+  have hsum : HasSum (fun k : Fin d → ℤ ↦ ∑ i : Fin d,
+      L ^ d * (torusCosCoeff (periodicPartialL d L 0 i u).val k *
+          torusCosCoeff (periodicPartialL d L 0 i v).val k +
+        torusSinCoeff (periodicPartialL d L 0 i u).val k *
+          torusSinCoeff (periodicPartialL d L 0 i v).val k))
+      (∑ i : Fin d, ⟪(periodicPartialL d L 0 i u).toL2, (periodicPartialL d L 0 i v).toL2⟫_ℝ) :=
+    hasSum_sum fun i _ ↦ by
+      simpa only [PeriodicSobolev.toL2_apply] using
+        hasSum_inner_periodicBoxMeasure hL.out (periodicPartialL d L 0 i u).val
+          (periodicPartialL d L 0 i v).val
+  refine hsum.unique ((hasSum_periodicGradInner u v).congr_fun fun k ↦ ?_)
+  rw [periodicFreqSq_def, Finset.mul_sum, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun i _ ↦ by
+    rw [torusCosCoeff_periodicPartialL, torusSinCoeff_periodicPartialL,
+      torusCosCoeff_periodicPartialL, torusSinCoeff_periodicPartialL]; ring
+
+/-- Gradient energy identity: the sum of squared $L^2$ norms of coordinate partial derivatives
+equals `periodicGradEnergy d L u`. -/
+theorem sum_norm_sq_periodicPartialL_eq_periodicGradEnergy {d : ℕ} {L : ℝ} [Fact (0 < L)]
+    (u : PeriodicSobolev d L 1) :
+    ∑ i : Fin d, ‖(periodicPartialL d L 0 i u).toL2‖ ^ 2 = periodicGradEnergy d L u := by
+  have h := sum_inner_periodicPartialL_eq_periodicGradInner u u
+  simp only [real_inner_self_eq_norm_sq] at h
+  rw [h, periodicGradInner_def, periodicGradEnergy_def]
+  exact tsum_congr fun k ↦ by ring
+
+/-- Hessian $L^2$ identity on the periodic torus:
+`∑ i, ∑ j, ‖(periodicSecondPartialL d L 0 i j u).toL2‖ ^ 2` equals
+`‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2`. -/
+theorem sum_norm_sq_periodicSecondPartialL_eq_norm_sq_periodicLaplacianL {d : ℕ} {L : ℝ}
+    [hL : Fact (0 < L)] (u : PeriodicSobolev d L 2) :
+    ∑ i : Fin d, ∑ j : Fin d, ‖(periodicSecondPartialL d L 0 i j u).toL2‖ ^ 2 =
+      ‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2 := by
+  have hsum : HasSum (fun k : Fin d → ℤ ↦ ∑ i : Fin d, ∑ j : Fin d,
+        L ^ d * (torusCosCoeff (periodicSecondPartialL d L 0 i j u).val k ^ 2 +
+          torusSinCoeff (periodicSecondPartialL d L 0 i j u).val k ^ 2))
+      (∑ i : Fin d, ∑ j : Fin d, ‖(periodicSecondPartialL d L 0 i j u).toL2‖ ^ 2) :=
+    hasSum_sum fun i _ ↦ hasSum_sum fun j _ ↦ by
+      simpa only [PeriodicSobolev.toL2_apply] using
+        hasSum_norm_sq_periodicBoxMeasure hL.out (periodicSecondPartialL d L 0 i j u).val
+  have hlap := hasSum_norm_sq_periodicBoxMeasure hL.out (periodicLaplacianL d L 0 u).val
+  rw [PeriodicSobolev.toL2_apply]
+  refine hsum.unique (hlap.congr_fun fun k ↦ ?_)
+  rw [torusCosCoeff_periodicLaplacianL, torusSinCoeff_periodicLaplacianL]
+  have hfac : L ^ d * ((-(periodicFreqSq L k * torusCosCoeff u.val k)) ^ 2 +
+        (-(periodicFreqSq L k * torusSinCoeff u.val k)) ^ 2) =
+      L ^ d * (periodicFreqSq L k * periodicFreqSq L k) *
+        (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2) := by ring
+  rw [hfac, periodicFreqSq_def, Finset.sum_mul, Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun j _ ↦ by
+    rw [torusCosCoeff_periodicSecondPartialL, torusSinCoeff_periodicSecondPartialL]; ring
+
+/-- Poincaré inequality between the Dirichlet gradient energy and the $L^2$ norm of the periodic
+Laplacian (valid without any zero-mean assumption on `u`):
+`periodicGradEnergy d L (u.toLower _)` is at most
+`(L / (2 * Real.pi)) ^ 2 * ‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2`. -/
+theorem periodicGradEnergy_le_mul_norm_sq_periodicLaplacianL {d : ℕ} {L : ℝ} [hL : Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) :
+    periodicGradEnergy d L (u.toLower (by omega)) ≤
+      (L / (2 * Real.pi)) ^ 2 * ‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2 := by
+  have h1 := hasSum_periodicGradEnergy (u.toLower (by omega))
+  have h2 := (hasSum_norm_sq_periodicBoxMeasure hL.out (periodicLaplacianL d L 0 u).val).mul_left
+    ((L / (2 * Real.pi)) ^ 2)
+  rw [PeriodicSobolev.toL2_apply]
+  refine hasSum_le (fun k ↦ ?_) h1 h2
+  rw [PeriodicSobolev.val_toLower, torusCosCoeff_periodicLaplacianL,
+    torusSinCoeff_periodicLaplacianL]
+  by_cases hk : k = 0
+  · subst hk; simp
+  · have hmul : 1 ≤ (L / (2 * Real.pi)) ^ 2 * periodicFreqSq L k := by
+      rw [← show (L / (2 * Real.pi)) ^ 2 * (2 * Real.pi / L) ^ 2 = 1 by
+        field_simp [hL.out.ne', Real.pi_ne_zero]]
+      exact mul_le_mul_of_nonneg_left (two_pi_div_sq_le_periodicFreqSq L hk) (sq_nonneg _)
+    have hw : 0 ≤ L ^ d * periodicFreqSq L k *
+        (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2) :=
+      mul_nonneg (mul_nonneg (pow_nonneg hL.out.le d) (periodicFreqSq_nonneg L k)) (by positivity)
+    exact (le_mul_of_one_le_left hw hmul).trans_eq (by ring)
+
+end PartialDerivatives
+
+/-! ### 2. Canonical Continuous Representative ($d \le 3$) -/
+
+namespace PeriodicSobolev
+
+section ContinuousRepresentative
+
+private def coeffAmp {d : ℕ} {L : ℝ} (u : PeriodicSobolev d L 2) (k : Fin d → ℤ) : ℝ :=
+  Real.sqrt (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2)
+
+private theorem coeffAmp_nonneg {d : ℕ} {L : ℝ} (u : PeriodicSobolev d L 2) (k : Fin d → ℤ) :
+    0 ≤ coeffAmp u k := Real.sqrt_nonneg _
+
+private def complexCoeff {d : ℕ} {L : ℝ} (u : PeriodicSobolev d L 2) (k : Fin d → ℤ) : ℂ :=
+  ((torusCosCoeff u.val k : ℝ) : ℂ) + ((torusSinCoeff u.val k : ℝ) : ℂ) * I
+
+private theorem norm_complexCoeff {d : ℕ} {L : ℝ} (u : PeriodicSobolev d L 2) (k : Fin d → ℤ) :
+    ‖complexCoeff u k‖ = coeffAmp u k := by
+  rw [complexCoeff, Complex.norm_def, Complex.normSq_apply, coeffAmp]; simp [sq]
+
+private theorem summable_coeffAmp {d : ℕ} (hd : d ≤ 3) {L : ℝ} [hL : Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) : Summable (coeffAmp u) := by
+  refine Summable.of_nonneg_of_le (coeffAmp_nonneg u) (fun k ↦ ?_)
+    ((PaperLib.UnitAddTorus.summable_inv_one_add_periodicFreqSq_pow
+        (by omega : d < 2 * 2) hL.out).add
+      ((memPeriodicSobolev_iff L 2 u.val).1 u.mem))
+  have hw := one_add_periodicFreqSq_pow_pos L 2 k
+  set a := Real.sqrt (((1 + periodicFreqSq L k) ^ 2)⁻¹)
+  set b := Real.sqrt ((1 + periodicFreqSq L k) ^ 2 *
+    (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2))
+  have hab : a * b = coeffAmp u k := by
+    rw [← Real.sqrt_mul (by positivity), ← mul_assoc, inv_mul_cancel₀ hw.ne', one_mul, coeffAmp]
+  rw [← hab]
+  nlinarith [sq_nonneg (a - b), Real.sq_sqrt (by positivity : 0 ≤ ((1 + periodicFreqSq L k) ^ 2)⁻¹),
+    Real.sq_sqrt (by positivity : 0 ≤ (1 + periodicFreqSq L k) ^ 2 *
+      (torusCosCoeff u.val k ^ 2 + torusSinCoeff u.val k ^ 2))]
+
+private theorem summable_complexMode {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) :
+    Summable fun k : Fin d → ℤ ↦
+      (⟨fun x ↦ complexCoeff u k * mFourier k x, by fun_prop⟩ : C(UnitAddTorus (Fin d), ℂ)) := by
+  refine Summable.of_norm_bounded (summable_coeffAmp hd u) fun k ↦ ?_
+  rw [ContinuousMap.norm_le _ (coeffAmp_nonneg u k)]
+  intro x; change ‖complexCoeff u k * mFourier k x‖ ≤ coeffAmp u k
+  rw [norm_mul, norm_mFourier_apply, mul_one, norm_complexCoeff]
+
+private theorem summable_realMode {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) :
+    Summable fun k : Fin d → ℤ ↦
+      (⟨fun x ↦ torusCosCoeff u.val k * (mFourier k x).re -
+          torusSinCoeff u.val k * (mFourier k x).im, by fun_prop⟩ :
+        C(UnitAddTorus (Fin d), ℝ)) := by
+  refine Summable.of_norm_bounded (summable_coeffAmp hd u) fun k ↦ ?_
+  rw [ContinuousMap.norm_le _ (coeffAmp_nonneg u k)]
+  intro x; change |torusCosCoeff u.val k * (mFourier k x).re -
+    torusSinCoeff u.val k * (mFourier k x).im| ≤ coeffAmp u k
+  rw [show torusCosCoeff u.val k * (mFourier k x).re - torusSinCoeff u.val k * (mFourier k x).im =
+      (complexCoeff u k * mFourier k x).re by simp [complexCoeff, Complex.mul_re]]
+  exact (Complex.abs_re_le_norm _).trans_eq
+    (by rw [norm_mul, norm_mFourier_apply, mul_one, norm_complexCoeff])
+
+/-- **Canonical continuous representative** of `u : PeriodicSobolev d L 2` on `UnitAddTorus (Fin d)`
+for dimension `d ≤ 3`, extracted from the $H^2_{\mathrm{per}} \hookrightarrow C^0$ Sobolev
+embedding and characterized uniquely by a.e. equality with `u.val`. -/
+def continuousRep {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)] (u : PeriodicSobolev d L 2) :
+    C(UnitAddTorus (Fin d), ℝ) :=
+  ((PaperLib.UnitAddTorus.PeriodicSobolev.exists_continuous_rep_and_sup_bound
+    (by omega : d < 2 * 2) L).choose_spec.2 u).choose
+
+/-- `continuousRep hd u` agrees with `u.val` almost everywhere with respect to
+`periodicBoxMeasure d L`. -/
+theorem coeFn_continuousRep_ae_eq {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) :
+    (continuousRep hd u : UnitAddTorus (Fin d) → ℝ) =ᵐ[periodicBoxMeasure d L] u.val :=
+  (((PaperLib.UnitAddTorus.PeriodicSobolev.exists_continuous_rep_and_sup_bound
+    (by omega : d < 2 * 2) L).choose_spec.2 u).choose_spec.1).symm
+
+/-- Uniqueness of the continuous representative: any continuous function agreeing a.e. with
+`u.val` on `periodicBoxMeasure d L` equals `continuousRep hd u`. -/
+theorem eq_continuousRep_of_ae_eq {d : ℕ} (hd : d ≤ 3) {L : ℝ} [hL : Fact (0 < L)]
+    {u : PeriodicSobolev d L 2} {f : C(UnitAddTorus (Fin d), ℝ)}
+    (hf : (f : UnitAddTorus (Fin d) → ℝ) =ᵐ[periodicBoxMeasure d L] u.val) :
+    f = continuousRep hd u := by
+  have hae : (f : UnitAddTorus (Fin d) → ℝ) =ᵐ[volume] continuousRep hd u :=
+    (ae_periodicBoxMeasure_iff hL.out).1 (hf.trans (coeFn_continuousRep_ae_eq hd u).symm)
+  have : Measure.IsOpenPosMeasure (volume : Measure (UnitAddTorus (Fin d))) := by
+    rw [TauCeti.UnitAddTorus.volume_eq_pi_haarAddCircle]; infer_instance
+  exact ContinuousMap.ext fun x ↦
+    congrFun (Measure.eq_of_ae_eq hae f.continuous (continuousRep hd u).continuous) x
+
+private theorem continuousRep_fourier_identities {d : ℕ} (hd : d ≤ 3) {L : ℝ} [hL : Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) :
+    continuousRep hd u =
+      (∑' k : Fin d → ℤ,
+        ⟨fun x ↦ torusCosCoeff u.val k * (mFourier k x).re -
+          torusSinCoeff u.val k * (mFourier k x).im, by fun_prop⟩) ∧
+    ∀ x : UnitAddTorus (Fin d),
+      ((continuousRep hd u x : ℝ) : ℂ) = ∑' k : Fin d → ℤ, complexCoeff u k * mFourier k x := by
+  let f : C(UnitAddTorus (Fin d), ℝ) := ∑' k : Fin d → ℤ,
+    ⟨fun x ↦ torusCosCoeff u.val k * (mFourier k x).re -
+      torusSinCoeff u.val k * (mFourier k x).im, by fun_prop⟩
+  let g : C(UnitAddTorus (Fin d), ℂ) :=
+    ∑' k : Fin d → ℤ, ⟨fun z ↦ complexCoeff u k * mFourier k z, by fun_prop⟩
+  have hgx (x : UnitAddTorus (Fin d)) :
+      ((f x : ℝ) : ℂ) = g x ∧ g x = ∑' k : Fin d → ℤ, complexCoeff u k * mFourier k x := by
+    have hsum_gx : HasSum (fun k : Fin d → ℤ ↦ complexCoeff u k * mFourier k x) (g x) :=
+      (summable_complexMode hd u).hasSum.map (ContinuousMap.evalCLM ℂ x)
+        (ContinuousMap.evalCLM ℂ x).continuous
+    have hre : (g x).re = f x :=
+      (hsum_gx.map Complex.reCLM Complex.reCLM.continuous).unique
+        (((summable_realMode hd u).hasSum.map (ContinuousMap.evalCLM ℝ x)
+          (ContinuousMap.evalCLM ℝ x).continuous).congr_fun fun k ↦ by
+            simp [complexCoeff, Complex.mul_re])
+    have him : (g x).im = 0 := by
+      have h1 : HasSum (fun k : Fin d → ℤ ↦ torusCosCoeff u.val k * (mFourier k x).im +
+          torusSinCoeff u.val k * (mFourier k x).re) (g x).im :=
+        (hsum_gx.map Complex.imCLM Complex.imCLM.continuous).congr_fun fun k ↦ by
+          simp [complexCoeff, Complex.mul_im]
+      have hneg : HasSum (fun k : Fin d → ℤ ↦
+            -(torusCosCoeff u.val k * (mFourier k x).im +
+              torusSinCoeff u.val k * (mFourier k x).re)) (g x).im :=
+        ((Equiv.neg (Fin d → ℤ)).hasSum_iff.2 h1).congr_fun fun k ↦ by
+          dsimp only [Function.comp_apply]
+          rw [Equiv.neg_apply, torusCosCoeff_neg, torusSinCoeff_neg, mFourier_neg,
+            conj_im, conj_re]; ring
+      linarith [hneg.unique h1.neg]
+    exact ⟨Complex.ext (by simp [hre]) (by simp [him]), hsum_gx.tsum_eq.symm⟩
+  have hintC (n : Fin d → ℤ) (h : C(UnitAddTorus (Fin d), ℂ)) :
+      Integrable (fun x : UnitAddTorus (Fin d) ↦ mFourier (-n) x * h x) :=
+    ((mFourier (-n)).continuous.mul h.continuous).integrable_of_hasCompactSupport
+      (.of_compactSpace _)
+  have hmCoeff (n : Fin d → ℤ) :
+      mFourierCoeff (g : UnitAddTorus (Fin d) → ℂ) n = complexCoeff u n := by
+    let φ : C(UnitAddTorus (Fin d), ℂ) →L[ℂ] ℂ := LinearMap.mkContinuous
+      { toFun := fun h ↦ ∫ x : UnitAddTorus (Fin d), mFourier (-n) x * h x
+        map_add' := fun f₁ f₂ ↦ by
+          simp only [ContinuousMap.coe_add, Pi.add_apply, mul_add]
+          exact integral_add (hintC n f₁) (hintC n f₂)
+        map_smul' := fun c h ↦ by
+          simp only [ContinuousMap.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply,
+            mul_left_comm _ c, integral_const_mul] }
+      1 fun h ↦ by
+        rw [one_mul]
+        calc ‖∫ x : UnitAddTorus (Fin d), mFourier (-n) x * h x‖
+            ≤ ∫ x : UnitAddTorus (Fin d), ‖mFourier (-n) x * h x‖ :=
+              norm_integral_le_integral_norm _
+          _ ≤ ∫ _x : UnitAddTorus (Fin d), ‖h‖ := integral_mono_of_nonneg
+              (Eventually.of_forall fun _ ↦ norm_nonneg _) (integrable_const _)
+              (Eventually.of_forall fun x ↦ by
+                dsimp only; rw [norm_mul, norm_mFourier_apply, one_mul]
+                exact ContinuousMap.norm_coe_le_norm h x)
+          _ = ‖h‖ := by simp
+    have hhs := (summable_complexMode hd u).hasSum.map φ φ.continuous
+    have hφg : φ g = mFourierCoeff (g : UnitAddTorus (Fin d) → ℂ) n := by
+      rw [TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume]; rfl
+    rw [← hφg, ← hhs.tsum_eq, tsum_eq_single n]
+    · change ∫ x : UnitAddTorus (Fin d), mFourier (-n) x * (complexCoeff u n * mFourier n x) = _
+      rw [show (fun x : UnitAddTorus (Fin d) ↦
+            mFourier (-n) x * (complexCoeff u n * mFourier n x)) = fun _ ↦ complexCoeff u n from
+          funext fun x ↦ by
+            have h1 : mFourier (-n) x * mFourier n x = 1 := by
+              rw [← mFourier_add, neg_add_cancel, mFourier_zero]; rfl
+            rw [mul_left_comm, h1, mul_one],
+        integral_const, MeasureTheory.probReal_univ, one_smul]
+    · intro k hk
+      change ∫ x : UnitAddTorus (Fin d), mFourier (-n) x * (complexCoeff u k * mFourier k x) = 0
+      rw [show (fun x : UnitAddTorus (Fin d) ↦
+            mFourier (-n) x * (complexCoeff u k * mFourier k x)) =
+          fun x ↦ complexCoeff u k * mFourier (-n + k) x from funext fun x ↦ by
+            rw [mFourier_add]; ring,
+        integral_const_mul, TauCeti.UnitAddTorus.integral_mFourier]
+      simp [show -n + k ≠ 0 from fun h ↦ hk (neg_add_eq_zero.1 h).symm]
+  have hmem : MemLp (f : UnitAddTorus (Fin d) → ℝ) 2 (periodicBoxMeasure d L) :=
+    f.continuous.memLp_of_hasCompactSupport (.of_compactSpace _)
+  have heq : hmem.toLp (f : UnitAddTorus (Fin d) → ℝ) = u.val := by
+    refine eq_of_torusCoeff_eq_periodic hL.out (fun n ↦ ?_) (fun n ↦ ?_)
+    · rw [torusCosCoeff_congr_ae ((ae_periodicBoxMeasure_iff hL.out).1 hmem.coeFn_toLp)]
+      have hre := congrArg Complex.re (hmCoeff n)
+      simp only [complexCoeff, add_re, ofReal_re, mul_I_re, ofReal_im, neg_zero, add_zero] at hre
+      rw [← hre, TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume]
+      change torusCosCoeff (f : UnitAddTorus (Fin d) → ℝ) n =
+        Complex.reCLM (∫ x, mFourier (-n) x * g x)
+      rw [← Complex.reCLM.integral_comp_comm (hintC n g), torusCosCoeff_def]
+      exact integral_congr_ae (Eventually.of_forall fun x ↦ by
+        dsimp only; rw [← (hgx x).1]; simp [Complex.mul_re])
+    · rw [torusSinCoeff_congr_ae ((ae_periodicBoxMeasure_iff hL.out).1 hmem.coeFn_toLp)]
+      have him := congrArg Complex.im (hmCoeff n)
+      simp only [complexCoeff, add_im, ofReal_im, mul_I_im, ofReal_re, zero_add] at him
+      rw [← him, TauCeti.UnitAddTorus.mFourierCoeff_eq_integral_volume]
+      change torusSinCoeff (f : UnitAddTorus (Fin d) → ℝ) n =
+        Complex.imCLM (∫ x, mFourier (-n) x * g x)
+      rw [← Complex.imCLM.integral_comp_comm (hintC n g), torusSinCoeff_def]
+      exact integral_congr_ae (Eventually.of_forall fun x ↦ by
+        dsimp only; rw [← (hgx x).1]; simp [Complex.mul_im])
+  have hrep : continuousRep hd u = f :=
+    (eq_continuousRep_of_ae_eq hd (heq ▸ hmem.coeFn_toLp.symm)).symm
+  exact ⟨hrep, fun x ↦ by rw [hrep, (hgx x).1, (hgx x).2]⟩
+
+/-- Explicit Fourier-series expansion of `continuousRep hd u` in `C(UnitAddTorus (Fin d), ℝ)`. -/
+theorem continuousRep_eq_tsum {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) :
+    continuousRep hd u =
+      ∑' k : Fin d → ℤ,
+        ⟨fun x ↦ torusCosCoeff u.val k * (mFourier k x).re -
+          torusSinCoeff u.val k * (mFourier k x).im, by fun_prop⟩ :=
+  (continuousRep_fourier_identities hd u).1
+
+/-- `continuousRep` maps `0` to `0`. -/
+@[simp]
+theorem continuousRep_zero {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)] :
+    continuousRep hd (0 : PeriodicSobolev d L 2) = 0 :=
+  (eq_continuousRep_of_ae_eq hd (Lp.coeFn_zero ℝ 2 (periodicBoxMeasure d L)).symm).symm
+
+/-- `continuousRep` is additive. -/
+@[simp]
+theorem continuousRep_add {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)]
+    (u v : PeriodicSobolev d L 2) :
+    continuousRep hd (u + v) = continuousRep hd u + continuousRep hd v :=
+  (eq_continuousRep_of_ae_eq hd <| by
+    filter_upwards [coeFn_continuousRep_ae_eq hd u, coeFn_continuousRep_ae_eq hd v,
+      Lp.coeFn_add u.val v.val] with x hu hv hadd
+    change continuousRep hd u x + continuousRep hd v x = (u.val + v.val : _ → ℝ) x
+    rw [hadd, Pi.add_apply, hu, hv]).symm
+
+/-- `continuousRep` is homogeneous with respect to real scalar multiplication. -/
+@[simp]
+theorem continuousRep_smul {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)] (c : ℝ)
+    (u : PeriodicSobolev d L 2) :
+    continuousRep hd (c • u) = c • continuousRep hd u :=
+  (eq_continuousRep_of_ae_eq hd <| by
+    filter_upwards [coeFn_continuousRep_ae_eq hd u, Lp.coeFn_smul c u.val] with x hu hsmul
+    change c * continuousRep hd u x = (c • u.val : _ → ℝ) x
+    rw [hsmul, Pi.smul_apply, smul_eq_mul, hu]).symm
+
+/-- `continuousRep` commutes with negation. -/
+@[simp]
+theorem continuousRep_neg {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)] (u : PeriodicSobolev d L 2) :
+    continuousRep hd (-u) = -continuousRep hd u := by
+  simpa only [neg_one_smul] using continuousRep_smul hd (-1 : ℝ) u
+
+/-- `continuousRep` commutes with subtraction. -/
+@[simp]
+theorem continuousRep_sub {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)]
+    (u v : PeriodicSobolev d L 2) :
+    continuousRep hd (u - v) = continuousRep hd u - continuousRep hd v := by
+  rw [sub_eq_add_neg, continuousRep_add, continuousRep_neg, sub_eq_add_neg]
+
+end ContinuousRepresentative
+
+/-! ### 3. Dyadic-Shell Machinery, Agmon $L^\infty$, and Hölder Embeddings -/
+
+section AgmonAndHolder
+
+private def latticeRadius {d : ℕ} (k : Fin d → ℤ) : ℕ :=
+  Finset.univ.sup fun i : Fin d ↦ (k i).natAbs
+
+private theorem latticeRadius_eq_zero_iff {d : ℕ} {k : Fin d → ℤ} :
+    latticeRadius k = 0 ↔ k = 0 :=
+  ⟨fun h ↦ funext fun i ↦ Int.natAbs_eq_zero.1 (Nat.eq_zero_of_le_zero
+    ((Finset.le_sup (f := fun r : Fin d ↦ (k r).natAbs) (Finset.mem_univ i)).trans_eq h)),
+   fun h ↦ by subst h; simp [latticeRadius]⟩
+
+private def dyadicShell (d j : ℕ) : Finset (Fin d → ℤ) :=
+  (Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(2 ^ (j + 1) : ℤ)) (2 ^ (j + 1) : ℤ)).filter
+    fun k ↦ 2 ^ j ≤ latticeRadius k ∧ latticeRadius k < 2 ^ (j + 1)
+
+private theorem mem_dyadicShell_iff {d j : ℕ} {k : Fin d → ℤ} :
+    k ∈ dyadicShell d j ↔ 2 ^ j ≤ latticeRadius k ∧ latticeRadius k < 2 ^ (j + 1) := by
+  simp only [dyadicShell, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_Icc,
+    and_iff_right_iff_imp]
+  intro ⟨_, hlt⟩ i
+  have hle : (k i).natAbs ≤ 2 ^ (j + 1) :=
+    (Finset.le_sup (f := fun r : Fin d ↦ (k r).natAbs) (Finset.mem_univ i)).trans hlt.le
+  exact abs_le.1 (by rw [← Int.natCast_natAbs]; exact_mod_cast hle)
+
+private theorem card_dyadicShell_le (d j : ℕ) :
+    ((dyadicShell d j).card : ℝ) ≤ (5 : ℝ) ^ d * ((2 : ℝ) ^ d) ^ j := by
+  have hsub : (dyadicShell d j).card ≤ (2 * 2 ^ (j + 1) + 1) ^ d := by
+    refine (Finset.card_filter_le _ _).trans_eq ?_
+    have hIcc : (Finset.Icc (-(2 ^ (j + 1) : ℤ)) (2 ^ (j + 1) : ℤ)).card = 2 * 2 ^ (j + 1) + 1 := by
+      rw [Int.card_Icc, show (2 ^ (j + 1) : ℤ) + 1 - -(2 ^ (j + 1) : ℤ) =
+          ((2 * 2 ^ (j + 1) + 1 : ℕ) : ℤ) by push_cast; ring, Int.toNat_natCast]
+    simp [Fintype.card_piFinset, hIcc]
+  have hstep : ((2 * 2 ^ (j + 1) + 1 : ℕ) : ℝ) ≤ 5 * (2 : ℝ) ^ j := by
+    push_cast; rw [pow_succ]; linarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := j)]
+  calc ((dyadicShell d j).card : ℝ)
+      ≤ ((2 * 2 ^ (j + 1) + 1 : ℕ) : ℝ) ^ d := by exact_mod_cast hsub
+    _ ≤ (5 * (2 : ℝ) ^ j) ^ d := pow_le_pow_left₀ (Nat.cast_nonneg _) hstep d
+    _ = (5 : ℝ) ^ d * ((2 : ℝ) ^ d) ^ j := by rw [mul_pow, ← pow_mul, mul_comm j d, pow_mul]
+
+private theorem freq_lower_on_dyadicShell {d j : ℕ} {L : ℝ} {k : Fin d → ℤ}
+    (hk : k ∈ dyadicShell d j) :
+    (2 * Real.pi / L) ^ 2 * (4 : ℝ) ^ j ≤ periodicFreqSq L k := by
+  have hrad : (2 : ℝ) ^ j ≤ (latticeRadius k : ℝ) := by exact_mod_cast (mem_dyadicShell_iff.1 hk).1
+  have hge : (2 * Real.pi / L) ^ 2 * (latticeRadius k : ℝ) ^ 2 ≤ periodicFreqSq L k := by
+    rcases isEmpty_or_nonempty (Fin d) with hempty | hne
+    · simp [Subsingleton.elim k 0, latticeRadius]
+    · obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
+        fun r : Fin d ↦ (k r).natAbs
+      have hr : (latticeRadius k : ℝ) = |(k i : ℝ)| := by
+        rw [latticeRadius, hi, ← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
+      rw [hr, sq_abs, show (2 * Real.pi / L) ^ 2 * (k i : ℝ) ^ 2 =
+          (2 * Real.pi * (k i : ℝ) / L) ^ 2 by ring, periodicFreqSq_def]
+      exact Finset.single_le_sum (f := fun r : Fin d ↦ (2 * Real.pi * (k r : ℝ) / L) ^ 2)
+        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
+  rw [show (4 : ℝ) ^ j = ((2 : ℝ) ^ j) ^ 2 by rw [← pow_mul, mul_comm j 2, pow_mul]; norm_num]
+  exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hrad 2) (sq_nonneg _)).trans
+    hge
+
+private theorem exists_dyadic_cutoff {ρ : ℝ} (hρ : 1 ≤ ρ) :
+    ∃ N : ℕ, (2 : ℝ) ^ N ≤ ρ ∧ (2 : ℝ) ^ (N + 1) ≤ 2 * ρ ∧ (1 / 2 : ℝ) ^ (N + 1) ≤ ρ⁻¹ := by
+  let N : ℕ := Nat.log 2 (Nat.floor ρ)
+  have hfl : 0 < Nat.floor ρ := Nat.floor_pos.2 hρ
+  have h1 : (2 : ℝ) ^ N ≤ ρ :=
+    (by exact_mod_cast Nat.pow_log_le_self 2 hfl.ne' : (2 : ℝ) ^ N ≤ (Nat.floor ρ : ℝ)).trans
+      (Nat.floor_le (by linarith))
+  have h2 : ρ < (2 : ℝ) ^ (N + 1) :=
+    (Nat.lt_floor_add_one ρ).trans_le
+      (by exact_mod_cast Nat.succ_le_of_lt (Nat.lt_pow_succ_log_self (by norm_num) _))
+  refine ⟨N, h1, by rw [pow_succ]; linarith, ?_⟩
+  rw [one_div, inv_pow]; exact inv_anti₀ (by linarith) h2.le
+
+private theorem tsum_le_tsum_dyadicShell {d : ℕ} {f : (Fin d → ℤ) → ℝ} (hf0 : f 0 = 0)
+    (hfn : ∀ k, 0 ≤ f k) {g : ℕ → ℝ} (hg : Summable g)
+    (hsh : ∀ j, ∑ k ∈ dyadicShell d j, f k ≤ g j) :
+    Summable f ∧ ∑' k : Fin d → ℤ, f k ≤ ∑' j : ℕ, g j := by
+  have hfin (S : Finset (Fin d → ℤ)) : ∑ k ∈ S, f k ≤ ∑' j : ℕ, g j := by
+    let S' := S.erase 0
+    rw [show ∑ k ∈ S, f k = ∑ k ∈ S', f k by
+      by_cases h0 : (0 : Fin d → ℤ) ∈ S
+      · rw [← Finset.add_sum_erase S f h0, hf0, zero_add]
+      · simp [S', Finset.erase_eq_of_notMem h0]]
+    let N : ℕ := S'.sup (fun k ↦ Nat.log 2 (latticeRadius k)) + 1
+    have hsub : S' ⊆ (Finset.range N).biUnion (dyadicShell d) := fun k hk ↦ by
+      have hpos : 0 < latticeRadius k :=
+        Nat.pos_of_ne_zero (mt latticeRadius_eq_zero_iff.1 (Finset.mem_erase.1 hk).1)
+      refine Finset.mem_biUnion.2 ⟨Nat.log 2 (latticeRadius k), Finset.mem_range.2
+        (Nat.lt_succ_of_le (Finset.le_sup (f := fun r ↦ Nat.log 2 (latticeRadius r)) hk)),
+        mem_dyadicShell_iff.2 ⟨Nat.pow_log_le_self 2 hpos.ne',
+          Nat.lt_pow_succ_log_self (by norm_num) _⟩⟩
+    have hbi : ∀ n : ℕ, ∑ k ∈ (Finset.range n).biUnion (dyadicShell d), f k ≤
+        ∑ j ∈ Finset.range n, ∑ k ∈ dyadicShell d j, f k := fun n ↦ by
+      induction n with
+      | zero => simp
+      | succ m ihm =>
+        rw [Finset.range_add_one, Finset.biUnion_insert, Finset.sum_insert Finset.notMem_range_self]
+        have hident := Finset.sum_union_inter (s₁ := dyadicShell d m)
+          (s₂ := (Finset.range m).biUnion (dyadicShell d)) (f := f)
+        have hge : 0 ≤ ∑ k ∈ dyadicShell d m ∩ (Finset.range m).biUnion (dyadicShell d), f k :=
+          Finset.sum_nonneg fun k _ ↦ hfn k
+        linarith
+    calc ∑ k ∈ S', f k ≤ ∑ k ∈ (Finset.range N).biUnion (dyadicShell d), f k :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub fun k _ _ ↦ hfn k
+      _ ≤ ∑ j ∈ Finset.range N, ∑ k ∈ dyadicShell d j, f k := hbi N
+      _ ≤ ∑ j ∈ Finset.range N, g j := Finset.sum_le_sum fun j _ ↦ hsh j
+      _ ≤ ∑' j : ℕ, g j := hg.sum_le_tsum (Finset.range N) fun j _ ↦
+          (Finset.sum_nonneg fun k _ ↦ hfn k).trans (hsh j)
+  have hsum : Summable f := summable_of_sum_le hfn hfin
+  exact ⟨hsum, hsum.tsum_le_of_sum_le hfin⟩
+
+private theorem tsum_cs_le {ι : Type*} {a b : ι → ℝ} (ha0 : ∀ i, 0 ≤ a i) (hb0 : ∀ i, 0 ≤ b i)
+    (ha2 : Summable fun i ↦ a i ^ 2) (hb2 : Summable fun i ↦ b i ^ 2) :
+    Summable (fun i ↦ a i * b i) ∧
+      ∑' i, a i * b i ≤ Real.sqrt (∑' i, a i ^ 2) * Real.sqrt (∑' i, b i ^ 2) := by
+  have hab : Summable fun i ↦ a i * b i :=
+    Summable.of_nonneg_of_le (fun i ↦ mul_nonneg (ha0 i) (hb0 i))
+      (fun i ↦ by nlinarith [sq_nonneg (a i - b i)]) ((ha2.add hb2).div_const 2)
+  refine ⟨hab, ?_⟩
+  set A := Real.sqrt (∑' i, a i ^ 2); set B := Real.sqrt (∑' i, b i ^ 2)
+  have hA2 : A ^ 2 = ∑' i, a i ^ 2 := Real.sq_sqrt (tsum_nonneg fun _ ↦ sq_nonneg _)
+  have hB2 : B ^ 2 = ∑' i, b i ^ 2 := Real.sq_sqrt (tsum_nonneg fun _ ↦ sq_nonneg _)
+  by_cases hA0 : A = 0
+  · have ha_z : ∀ i, a i = 0 := fun i ↦ sq_eq_zero_iff.1 (le_antisymm
+      (by have h := ha2.le_tsum i fun _ _ ↦ sq_nonneg _; rw [← hA2, hA0] at h; linarith)
+      (sq_nonneg _))
+    simp [ha_z, hA0]
+  · by_cases hB0 : B = 0
+    · have hb_z : ∀ i, b i = 0 := fun i ↦ sq_eq_zero_iff.1 (le_antisymm
+        (by have h := hb2.le_tsum i fun _ _ ↦ sq_nonneg _; rw [← hB2, hB0] at h; linarith)
+        (sq_nonneg _))
+      simp [hb_z, hB0]
+    · have hAp : 0 < A := lt_of_le_of_ne (Real.sqrt_nonneg _) (Ne.symm hA0)
+      have hBp : 0 < B := lt_of_le_of_ne (Real.sqrt_nonneg _) (Ne.symm hB0)
+      have hpt (i : ι) : a i * b i ≤ (B / (2 * A)) * a i ^ 2 + (A / (2 * B)) * b i ^ 2 := by
+        have h2 : 2 * A * B * (a i * b i) ≤ B ^ 2 * a i ^ 2 + A ^ 2 * b i ^ 2 := by
+          nlinarith [sq_nonneg (B * a i - A * b i)]
+        calc a i * b i = (2 * A * B * (a i * b i)) / (2 * A * B) := by field_simp [hAp.ne', hBp.ne']
+          _ ≤ (B ^ 2 * a i ^ 2 + A ^ 2 * b i ^ 2) / (2 * A * B) :=
+              div_le_div_of_nonneg_right h2 (by positivity)
+          _ = _ := by field_simp [hAp.ne', hBp.ne']
+      calc ∑' i, a i * b i ≤ ∑' i, ((B / (2 * A)) * a i ^ 2 + (A / (2 * B)) * b i ^ 2) :=
+            hab.tsum_le_tsum hpt ((ha2.mul_left _).add (hb2.mul_left _))
+        _ = (B / (2 * A)) * A ^ 2 + (A / (2 * B)) * B ^ 2 := by
+            rw [(ha2.mul_left _).tsum_add (hb2.mul_left _), tsum_mul_left, tsum_mul_left, hA2, hB2]
+        _ = A * B := by field_simp [hAp.ne', hBp.ne']; ring
+
+private theorem tsum_weighted_le_laplacian {d : ℕ} {L : ℝ} [hL : Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) {w : (Fin d → ℤ) → ℝ} (hw0 : w 0 = 0) (hwn : ∀ k, 0 ≤ w k)
+    {B : ℝ} (hB0 : 0 ≤ B)
+    (hsum : Summable fun k : Fin d → ℤ ↦ (w k / periodicFreqSq L k) ^ 2)
+    (hle : ∑' k : Fin d → ℤ, (w k / periodicFreqSq L k) ^ 2 ≤ B) :
+    ∑' k : Fin d → ℤ, w k * coeffAmp u k ≤
+      Real.sqrt (B / L ^ d) * ‖(periodicLaplacianL d L 0 u).toL2‖ := by
+  have hLd : 0 < L ^ d := pow_pos hL.out d
+  have hD_sum : HasSum (fun k : Fin d → ℤ ↦ (periodicFreqSq L k * coeffAmp u k) ^ 2)
+      (‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2 / L ^ d) := by
+    rw [toL2_apply]
+    have h := (hasSum_norm_sq_periodicBoxMeasure hL.out
+      (periodicLaplacianL d L 0 u).val).mul_left (L ^ d)⁻¹
+    rw [inv_mul_eq_div] at h
+    refine h.congr_fun fun k ↦ ?_
+    rw [mul_pow, torusCosCoeff_periodicLaplacianL, torusSinCoeff_periodicLaplacianL, coeffAmp,
+      Real.sq_sqrt (by positivity)]
+    field_simp [hLd.ne']
+  rw [show (fun k ↦ w k * coeffAmp u k) =
+      fun k ↦ (w k / periodicFreqSq L k) * (periodicFreqSq L k * coeffAmp u k) from
+    funext fun k ↦ by
+      by_cases hk : k = 0
+      · subst hk; simp [hw0]
+      · field_simp [(periodicFreqSq_pos_of_ne_zero hL.out.ne' hk).ne']]
+  refine (tsum_cs_le (fun k ↦ div_nonneg (hwn k) (periodicFreqSq_nonneg L k))
+    (fun k ↦ mul_nonneg (periodicFreqSq_nonneg L k) (coeffAmp_nonneg u k))
+    hsum hD_sum.summable).2.trans ?_
+  rw [hD_sum.tsum_eq]
+  calc Real.sqrt (∑' k, (w k / periodicFreqSq L k) ^ 2) *
+          Real.sqrt (‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2 / L ^ d)
+      ≤ Real.sqrt B * Real.sqrt (‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2 / L ^ d) :=
+        mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hle) (Real.sqrt_nonneg _)
+    _ = Real.sqrt (B / L ^ d) * ‖(periodicLaplacianL d L 0 u).toL2‖ := by
+        rw [← Real.sqrt_mul hB0, show B * (‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2 / L ^ d) =
+            (B / L ^ d) * ‖(periodicLaplacianL d L 0 u).toL2‖ ^ 2 by ring,
+          Real.sqrt_mul (div_nonneg hB0 hLd.le), Real.sqrt_sq (norm_nonneg _)]
+
+private theorem freq_sq_lower_on_dyadicShell {d j : ℕ} {L : ℝ} {k : Fin d → ℤ}
+    (hk : k ∈ dyadicShell d j) :
+    ((2 * Real.pi / L) ^ 2) ^ 2 * (16 : ℝ) ^ j ≤ (periodicFreqSq L k) ^ 2 := by
+  have h16 : (16 : ℝ) ^ j = ((4 : ℝ) ^ j) ^ 2 := by rw [← pow_mul, mul_comm j 2, pow_mul]; norm_num
+  rw [h16, ← mul_pow]
+  exact pow_le_pow_left₀ (by positivity) (freq_lower_on_dyadicShell hk) 2
+
+private theorem tsum_low_dyadic_band {d : ℕ} (N : ℕ) {v : (Fin d → ℤ) → ℝ} (hv : ∀ k, 0 ≤ v k)
+    {M : ℕ → ℝ} (hM : ∀ j, 0 ≤ M j) (hbd : ∀ j k, k ∈ dyadicShell d j → v k ≤ M j) :
+    Summable (fun k : Fin d → ℤ ↦ if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then v k else 0) ∧
+      ∑' k : Fin d → ℤ, (if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then v k else 0) ≤
+        ∑ j ∈ Finset.range (N + 1), (5 : ℝ) ^ d * ((2 : ℝ) ^ d) ^ j * M j := by
+  let g : ℕ → ℝ := fun j ↦ if j < N + 1 then (5 : ℝ) ^ d * ((2 : ℝ) ^ d) ^ j * M j else 0
+  have hg : Summable g := summable_of_ne_finset_zero (s := Finset.range (N + 1)) fun j hj ↦ by
+    simp only [g, Finset.mem_range.not.1 hj, ↓reduceIte]
+  obtain ⟨hsum, hle⟩ := tsum_le_tsum_dyadicShell (d := d)
+    (f := fun k ↦ if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then v k else 0) (by simp)
+    (fun k ↦ by split_ifs <;> [exact hv k; exact le_rfl]) hg fun j ↦ by
+      by_cases hj : j < N + 1
+      · simp only [g, hj, ↓reduceIte]
+        have h1 := Finset.sum_le_card_nsmul (dyadicShell d j)
+          (fun k ↦ if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then v k else 0) (M j) fun k hk ↦ by
+            split_ifs <;> [exact hbd j k hk; exact hM j]
+        rw [nsmul_eq_mul] at h1
+        exact h1.trans (mul_le_mul_of_nonneg_right (card_dyadicShell_le d j) (hM j))
+      · simp only [g, hj, ↓reduceIte]
+        exact Finset.sum_nonpos fun k hk ↦ by
+          simp [not_lt.2 ((Nat.pow_le_pow_right (by norm_num) (not_lt.1 hj)).trans
+            (mem_dyadicShell_iff.1 hk).1)]
+  refine ⟨hsum, hle.trans_eq ?_⟩
+  rw [tsum_eq_sum (s := Finset.range (N + 1)) fun j hj ↦ by
+    simp only [g, Finset.mem_range.not.1 hj, ↓reduceIte]]
+  exact Finset.sum_congr rfl fun j hj ↦ by simp only [g, Finset.mem_range.1 hj, ↓reduceIte]
+
+private theorem sum_low_inv_freqSq_le {d : ℕ} (hd : d ≤ 3) {L : ℝ} (hL : 0 < L) (N : ℕ) :
+    Summable (fun k : Fin d → ℤ ↦
+        if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then (periodicFreqSq L k)⁻¹ else 0) ∧
+      ∑' k : Fin d → ℤ,
+        (if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then (periodicFreqSq L k)⁻¹ else 0) ≤
+        ((5 : ℝ) ^ 3 / (2 * Real.pi / L) ^ 2) * (2 : ℝ) ^ (N + 1) := by
+  let c : ℝ := (2 * Real.pi / L) ^ 2; have hc : 0 < c := sq_pos_of_pos (div_pos (by positivity) hL)
+  obtain ⟨hsum, hle⟩ := tsum_low_dyadic_band (d := d) N (v := fun k ↦ (periodicFreqSq L k)⁻¹)
+    (fun k ↦ inv_nonneg.2 (periodicFreqSq_nonneg L k))
+    (M := fun j ↦ (c * (4 : ℝ) ^ j)⁻¹) (fun _ ↦ by positivity)
+    (fun _ _ hk ↦ inv_anti₀ (by positivity) (freq_lower_on_dyadicShell hk))
+  refine ⟨hsum, hle.trans ?_⟩
+  have hterm (j : ℕ) : (5 : ℝ) ^ d * ((2 : ℝ) ^ d) ^ j * (c * (4 : ℝ) ^ j)⁻¹ ≤
+      (5 : ℝ) ^ 3 / c * (2 : ℝ) ^ j := by
+    have h2d : ((2 : ℝ) ^ d) ^ j ≤ (8 : ℝ) ^ j := pow_le_pow_left₀ (by positivity)
+      ((pow_le_pow_right₀ (by norm_num) hd).trans_eq (by norm_num)) j
+    have h8 : (8 : ℝ) ^ j = (2 : ℝ) ^ j * (4 : ℝ) ^ j := by rw [← mul_pow]; norm_num
+    have h4ne : (4 : ℝ) ^ j ≠ 0 := by positivity
+    calc _ ≤ ((5 : ℝ) ^ 3 * (8 : ℝ) ^ j) * (c * (4 : ℝ) ^ j)⁻¹ :=
+          mul_le_mul_of_nonneg_right (mul_le_mul (pow_le_pow_right₀ (by norm_num) hd) h2d
+            (by positivity) (by positivity)) (by positivity)
+      _ = _ := by rw [h8]; field_simp [hc.ne', h4ne]
+  have hgeom := geom_sum_eq (show (2 : ℝ) ≠ 1 by norm_num) (N + 1)
+  calc ∑ j ∈ Finset.range (N + 1), _ ≤ ∑ j ∈ Finset.range (N + 1), (5 : ℝ) ^ 3 / c * (2 : ℝ) ^ j :=
+        Finset.sum_le_sum fun j _ ↦ hterm j
+    _ = (5 : ℝ) ^ 3 / c * ∑ j ∈ Finset.range (N + 1), (2 : ℝ) ^ j := (Finset.mul_sum ..).symm
+    _ ≤ (5 : ℝ) ^ 3 / c * (2 : ℝ) ^ (N + 1) :=
+        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+
+private theorem sum_high_inv_freqSq_sq_le {d : ℕ} (hd : d ≤ 3) {L : ℝ} (hL : 0 < L) (N : ℕ) :
+    Summable (fun k : Fin d → ℤ ↦
+        if 2 ^ (N + 1) ≤ latticeRadius k then ((periodicFreqSq L k) ^ 2)⁻¹ else 0) ∧
+      ∑' k : Fin d → ℤ,
+        (if 2 ^ (N + 1) ≤ latticeRadius k then ((periodicFreqSq L k) ^ 2)⁻¹ else 0) ≤
+        ((5 : ℝ) ^ d / (2 * Real.pi / L) ^ 4) *
+          (((2 : ℝ) ^ d / 16) ^ (N + 1) * (1 - (2 : ℝ) ^ d / 16)⁻¹) := by
+  let c : ℝ := (2 * Real.pi / L) ^ 2; have hc : 0 < c := sq_pos_of_pos (div_pos (by positivity) hL)
+  let r : ℝ := (2 : ℝ) ^ d / 16
+  have hr1 : r < 1 := by
+    have hle : (2 : ℝ) ^ d ≤ 8 := (pow_le_pow_right₀ (by norm_num) hd).trans_eq (by norm_num)
+    dsimp [r]; linarith
+  have htail : HasSum (fun j : ℕ ↦ if N + 1 ≤ j then r ^ j else 0) (r ^ (N + 1) * (1 - r)⁻¹) := by
+    have h1 : HasSum (fun i : ℕ ↦ if N + 1 ≤ i + (N + 1) then r ^ (i + (N + 1)) else 0)
+        (r ^ (N + 1) * (1 - r)⁻¹) :=
+      ((hasSum_geometric_of_lt_one (by positivity : 0 ≤ r) hr1).mul_left
+        (r ^ (N + 1))).congr_fun fun i ↦ by
+          simp only [Nat.le_add_left, ↓reduceIte, pow_add, mul_comm]
+    have h0 : ∑ i ∈ Finset.range (N + 1), (if N + 1 ≤ i then r ^ i else 0) = 0 :=
+      Finset.sum_eq_zero fun i hi ↦ by simp only [not_le.2 (Finset.mem_range.1 hi), ↓reduceIte]
+    exact (hasSum_nat_add_iff' (N + 1) (f := fun j ↦ if N + 1 ≤ j then r ^ j else 0)).1
+      (by simpa only [h0, sub_zero] using h1)
+  obtain ⟨hsum, hle⟩ := tsum_le_tsum_dyadicShell (d := d)
+    (f := fun k ↦ if 2 ^ (N + 1) ≤ latticeRadius k then ((periodicFreqSq L k) ^ 2)⁻¹ else 0)
+    (by simp [latticeRadius]) (fun k ↦ by split_ifs <;> positivity)
+    (htail.summable.mul_left ((5 : ℝ) ^ d / c ^ 2)) fun j ↦ by
+      by_cases hj : N + 1 ≤ j
+      · simp only [hj, ↓reduceIte]
+        have h1 := Finset.sum_le_card_nsmul (dyadicShell d j)
+          (fun k ↦ if 2 ^ (N + 1) ≤ latticeRadius k then ((periodicFreqSq L k) ^ 2)⁻¹ else 0)
+          (c ^ 2 * (16 : ℝ) ^ j)⁻¹ fun k hk ↦ by
+            split_ifs
+            · exact inv_anti₀ (by positivity) (freq_sq_lower_on_dyadicShell hk)
+            · positivity
+        rw [nsmul_eq_mul] at h1
+        have h16ne : (16 : ℝ) ^ j ≠ 0 := by positivity
+        exact (h1.trans (mul_le_mul_of_nonneg_right (card_dyadicShell_le d j)
+          (by positivity))).trans_eq (by dsimp [r]; rw [div_pow]; field_simp [hc.ne', h16ne])
+      · simp only [hj, ↓reduceIte, mul_zero]
+        exact Finset.sum_nonpos fun k hk ↦ by
+          simp [not_le.2 (lt_of_lt_of_le (mem_dyadicShell_iff.1 hk).2
+            (Nat.pow_le_pow_right (by norm_num) (Nat.succ_le_of_lt (not_le.1 hj))))]
+  refine ⟨hsum, hle.trans_eq ?_⟩
+  rw [tsum_mul_left, htail.tsum_eq, show c ^ 2 = (2 * Real.pi / L) ^ 4 by dsimp [c]; ring]
+
+private theorem sum_low_rad_sq_div_freqSq_sq_le (d : ℕ) {L : ℝ} (hL : 0 < L) (N : ℕ) :
+    Summable (fun k : Fin d → ℤ ↦
+        if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then
+          (latticeRadius k : ℝ) ^ 2 / (periodicFreqSq L k) ^ 2 else 0) ∧
+      ∑' k : Fin d → ℤ,
+        (if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then
+          (latticeRadius k : ℝ) ^ 2 / (periodicFreqSq L k) ^ 2 else 0) ≤
+        ((4 * (5 : ℝ) ^ d) / (2 * Real.pi / L) ^ 4) *
+          ∑ j ∈ Finset.range (N + 1), ((2 : ℝ) ^ d / 4) ^ j := by
+  let c : ℝ := (2 * Real.pi / L) ^ 2; have hc : 0 < c := sq_pos_of_pos (div_pos (by positivity) hL)
+  obtain ⟨hsum, hle⟩ := tsum_low_dyadic_band (d := d) N
+    (v := fun k ↦ (latticeRadius k : ℝ) ^ 2 / (periodicFreqSq L k) ^ 2) (fun _ ↦ by positivity)
+    (M := fun j ↦ (4 * (4 : ℝ) ^ j) / (c ^ 2 * (16 : ℝ) ^ j)) (fun _ ↦ by positivity)
+    fun j k hk ↦ by
+      have hnum : (latticeRadius k : ℝ) ^ 2 ≤ 4 * (4 : ℝ) ^ j := by
+        have hsq := pow_le_pow_left₀ (Nat.cast_nonneg _)
+          (by exact_mod_cast (mem_dyadicShell_iff.1 hk).2.le :
+            (latticeRadius k : ℝ) ≤ (2 : ℝ) ^ (j + 1)) 2
+        rwa [show ((2 : ℝ) ^ (j + 1)) ^ 2 = 4 * (4 : ℝ) ^ j by
+          rw [pow_succ (2 : ℝ) j, mul_pow, ← pow_mul, mul_comm j 2, pow_mul]; norm_num; ring] at hsq
+      exact div_le_div₀ (by positivity) hnum (by positivity) (freq_sq_lower_on_dyadicShell hk)
+  refine ⟨hsum, hle.trans_eq ?_⟩
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  have h16 : (16 : ℝ) ^ j = (4 : ℝ) ^ j * (4 : ℝ) ^ j := by rw [← mul_pow]; norm_num
+  have h4ne : (4 : ℝ) ^ j ≠ 0 := by positivity
+  have hpi : (2 * Real.pi / L) ^ 4 ≠ 0 := pow_ne_zero 4 (div_pos (by positivity) hL).ne'
+  rw [h16, show ((2 : ℝ) ^ d / 4) ^ j = ((2 : ℝ) ^ d) ^ j / (4 : ℝ) ^ j from div_pow _ _ j,
+    show c ^ 2 = (2 * Real.pi / L) ^ 4 by dsimp [c]; ring]
+  field_simp [hpi, h4ne]
+
+private theorem norm_mFourier_sub_le {d : ℕ} (k : Fin d → ℤ) (x y : UnitAddTorus (Fin d)) :
+    ‖mFourier k x - mFourier k y‖ ≤ 2 * Real.pi * (d : ℝ) * (latticeRadius k : ℝ) * dist x y := by
+  rw [show mFourier k x - mFourier k y = mFourier k y * (mFourier k (x - y) - 1) by
+      rw [mul_sub, mul_one, ← mFourier_apply_add, add_sub_cancel],
+    norm_mul, norm_mFourier_apply, one_mul]
+  let t : Fin d → ℝ := fun i ↦ (x i - y i).out - round (x i - y i).out
+  have ht_coe : (fun i ↦ (t i : UnitAddCircle)) = x - y := funext fun i ↦ by
+    have hq : (((x i - y i).out : ℝ) : UnitAddCircle) = x i - y i := QuotientAddGroup.out_eq' _
+    have hr : ((round (x i - y i).out : ℝ) : UnitAddCircle) = 0 := by
+      rw [AddCircle.coe_eq_zero_iff]; exact ⟨round (x i - y i).out, by simp [zsmul_eq_mul]⟩
+    change ((x i - y i).out : UnitAddCircle) - ((round (x i - y i).out : ℝ) : UnitAddCircle) =
+      x i - y i
+    rw [hq, hr, sub_zero]
+  have ht_abs (i : Fin d) : |t i| ≤ dist x y := by
+    have hq : (((x i - y i).out : ℝ) : UnitAddCircle) = x i - y i := QuotientAddGroup.out_eq' _
+    rw [show |t i| = ‖(x i - y i : UnitAddCircle)‖ by rw [← hq, UnitAddCircle.norm_eq],
+      ← dist_eq_norm]
+    exact dist_le_pi_dist x y i
+  rw [← ht_coe, TauCeti.UnitAddTorus.mFourier_coe_apply]
+  set θ : ℝ := 2 * Real.pi * ∑ i : Fin d, (k i : ℝ) * t i
+  rw [show (2 * Real.pi * I * ∑ i : Fin d, (k i : ℂ) * (t i : ℂ)) = I * (θ : ℂ) by
+      dsimp only [θ]; push_cast; ring, Complex.norm_exp_I_mul_ofReal_sub_one]
+  have hsin : ‖(2 : ℝ) * Real.sin (θ / 2)‖ ≤ |θ| := by
+    rw [Real.norm_eq_abs, abs_mul, abs_two]
+    have h := Real.abs_sin_sub_sin_le (θ / 2) 0
+    rw [Real.sin_zero, sub_zero, sub_zero, abs_div, abs_two] at h; linarith
+  refine hsin.trans ?_
+  dsimp only [θ]; rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi)]
+  calc 2 * Real.pi * |∑ i : Fin d, (k i : ℝ) * t i|
+      ≤ 2 * Real.pi * ∑ i : Fin d, |(k i : ℝ) * t i| :=
+        mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+    _ ≤ 2 * Real.pi * ∑ _i : Fin d, (latticeRadius k : ℝ) * dist x y :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ by
+          rw [abs_mul]
+          exact mul_le_mul (by
+            rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
+            exact_mod_cast Finset.le_sup (f := fun r : Fin d ↦ (k r).natAbs) (Finset.mem_univ i))
+            (ht_abs i) (abs_nonneg _) (Nat.cast_nonneg _)) (by positivity)
+    _ = 2 * Real.pi * (d : ℝ) * (latticeRadius k : ℝ) * dist x y := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
+
+private theorem dist_torus_le_half {d : ℕ} (x y : UnitAddTorus (Fin d)) : dist x y ≤ 1 / 2 :=
+  (dist_pi_le_iff (by norm_num : (0 : ℝ) ≤ 1 / 2)).2 fun i ↦ by
+    rw [dist_eq_norm]
+    simpa using AddCircle.norm_le_half_period (1 : ℝ) (x := x i - y i) one_ne_zero
+
+private theorem abs_continuousRep_sub_le_tsum_split {d : ℕ} (hd : d ≤ 3) {L : ℝ} [Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) (x y : UnitAddTorus (Fin d)) (N : ℕ) :
+    |continuousRep hd u x - continuousRep hd u y| ≤
+      2 * Real.pi * (d : ℝ) * dist x y *
+        (∑' k : Fin d → ℤ, (if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then
+          (latticeRadius k : ℝ) else 0) * coeffAmp u k) +
+      2 * (∑' k : Fin d → ℤ,
+        (if 2 ^ (N + 1) ≤ latticeRadius k then (1 : ℝ) else 0) * coeffAmp u k) := by
+  have hsum_c (z : UnitAddTorus (Fin d)) : Summable fun k : Fin d → ℤ ↦
+      complexCoeff u k * mFourier k z :=
+    (summable_complexMode hd u).map (ContinuousMap.evalCLM ℂ z)
+      (ContinuousMap.evalCLM ℂ z).continuous
+  have hnorm_diff : |continuousRep hd u x - continuousRep hd u y| ≤
+      ∑' k : Fin d → ℤ, coeffAmp u k * ‖mFourier k x - mFourier k y‖ := by
+    rw [← Real.norm_eq_abs, ← Complex.norm_real, ofReal_sub,
+      (continuousRep_fourier_identities hd u).2 x, (continuousRep_fourier_identities hd u).2 y,
+      ← (hsum_c x).tsum_sub (hsum_c y),
+      show (fun k : Fin d → ℤ ↦ complexCoeff u k * mFourier k x - complexCoeff u k * mFourier k y) =
+        fun k ↦ complexCoeff u k * (mFourier k x - mFourier k y) from
+          funext fun _ ↦ (mul_sub _ _ _).symm]
+    have hsum_d : Summable fun k : Fin d → ℤ ↦
+        complexCoeff u k * (mFourier k x - mFourier k y) :=
+      ((hsum_c x).sub (hsum_c y)).congr fun k ↦ (mul_sub _ _ _).symm
+    exact (norm_tsum_le_tsum_norm hsum_d.norm).trans_eq
+      (tsum_congr fun k ↦ by rw [norm_mul, norm_complexCoeff])
+  have hsum_a := summable_coeffAmp hd u
+  have h2_bd (k : Fin d → ℤ) : ‖mFourier k x - mFourier k y‖ ≤ 2 :=
+    (norm_sub_le _ _).trans (by rw [norm_mFourier_apply, norm_mFourier_apply]; norm_num)
+  have hsum_lhs : Summable fun k : Fin d → ℤ ↦ coeffAmp u k * ‖mFourier k x - mFourier k y‖ :=
+    Summable.of_nonneg_of_le (fun k ↦ mul_nonneg (coeffAmp_nonneg u k) (norm_nonneg _))
+      (fun k ↦ mul_le_mul_of_nonneg_left (h2_bd k) (coeffAmp_nonneg u k)) (hsum_a.mul_right 2)
+  have hsum_low : Summable fun k : Fin d → ℤ ↦
+      (if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then (latticeRadius k : ℝ) else 0) * coeffAmp u k :=
+    Summable.of_nonneg_of_le
+      (fun k ↦ mul_nonneg (by split_ifs <;> positivity) (coeffAmp_nonneg u k)) (fun k ↦ by
+        split_ifs with hcond
+        · exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcond.2.le) (coeffAmp_nonneg u k)
+        · rw [zero_mul]; exact mul_nonneg (by positivity) (coeffAmp_nonneg u k))
+      (hsum_a.mul_left ((2 : ℝ) ^ (N + 1)))
+  have hsum_high : Summable fun k : Fin d → ℤ ↦
+      (if 2 ^ (N + 1) ≤ latticeRadius k then (1 : ℝ) else 0) * coeffAmp u k :=
+    Summable.of_nonneg_of_le
+      (fun k ↦ mul_nonneg (by split_ifs <;> positivity) (coeffAmp_nonneg u k))
+      (fun k ↦ by split_ifs <;> [rw [one_mul]; (rw [zero_mul]; exact coeffAmp_nonneg u k)]) hsum_a
+  refine hnorm_diff.trans ?_
+  rw [← tsum_mul_left, ← tsum_mul_left,
+    ← (hsum_low.mul_left (2 * Real.pi * (d : ℝ) * dist x y)).tsum_add (hsum_high.mul_left 2)]
+  refine hsum_lhs.tsum_le_tsum (fun k ↦ ?_) ((hsum_low.mul_left _).add (hsum_high.mul_left 2))
+  by_cases hk0 : k = 0
+  · subst hk0; simp [mFourier_zero, latticeRadius]
+  · by_cases hlt : latticeRadius k < 2 ^ (N + 1)
+    · simp only [hk0, ne_eq, not_false_eq_true, hlt, and_self, ↓reduceIte, not_le.2 hlt,
+        zero_mul, mul_zero, add_zero]
+      exact (mul_le_mul_of_nonneg_left (norm_mFourier_sub_le k x y) (coeffAmp_nonneg u k)).trans_eq
+        (by ring)
+    · simp only [hk0, ne_eq, not_false_eq_true, hlt, and_false, ↓reduceIte, not_lt.1 hlt,
+        zero_mul, mul_zero, one_mul, zero_add]
+      exact (mul_le_mul_of_nonneg_left (h2_bd k) (coeffAmp_nonneg u k)).trans_eq (by ring)
+
+private theorem tsum_high_coeffAmp_le {d : ℕ} (hd : d ≤ 3) {L : ℝ} [hL : Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) (N : ℕ) {B : ℝ} (hB0 : 0 ≤ B)
+    (hB : ((5 : ℝ) ^ d / (2 * Real.pi / L) ^ 4) *
+      (((2 : ℝ) ^ d / 16) ^ (N + 1) * (1 - (2 : ℝ) ^ d / 16)⁻¹) ≤ B) :
+    ∑' k : Fin d → ℤ, (if 2 ^ (N + 1) ≤ latticeRadius k then (1 : ℝ) else 0) * coeffAmp u k ≤
+      Real.sqrt (B / L ^ d) * ‖(periodicLaplacianL d L 0 u).toL2‖ := by
+  obtain ⟨hsum, hle⟩ := sum_high_inv_freqSq_sq_le hd hL.out N
+  have heq : (fun k : Fin d → ℤ ↦ ((if 2 ^ (N + 1) ≤ latticeRadius k then (1 : ℝ) else 0) /
+        periodicFreqSq L k) ^ 2) = fun k ↦
+      if 2 ^ (N + 1) ≤ latticeRadius k then ((periodicFreqSq L k) ^ 2)⁻¹ else 0 :=
+    funext fun k ↦ by split_ifs <;> [simp [one_div, inv_pow]; simp]
+  exact tsum_weighted_le_laplacian u (by simp [latticeRadius])
+    (fun k ↦ by split_ifs <;> positivity) hB0 (by rw [heq]; exact hsum)
+    (by rw [heq]; exact hle.trans hB)
+
+private theorem tsum_low_rad_coeffAmp_le {d : ℕ} {L : ℝ} [hL : Fact (0 < L)]
+    (u : PeriodicSobolev d L 2) (N : ℕ) {B : ℝ} (hB0 : 0 ≤ B)
+    (hB : ((4 * (5 : ℝ) ^ d) / (2 * Real.pi / L) ^ 4) *
+      ∑ j ∈ Finset.range (N + 1), ((2 : ℝ) ^ d / 4) ^ j ≤ B) :
+    ∑' k : Fin d → ℤ, (if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then
+        (latticeRadius k : ℝ) else 0) * coeffAmp u k ≤
+      Real.sqrt (B / L ^ d) * ‖(periodicLaplacianL d L 0 u).toL2‖ := by
+  obtain ⟨hsum, hle⟩ := sum_low_rad_sq_div_freqSq_sq_le d hL.out N
+  have heq : (fun k : Fin d → ℤ ↦ ((if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then
+        (latticeRadius k : ℝ) else 0) / periodicFreqSq L k) ^ 2) = fun k ↦
+      if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then
+        (latticeRadius k : ℝ) ^ 2 / (periodicFreqSq L k) ^ 2 else 0 :=
+    funext fun k ↦ by split_ifs <;> [exact div_pow _ _ 2; simp]
+  exact tsum_weighted_le_laplacian u (by simp) (fun k ↦ by split_ifs <;> positivity) hB0
+    (by rw [heq]; exact hsum) (by rw [heq]; exact hle.trans hB)
+
+private theorem eq_zero_of_zeroMean_and_gradEnergy_eq_zero {d : ℕ} {L : ℝ} [hL : Fact (0 < L)]
+    {u : PeriodicSobolev d L 2} (hzm : IsPeriodicZeroMean u.val)
+    (hg : periodicGradEnergy d L (u.toLower (m₁ := 1) (by omega)) = 0) : u = 0 := by
+  have hp := periodicPoincare_le (u := u.toLower (m₁ := 1) (by omega))
+    (by simpa [toL2_apply, val_toLower] using hzm)
+  rw [hg] at hp
+  have hpi : 0 < (2 * Real.pi / L) ^ 2 := sq_pos_of_pos (div_pos (by positivity) hL.out)
+  have h0 : (u.toLower (m₁ := 1) (by omega)).toL2 = 0 :=
+    norm_eq_zero.1 (sq_eq_zero_iff.1 (le_antisymm
+      (nonpos_of_mul_nonpos_right hp hpi) (sq_nonneg _)))
+  exact PeriodicSobolev.ext (by simpa [toL2_apply, val_toLower] using h0)
+
+/-- **Agmon $L^\infty$ inequality** on scaled periodic tori for $d \le 3$:
+there exists a uniform constant `C > 0` (depending only on `d` and `L`) such that every zero-mean
+`u : PeriodicSobolev d L 2` satisfies
+`|continuousRep hd u x| ≤ C * ‖∇u‖_{L²}^{1/2} * ‖Δu‖_{L²}^{1/2}`
+for every `x : UnitAddTorus (Fin d)`. -/
+theorem exists_agmon_linfty_bound {d : ℕ} (hd : d ≤ 3) (L : ℝ) [hL : Fact (0 < L)] :
+    ∃ C > 0, ∀ u : PeriodicSobolev d L 2, IsPeriodicZeroMean u.val →
+      ∀ x : UnitAddTorus (Fin d),
+        |continuousRep hd u x| ≤
+          C * (Real.sqrt (periodicGradEnergy d L (u.toLower (by omega)))) ^ (1 / 2 : ℝ) *
+            ‖(periodicLaplacianL d L 0 u).toL2‖ ^ (1 / 2 : ℝ) := by
+  let c : ℝ := (2 * Real.pi / L) ^ 2
+  have hc : 0 < c := sq_pos_of_pos (div_pos (by positivity) hL.out)
+  have hLd : 0 < L ^ d := pow_pos hL.out d
+  let C0 : ℝ := Real.sqrt ((250 : ℝ) * L / (2 * Real.pi * c * L ^ d))
+  have hC0 : 0 < C0 := Real.sqrt_pos.2 (div_pos (mul_pos (by norm_num) hL.out) (by positivity))
+  have hC02 : C0 ^ 2 = (250 : ℝ) * L / (2 * Real.pi * c * L ^ d) :=
+    Real.sq_sqrt (div_nonneg (mul_nonneg (by norm_num) hL.out.le) (by positivity))
+  refine ⟨2 * C0, mul_pos two_pos hC0, fun u hzm x ↦ ?_⟩
+  set G : ℝ := Real.sqrt (periodicGradEnergy d L (u.toLower (m₁ := 1) (by omega)))
+  set D : ℝ := ‖(periodicLaplacianL d L 0 u).toL2‖
+  have hG0 : 0 ≤ G := Real.sqrt_nonneg _; have hD0 : 0 ≤ D := norm_nonneg _
+  have hpoinc : G ^ 2 ≤ (L / (2 * Real.pi)) ^ 2 * D ^ 2 := by
+    rw [Real.sq_sqrt (periodicGradEnergy_nonneg _)]
+    exact periodicGradEnergy_le_mul_norm_sq_periodicLaplacianL u
+  by_cases hGzero : G = 0
+  · have hge0 : periodicGradEnergy d L (u.toLower (m₁ := 1) (by omega)) = 0 := by
+      have hsq : G ^ 2 = 0 := by rw [hGzero]; norm_num
+      rwa [Real.sq_sqrt (periodicGradEnergy_nonneg _)] at hsq
+    obtain rfl : u = 0 := eq_zero_of_zeroMean_and_gradEnergy_eq_zero hzm hge0
+    simp only [continuousRep_zero, ContinuousMap.coe_zero, Pi.zero_apply, abs_zero]
+    exact mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hC0.le)
+      (Real.rpow_nonneg (Real.sqrt_nonneg _) _)) (Real.rpow_nonneg (norm_nonneg _) _)
+  · have hGpos : 0 < G := lt_of_le_of_ne hG0 (Ne.symm hGzero)
+    have hDpos : 0 < D := by
+      by_contra hle; push Not at hle
+      rw [le_antisymm hle hD0, zero_pow two_ne_zero, mul_zero] at hpoinc
+      nlinarith [sq_pos_of_pos hGpos]
+    let ρ : ℝ := L / (2 * Real.pi) * (D / G)
+    have hρ_ge1 : 1 ≤ ρ := by
+      have hsq : G ^ 2 ≤ (L / (2 * Real.pi) * D) ^ 2 := by rwa [mul_pow]
+      have hlin : G ≤ L / (2 * Real.pi) * D := by
+        nlinarith [mul_pos (div_pos hL.out (by positivity : (0 : ℝ) < 2 * Real.pi)) hDpos]
+      dsimp only [ρ]; rw [← mul_div_assoc, one_le_div hGpos]; exact hlin
+    have hρ0 : 0 ≤ ρ := by linarith
+    obtain ⟨N, -, h2N1_le, hinv_le⟩ := exists_dyadic_cutoff hρ_ge1
+    have hpt_le : |continuousRep hd u x| ≤ ∑' k : Fin d → ℤ, coeffAmp u k := by
+      rw [← Real.norm_eq_abs, ← Complex.norm_real, (continuousRep_fourier_identities hd u).2 x]
+      have hsum_c : Summable fun k : Fin d → ℤ ↦ complexCoeff u k * mFourier k x :=
+        (summable_complexMode hd u).map (ContinuousMap.evalCLM ℂ x)
+          (ContinuousMap.evalCLM ℂ x).continuous
+      exact (norm_tsum_le_tsum_norm hsum_c.norm).trans_eq
+        (tsum_congr fun k ↦ by rw [norm_mul, norm_mFourier_apply, mul_one, norm_complexCoeff])
+    let aLow : (Fin d → ℤ) → ℝ := fun k ↦
+      if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then coeffAmp u k else 0
+    let aHigh : (Fin d → ℤ) → ℝ := fun k ↦
+      (if 2 ^ (N + 1) ≤ latticeRadius k then (1 : ℝ) else 0) * coeffAmp u k
+    have hsum_a := summable_coeffAmp hd u
+    have hsum_low : Summable aLow := Summable.of_nonneg_of_le
+      (fun k ↦ by dsimp [aLow]; split_ifs <;> [exact coeffAmp_nonneg u k; exact le_rfl])
+      (fun k ↦ by dsimp [aLow]; split_ifs <;> [exact le_rfl; exact coeffAmp_nonneg u k]) hsum_a
+    have hsum_high : Summable aHigh := Summable.of_nonneg_of_le
+      (fun k ↦ mul_nonneg (by split_ifs <;> positivity) (coeffAmp_nonneg u k))
+      (fun k ↦ by
+        dsimp [aHigh]; split_ifs <;> [rw [one_mul]; (rw [zero_mul]; exact coeffAmp_nonneg u k)])
+      hsum_a
+    have hsplit : ∑' k : Fin d → ℤ, coeffAmp u k = (∑' k, aLow k) + ∑' k, aHigh k := by
+      rw [← hsum_low.tsum_add hsum_high]
+      refine tsum_congr fun k ↦ ?_
+      by_cases hk0 : k = 0
+      · subst hk0; simp [aLow, aHigh, coeffAmp, (isPeriodicZeroMean_iff u.val).1 hzm,
+          torusSinCoeff_zero, latticeRadius]
+      · by_cases hlt : latticeRadius k < 2 ^ (N + 1)
+        · simp [aLow, aHigh, hk0, hlt, not_le.2 hlt]
+        · simp [aLow, aHigh, hk0, hlt, not_lt.1 hlt]
+    have hR0 : 0 ≤ C0 * G ^ (1 / 2 : ℝ) * D ^ (1 / 2 : ℝ) :=
+      mul_nonneg (mul_nonneg hC0.le (Real.rpow_nonneg hG0 _)) (Real.rpow_nonneg hD0 _)
+    obtain ⟨hinv1_sum, hinv1_le⟩ := sum_low_inv_freqSq_le hd hL.out N
+    have hG_sum : HasSum (fun k : Fin d → ℤ ↦ (Real.sqrt (periodicFreqSq L k) * coeffAmp u k) ^ 2)
+        (G ^ 2 / L ^ d) := by
+      rw [Real.sq_sqrt (periodicGradEnergy_nonneg _)]
+      have h := (hasSum_periodicGradEnergy (u.toLower (m₁ := 1) (by omega))).mul_left (L ^ d)⁻¹
+      rw [inv_mul_eq_div] at h
+      refine h.congr_fun fun k ↦ ?_
+      rw [mul_pow, Real.sq_sqrt (periodicFreqSq_nonneg L k), val_toLower, coeffAmp,
+        Real.sq_sqrt (by positivity)]; field_simp [hLd.ne']
+    have hlow_cs : ∑' k, aLow k ≤ C0 * G ^ (1 / 2 : ℝ) * D ^ (1 / 2 : ℝ) := by
+      let p : (Fin d → ℤ) → ℝ := fun k ↦
+        if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then Real.sqrt (periodicFreqSq L k)⁻¹ else 0
+      have hp2 : Summable fun k ↦ p k ^ 2 := hinv1_sum.congr fun k ↦ by
+        dsimp [p]; split_ifs <;>
+          [exact (Real.sq_sqrt (inv_nonneg.2 (periodicFreqSq_nonneg L k))).symm; simp]
+      rw [show aLow = fun k ↦ p k * (Real.sqrt (periodicFreqSq L k) * coeffAmp u k) from
+        funext fun k ↦ by
+          dsimp [aLow, p]; split_ifs with hcond
+          · have hpos := periodicFreqSq_pos_of_ne_zero hL.out.ne' hcond.1
+            rw [← mul_assoc, ← Real.sqrt_mul (inv_nonneg.2 hpos.le), inv_mul_cancel₀ hpos.ne',
+              Real.sqrt_one, one_mul]
+          · ring]
+      have hcs := (tsum_cs_le (fun k ↦ by dsimp [p]; split_ifs <;> positivity)
+        (fun k ↦ mul_nonneg (Real.sqrt_nonneg _) (coeffAmp_nonneg u k)) hp2 hG_sum.summable).2
+      have hsum_p2 : ∑' k, p k ^ 2 ≤ ((5 : ℝ) ^ 3 / c) * (2 * ρ) := by
+        rw [show (fun k ↦ p k ^ 2) = fun k ↦
+            if k ≠ 0 ∧ latticeRadius k < 2 ^ (N + 1) then (periodicFreqSq L k)⁻¹ else 0 from
+          funext fun k ↦ by dsimp [p]; split_ifs <;>
+            [exact Real.sq_sqrt (inv_nonneg.2 (periodicFreqSq_nonneg L k)); simp]]
+        exact hinv1_le.trans (mul_le_mul_of_nonneg_left h2N1_le (by positivity))
+      have hstep : ∑' k, p k * (Real.sqrt (periodicFreqSq L k) * coeffAmp u k) ≤
+          Real.sqrt (((5 : ℝ) ^ 3 / c) * (2 * ρ)) * Real.sqrt (G ^ 2 / L ^ d) := by
+        refine hcs.trans ?_; rw [hG_sum.tsum_eq]
+        exact mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hsum_p2) (Real.sqrt_nonneg _)
+      refine hstep.trans_eq ?_
+      have hsq_eq : (Real.sqrt (((5 : ℝ) ^ 3 / c) * (2 * ρ)) * Real.sqrt (G ^ 2 / L ^ d)) ^ 2 =
+          (C0 * G ^ (1 / 2 : ℝ) * D ^ (1 / 2 : ℝ)) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity),
+          mul_pow, mul_pow, hC02, ← Real.sqrt_eq_rpow G, ← Real.sqrt_eq_rpow D,
+          Real.sq_sqrt hG0, Real.sq_sqrt hD0]
+        dsimp only [ρ]; field_simp [hc.ne', hLd.ne', hGpos.ne', Real.pi_ne_zero]; ring
+      nlinarith [mul_nonneg (Real.sqrt_nonneg (((5 : ℝ) ^ 3 / c) * (2 * ρ)))
+        (Real.sqrt_nonneg (G ^ 2 / L ^ d))]
+    have h2d_le8 : (2 : ℝ) ^ d ≤ 8 := (pow_le_pow_right₀ (by norm_num) hd).trans_eq (by norm_num)
+    have h5 : (5 : ℝ) ^ d ≤ 125 := (pow_le_pow_right₀ (by norm_num) hd).trans_eq (by norm_num)
+    have hhigh_B : ((5 : ℝ) ^ d / (2 * Real.pi / L) ^ 4) *
+        (((2 : ℝ) ^ d / 16) ^ (N + 1) * (1 - (2 : ℝ) ^ d / 16)⁻¹) ≤
+        (250 / (2 * Real.pi / L) ^ 4) * ρ⁻¹ := by
+      have hgeom_inv : (1 - (2 : ℝ) ^ d / 16)⁻¹ ≤ 2 := by
+        rw [inv_le_comm₀ (by linarith) two_pos]; linarith
+      have hinv0 : 0 ≤ (1 - (2 : ℝ) ^ d / 16)⁻¹ := inv_nonneg.2 (by linarith)
+      calc _ ≤ (125 / (2 * Real.pi / L) ^ 4) * ((1 / 2 : ℝ) ^ (N + 1) * 2) :=
+            mul_le_mul (div_le_div_of_nonneg_right h5 (by positivity))
+              (mul_le_mul (pow_le_pow_left₀ (by positivity) (by linarith) (N + 1)) hgeom_inv
+                hinv0 (by positivity)) (mul_nonneg (by positivity) hinv0) (by positivity)
+        _ ≤ (125 / (2 * Real.pi / L) ^ 4) * (ρ⁻¹ * 2) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hinv_le zero_le_two)
+              (by positivity)
+        _ = (250 / (2 * Real.pi / L) ^ 4) * ρ⁻¹ := by ring
+    have hhigh_cs : ∑' k, aHigh k ≤ C0 * G ^ (1 / 2 : ℝ) * D ^ (1 / 2 : ℝ) := by
+      have hB0 : 0 ≤ (250 / (2 * Real.pi / L) ^ 4) * ρ⁻¹ :=
+        mul_nonneg (by positivity) (inv_nonneg.2 hρ0)
+      refine (tsum_high_coeffAmp_le hd u N hB0 hhigh_B).trans_eq ?_
+      change Real.sqrt (250 / (2 * Real.pi / L) ^ 4 * ρ⁻¹ / L ^ d) * D = _
+      have hsq_eq : (Real.sqrt (250 / (2 * Real.pi / L) ^ 4 * ρ⁻¹ / L ^ d) * D) ^ 2 =
+          (C0 * G ^ (1 / 2 : ℝ) * D ^ (1 / 2 : ℝ)) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (div_nonneg hB0 hLd.le), mul_pow, mul_pow, hC02,
+          ← Real.sqrt_eq_rpow G, ← Real.sqrt_eq_rpow D, Real.sq_sqrt hG0, Real.sq_sqrt hD0]
+        dsimp only [ρ, c]; field_simp [hL.out.ne', hLd.ne', hGpos.ne', hDpos.ne', Real.pi_ne_zero]
+      nlinarith [mul_nonneg (Real.sqrt_nonneg (250 / (2 * Real.pi / L) ^ 4 * ρ⁻¹ / L ^ d)) hD0]
+    calc |continuousRep hd u x| ≤ ∑' k, coeffAmp u k := hpt_le
+      _ = (∑' k, aLow k) + ∑' k, aHigh k := hsplit
+      _ ≤ _ := by linarith
+
+/-- **Hölder embedding $H^2_{\mathrm{per}}([0, L]^3) \hookrightarrow C^{0, 1/2}(\mathbb{T}^3)$**:
+there exists a uniform constant `C > 0` (depending only on `L`) such that every
+`u : PeriodicSobolev 3 L 2` satisfies
+`|continuousRep _ u x - continuousRep _ u y| ≤ C * ‖Δu‖ * dist x y ^ (1 / 2 : ℝ)`. -/
+theorem exists_holder_half_three (L : ℝ) [hL : Fact (0 < L)] :
+    ∃ C > 0, ∀ (u : PeriodicSobolev 3 L 2) (x y : UnitAddTorus (Fin 3)),
+      |continuousRep (by omega) u x - continuousRep (by omega) u y| ≤
+        C * ‖(periodicLaplacianL 3 L 0 u).toL2‖ * dist x y ^ (1 / 2 : ℝ) := by
+  let c2 : ℝ := (2 * Real.pi / L) ^ 4
+  have hc2 : 0 < c2 := pow_pos (div_pos (by positivity) hL.out) 4
+  have hL3 : 0 < L ^ 3 := pow_pos hL.out 3
+  let C : ℝ := 6 * Real.pi * Real.sqrt (1000 / (c2 * L ^ 3)) + 2 * Real.sqrt (250 / (c2 * L ^ 3))
+  have hC : 0 < C := by positivity
+  refine ⟨C, hC, fun u x y ↦ ?_⟩
+  by_cases hxy : dist x y = 0
+  · obtain rfl : x = y := dist_eq_zero.1 hxy; simp only [sub_self, abs_zero]
+    exact mul_nonneg (mul_nonneg hC.le (norm_nonneg _)) (Real.rpow_nonneg dist_nonneg _)
+  · set δ : ℝ := dist x y; have hδ_pos : 0 < δ := lt_of_le_of_ne dist_nonneg (Ne.symm hxy)
+    have hinv_ge : 1 ≤ δ⁻¹ := by rw [one_le_inv₀ hδ_pos]; linarith [dist_torus_le_half x y]
+    obtain ⟨N, -, h2N1_le, hhalf_le⟩ := exists_dyadic_cutoff hinv_ge; rw [inv_inv] at hhalf_le
+    set D : ℝ := ‖(periodicLaplacianL 3 L 0 u).toL2‖; have hD0 : 0 ≤ D := norm_nonneg _
+    have hsplit := abs_continuousRep_sub_le_tsum_split (by omega : 3 ≤ 3) u x y N
+    have hlow_cs := tsum_low_rad_coeffAmp_le u N (B := 1000 / c2 * δ⁻¹) (by positivity) (by
+      have hg := geom_sum_eq (show (2 : ℝ) ≠ 1 by norm_num) (N + 1)
+      have hgeom : ∑ j ∈ Finset.range (N + 1), ((2 : ℝ) ^ 3 / 4) ^ j ≤ (2 : ℝ) ^ (N + 1) := by
+        simpa [show ((2 : ℝ) ^ 3 / 4) = 2 by norm_num] using (by linarith :
+          ∑ j ∈ Finset.range (N + 1), (2 : ℝ) ^ j ≤ (2 : ℝ) ^ (N + 1))
+      calc (4 * (5 : ℝ) ^ 3 / (2 * Real.pi / L) ^ 4) * _
+          ≤ (500 / c2) * (2 : ℝ) ^ (N + 1) := by
+            rw [show 4 * (5 : ℝ) ^ 3 = 500 by norm_num]
+            exact mul_le_mul_of_nonneg_left hgeom (by positivity)
+        _ ≤ (500 / c2) * (2 * δ⁻¹) := mul_le_mul_of_nonneg_left h2N1_le (by positivity)
+        _ = 1000 / c2 * δ⁻¹ := by ring)
+    have hhigh_cs := tsum_high_coeffAmp_le (by omega : 3 ≤ 3) u N (B := 250 / c2 * δ)
+      (by positivity) (by
+        rw [show (2 : ℝ) ^ 3 / 16 = 1 / 2 by norm_num, show (5 : ℝ) ^ 3 = 125 by norm_num,
+          show (1 - 1 / 2 : ℝ)⁻¹ = 2 by norm_num]
+        calc (125 / c2) * ((1 / 2 : ℝ) ^ (N + 1) * 2) ≤ (125 / c2) * (δ * 2) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hhalf_le zero_le_two)
+                (by positivity)
+          _ = 250 / c2 * δ := by ring)
+    have hlow_s : 2 * Real.pi * ((3 : ℕ) : ℝ) * δ *
+          (Real.sqrt (1000 / c2 * δ⁻¹ / L ^ 3) * D) =
+        6 * Real.pi * Real.sqrt (1000 / (c2 * L ^ 3)) * D * δ ^ (1 / 2 : ℝ) := by
+      have hsq : (2 * Real.pi * ((3 : ℕ) : ℝ) * δ *
+            (Real.sqrt (1000 / c2 * δ⁻¹ / L ^ 3) * D)) ^ 2 =
+          (6 * Real.pi * Real.sqrt (1000 / (c2 * L ^ 3)) * D * δ ^ (1 / 2 : ℝ)) ^ 2 := by
+        rw [← Real.sqrt_eq_rpow δ]; push_cast
+        simp only [mul_pow, Real.sq_sqrt (by positivity : 0 ≤ 1000 / c2 * δ⁻¹ / L ^ 3),
+          Real.sq_sqrt (by positivity : 0 ≤ 1000 / (c2 * L ^ 3)), Real.sq_sqrt hδ_pos.le]
+        field_simp [hc2.ne', hL3.ne', hδ_pos.ne']; ring
+      nlinarith [mul_nonneg (by positivity : 0 ≤ 2 * Real.pi * ((3 : ℕ) : ℝ) * δ)
+          (mul_nonneg (Real.sqrt_nonneg (1000 / c2 * δ⁻¹ / L ^ 3)) hD0),
+        mul_nonneg (mul_nonneg (by positivity : 0 ≤ 6 * Real.pi * Real.sqrt (1000 / (c2 * L ^ 3)))
+          hD0) (Real.rpow_nonneg hδ_pos.le (1 / 2 : ℝ))]
+    have hhigh_s : 2 * (Real.sqrt (250 / c2 * δ / L ^ 3) * D) =
+        2 * Real.sqrt (250 / (c2 * L ^ 3)) * D * δ ^ (1 / 2 : ℝ) := by
+      rw [show 250 / c2 * δ / L ^ 3 = (250 / (c2 * L ^ 3)) * δ by field_simp [hc2.ne', hL3.ne'],
+        Real.sqrt_mul (by positivity), Real.sqrt_eq_rpow δ]; ring
+    exact hsplit.trans ((add_le_add (mul_le_mul_of_nonneg_left hlow_cs (by positivity))
+      (mul_le_mul_of_nonneg_left hhigh_cs zero_le_two)).trans_eq
+      (by rw [hlow_s, hhigh_s]; dsimp only [C]; ring))
+
+/-- **Hölder embedding $H^2_{\mathrm{per}}([0, L]^2) \hookrightarrow C^{0, \beta}(\mathbb{T}^2)$**
+for every exponent `0 < β < 1`: there exists a uniform constant `C > 0` (depending only on `L` and
+`β`) such that every `u : PeriodicSobolev 2 L 2` satisfies
+`|continuousRep _ u x - continuousRep _ u y| ≤ C * ‖Δu‖ * dist x y ^ β`. -/
+theorem exists_holder_of_lt_one_two (L : ℝ) [hL : Fact (0 < L)] {β : ℝ}
+    (hβ0 : 0 < β) (hβ1 : β < 1) :
+    ∃ C > 0, ∀ (u : PeriodicSobolev 2 L 2) (x y : UnitAddTorus (Fin 2)),
+      |continuousRep (by omega) u x - continuousRep (by omega) u y| ≤
+        C * ‖(periodicLaplacianL 2 L 0 u).toL2‖ * dist x y ^ β := by
+  let c2 : ℝ := (2 * Real.pi / L) ^ 4
+  have hc2 : 0 < c2 := pow_pos (div_pos (by positivity) hL.out) 4
+  have hL2 : 0 < L ^ 2 := pow_pos hL.out 2
+  let γ : ℝ := 1 - β; have hγ : 0 < γ := sub_pos.2 hβ1
+  let r : ℝ := min 1 ((2 : ℝ) ^ γ - 1)
+  have h2γ : 1 < (2 : ℝ) ^ γ := Real.one_lt_rpow (by norm_num) hγ
+  have hr : 0 < r := lt_min zero_lt_one (sub_pos.2 h2γ)
+  let C : ℝ := 4 * Real.pi * Real.sqrt (100 / (c2 * L ^ 2)) * r⁻¹ +
+      2 * Real.sqrt ((100 / 3 : ℝ) / (c2 * L ^ 2))
+  have hC : 0 < C := by positivity
+  refine ⟨C, hC, fun u x y ↦ ?_⟩
+  by_cases hxy : dist x y = 0
+  · obtain rfl : x = y := dist_eq_zero.1 hxy; simp only [sub_self, abs_zero]
+    exact mul_nonneg (mul_nonneg hC.le (norm_nonneg _)) (Real.rpow_nonneg dist_nonneg _)
+  · set δ : ℝ := dist x y; have hδ_pos : 0 < δ := lt_of_le_of_ne dist_nonneg (Ne.symm hxy)
+    have hδ_le1 : δ ≤ 1 := (dist_torus_le_half x y).trans (by norm_num)
+    have hinv_ge : 1 ≤ δ⁻¹ := by rw [one_le_inv₀ hδ_pos]; linarith [dist_torus_le_half x y]
+    obtain ⟨N, hpow_le, -, hhalf_le⟩ := exists_dyadic_cutoff hinv_ge; rw [inv_inv] at hhalf_le
+    have hquarter_le : (1 / 4 : ℝ) ^ (N + 1) ≤ δ ^ 2 := by
+      rw [show (1 / 4 : ℝ) ^ (N + 1) = ((1 / 2 : ℝ) ^ (N + 1)) ^ 2 by
+        rw [← pow_mul, mul_comm (N + 1) 2, pow_mul]; norm_num]
+      exact pow_le_pow_left₀ (by positivity) hhalf_le 2
+    have hsqrtN_le : Real.sqrt ((N : ℝ) + 1) ≤ r⁻¹ * δ ^ (-γ) := by
+      have hbern : 1 + (N : ℝ) * ((2 : ℝ) ^ γ - 1) ≤ ((2 : ℝ) ^ γ) ^ N := by
+        simpa [add_sub_cancel] using one_add_mul_le_pow (by linarith : (-2 : ℝ) ≤ (2 : ℝ) ^ γ - 1) N
+      have hpow_rpow : ((2 : ℝ) ^ γ) ^ N ≤ δ ^ (-γ) := by
+        rw [← Real.rpow_natCast ((2 : ℝ) ^ γ) N, ← Real.rpow_mul (by norm_num), mul_comm γ (N : ℝ),
+          Real.rpow_mul (by norm_num), Real.rpow_natCast, Real.rpow_neg hδ_pos.le,
+          ← Real.inv_rpow hδ_pos.le]
+        exact Real.rpow_le_rpow (by positivity) hpow_le hγ.le
+      have hlin : r * ((N : ℝ) + 1) ≤ 1 + (N : ℝ) * ((2 : ℝ) ^ γ - 1) := by
+        nlinarith [min_le_left 1 ((2 : ℝ) ^ γ - 1), min_le_right 1 ((2 : ℝ) ^ γ - 1),
+          Nat.cast_nonneg (α := ℝ) N]
+      have hN1_le := (le_inv_mul_iff₀ hr).2 (hlin.trans (hbern.trans hpow_rpow))
+      have hsqrt_le : Real.sqrt ((N : ℝ) + 1) ≤ (N : ℝ) + 1 := by
+        nlinarith [Real.sq_sqrt (by positivity : 0 ≤ (N : ℝ) + 1),
+          Real.sqrt_nonneg ((N : ℝ) + 1), Nat.cast_nonneg (α := ℝ) N]
+      exact hsqrt_le.trans hN1_le
+    set D : ℝ := ‖(periodicLaplacianL 2 L 0 u).toL2‖
+    have hsplit := abs_continuousRep_sub_le_tsum_split (by omega : 2 ≤ 3) u x y N
+    have hlow_cs := tsum_low_rad_coeffAmp_le u N (B := 100 / c2 * ((N : ℝ) + 1)) (by positivity)
+      (by dsimp only [c2]; simp [show (2 : ℝ) ^ 2 / 4 = 1 by norm_num,
+        show 4 * (5 : ℝ) ^ 2 = 100 by norm_num])
+    have hhigh_cs := tsum_high_coeffAmp_le (by omega : 2 ≤ 3) u N
+      (B := (100 / 3 : ℝ) / c2 * δ ^ 2) (by positivity) (by
+        rw [show (2 : ℝ) ^ 2 / 16 = 1 / 4 by norm_num, show (5 : ℝ) ^ 2 = 25 by norm_num,
+          show (1 - 1 / 4 : ℝ)⁻¹ = 4 / 3 by norm_num]
+        calc (25 / c2) * ((1 / 4 : ℝ) ^ (N + 1) * (4 / 3 : ℝ))
+            ≤ (25 / c2) * (δ ^ 2 * (4 / 3 : ℝ)) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hquarter_le (by norm_num))
+                (by positivity)
+          _ = (100 / 3 : ℝ) / c2 * δ ^ 2 := by ring)
+    have hδ_mul : δ * δ ^ (-γ) = δ ^ β := by
+      nth_rw 1 [← Real.rpow_one δ]; rw [← Real.rpow_add hδ_pos]; congr 1; dsimp [γ]; ring
+    have hδ_pow : δ ≤ δ ^ β := by
+      nth_rw 1 [← Real.rpow_one δ]
+      exact Real.rpow_le_rpow_of_exponent_ge hδ_pos hδ_le1 hβ1.le
+    have hlow_scaled : 2 * Real.pi * ((2 : ℕ) : ℝ) * δ *
+          (Real.sqrt (100 / c2 * ((N : ℝ) + 1) / L ^ 2) * D) ≤
+        4 * Real.pi * Real.sqrt (100 / (c2 * L ^ 2)) * r⁻¹ * D * δ ^ β := by
+      rw [show 100 / c2 * ((N : ℝ) + 1) / L ^ 2 = (100 / (c2 * L ^ 2)) * ((N : ℝ) + 1) by
+            field_simp [hc2.ne', hL2.ne'], Real.sqrt_mul (by positivity)]
+      refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hsqrtN_le (Real.sqrt_nonneg (100 / (c2 * L ^ 2))))
+        (norm_nonneg _)) (by positivity)).trans_eq ?_
+      push_cast; rw [← hδ_mul]; ring
+    have hhigh_scaled : 2 * (Real.sqrt ((100 / 3 : ℝ) / c2 * δ ^ 2 / L ^ 2) * D) ≤
+        2 * Real.sqrt ((100 / 3 : ℝ) / (c2 * L ^ 2)) * D * δ ^ β := by
+      rw [show (100 / 3 : ℝ) / c2 * δ ^ 2 / L ^ 2 = ((100 / 3 : ℝ) / (c2 * L ^ 2)) * δ ^ 2 by
+            field_simp [hc2.ne', hL2.ne'], Real.sqrt_mul (by positivity), Real.sqrt_sq hδ_pos.le]
+      exact (show 2 * (Real.sqrt ((100 / 3 : ℝ) / (c2 * L ^ 2)) * δ * D) =
+        2 * Real.sqrt ((100 / 3 : ℝ) / (c2 * L ^ 2)) * D * δ by ring).trans_le
+        (mul_le_mul_of_nonneg_left hδ_pow (by positivity))
+    exact hsplit.trans ((add_le_add (mul_le_mul_of_nonneg_left hlow_cs (by positivity))
+      (mul_le_mul_of_nonneg_left hhigh_cs zero_le_two)).trans
+      ((add_le_add hlow_scaled hhigh_scaled).trans_eq (by dsimp only [C]; ring)))
+
+end AgmonAndHolder
+
+/-! ### 4. Concrete Nontrivial Positive and Negative Witnesses on `PeriodicSobolev 1 1 2` -/
+
+section Witnesses
+
+/-- Concrete nontrivial positive and negative witnesses on `PeriodicSobolev 1 1 2`:
+`uPos` (pure first cosine mode) is nonzero and zero-mean with nonvanishing partial derivative,
+Laplacian, gradient energy, and continuous representative, while `uConst` (unit constant mode) is
+nonzero with non-zero mean and vanishing partial derivative, Laplacian, and gradient energy. -/
+theorem exists_nontrivial_partial_and_constant_witness :
+    ∃ (uPos uConst : PeriodicSobolev 1 1 2),
+      uPos ≠ 0 ∧ IsPeriodicZeroMean uPos.val ∧
+      periodicPartialL 1 1 1 0 uPos ≠ 0 ∧
+      periodicLaplacianL 1 1 0 uPos ≠ 0 ∧
+      0 < periodicGradEnergy 1 1 (uPos.toLower (by omega)) ∧
+      continuousRep (by omega) uPos ≠ 0 ∧
+      uConst ≠ 0 ∧ ¬ IsPeriodicZeroMean uConst.val ∧
+      periodicPartialL 1 1 1 0 uConst = 0 ∧
+      periodicLaplacianL 1 1 0 uConst = 0 ∧
+      periodicGradEnergy 1 1 (uConst.toLower (by omega)) = 0 := by
+  have : Fact ((0 : ℝ) < 1) := ⟨zero_lt_one⟩
+  let k1 : Fin 1 → ℤ := fun _ ↦ 1
+  have hk1_ne0 : k1 ≠ 0 := fun h ↦ by have := congrFun h 0; simp [k1] at this
+  let uPos : PeriodicSobolev 1 1 2 := ofRealFourierCoeffs
+    (fun k ↦ if k = k1 ∨ k = -k1 then (1 : ℝ) else 0) (fun _ ↦ 0)
+    (fun k ↦ by
+      by_cases h1 : k = k1
+      · subst h1; simp
+      · by_cases h2 : k = -k1
+        · subst h2; simp
+        · simp [h1, h2, show -k ≠ k1 from fun h ↦ h2 (by rw [← h, neg_neg]),
+            show -k ≠ -k1 from fun h ↦ h1 (neg_inj.1 h)])
+    (fun _ ↦ by simp)
+    (summable_of_ne_finset_zero (s := {k1, -k1}) fun k hk ↦ by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk; simp [hk.1, hk.2])
+  let uConst : PeriodicSobolev 1 1 2 := ofRealFourierCoeffs
+    (fun k ↦ if k = 0 then (1 : ℝ) else 0) (fun _ ↦ 0)
+    (fun k ↦ by by_cases hk : k = 0 <;> simp [hk]) (fun _ ↦ by simp)
+    (summable_of_ne_finset_zero (s := {0}) fun k hk ↦ by
+      simp only [Finset.mem_singleton] at hk; simp [hk])
+  have huPos_k1 : torusCosCoeff uPos.val k1 = 1 := by
+    simpa only [true_or, ↓reduceIte] using
+      torusCosCoeff_ofRealFourierCoeffs (d := 1) (L := 1) (m := 2)
+        (fun k ↦ if k = k1 ∨ k = -k1 then (1 : ℝ) else 0) (fun _ ↦ 0) _ _ _ k1
+  have huPos_0 : torusCosCoeff uPos.val 0 = 0 := by
+    simpa only [hk1_ne0.symm, (neg_ne_zero.2 hk1_ne0).symm, or_self, ↓reduceIte] using
+      torusCosCoeff_ofRealFourierCoeffs (d := 1) (L := 1) (m := 2)
+        (fun k ↦ if k = k1 ∨ k = -k1 then (1 : ℝ) else 0) (fun _ ↦ 0) _ _ _ 0
+  have huC (k : Fin 1 → ℤ) : torusCosCoeff uConst.val k = if k = 0 then 1 else 0 :=
+    torusCosCoeff_ofRealFourierCoeffs (d := 1) (L := 1) (m := 2) _ _ _ _ _ k
+  have huS (k : Fin 1 → ℤ) : torusSinCoeff uConst.val k = 0 :=
+    torusSinCoeff_ofRealFourierCoeffs (d := 1) (L := 1) (m := 2) _ _ _ _ _ k
+  have hzero_c (k : Fin 1 → ℤ) := torusCosCoeff_zero_periodic (d := 1) (L := 1) zero_lt_one k
+  have hzero_s (k : Fin 1 → ℤ) := torusSinCoeff_zero_periodic (d := 1) (L := 1) zero_lt_one k
+  refine ⟨uPos, uConst,
+    fun h0 ↦ by
+      have hc := congrArg (fun w : PeriodicSobolev 1 1 2 ↦ torusCosCoeff w.val k1) h0
+      rw [val_zero, hzero_c, huPos_k1] at hc; linarith,
+    by rw [isPeriodicZeroMean_iff]; exact huPos_0,
+    fun h0 ↦ by
+      have hs := congrArg (fun w : PeriodicSobolev 1 1 1 ↦ torusSinCoeff w.val k1) h0
+      rw [torusSinCoeff_periodicPartialL, val_zero, hzero_s, huPos_k1] at hs
+      simp only [k1, Int.cast_one, mul_one, div_one] at hs; linarith [Real.pi_pos],
+    fun h0 ↦ by
+      have hc := congrArg (fun w : PeriodicSobolev 1 1 0 ↦ torusCosCoeff w.val k1) h0
+      rw [torusCosCoeff_periodicLaplacianL, val_zero, hzero_c, huPos_k1, mul_one] at hc
+      linarith [periodicFreqSq_pos_of_ne_zero (L := (1 : ℝ)) one_ne_zero hk1_ne0],
+    by
+      have hhs := hasSum_periodicGradEnergy (uPos.toLower (m₁ := 1) (by omega))
+      have hpos : 0 < periodicFreqSq (1 : ℝ) k1 := periodicFreqSq_pos_of_ne_zero one_ne_zero hk1_ne0
+      rw [← hhs.tsum_eq]
+      exact lt_of_lt_of_le (by rw [val_toLower, huPos_k1]; positivity)
+        (hhs.summable.le_tsum k1 fun _ _ ↦
+          mul_nonneg (mul_nonneg (by positivity) (periodicFreqSq_nonneg 1 _)) (by positivity)),
+    fun h0 ↦ by
+      have hae := coeFn_continuousRep_ae_eq (by omega : 1 ≤ 3) uPos; rw [h0] at hae
+      have hval0 : uPos.val = 0 := Lp.ext (hae.symm.trans (Lp.coeFn_zero ℝ 2 _).symm)
+      have hc := congrArg (fun w : Lp ℝ 2 (periodicBoxMeasure 1 1) ↦ torusCosCoeff w k1) hval0
+      rw [hzero_c, huPos_k1] at hc; linarith,
+    fun h0 ↦ by
+      have hc := congrArg (fun w : PeriodicSobolev 1 1 2 ↦ torusCosCoeff w.val 0) h0
+      rw [val_zero, hzero_c, huC 0] at hc; simp at hc,
+    by rw [isPeriodicZeroMean_iff, huC 0]; simp,
+    PeriodicSobolev.ext <| eq_of_torusCoeff_eq_periodic zero_lt_one
+      (fun k ↦ by rw [torusCosCoeff_periodicPartialL, huS k, val_zero, hzero_c]; ring)
+      (fun k ↦ by
+        rw [torusSinCoeff_periodicPartialL, huC k, val_zero, hzero_s]
+        by_cases hk : k = 0 <;> simp [hk]),
+    PeriodicSobolev.ext <| eq_of_torusCoeff_eq_periodic zero_lt_one
+      (fun k ↦ by
+        rw [torusCosCoeff_periodicLaplacianL, huC k, val_zero, hzero_c]
+        by_cases hk : k = 0 <;> simp [hk])
+      (fun k ↦ by rw [torusSinCoeff_periodicLaplacianL, huS k, val_zero, hzero_s]; ring),
+    by
+      rw [periodicGradEnergy_def, show (fun k : Fin 1 → ℤ ↦ (1 : ℝ) ^ 1 * periodicFreqSq 1 k *
+            (torusCosCoeff (uConst.toLower (m₁ := 1) (by omega)).val k ^ 2 +
+              torusSinCoeff (uConst.toLower (m₁ := 1) (by omega)).val k ^ 2)) = fun _ ↦ 0 from
+        funext fun k ↦ by rw [val_toLower, huC k, huS k]; by_cases hk : k = 0 <;> simp [hk]]
+      exact tsum_zero⟩
+
+end Witnesses
+
+end PeriodicSobolev
+
+end UnitAddTorus

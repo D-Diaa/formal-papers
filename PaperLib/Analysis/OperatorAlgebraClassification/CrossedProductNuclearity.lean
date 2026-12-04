@@ -1,0 +1,1160 @@
+module
+
+public import PaperLib.Analysis.OperatorAlgebraClassification.CrossedProduct
+public import PaperLib.Analysis.OperatorAlgebraClassification.NuclearIntertwining.Nuclear
+public import TauCeti.Analysis.CStarAlgebra.CStarMatrix
+
+import PaperLib.Analysis.OperatorSpace.Choi
+import PaperLib.Analysis.OperatorSpace.CompletelyPositive
+import PaperLib.Analysis.OperatorSpace.KadisonSchwarz
+
+/-!
+# CPAP Nuclearity Permanence for Matrix Algebras, Finite Products, and Integer Crossed Products
+
+This module establishes permanence of nuclearity in the sense of the completely positive
+approximation property (`CStarAlgebra.IsNuclearCStarAlgebra`) under $N \times N$ matrix
+amplification `CStarMatrix (Fin N) (Fin N) A`, finite $\mathrm{Fin}\, m$-indexed products
+$\prod_{i : \mathrm{Fin}\, m} B_i$, and spatial integer crossed products
+`CStarAlgebra.CrossedProductZ π α` associated to a faithful unital representation
+$\pi : A \to \mathcal{B}(H)$ and a $*$-automorphism $\alpha \in \mathrm{Aut}(A)$.
+
+To construct the contractive completely positive Følner/Fejér factorizations between
+$A \rtimes_\alpha \mathbb{Z}$ and $\mathrm{M}_{N+1}(A)$, we prove a complex polarization positivity
+criterion for bounded Hilbert-space operators, extract $(i, j)$-matrix entries of elements of
+`CrossedProductZ π α` into the base algebra $A$ via closedness of $\mathrm{ran}(\pi)$ and density
+of Laurent polynomials, and prove that the compression--reconstruction composite acts on each
+monomial $U^k \iota(a)$ ($|k| \le N$) by multiplication by the Fejér weight
+$1 - |k| / (N + 1)$. Finally, we instantiate the permanence theorems on concrete non-degenerate
+examples over $\mathbb{C}$ and finite multi-matrix $C^*$-algebras.
+
+## Main declarations
+
+* `CStarAlgebra.cstarMatrixMapCP`, `CStarAlgebra.isContractive_cstarMatrixMapCP`:
+  entrywise amplification of a completely positive (and contractive) map to
+  `CStarMatrix (Fin N) (Fin N)`.
+* `CStarAlgebra.IsNuclearCStarAlgebra.cstarMatrix`,
+  `CStarAlgebra.IsNuclearCStarAlgebra.piFin`:
+  permanence of `CStarAlgebra.IsNuclearCStarAlgebra` under matrix amplification and finite
+  products.
+* `CStarAlgebra.nonneg_clm_iff_forall_inner_re_nonneg`,
+  `CStarAlgebra.isSelfAdjoint_clm_of_forall_inner_im_zero`,
+  `CStarAlgebra.nonneg_clm_of_forall_inner`:
+  Hilbert-space inner-product and polarization criteria for self-adjointness and $C^*$-algebraic
+  positivity in `E →L[ℂ] E`.
+* `CStarAlgebra.CrossedProductZ.entryCLM`, `CStarAlgebra.CrossedProductZ.entryCLM_mem_range`,
+  `CStarAlgebra.CrossedProductZ.entry`, `CStarAlgebra.CrossedProductZ.compressCP`,
+  `CStarAlgebra.CrossedProductZ.isContractive_compressCP`,
+  `CStarAlgebra.CrossedProductZ.reconstructCP`,
+  `CStarAlgebra.CrossedProductZ.isContractive_reconstructCP`,
+  `CStarAlgebra.CrossedProductZ.reconstructCP_compressCP_poly_single`:
+  matrix entry extraction on $\ell^2(\mathbb{Z}, H)$, Følner window compression into
+  $\mathrm{M}_m(A)$, normalized covariant reconstruction into `CrossedProductZ π α`, and the
+  monomial Fejér kernel identity.
+* `CStarAlgebra.IsNuclearCStarAlgebra.crossedProductZ`:
+  CPAP nuclearity of `CStarAlgebra.CrossedProductZ π α` for any nuclear unital $C^*$-algebra $A$
+  and injective representation $\pi$.
+* `CStarAlgebra.complexScalarRep`, `CStarAlgebra.complexScalarRep_injective`,
+  `CStarAlgebra.nontrivial_and_isNuclear_crossedProductZ_complex`,
+  `CStarAlgebra.isNuclear_piFin_cstarMatrix_complex`:
+  concrete non-degenerate witnesses verifying nuclearity of $\mathbb{C} \rtimes_\alpha \mathbb{Z}$
+  and finite multi-matrix products under standard Lean axioms.
+-/
+
+public section
+
+noncomputable section
+
+open scoped CStarAlgebra ComplexOrder Topology InnerProductSpace
+
+namespace CStarAlgebra
+
+/-! ### Section 1: Matrix and Finite-Product CPAP Nuclearity Permanence -/
+
+section MatrixAndPiPermanence
+
+/-- Entrywise amplification of a completely positive map `φ : A →CP B` to `N × N` matrices
+`CStarMatrix (Fin N) (Fin N) A →CP CStarMatrix (Fin N) (Fin N) B`. -/
+def cstarMatrixMapCP {A B : Type*}
+    [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+    (N : ℕ) (φ : A →CP B) :
+    CStarMatrix (Fin N) (Fin N) A →CP CStarMatrix (Fin N) (Fin N) B where
+  toLinearMap := CStarMatrix.mapₗ (m := Fin N) (n := Fin N) (φ : A →ₗ[ℂ] B)
+  map_cstarMatrix_nonneg' k M hM := by
+    let e := CStarMatrix.blockNonUnitalStarAlgEquiv (m := Fin k) (n := Fin N) (A := A)
+    let eB := CStarMatrix.blockNonUnitalStarAlgEquiv (m := Fin k) (n := Fin N) (A := B)
+    have h1 : 0 ≤ e M := (CStarMatrix.blockNonUnitalStarAlgEquiv_nonneg_iff M).mpr hM
+    have h2 : 0 ≤ (e M).map φ := φ.map_cstarMatrix_nonneg (e M) h1
+    have h3 : 0 ≤ eB.symm ((e M).map φ) :=
+      (CStarMatrix.blockNonUnitalStarAlgEquiv_symm_nonneg_iff _).mpr h2
+    have heq : eB.symm ((e M).map φ) =
+        M.map (CStarMatrix.mapₗ (m := Fin N) (n := Fin N) (φ : A →ₗ[ℂ] B)) := by
+      ext r s i j; rfl
+    exact heq ▸ h3
+
+/-- Definitional underlying linear map of `cstarMatrixMapCP`. -/
+theorem cstarMatrixMapCP_def {A B : Type*}
+    [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+    (N : ℕ) (φ : A →CP B) :
+    (cstarMatrixMapCP N φ).toLinearMap =
+      CStarMatrix.mapₗ (m := Fin N) (n := Fin N) (φ : A →ₗ[ℂ] B) := (rfl)
+
+/-- Entrywise evaluation of `cstarMatrixMapCP N φ`. -/
+@[simp, grind =]
+theorem cstarMatrixMapCP_apply {A B : Type*}
+    [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+    (N : ℕ) (φ : A →CP B) (M : CStarMatrix (Fin N) (Fin N) A) (i j : Fin N) :
+    cstarMatrixMapCP N φ M i j = φ (M i j) := (rfl)
+
+/-- Entrywise amplification `cstarMatrixMapCP N φ` preserves contractivity between unital
+$C^*$-algebras. -/
+theorem isContractive_cstarMatrixMapCP {A B : Type*}
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+    (N : ℕ) {φ : A →CP B} (hφ : φ.IsContractive) :
+    (cstarMatrixMapCP N φ).IsContractive := by
+  rw [CompletelyPositiveMap.isContractive_iff_norm_map_one_le] at hφ ⊢
+  have h1 : cstarMatrixMapCP N φ 1 =
+      CStarMatrix.ofMatrix (Matrix.of fun i j : Fin N ↦ if i = j then φ 1 else 0) := by
+    ext i j
+    rw [cstarMatrixMapCP_apply, CStarMatrix.ofMatrix_apply, Matrix.of_apply]
+    by_cases hij : i = j <;> simp [CStarMatrix.one_apply, hij]
+  rw [h1]
+  exact (CStarMatrix.norm_ofMatrix_diag_const_le N (φ 1)).trans hφ
+
+private lemma norm_cstarMatrix_le_sum_entry {A : Type*}
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (N : ℕ) (X : CStarMatrix (Fin N) (Fin N) A) :
+    ‖X‖ ≤ ∑ i : Fin N, ∑ j : Fin N, ‖X i j‖ := by
+  let singleMat : Fin N → Fin N → A → CStarMatrix (Fin N) (Fin N) A := fun i j a ↦
+    CStarMatrix.ofMatrix (Matrix.of fun r s ↦ if r = i ∧ s = j then a else 0)
+  have hdecomp : X = ∑ i : Fin N, ∑ j : Fin N, singleMat i j (X i j) := by
+    ext r s
+    simp only [CStarMatrix.sum_apply, singleMat, CStarMatrix.ofMatrix_apply, Matrix.of_apply]
+    rw [Finset.sum_eq_single r]
+    · rw [Finset.sum_eq_single s]
+      · simp
+      · intro j _ hjs; simp [Ne.symm hjs]
+      · intro hs; exact absurd (Finset.mem_univ s) hs
+    · intro i _ hir
+      exact Finset.sum_eq_zero fun j _ ↦ by simp [Ne.symm hir]
+    · intro hr; exact absurd (Finset.mem_univ r) hr
+  have hnorm_single : ∀ (i j : Fin N) (a : A), ‖singleMat i j a‖ ≤ ‖a‖ := fun i j a ↦ by
+    let diagHom : A →⋆ₙₐ[ℂ] CStarMatrix (Fin N) (Fin N) A :=
+      { toFun := fun b ↦ singleMat j j b
+        map_zero' := by ext r s; simp [singleMat]
+        map_add' := fun b₁ b₂ ↦ by
+          ext r s
+          simp only [singleMat, CStarMatrix.ofMatrix_apply, Matrix.of_apply,
+            CStarMatrix.add_apply]
+          split_ifs <;> simp
+        map_smul' := fun c b ↦ by
+          ext r s
+          simp only [singleMat, CStarMatrix.ofMatrix_apply, Matrix.of_apply,
+            CStarMatrix.smul_apply]
+          split_ifs <;> simp
+        map_mul' := fun b₁ b₂ ↦ by
+          ext r s; rw [CStarMatrix.mul_apply]
+          simp only [singleMat, CStarMatrix.ofMatrix_apply, Matrix.of_apply]
+          by_cases hr : r = j <;> by_cases hs : s = j
+          · subst hr; subst hs
+            rw [Finset.sum_eq_single s]
+            · simp
+            · intro k _ hk; simp [hk]
+            · intro hk; exact absurd (Finset.mem_univ s) hk
+          · simp only [hr, hs, and_false, ↓reduceIte]
+            exact (Finset.sum_eq_zero fun k _ ↦ by simp).symm
+          · simp only [hr, false_and, ↓reduceIte]
+            exact (Finset.sum_eq_zero fun k _ ↦ by simp).symm
+          · simp only [hr, false_and, ↓reduceIte]
+            exact (Finset.sum_eq_zero fun k _ ↦ by simp).symm
+        map_star' := fun b ↦ by
+          ext r s
+          simp only [singleMat, CStarMatrix.star_apply, CStarMatrix.ofMatrix_apply,
+            Matrix.of_apply]
+          by_cases hr : r = j <;> by_cases hs : s = j <;> simp [hr, hs] }
+    have hmul : star (singleMat i j a) * singleMat i j a = diagHom (star a * a) := by
+      ext r s; rw [CStarMatrix.mul_apply]
+      change ∑ k : Fin N, star (singleMat i j a k r) * singleMat i j a k s =
+        singleMat j j (star a * a) r s
+      simp only [singleMat, CStarMatrix.ofMatrix_apply, Matrix.of_apply]
+      by_cases hr : r = j <;> by_cases hs : s = j
+      · subst hr; subst hs
+        rw [Finset.sum_eq_single i]
+        · simp
+        · intro k _ hk; simp [hk]
+        · intro hi; exact absurd (Finset.mem_univ i) hi
+      · simp only [hr, hs, and_false, ↓reduceIte]
+        exact Finset.sum_eq_zero fun k _ ↦ by simp
+      · simp only [hr, false_and, ↓reduceIte]
+        exact Finset.sum_eq_zero fun k _ ↦ by simp
+      · simp only [hr, false_and, ↓reduceIte]
+        exact Finset.sum_eq_zero fun k _ ↦ by simp
+    have hinj : Function.Injective diagHom := fun b₁ b₂ hb ↦ by
+      have h := congrFun (congrFun hb j) j
+      simpa [diagHom, singleMat] using h
+    have hsq : ‖singleMat i j a‖ * ‖singleMat i j a‖ = ‖a‖ * ‖a‖ := by
+      rw [← CStarRing.norm_star_mul_self, hmul, NonUnitalStarAlgHom.norm_map _ hinj,
+        CStarRing.norm_star_mul_self]
+    nlinarith [norm_nonneg (singleMat i j a), norm_nonneg a]
+  conv_lhs => rw [hdecomp]
+  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (norm_sum_le _ _).trans
+    (Finset.sum_le_sum fun j _ ↦ hnorm_single i j (X i j)))
+
+/-- Matrix algebras over a nuclear unital $C^*$-algebra are nuclear: if `A` satisfies
+`IsNuclearCStarAlgebra`, then so does `CStarMatrix (Fin N) (Fin N) A` for every `N : ℕ`. -/
+theorem IsNuclearCStarAlgebra.cstarMatrix {A : Type*}
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (hA : IsNuclearCStarAlgebra A) (N : ℕ) :
+    IsNuclearCStarAlgebra (CStarMatrix (Fin N) (Fin N) A) where
+  approx_cpap F {ε} hε := by
+    classical
+    by_cases hN : N = 0
+    · subst hN
+      refine ⟨0, 0, 0, CompletelyPositiveMap.isContractive_zero,
+        CompletelyPositiveMap.isContractive_zero, fun M _ ↦ ?_⟩
+      have hsub : Subsingleton (CStarMatrix (Fin 0) (Fin 0) A) :=
+        ⟨fun X Y ↦ CStarMatrix.ext fun i ↦ i.elim0⟩
+      rw [Subsingleton.elim ((0 : _ →CP _) ((0 : _ →CP _) M) - M) 0, norm_zero]
+      exact hε
+    · have hN_pos : 0 < N := Nat.pos_of_ne_zero hN
+      let entries : Finset A :=
+        F.biUnion fun M ↦ Finset.univ.biUnion fun i : Fin N ↦
+          Finset.univ.image fun j : Fin N ↦ M i j
+      have hδ : 0 < ε / ((N : ℝ) ^ 2) := div_pos hε (by positivity)
+      obtain ⟨k, ψ, η, hψ, hη, happrox⟩ := hA.approx_cpap entries hδ
+      let eFlat : CStarMatrix (Fin N) (Fin N) (CStarMatrix (Fin k) (Fin k) ℂ) ≃⋆ₐ[ℂ]
+          CStarMatrix (Fin (N * k)) (Fin (N * k)) ℂ :=
+        CStarMatrix.blockNonUnitalStarAlgEquiv.trans
+          (CStarMatrix.reindexₐ ℂ ℂ finProdFinEquiv)
+      let ψMat : CStarMatrix (Fin N) (Fin N) A →CP CStarMatrix (Fin (N * k)) (Fin (N * k)) ℂ :=
+        (CompletelyPositiveMap.ofNonUnitalStarAlgHom eFlat.toNonUnitalStarAlgHom).comp
+          (cstarMatrixMapCP N ψ)
+      let ηMat : CStarMatrix (Fin (N * k)) (Fin (N * k)) ℂ →CP CStarMatrix (Fin N) (Fin N) A :=
+        (cstarMatrixMapCP N η).comp
+          (CompletelyPositiveMap.ofNonUnitalStarAlgHom eFlat.symm.toNonUnitalStarAlgHom)
+      refine ⟨N * k, ψMat, ηMat,
+        (CompletelyPositiveMap.isContractive_ofNonUnitalStarAlgHom _).comp
+          (isContractive_cstarMatrixMapCP N hψ),
+        (isContractive_cstarMatrixMapCP N hη).comp
+          (CompletelyPositiveMap.isContractive_ofNonUnitalStarAlgHom _),
+        fun M hM ↦ ?_⟩
+      have heval : ηMat (ψMat M) = M.map (fun a ↦ η (ψ a)) := by
+        ext i j
+        change cstarMatrixMapCP N η (eFlat.symm (eFlat (cstarMatrixMapCP N ψ M))) i j = _
+        rw [eFlat.symm_apply_apply]
+        rfl
+      rw [heval]
+      calc ‖M.map (fun a ↦ η (ψ a)) - M‖
+          ≤ ∑ i : Fin N, ∑ j : Fin N, ‖(M.map (fun a ↦ η (ψ a)) - M) i j‖ :=
+            norm_cstarMatrix_le_sum_entry N _
+        _ = ∑ i : Fin N, ∑ j : Fin N, ‖η (ψ (M i j)) - M i j‖ := rfl
+        _ < ∑ _i : Fin N, ∑ _j : Fin N, (ε / ((N : ℝ) ^ 2)) := by
+            refine Finset.sum_lt_sum_of_nonempty (Finset.univ_nonempty_iff.mpr ⟨⟨0, hN_pos⟩⟩)
+              fun i _ ↦ Finset.sum_lt_sum_of_nonempty (Finset.univ_nonempty_iff.mpr ⟨⟨0, hN_pos⟩⟩)
+                fun j _ ↦ happrox (M i j) ?_
+            exact Finset.mem_biUnion.mpr ⟨M, hM, Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i,
+              Finset.mem_image_of_mem _ (Finset.mem_univ j)⟩⟩
+        _ = ε := by
+            simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+            have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
+            field_simp [hN_ne]
+
+/-- Finite products of nuclear non-unital $C^*$-algebras indexed by `Fin m` are nuclear. -/
+theorem IsNuclearCStarAlgebra.piFin {m : ℕ} {B : Fin m → Type*}
+    [∀ i, NonUnitalCStarAlgebra (B i)] [∀ i, PartialOrder (B i)] [∀ i, StarOrderedRing (B i)]
+    (hB : ∀ i : Fin m, IsNuclearCStarAlgebra (B i)) :
+    IsNuclearCStarAlgebra (∀ i : Fin m, B i) := by
+  induction m with
+  | zero =>
+    refine ⟨fun _ _ hε ↦ ⟨0, 0, 0, CompletelyPositiveMap.isContractive_zero,
+      CompletelyPositiveMap.isContractive_zero, fun x _ ↦ ?_⟩⟩
+    have hsub : Subsingleton (∀ i : Fin 0, B i) := ⟨fun f g ↦ funext fun i ↦ i.elim0⟩
+    rw [Subsingleton.elim ((0 : _ →CP _) ((0 : _ →CP _) x) - x) 0, norm_zero]
+    exact hε
+  | succ m ih =>
+    let B' : Fin m → Type _ := fun i ↦ B i.castSucc
+    have h0 : IsNuclearCStarAlgebra (B (Fin.last m)) := hB (Fin.last m)
+    have htail : IsNuclearCStarAlgebra (∀ i : Fin m, B' i) := ih fun i ↦ hB i.castSucc
+    let e : (B (Fin.last m) × ∀ i : Fin m, B' i) ≃⋆ₐ[ℂ] (∀ i : Fin (m + 1), B i) :=
+      { toFun := fun p ↦ Fin.snoc p.2 p.1
+        invFun := fun f ↦ (f (Fin.last m), fun i ↦ f i.castSucc)
+        left_inv := fun p ↦ Prod.ext (Fin.snoc_last p.1 p.2)
+          (funext fun i ↦ Fin.snoc_castSucc p.1 p.2 i)
+        right_inv := fun f ↦ funext fun i ↦ Fin.lastCases (Fin.snoc_last _ _)
+          (fun j ↦ Fin.snoc_castSucc _ _ j) i
+        map_mul' := fun p q ↦ funext fun i ↦ Fin.lastCases (by simp) (fun _ ↦ by simp) i
+        map_add' := fun p q ↦ funext fun i ↦ Fin.lastCases (by simp) (fun _ ↦ by simp) i
+        map_smul' := fun c p ↦ funext fun i ↦ Fin.lastCases (by simp) (fun _ ↦ by simp) i
+        map_star' := fun p ↦ funext fun i ↦ Fin.lastCases (by simp) (fun _ ↦ by simp) i }
+    exact e.isNuclearCStarAlgebra_iff.mp (@instIsNuclearCStarAlgebraProd _ _ _ _ _ _ _ _ h0 htail)
+
+end MatrixAndPiPermanence
+
+/-! ### Section 2: Hilbert-Space Operator Positivity and Matrix Entry Extraction -/
+
+section PositivityAndEntries
+
+/-- A self-adjoint bounded linear operator `T` on a complex Hilbert space `E` is positive in the
+$C^*$-algebra `E →L[ℂ] E` if and only if `(⟪v, T v⟫_ℂ).re ≥ 0` for all `v : E`. -/
+theorem nonneg_clm_iff_forall_inner_re_nonneg {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    {T : E →L[ℂ] E} (hsa : IsSelfAdjoint T) :
+    0 ≤ T ↔ ∀ v : E, 0 ≤ (⟪v, T v⟫_ℂ).re := by
+  constructor
+  · intro hT v
+    obtain ⟨R, rfl⟩ := nonneg_iff_eq_star_mul_self.mp hT
+    change 0 ≤ (⟪v, (star R) (R v)⟫_ℂ).re
+    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+    exact @inner_self_nonneg ℂ E _ _ _ (R v)
+  · intro hinner
+    refine nonneg_iff_isSelfAdjoint_and_negPart_eq_zero.mpr ⟨hsa, ?_⟩
+    set N := T⁻
+    have hN : 0 ≤ N := CFC.negPart_nonneg T
+    obtain ⟨R, hR⟩ := nonneg_iff_eq_star_mul_self.mp hN
+    have hTN : T * N = -(star R * R * N) := by
+      conv_lhs => rw [← CFC.posPart_sub_negPart T hsa]
+      rw [sub_mul, CFC.posPart_mul_negPart, zero_sub, ← hR]
+    have hRN : R * N = 0 := by
+      ext v
+      have h := hinner (N v)
+      have h1 : T (N v) = -((star R) (R (N v))) := by
+        change (T * N) v = (-(star R * R * N)) v
+        rw [hTN]
+      rw [h1, inner_neg_right, Complex.neg_re, ContinuousLinearMap.star_eq_adjoint,
+        ContinuousLinearMap.adjoint_inner_right] at h
+      have h2 : 0 ≤ (⟪R (N v), R (N v)⟫_ℂ).re := @inner_self_nonneg ℂ E _ _ _ (R (N v))
+      have h0 : (⟪R (N v), R (N v)⟫_ℂ).re = 0 := le_antisymm (by linarith) h2
+      have hnorm : ‖R (N v)‖ ^ 2 = 0 := by
+        rw [inner_self_eq_norm_sq_to_K] at h0
+        simpa [sq] using h0
+      exact norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm)
+    rw [← star_mul_self_eq_zero, hN.star_eq]
+    calc N * N = star R * (R * N) := by rw [← mul_assoc, ← hR]
+      _ = 0 := by rw [hRN, mul_zero]
+
+/-- Complex polarization criterion for self-adjointness: if `(⟪v, T v⟫_ℂ).im = 0` for every vector
+`v` in a complex Hilbert space `E`, then `T : E →L[ℂ] E` is self-adjoint. -/
+theorem isSelfAdjoint_clm_of_forall_inner_im_zero {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    {T : E →L[ℂ] E} (h : ∀ v : E, (⟪v, T v⟫_ℂ).im = 0) :
+    IsSelfAdjoint T := by
+  rw [isSelfAdjoint_iff, ContinuousLinearMap.star_eq_adjoint]
+  symm
+  rw [ContinuousLinearMap.eq_adjoint_iff]
+  intro x y
+  have hreal : ∀ v : E, ⟪T v, v⟫_ℂ = ⟪v, T v⟫_ℂ := fun v ↦ by
+    rw [← inner_conj_symm]
+    exact Complex.conj_eq_iff_im.mpr (h v)
+  have h1 := hreal (x + y)
+  have h2 := hreal (x + Complex.I • y)
+  simp only [map_add, map_smul, inner_add_left, inner_add_right, inner_smul_left,
+    inner_smul_right, Complex.conj_I] at h1 h2
+  have hre : ⟪T x, y⟫_ℂ + ⟪T y, x⟫_ℂ = ⟪x, T y⟫_ℂ + ⟪y, T x⟫_ℂ := by
+    linear_combination h1 - hreal x - hreal y
+  have h2' : ⟪T x, x⟫_ℂ - Complex.I * ⟪T y, x⟫_ℂ + Complex.I * ⟪T x, y⟫_ℂ + ⟪T y, y⟫_ℂ =
+      ⟪x, T x⟫_ℂ - Complex.I * ⟪y, T x⟫_ℂ + Complex.I * ⟪x, T y⟫_ℂ + ⟪y, T y⟫_ℂ := by
+    convert h2 using 1 <;> (ring_nf; rw [Complex.I_sq]; ring)
+  have him : Complex.I * ⟪T x, y⟫_ℂ - Complex.I * ⟪T y, x⟫_ℂ =
+      Complex.I * ⟪x, T y⟫_ℂ - Complex.I * ⟪y, T x⟫_ℂ := by
+    linear_combination h2' - hreal x - hreal y
+  have him' : ⟪T x, y⟫_ℂ - ⟪T y, x⟫_ℂ = ⟪x, T y⟫_ℂ - ⟪y, T x⟫_ℂ := by
+    convert congrArg (-Complex.I * ·) him using 1 <;> (ring_nf; rw [Complex.I_sq]; ring)
+  linear_combination (1 / 2 : ℂ) * hre + (1 / 2 : ℂ) * him'
+
+/-- Inner-product positivity criterion on a complex Hilbert space `E`: if `0 ≤ ⟪v, T v⟫_ℂ` in the
+standard order on `ℂ` for every `v : E`, then `0 ≤ T` in the $C^*$-algebra `E →L[ℂ] E`. -/
+theorem nonneg_clm_of_forall_inner {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    {T : E →L[ℂ] E} (h : ∀ v : E, 0 ≤ ⟪v, T v⟫_ℂ) : 0 ≤ T := by
+  have hsa : IsSelfAdjoint T :=
+    isSelfAdjoint_clm_of_forall_inner_im_zero fun v ↦ (Complex.nonneg_iff.mp (h v)).2.symm
+  exact (nonneg_clm_iff_forall_inner_re_nonneg hsa).mpr fun v ↦ (Complex.nonneg_iff.mp (h v)).1
+
+private lemma hilbertZ_sum_apply {H ι : Type*} [NormedAddCommGroup H]
+    (S : Finset ι) (f : ι → HilbertZ H) (i : ℤ) :
+    (∑ k ∈ S, f k) i = ∑ k ∈ S, f k i := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, lp.coeFn_add, Pi.add_apply, Finset.sum_insert ha, ih]
+
+/-- Spatial `(i, j)`-matrix entry compression `(coordEvalZ H i).comp (T.comp (coordInclZ H j))` of
+an operator `T` on `HilbertZ H = ℓ²(ℤ, H)`. -/
+def CrossedProductZ.entryCLM {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (T : HilbertZ H →L[ℂ] HilbertZ H) (i j : ℤ) : H →L[ℂ] H :=
+  (coordEvalZ H i).comp (T.comp (coordInclZ H j))
+
+/-- Definitional formula for `CrossedProductZ.entryCLM`. -/
+theorem CrossedProductZ.entryCLM_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (T : HilbertZ H →L[ℂ] HilbertZ H) (i j : ℤ) :
+    CrossedProductZ.entryCLM T i j = (coordEvalZ H i).comp (T.comp (coordInclZ H j)) := (rfl)
+
+/-- Vector evaluation of `CrossedProductZ.entryCLM`. -/
+@[simp, grind =]
+theorem CrossedProductZ.entryCLM_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (T : HilbertZ H →L[ℂ] HilbertZ H) (i j : ℤ) (v : H) :
+    CrossedProductZ.entryCLM T i j v = T (coordInclZ H j v) i := (rfl)
+
+private lemma entryCLM_crossedPoly {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (c : ℤ →₀ A) (i j : ℤ) :
+    CrossedProductZ.entryCLM (crossedPoly π α c) i j = π (autZp α (-j) (c (i - j))) := by
+  ext v
+  rw [CrossedProductZ.entryCLM_apply, crossedPoly_def]
+  change (∑ k ∈ c.support, (bilatShiftPow H k * regularRep π α (c k))) (coordInclZ H j v) i = _
+  rw [sum_apply, hilbertZ_sum_apply]
+  by_cases hmem : i - j ∈ c.support
+  · rw [Finset.sum_eq_single (i - j)]
+    · change (bilatShiftPow H (i - j)
+          (regularRep π α (c (i - j)) (coordInclZ H j v))) i = _
+      rw [bilatShiftPow_apply, show i - (i - j) = j by omega,
+        regularRep_apply, coordInclZ_apply]
+      simp [lp.single_apply]
+    · intro k _ hkne
+      have hne : i - k ≠ j := by omega
+      change (bilatShiftPow H k (regularRep π α (c k) (coordInclZ H j v))) i = 0
+      rw [bilatShiftPow_apply, regularRep_apply, coordInclZ_apply]
+      simp [lp.single_apply, hne]
+    · intro hnot; exact absurd hmem hnot
+  · have hc0 : c (i - j) = 0 := Finsupp.notMem_support_iff.mp hmem
+    rw [hc0, map_zero, map_zero, zero_apply]
+    refine Finset.sum_eq_zero fun k _ ↦ ?_
+    have hne : i - k ≠ j := fun heq ↦ hmem (by rwa [show i - j = k by omega])
+    change (bilatShiftPow H k (regularRep π α (c k) (coordInclZ H j v))) i = 0
+    rw [bilatShiftPow_apply, regularRep_apply, coordInclZ_apply]
+    simp [lp.single_apply, hne]
+
+/-- For an injective unital representation `π : A →⋆ₐ[ℂ] (H →L[ℂ] H)`, every `(i, j)`-matrix entry
+of `CrossedProductZ.val π α x` lies in `Set.range π`. -/
+theorem CrossedProductZ.entryCLM_mem_range {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (x : CrossedProductZ π α) (i j : ℤ) :
+    CrossedProductZ.entryCLM (CrossedProductZ.val π α x) i j ∈ Set.range π := by
+  have hiso : Isometry π :=
+    AddMonoidHomClass.isometry_of_norm π (NonUnitalStarAlgHom.norm_map π.toNonUnitalStarAlgHom hπ)
+  have hcl_range : IsClosed (Set.range π) := hiso.isClosedEmbedding.isClosed_range
+  have hcont : Continuous (fun y : CrossedProductZ π α ↦
+      CrossedProductZ.entryCLM (CrossedProductZ.val π α y) i j) := by
+    let L : CrossedProductZ π α →L[ℂ] (H →L[ℂ] H) :=
+      LinearMap.mkContinuous
+        { toFun := fun y ↦ CrossedProductZ.entryCLM (CrossedProductZ.val π α y) i j
+          map_add' := fun y₁ y₂ ↦ by
+            simp [CrossedProductZ.entryCLM_def, ContinuousLinearMap.add_comp,
+              ContinuousLinearMap.comp_add]
+          map_smul' := fun c y ↦ by
+            simp [CrossedProductZ.entryCLM_def, ContinuousLinearMap.smul_comp] }
+        (‖coordEvalZ H i‖ * ‖coordInclZ H j‖) fun y ↦ by
+          calc ‖(coordEvalZ H i).comp
+                  ((CrossedProductZ.val π α y).comp (coordInclZ H j))‖
+              ≤ ‖coordEvalZ H i‖ *
+                  ‖(CrossedProductZ.val π α y).comp (coordInclZ H j)‖ :=
+                ContinuousLinearMap.opNorm_comp_le _ _
+            _ ≤ ‖coordEvalZ H i‖ *
+                  (‖CrossedProductZ.val π α y‖ * ‖coordInclZ H j‖) :=
+                mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _)
+                  (norm_nonneg (coordEvalZ H i))
+            _ = (‖coordEvalZ H i‖ * ‖coordInclZ H j‖) * ‖y‖ := by
+                rw [CrossedProductZ.norm_val]; ring
+    exact L.continuous
+  refine closure_minimal (fun y hy ↦ ?_) (hcl_range.preimage hcont)
+    (CrossedProductZ.dense_range_poly π α x)
+  obtain ⟨c, rfl⟩ := hy
+  exact ⟨autZp α (-j) (c (i - j)), (entryCLM_crossedPoly π α c i j).symm⟩
+
+/-- Unique preimage in `A` of the `(i, j)`-matrix entry of `x : CrossedProductZ π α` under an
+injective representation `π`. -/
+def CrossedProductZ.entry {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (x : CrossedProductZ π α) (i j : ℤ) : A :=
+  (CrossedProductZ.entryCLM_mem_range hπ α x i j).choose
+
+/-- Applying `π` to `CrossedProductZ.entry hπ α x i j` recovers the spatial `(i, j)`-matrix entry
+`CrossedProductZ.entryCLM (CrossedProductZ.val π α x) i j`. -/
+theorem CrossedProductZ.pi_entry {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (x : CrossedProductZ π α) (i j : ℤ) :
+    π (CrossedProductZ.entry hπ α x i j) =
+      CrossedProductZ.entryCLM (CrossedProductZ.val π α x) i j :=
+  (CrossedProductZ.entryCLM_mem_range hπ α x i j).choose_spec
+
+/-- On a Laurent polynomial `CrossedProductZ.poly π α c`, the `(i, j)`-entry equals
+`autZp α (-j) (c (i - j))`. -/
+theorem CrossedProductZ.entry_poly {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (c : ℤ →₀ A) (i j : ℤ) :
+    CrossedProductZ.entry hπ α (CrossedProductZ.poly π α c) i j =
+      autZp α (-j) (c (i - j)) :=
+  hπ (by rw [CrossedProductZ.pi_entry]; exact entryCLM_crossedPoly π α c i j)
+
+/-- The `(i, j)`-entry of the unit `1 : CrossedProductZ π α` is the Kronecker delta in `A`. -/
+theorem CrossedProductZ.entry_one {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (i j : ℤ) :
+    CrossedProductZ.entry hπ α 1 i j = if i = j then 1 else 0 := by
+  apply hπ
+  rw [CrossedProductZ.pi_entry, CrossedProductZ.entryCLM_def]
+  change (coordEvalZ H i).comp
+    ((1 : HilbertZ H →L[ℂ] HilbertZ H).comp (coordInclZ H j)) = _
+  rw [ContinuousLinearMap.one_def, ContinuousLinearMap.id_comp, coordEvalZ_comp_coordInclZ]
+  split_ifs <;> simp [ContinuousLinearMap.one_def]
+
+end PositivityAndEntries
+
+/-! ### Section 3: Fejér Compression, Reconstruction, and CPAP Nuclearity of `CrossedProductZ` -/
+
+section CrossedProductNuclearity
+
+/-- Følner window compression `CrossedProductZ π α →CP CStarMatrix (Fin m) (Fin m) A` restricting
+spatial matrix entries on `ℓ²(ℤ, H)` to `{0, …, m - 1} × {0, …, m - 1}`. -/
+def CrossedProductZ.compressCP {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ) :
+    CrossedProductZ π α →CP CStarMatrix (Fin m) (Fin m) A where
+  toLinearMap :=
+    { toFun := fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun i j ↦
+        CrossedProductZ.entry hπ α x (i.1 : ℤ) (j.1 : ℤ)
+      map_add' := fun x y ↦ CStarMatrix.ext fun i j ↦ hπ <| by
+        change π (CrossedProductZ.entry hπ α (x + y) _ _) =
+          π (CrossedProductZ.entry hπ α x _ _ + CrossedProductZ.entry hπ α y _ _)
+        rw [map_add, CrossedProductZ.pi_entry, CrossedProductZ.pi_entry, CrossedProductZ.pi_entry]
+        simp [CrossedProductZ.entryCLM_def, ContinuousLinearMap.add_comp,
+          ContinuousLinearMap.comp_add]
+      map_smul' := fun c x ↦ CStarMatrix.ext fun i j ↦ hπ <| by
+        change π (CrossedProductZ.entry hπ α (c • x) _ _) =
+          π (c • CrossedProductZ.entry hπ α x _ _)
+        rw [map_smul, CrossedProductZ.pi_entry, CrossedProductZ.pi_entry]
+        simp [CrossedProductZ.entryCLM_def, ContinuousLinearMap.smul_comp] }
+  map_cstarMatrix_nonneg' k M hM := by
+    let eA := CStarMatrix.blockNonUnitalStarAlgEquiv (m := Fin k) (n := Fin m) (A := A)
+    rw [← CStarMatrix.blockNonUnitalStarAlgEquiv_nonneg_iff]
+    have hinj : Function.Injective (CStarMatrix.mapₙₐ (n := Fin k × Fin m)
+        π.toNonUnitalStarAlgHom) :=
+      fun X Y h ↦ CStarMatrix.ext fun p q ↦ hπ (CStarMatrix.ext_iff.mpr h p q)
+    rw [← NonUnitalStarAlgHom.map_le_map_iff (CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom) hinj,
+      map_zero, CStarMatrix.nonneg_iff_forall_sum_nonneg]
+    intro X
+    refine nonneg_clm_of_forall_inner fun w ↦ ?_
+    obtain ⟨R, rfl⟩ := nonneg_iff_eq_star_mul_self.mp hM
+    let ξ : Fin k → HilbertZ H := fun r ↦
+      ∑ p : Fin k, ∑ i : Fin m,
+        CrossedProductZ.val π α (R r p)
+          (coordInclZ H (i.1 : ℤ) ((X (p, i)) w))
+    have hsum_eq :
+        ⟪w, (∑ p : Fin k × Fin m, ∑ q : Fin k × Fin m,
+          star (X p) * (CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom
+            (eA (CStarMatrix.map (star R * R)
+              (fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun i j ↦
+                CrossedProductZ.entry hπ α x (i.1 : ℤ) (j.1 : ℤ)))) p q) * X q) w⟫_ℂ =
+        ∑ r : Fin k, ⟪ξ r, ξ r⟫_ℂ := by
+      simp only [sum_apply, inner_sum]
+      simp_rw [Fintype.sum_prod_type]
+      have hentry : ∀ (p q : Fin k) (i j : Fin m),
+          ⟪w, (star (X (p, i)) * (CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom
+            (eA (CStarMatrix.map (star R * R)
+              (fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun a b ↦
+                CrossedProductZ.entry hπ α x (a.1 : ℤ) (b.1 : ℤ)))) (p, i) (q, j)) *
+            X (q, j)) w⟫_ℂ =
+          ∑ r : Fin k, ⟪CrossedProductZ.val π α (R r p)
+            (coordInclZ H (i.1 : ℤ) ((X (p, i)) w)),
+            CrossedProductZ.val π α (R r q)
+              (coordInclZ H (j.1 : ℤ) ((X (q, j)) w))⟫_ℂ := fun p q i j ↦ by
+        change ⟪w, (star (X (p, i)))
+          (π (CrossedProductZ.entry hπ α ((star R * R) p q) (i.1 : ℤ) (j.1 : ℤ))
+            ((X (q, j)) w))⟫_ℂ = _
+        rw [CrossedProductZ.pi_entry, ContinuousLinearMap.star_eq_adjoint,
+          ContinuousLinearMap.adjoint_inner_right]
+        change ⟪(X (p, i)) w, coordEvalZ H (i.1 : ℤ)
+          (CrossedProductZ.val π α ((star R * R) p q)
+            (coordInclZ H (j.1 : ℤ) ((X (q, j)) w)))⟫_ℂ = _
+        rw [← adjoint_coordInclZ, ContinuousLinearMap.adjoint_inner_right,
+          CStarMatrix.mul_apply, map_sum, sum_apply, inner_sum]
+        refine Finset.sum_congr rfl fun r _ ↦ ?_
+        rw [CStarMatrix.star_apply, map_mul, map_star, ContinuousLinearMap.mul_def,
+          ContinuousLinearMap.comp_apply, ContinuousLinearMap.star_eq_adjoint,
+          ContinuousLinearMap.adjoint_inner_right]
+      simp_rw [hentry]
+      have hreord : ∀ (f : Fin k → Fin m → Fin k → Fin m → Fin k → ℂ),
+          (∑ p : Fin k, ∑ i : Fin m, ∑ q : Fin k, ∑ j : Fin m, ∑ r : Fin k, f p i q j r) =
+          ∑ r : Fin k, ∑ p : Fin k, ∑ i : Fin m, ∑ q : Fin k, ∑ j : Fin m, f p i q j r :=
+        fun f ↦ by
+          trans ∑ p : Fin k, ∑ i : Fin m, ∑ q : Fin k, ∑ r : Fin k, ∑ j : Fin m, f p i q j r
+          · refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun i _ ↦
+              Finset.sum_congr rfl fun q _ ↦ Finset.sum_comm
+          trans ∑ p : Fin k, ∑ i : Fin m, ∑ r : Fin k, ∑ q : Fin k, ∑ j : Fin m, f p i q j r
+          · refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+          trans ∑ p : Fin k, ∑ r : Fin k, ∑ i : Fin m, ∑ q : Fin k, ∑ j : Fin m, f p i q j r
+          · refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_comm
+          exact Finset.sum_comm
+      rw [hreord]
+      refine Finset.sum_congr rfl fun r _ ↦ ?_
+      dsimp only [ξ]
+      rw [sum_inner]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [sum_inner]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp only [inner_sum]
+    change 0 ≤ ⟪w, (∑ p : Fin k × Fin m, ∑ q : Fin k × Fin m,
+      star (X p) * (CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom
+        (eA (CStarMatrix.map (star R * R)
+          (fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun i j ↦
+            CrossedProductZ.entry hπ α x (i.1 : ℤ) (j.1 : ℤ)))) p q) * X q) w⟫_ℂ
+    rw [hsum_eq]
+    exact Finset.sum_nonneg fun r _ ↦ by
+      rw [inner_self_eq_norm_sq_to_K]
+      positivity
+
+/-- Definitional formula for `CrossedProductZ.compressCP`. -/
+theorem CrossedProductZ.compressCP_def {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ) :
+    ⇑(CrossedProductZ.compressCP hπ α m) =
+      fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun i j ↦
+        CrossedProductZ.entry hπ α x (i.1 : ℤ) (j.1 : ℤ) := (rfl)
+
+/-- Entrywise evaluation of `CrossedProductZ.compressCP`. -/
+@[simp, grind =]
+theorem CrossedProductZ.compressCP_apply {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ)
+    (x : CrossedProductZ π α) (i j : Fin m) :
+    CrossedProductZ.compressCP hπ α m x i j =
+      CrossedProductZ.entry hπ α x (i.1 : ℤ) (j.1 : ℤ) := (rfl)
+
+/-- The Følner window compression `CrossedProductZ.compressCP hπ α m` is contractive. -/
+theorem CrossedProductZ.isContractive_compressCP {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ) :
+    (CrossedProductZ.compressCP hπ α m).IsContractive := by
+  rw [CompletelyPositiveMap.isContractive_iff_map_one_le_one]
+  have h1 : CrossedProductZ.compressCP hπ α m 1 = 1 := by
+    ext i j
+    rw [CrossedProductZ.compressCP_apply, CrossedProductZ.entry_one, CStarMatrix.one_apply]
+    by_cases hij : i = j
+    · subst hij; simp
+    · have hne : (i.1 : ℤ) ≠ (j.1 : ℤ) := fun h ↦ hij (Fin.ext (Int.ofNat.inj h))
+      simp [hij, hne]
+  rw [h1]
+
+/-- Normalized covariant reconstruction completely positive map
+`M ↦ (N + 1)⁻¹ • ∑_{i, j < N + 1} U^i ι(M_{i,j}) (U^j)*` from `M_{N+1}(A)` into
+`CrossedProductZ π α`. -/
+def CrossedProductZ.reconstructCP {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (N : ℕ) :
+    CStarMatrix (Fin (N + 1)) (Fin (N + 1)) A →CP CrossedProductZ π α where
+  toLinearMap :=
+    let U : CrossedProductZ π α := CrossedProductZ.shift π α
+    { toFun := fun M ↦ ((N + 1 : ℂ))⁻¹ • ∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+        U ^ i.1 * CrossedProductZ.incl π α (M i j) * star (U ^ j.1)
+      map_add' := fun M₁ M₂ ↦ by
+        simp only [CStarMatrix.add_apply, map_add, mul_add, add_mul, Finset.sum_add_distrib,
+          smul_add]
+      map_smul' := fun c M ↦ by
+        simp only [CStarMatrix.smul_apply, map_smul, mul_smul_comm, smul_mul_assoc,
+          ← Finset.smul_sum, RingHom.id_apply]
+        rw [smul_comm] }
+  map_cstarMatrix_nonneg' k M hM := by
+    let U : CrossedProductZ π α := CrossedProductZ.shift π α
+    let eA := CStarMatrix.blockNonUnitalStarAlgEquiv (m := Fin k) (n := Fin (N + 1)) (A := A)
+    have h1 : 0 ≤ eA M := (CStarMatrix.blockNonUnitalStarAlgEquiv_nonneg_iff M).mpr hM
+    obtain ⟨R, hR⟩ := nonneg_iff_eq_star_mul_self.mp h1
+    rw [CStarMatrix.nonneg_iff_forall_sum_nonneg]
+    intro v
+    have hsum :
+        (∑ p : Fin k, ∑ q : Fin k, star (v p) *
+          (((N + 1 : ℂ))⁻¹ • ∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+            (U : CrossedProductZ π α) ^ i.1 *
+              CrossedProductZ.incl π α (M p q i j) *
+              star ((U : CrossedProductZ π α) ^ j.1)) *
+          v q) =
+        ((N + 1 : ℝ))⁻¹ • ∑ r : Fin k × Fin (N + 1),
+          star (∑ q : Fin k, ∑ j : Fin (N + 1),
+            CrossedProductZ.incl π α (R r (q, j)) *
+              star ((U : CrossedProductZ π α) ^ j.1) * v q) *
+          (∑ q : Fin k, ∑ j : Fin (N + 1),
+            CrossedProductZ.incl π α (R r (q, j)) *
+              star ((U : CrossedProductZ π α) ^ j.1) * v q) := by
+      have hc : ((N + 1 : ℂ))⁻¹ = Complex.ofReal ((N + 1 : ℝ)⁻¹) := by push_cast; rfl
+      refine Eq.trans ?_ (Eq.trans (congrArg (· • _) hc) (Complex.coe_smul _ _))
+      have hentry : ∀ (p q : Fin k) (i j : Fin (N + 1)),
+          M p q i j =
+            ∑ r₁ : Fin k, ∑ r₂ : Fin (N + 1),
+              star (R (r₁, r₂) (p, i)) * R (r₁, r₂) (q, j) := fun p q i j ↦
+        (CStarMatrix.blockNonUnitalStarAlgEquiv_apply M (p, i) (q, j)).symm.trans <| by
+          change eA M (p, i) (q, j) = _
+          rw [hR, CStarMatrix.mul_apply, Fintype.sum_prod_type]
+          simp only [CStarMatrix.star_apply]
+      have hlhs :
+          (∑ p : Fin k, ∑ q : Fin k, star (v p) *
+            (((N + 1 : ℂ))⁻¹ • ∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+              (U : CrossedProductZ π α) ^ i.1 *
+                CrossedProductZ.incl π α (M p q i j) *
+                star ((U : CrossedProductZ π α) ^ j.1)) * v q) =
+          ((N + 1 : ℂ))⁻¹ • ∑ p : Fin k, ∑ q : Fin k, ∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+            ∑ r₁ : Fin k, ∑ r₂ : Fin (N + 1),
+              (star (v p) * (U : CrossedProductZ π α) ^ i.1 *
+                star (CrossedProductZ.incl π α (R (r₁, r₂) (p, i)))) *
+              (CrossedProductZ.incl π α (R (r₁, r₂) (q, j)) *
+                star ((U : CrossedProductZ π α) ^ j.1) * v q) := by
+        rw [Finset.smul_sum]
+        refine Finset.sum_congr rfl fun p _ ↦ ?_
+        rw [Finset.smul_sum]
+        refine Finset.sum_congr rfl fun q _ ↦ ?_
+        rw [mul_smul_comm, smul_mul_assoc]
+        congr 1
+        rw [Finset.mul_sum, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Finset.mul_sum, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [hentry p q i j, map_sum (CrossedProductZ.incl π α), Finset.mul_sum, Finset.sum_mul,
+          Finset.mul_sum, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun r₁ _ ↦ ?_
+        rw [map_sum (CrossedProductZ.incl π α), Finset.mul_sum, Finset.sum_mul,
+          Finset.mul_sum, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun r₂ _ ↦ ?_
+        rw [map_mul, map_star]
+        noncomm_ring
+      rw [hlhs]
+      congr 1
+      rw [Fintype.sum_prod_type]
+      have hreord : ∀ (f : Fin k → Fin k → Fin (N + 1) → Fin (N + 1) →
+            Fin k → Fin (N + 1) → CrossedProductZ π α),
+          (∑ p : Fin k, ∑ q : Fin k, ∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+            ∑ r₁ : Fin k, ∑ r₂ : Fin (N + 1), f p q i j r₁ r₂) =
+          ∑ r₁ : Fin k, ∑ r₂ : Fin (N + 1), ∑ p : Fin k, ∑ i : Fin (N + 1),
+            ∑ q : Fin k, ∑ j : Fin (N + 1), f p q i j r₁ r₂ := fun f ↦ by
+        trans ∑ p : Fin k, ∑ i : Fin (N + 1), ∑ q : Fin k, ∑ j : Fin (N + 1),
+            ∑ r₁ : Fin k, ∑ r₂ : Fin (N + 1), f p q i j r₁ r₂
+        · exact Finset.sum_congr rfl fun p _ ↦ Finset.sum_comm
+        trans ∑ p : Fin k, ∑ i : Fin (N + 1), ∑ q : Fin k, ∑ r₁ : Fin k,
+            ∑ r₂ : Fin (N + 1), ∑ j : Fin (N + 1), f p q i j r₁ r₂
+        · refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun i _ ↦
+            Finset.sum_congr rfl fun q _ ↦ by
+              rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun r₁ _ ↦ Finset.sum_comm
+        trans ∑ p : Fin k, ∑ i : Fin (N + 1), ∑ r₁ : Fin k, ∑ r₂ : Fin (N + 1),
+            ∑ q : Fin k, ∑ j : Fin (N + 1), f p q i j r₁ r₂
+        · refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun i _ ↦ by
+            rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun r₁ _ ↦ Finset.sum_comm
+        trans ∑ p : Fin k, ∑ r₁ : Fin k, ∑ r₂ : Fin (N + 1), ∑ i : Fin (N + 1),
+            ∑ q : Fin k, ∑ j : Fin (N + 1), f p q i j r₁ r₂
+        · refine Finset.sum_congr rfl fun p _ ↦ by
+            rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun r₁ _ ↦ Finset.sum_comm
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun r₁ _ ↦ Finset.sum_comm
+      rw [hreord]
+      refine Finset.sum_congr rfl fun r₁ _ ↦ Finset.sum_congr rfl fun r₂ _ ↦ ?_
+      symm
+      rw [star_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [star_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      simp only [star_mul, star_star, mul_assoc]
+    simp only [CStarMatrix.map_apply, LinearMap.coe_mk, AddHom.coe_mk]
+    rw [hsum]
+    exact smul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ star_mul_self_nonneg _)
+
+/-- Definitional formula for `CrossedProductZ.reconstructCP`. -/
+theorem CrossedProductZ.reconstructCP_def {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (N : ℕ) :
+    ⇑(CrossedProductZ.reconstructCP π α N) =
+      fun M ↦ ((N + 1 : ℂ))⁻¹ • ∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+        (CrossedProductZ.shift π α : CrossedProductZ π α) ^ i.1 *
+          CrossedProductZ.incl π α (M i j) *
+          star ((CrossedProductZ.shift π α : CrossedProductZ π α) ^ j.1) := (rfl)
+
+/-- Evaluation of `CrossedProductZ.reconstructCP` on a matrix `M`. -/
+@[simp, grind =]
+theorem CrossedProductZ.reconstructCP_apply {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (N : ℕ)
+    (M : CStarMatrix (Fin (N + 1)) (Fin (N + 1)) A) :
+    CrossedProductZ.reconstructCP π α N M =
+      ((N + 1 : ℂ))⁻¹ • ∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+        (CrossedProductZ.shift π α : CrossedProductZ π α) ^ i.1 *
+          CrossedProductZ.incl π α (M i j) *
+          star ((CrossedProductZ.shift π α : CrossedProductZ π α) ^ j.1) := (rfl)
+
+/-- The normalized covariant reconstruction map `CrossedProductZ.reconstructCP π α N` is unital,
+hence contractive. -/
+theorem CrossedProductZ.isContractive_reconstructCP {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (N : ℕ) :
+    (CrossedProductZ.reconstructCP π α N).IsContractive := by
+  rw [CompletelyPositiveMap.isContractive_iff_map_one_le_one]
+  let U : CrossedProductZ π α := CrossedProductZ.shift π α
+  have hU_mul_star : ∀ i : ℕ, U ^ i * star (U ^ i) = 1 := fun i ↦ by
+    induction i with
+    | zero => simp
+    | succ m ih =>
+      rw [pow_succ', star_mul, mul_assoc, ← mul_assoc (U ^ m), ih, one_mul]
+      exact Unitary.mul_star_self_of_mem (CrossedProductZ.shift π α).2
+  have h1 : CrossedProductZ.reconstructCP π α N 1 = 1 := by
+    rw [CrossedProductZ.reconstructCP_apply]
+    have hinner : ∀ i : Fin (N + 1),
+        (∑ j : Fin (N + 1),
+          (U : CrossedProductZ π α) ^ i.1 *
+            CrossedProductZ.incl π α
+              ((1 : CStarMatrix (Fin (N + 1)) (Fin (N + 1)) A) i j) *
+            star ((U : CrossedProductZ π α) ^ j.1)) = 1 := fun i ↦ by
+      rw [Finset.sum_eq_single i]
+      · simp only [CStarMatrix.one_apply, ↓reduceIte, map_one, mul_one, hU_mul_star i.1]
+      · intro j _ hji
+        rw [CStarMatrix.one_apply]
+        simp [Ne.symm hji]
+      · intro hi; exact absurd (Finset.mem_univ i) hi
+    rw [Finset.sum_congr rfl fun i _ ↦ hinner i]
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ,
+      smul_smul, Nat.cast_add, Nat.cast_one]
+    have hne : (N : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
+    rw [inv_mul_cancel₀ hne, one_smul]
+  rw [h1]
+
+/-- Monomial Fejér kernel identity: for `|k| ≤ N`, compressing `CrossedProductZ.poly π α` of the
+monomial `Finsupp.single k a` to `M_{N+1}(A)` and reconstructing scales the monomial by the Fejér
+weight `(N + 1 - |k|) / (N + 1)`. -/
+theorem CrossedProductZ.reconstructCP_compressCP_poly_single {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (N : ℕ) (k : ℤ) (hk : k.natAbs ≤ N) (a : A) :
+    CrossedProductZ.reconstructCP π α N
+        (CrossedProductZ.compressCP hπ α (N + 1)
+          (CrossedProductZ.poly π α (Finsupp.single k a))) =
+      (((N + 1 - k.natAbs : ℕ) : ℂ) * ((N + 1 : ℂ))⁻¹) •
+        CrossedProductZ.poly π α (Finsupp.single k a) := by
+  let U := CrossedProductZ.shift π α
+  have hpow_eq : ∀ (m : ℕ), ((U ^ (m : ℤ) : unitary _) : CrossedProductZ π α) =
+      (U : CrossedProductZ π α) ^ m := fun m ↦ by
+    rw [zpow_natCast]; rfl
+  have hstar_pow : ∀ (m : ℕ), star ((U : CrossedProductZ π α) ^ m) =
+      ((U ^ (-(m : ℤ)) : unitary _) : CrossedProductZ π α) := fun m ↦ by
+    rw [zpow_neg, zpow_natCast]; rfl
+  have hterm_eq : ∀ (i j : Fin (N + 1)), (i.1 : ℤ) - (j.1 : ℤ) = k →
+      (U : CrossedProductZ π α) ^ i.1 *
+        CrossedProductZ.incl π α (autZp α (-(j.1 : ℤ)) a) *
+        star ((U : CrossedProductZ π α) ^ j.1) =
+      CrossedProductZ.poly π α (Finsupp.single k a) := fun i j hijk ↦ by
+    apply CrossedProductZ.val_injective π α
+    rw [← hpow_eq i.1, hstar_pow j.1, map_mul, map_mul,
+      CrossedProductZ.val_shift_zpow, CrossedProductZ.val_incl,
+      CrossedProductZ.val_shift_zpow]
+    change bilatShiftPow H (i.1 : ℤ) *
+        regularRep π α (autZp α (-(j.1 : ℤ)) a) *
+        bilatShiftPow H (-(j.1 : ℤ)) =
+      crossedPoly π α (Finsupp.single k a)
+    rw [crossedPoly_single, mul_assoc, regularRep_mul_bilatShiftPow,
+      neg_neg, autZp_apply_neg, ← mul_assoc, ← bilatShiftPow_add,
+      show (i.1 : ℤ) + -(j.1 : ℤ) = k by omega]
+  rw [CrossedProductZ.reconstructCP_apply]
+  have hsum_pair :
+      (∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+        (U : CrossedProductZ π α) ^ i.1 *
+          CrossedProductZ.incl π α
+            (CrossedProductZ.compressCP hπ α (N + 1)
+              (CrossedProductZ.poly π α (Finsupp.single k a)) i j) *
+          star ((U : CrossedProductZ π α) ^ j.1)) =
+      (N + 1 - k.natAbs) • CrossedProductZ.poly π α (Finsupp.single k a) := by
+    have hentry_eq :
+        (∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+          (U : CrossedProductZ π α) ^ i.1 *
+            CrossedProductZ.incl π α
+              (CrossedProductZ.compressCP hπ α (N + 1)
+                (CrossedProductZ.poly π α (Finsupp.single k a)) i j) *
+            star ((U : CrossedProductZ π α) ^ j.1)) =
+        ∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+          (U : CrossedProductZ π α) ^ i.1 *
+            CrossedProductZ.incl π α
+              (autZp α (-(j.1 : ℤ)) (Finsupp.single k a ((i.1 : ℤ) - (j.1 : ℤ)))) *
+            star ((U : CrossedProductZ π α) ^ j.1) :=
+      Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
+        rw [CrossedProductZ.compressCP_apply, CrossedProductZ.entry_poly]
+    rw [hentry_eq]
+    let S_pair : Finset (Fin (N + 1) × Fin (N + 1)) :=
+      Finset.univ.filter fun p ↦ (p.1.1 : ℤ) - (p.2.1 : ℤ) = k
+    have hprod_sum :
+        (∑ i : Fin (N + 1), ∑ j : Fin (N + 1),
+          (U : CrossedProductZ π α) ^ i.1 *
+            CrossedProductZ.incl π α
+              (autZp α (-(j.1 : ℤ)) (Finsupp.single k a ((i.1 : ℤ) - (j.1 : ℤ)))) *
+            star ((U : CrossedProductZ π α) ^ j.1)) =
+        ∑ p : Fin (N + 1) × Fin (N + 1),
+          (U : CrossedProductZ π α) ^ p.1.1 *
+            CrossedProductZ.incl π α
+              (autZp α (-(p.2.1 : ℤ))
+                (Finsupp.single k a ((p.1.1 : ℤ) - (p.2.1 : ℤ)))) *
+            star ((U : CrossedProductZ π α) ^ p.2.1) :=
+      (Fintype.sum_prod_type fun p : Fin (N + 1) × Fin (N + 1) ↦
+        (U : CrossedProductZ π α) ^ p.1.1 *
+          CrossedProductZ.incl π α
+            (autZp α (-(p.2.1 : ℤ))
+              (Finsupp.single k a ((p.1.1 : ℤ) - (p.2.1 : ℤ)))) *
+          star ((U : CrossedProductZ π α) ^ p.2.1)).symm
+    rw [hprod_sum]
+    have hsub :
+        (∑ p : Fin (N + 1) × Fin (N + 1),
+          (U : CrossedProductZ π α) ^ p.1.1 *
+            CrossedProductZ.incl π α
+              (autZp α (-(p.2.1 : ℤ))
+                (Finsupp.single k a ((p.1.1 : ℤ) - (p.2.1 : ℤ)))) *
+            star ((U : CrossedProductZ π α) ^ p.2.1)) =
+        ∑ p ∈ S_pair, CrossedProductZ.poly π α (Finsupp.single k a) := by
+      rw [← Finset.sum_subset (Finset.subset_univ S_pair)]
+      · refine Finset.sum_congr rfl fun p hp ↦ ?_
+        have hp' : (p.1.1 : ℤ) - (p.2.1 : ℤ) = k := (Finset.mem_filter.mp hp).2
+        rw [hp', Finsupp.single_eq_same]
+        exact hterm_eq p.1 p.2 hp'
+      · intro p _ hp
+        have hne : (p.1.1 : ℤ) - (p.2.1 : ℤ) ≠ k := fun h ↦
+          hp (Finset.mem_filter.mpr ⟨Finset.mem_univ p, h⟩)
+        rw [Finsupp.single_eq_of_ne hne, map_zero, map_zero, mul_zero, zero_mul]
+    rw [hsub, Finset.sum_const]
+    congr 1
+    cases k with
+    | ofNat d =>
+      have hd : d ≤ N := hk
+      have hcard : S_pair.card = (Finset.range (N + 1 - d)).card := by
+        refine Finset.card_bij (fun p _ ↦ p.2.1)
+          (fun p hp ↦ by
+            have hp' : (p.1.1 : ℤ) - (p.2.1 : ℤ) = (d : ℤ) := (Finset.mem_filter.mp hp).2
+            have hi := p.1.2
+            exact Finset.mem_range.mpr (by omega))
+          (fun p₁ hp₁ p₂ hp₂ hj ↦ by
+            have h1 : (p₁.1.1 : ℤ) - (p₁.2.1 : ℤ) = (d : ℤ) := (Finset.mem_filter.mp hp₁).2
+            have h2 : (p₂.1.1 : ℤ) - (p₂.2.1 : ℤ) = (d : ℤ) := (Finset.mem_filter.mp hp₂).2
+            exact Prod.ext (Fin.ext (by omega)) (Fin.ext hj))
+          (fun j hj ↦ by
+            have hj' : j < N + 1 - d := Finset.mem_range.mp hj
+            refine ⟨(⟨j + d, by omega⟩, ⟨j, by omega⟩),
+              Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+                by dsimp only; rw [Int.ofNat_eq_natCast]; push_cast; ring⟩, rfl⟩)
+      rw [hcard, Finset.card_range]; rfl
+    | negSucc d =>
+      have hd : d + 1 ≤ N := hk
+      have hcard : S_pair.card = (Finset.range (N + 1 - (d + 1))).card := by
+        refine Finset.card_bij (fun p _ ↦ p.1.1)
+          (fun p hp ↦ by
+            have hp' : (p.1.1 : ℤ) - (p.2.1 : ℤ) = Int.negSucc d := (Finset.mem_filter.mp hp).2
+            have hj := p.2.2
+            exact Finset.mem_range.mpr (by omega))
+          (fun p₁ hp₁ p₂ hp₂ hi ↦ by
+            have h1 : (p₁.1.1 : ℤ) - (p₁.2.1 : ℤ) = Int.negSucc d := (Finset.mem_filter.mp hp₁).2
+            have h2 : (p₂.1.1 : ℤ) - (p₂.2.1 : ℤ) = Int.negSucc d := (Finset.mem_filter.mp hp₂).2
+            exact Prod.ext (Fin.ext hi) (Fin.ext (by omega)))
+          (fun i hi ↦ by
+            have hi' : i < N + 1 - (d + 1) := Finset.mem_range.mp hi
+            refine ⟨(⟨i, by omega⟩, ⟨i + (d + 1), by omega⟩),
+              Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; push_cast; omega⟩, rfl⟩)
+      rw [hcard, Finset.card_range]; rfl
+  rw [hsum_pair, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, mul_comm]
+
+/-- Integer crossed products of nuclear unital $C^*$-algebras are nuclear: if `A` satisfies
+`IsNuclearCStarAlgebra` and `π : A →⋆ₐ[ℂ] (H →L[ℂ] H)` is injective, then
+`CrossedProductZ π α` satisfies `IsNuclearCStarAlgebra`. -/
+theorem IsNuclearCStarAlgebra.crossedProductZ {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (hA : IsNuclearCStarAlgebra A)
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) :
+    IsNuclearCStarAlgebra (CrossedProductZ π α) where
+  approx_cpap F {ε} hε := by
+    classical
+    have hδ : 0 < ε / 6 := by linarith
+    have hex_poly : ∀ x : CrossedProductZ π α,
+        ∃ c : ℤ →₀ A, ‖CrossedProductZ.poly π α c - x‖ < ε / 6 := fun x ↦ by
+      obtain ⟨y, hy, ⟨c, rfl⟩⟩ :=
+        Metric.dense_iff.mp (CrossedProductZ.dense_range_poly π α) x (ε / 6) hδ
+      exact ⟨c, by simpa [Metric.mem_ball, dist_eq_norm] using hy⟩
+    choose c hc_approx using hex_poly
+    let R : ℕ := F.sup fun x ↦ (c x).support.sup fun k ↦ k.natAbs
+    let M_bound : ℝ := ∑ x ∈ F, ∑ k ∈ (c x).support, (k.natAbs : ℝ) * ‖c x k‖
+    obtain ⟨N₀, hN₀⟩ := exists_nat_gt (M_bound / (ε / 6))
+    let N : ℕ := max R N₀
+    have hRN : R ≤ N := le_max_left R N₀
+    have hN_gt : M_bound / (ε / 6) < (N + 1 : ℝ) :=
+      lt_of_lt_of_le hN₀ (by exact_mod_cast (le_max_right R N₀).trans (Nat.le_succ N))
+    have hB_nuc : IsNuclearCStarAlgebra (CStarMatrix (Fin (N + 1)) (Fin (N + 1)) A) :=
+      hA.cstarMatrix (N + 1)
+    let ιN := CrossedProductZ.compressCP hπ α (N + 1)
+    let ρN := CrossedProductZ.reconstructCP π α N
+    have hι_contr := CrossedProductZ.isContractive_compressCP hπ α (N + 1)
+    have hρ_contr := CrossedProductZ.isContractive_reconstructCP π α N
+    obtain ⟨k, ψ, η, hψ, hη, hmat⟩ := hB_nuc.approx_cpap (F.image ιN) (half_pos hε)
+    refine ⟨k, ψ.comp ιN, ρN.comp η, hψ.comp hι_contr, hρ_contr.comp hη, fun x hx ↦ ?_⟩
+    have hpoly_err : ‖ρN (ιN (CrossedProductZ.poly π α (c x))) -
+        CrossedProductZ.poly π α (c x)‖ < ε / 6 := by
+      have hdecomp : CrossedProductZ.poly π α (c x) =
+          ∑ m ∈ (c x).support,
+            CrossedProductZ.poly π α (Finsupp.single m (c x m)) := by
+        apply CrossedProductZ.val_injective π α
+        change crossedPoly π α (c x) = _
+        rw [map_sum, crossedPoly_def]
+        change (∑ m ∈ (c x).support, bilatShiftPow H m * regularRep π α (c x m)) = _
+        refine Finset.sum_congr rfl fun m _ ↦ ?_
+        change _ = crossedPoly π α (Finsupp.single m (c x m))
+        rw [crossedPoly_single]
+      rw [hdecomp, map_sum, map_sum, ← Finset.sum_sub_distrib]
+      have hterm_le : ∀ m ∈ (c x).support,
+          ‖ρN (ιN (CrossedProductZ.poly π α (Finsupp.single m (c x m)))) -
+            CrossedProductZ.poly π α (Finsupp.single m (c x m))‖ ≤
+          ((m.natAbs : ℝ) * ‖c x m‖) / (N + 1 : ℝ) := fun m hm ↦ by
+        have hmN : m.natAbs ≤ N :=
+          (Finset.le_sup (f := fun z : ℤ ↦ z.natAbs) hm).trans
+            ((Finset.le_sup (f := fun y ↦ (c y).support.sup fun z ↦ z.natAbs) hx).trans hRN)
+        rw [CrossedProductZ.reconstructCP_compressCP_poly_single hπ α N m hmN (c x m)]
+        have hsub_smul :
+            (((N + 1 - m.natAbs : ℕ) : ℂ) * ((N + 1 : ℂ))⁻¹) •
+                CrossedProductZ.poly π α (Finsupp.single m (c x m)) -
+              CrossedProductZ.poly π α (Finsupp.single m (c x m)) =
+            (-((m.natAbs : ℂ) * ((N + 1 : ℂ))⁻¹)) •
+              CrossedProductZ.poly π α (Finsupp.single m (c x m)) := by
+          conv_lhs =>
+            rhs
+            rw [← one_smul ℂ (CrossedProductZ.poly π α (Finsupp.single m (c x m)))]
+          rw [← sub_smul]
+          congr 1
+          have hcast : ((N + 1 - m.natAbs : ℕ) : ℂ) = (N + 1 : ℂ) - (m.natAbs : ℂ) := by
+            have hle : m.natAbs ≤ N + 1 := Nat.le_succ_of_le hmN
+            rw [Nat.cast_sub hle]; push_cast; ring
+          have hne : (N + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero N
+          rw [hcast]
+          field_simp [hne]
+          ring
+        rw [hsub_smul, norm_smul, norm_neg, norm_mul, norm_inv, Complex.norm_natCast]
+        have hne_real : ‖(N + 1 : ℂ)‖ = (N + 1 : ℝ) := by
+          exact_mod_cast Complex.norm_natCast (N + 1)
+        rw [hne_real]
+        have hmon_norm : ‖CrossedProductZ.poly π α (Finsupp.single m (c x m))‖ ≤
+            ‖c x m‖ := by
+          change ‖crossedPoly π α (Finsupp.single m (c x m))‖ ≤ ‖c x m‖
+          rw [crossedPoly_single]
+          calc ‖bilatShiftPow H m * regularRep π α (c x m)‖
+              ≤ ‖bilatShiftPow H m‖ * ‖regularRep π α (c x m)‖ := norm_mul_le _ _
+            _ ≤ 1 * ‖c x m‖ := mul_le_mul (norm_bilatShiftPow_le H m)
+                (NonUnitalStarAlgHom.norm_apply_le _ _) (norm_nonneg _) zero_le_one
+            _ = ‖c x m‖ := one_mul _
+        calc (m.natAbs : ℝ) * (N + 1 : ℝ)⁻¹ *
+              ‖CrossedProductZ.poly π α (Finsupp.single m (c x m))‖
+            ≤ (m.natAbs : ℝ) * (N + 1 : ℝ)⁻¹ * ‖c x m‖ :=
+              mul_le_mul_of_nonneg_left hmon_norm (by positivity)
+          _ = ((m.natAbs : ℝ) * ‖c x m‖) / (N + 1 : ℝ) := by ring
+      calc ‖∑ m ∈ (c x).support,
+              (ρN (ιN (CrossedProductZ.poly π α (Finsupp.single m (c x m)))) -
+                CrossedProductZ.poly π α (Finsupp.single m (c x m)))‖
+          ≤ ∑ m ∈ (c x).support,
+              ‖ρN (ιN (CrossedProductZ.poly π α (Finsupp.single m (c x m)))) -
+                CrossedProductZ.poly π α (Finsupp.single m (c x m))‖ :=
+            norm_sum_le _ _
+        _ ≤ ∑ m ∈ (c x).support, ((m.natAbs : ℝ) * ‖c x m‖) / (N + 1 : ℝ) :=
+            Finset.sum_le_sum hterm_le
+        _ = (∑ m ∈ (c x).support, (m.natAbs : ℝ) * ‖c x m‖) / (N + 1 : ℝ) :=
+            (Finset.sum_div _ _ _).symm
+        _ ≤ M_bound / (N + 1 : ℝ) := by
+            refine div_le_div_of_nonneg_right ?_ (by positivity)
+            exact Finset.single_le_sum
+              (f := fun y ↦ ∑ k ∈ (c y).support, (k.natAbs : ℝ) * ‖c y k‖)
+              (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity) hx
+        _ < ε / 6 := by
+            have hmul := (div_lt_iff₀ hδ).mp hN_gt
+            exact (div_lt_iff₀ (by positivity)).mpr (by linarith)
+    have hret_err : ‖ρN (ιN x) - x‖ < ε / 2 := by
+      let px := CrossedProductZ.poly π α (c x)
+      have h1 : ‖ρN (ιN x) - ρN (ιN px)‖ < ε / 6 := by
+        rw [← map_sub, ← map_sub]
+        calc ‖ρN (ιN (x - px))‖ ≤ ‖ιN (x - px)‖ := hρ_contr _
+          _ ≤ ‖x - px‖ := hι_contr _
+          _ = ‖px - x‖ := norm_sub_rev x px
+          _ < ε / 6 := hc_approx x
+      have h2 : ‖px - x‖ < ε / 6 := hc_approx x
+      calc ‖ρN (ιN x) - x‖
+          = ‖(ρN (ιN x) - ρN (ιN px)) + ((ρN (ιN px) - px) + (px - x))‖ := by congr 1; abel
+        _ ≤ ‖ρN (ιN x) - ρN (ιN px)‖ + ‖(ρN (ιN px) - px) + (px - x)‖ := norm_add_le _ _
+        _ ≤ ‖ρN (ιN x) - ρN (ιN px)‖ + (‖ρN (ιN px) - px‖ + ‖px - x‖) :=
+            add_le_add le_rfl (norm_add_le _ _)
+        _ < ε / 6 + (ε / 6 + ε / 6) := add_lt_add h1 (add_lt_add hpoly_err h2)
+        _ = ε / 2 := by ring
+    have hmat_err : ‖ρN (η (ψ (ιN x))) - ρN (ιN x)‖ < ε / 2 := by
+      rw [← map_sub]
+      exact (hρ_contr _).trans_lt (hmat (ιN x) (Finset.mem_image_of_mem ιN hx))
+    calc ‖(ρN.comp η) ((ψ.comp ιN) x) - x‖
+        = ‖(ρN (η (ψ (ιN x))) - ρN (ιN x)) + (ρN (ιN x) - x)‖ := by
+          change ‖ρN (η (ψ (ιN x))) - x‖ = _; congr 1; abel
+      _ ≤ ‖ρN (η (ψ (ιN x))) - ρN (ιN x)‖ + ‖ρN (ιN x) - x‖ := norm_add_le _ _
+      _ < ε / 2 + ε / 2 := add_lt_add hmat_err hret_err
+      _ = ε := add_halves ε
+
+end CrossedProductNuclearity
+
+/-! ### Section 4: Concrete Non-Degenerate Crossed-Product and Multi-Matrix Witnesses -/
+
+section ConcreteWitnesses
+
+/-- Canonical unital $*$-representation `ℂ →⋆ₐ[ℂ] (ℂ →L[ℂ] ℂ)` sending `z` to scalar
+multiplication by `z` on the one-dimensional complex Hilbert space `ℂ`. -/
+def complexScalarRep : ℂ →⋆ₐ[ℂ] (ℂ →L[ℂ] ℂ) :=
+  { Algebra.ofId ℂ (ℂ →L[ℂ] ℂ) with
+    map_star' := fun z ↦ by
+      change starRingEnd ℂ z • (1 : ℂ →L[ℂ] ℂ) = star (z • (1 : ℂ →L[ℂ] ℂ))
+      rw [star_smul, star_one]; rfl }
+
+/-- Definitional underlying algebra homomorphism of `complexScalarRep`. -/
+theorem complexScalarRep_def :
+    complexScalarRep.toAlgHom = Algebra.ofId ℂ (ℂ →L[ℂ] ℂ) := (rfl)
+
+/-- Pointwise evaluation of `complexScalarRep`. -/
+@[simp, grind =]
+theorem complexScalarRep_apply (z w : ℂ) :
+    complexScalarRep z w = z * w := (rfl)
+
+/-- The scalar representation `complexScalarRep : ℂ →⋆ₐ[ℂ] (ℂ →L[ℂ] ℂ)` is injective. -/
+theorem complexScalarRep_injective : Function.Injective complexScalarRep := fun z₁ z₂ h ↦ by
+  simpa using congrArg (fun T : ℂ →L[ℂ] ℂ ↦ T 1) h
+
+/-- Non-vacuity witness for `IsNuclearCStarAlgebra.crossedProductZ`: for every $*$-automorphism
+`α : ℂ ≃⋆ₐ[ℂ] ℂ` (such as `StarAlgEquiv.refl ℂ ℂ`, realizing $C(\mathbb{T}) \cong
+\mathbb{C} \rtimes_{\mathrm{id}} \mathbb{Z}$), the crossed product
+`CrossedProductZ complexScalarRep α` is both nontrivial and nuclear. -/
+theorem nontrivial_and_isNuclear_crossedProductZ_complex (α : ℂ ≃⋆ₐ[ℂ] ℂ) :
+    Nontrivial (CrossedProductZ complexScalarRep α) ∧
+      IsNuclearCStarAlgebra (CrossedProductZ complexScalarRep α) := by
+  refine ⟨⟨0, 1, fun h01 ↦ ?_⟩,
+    instIsNuclearCStarAlgebraComplex.crossedProductZ complexScalarRep_injective α⟩
+  have h := congrArg (fun x ↦ CrossedProductZ.entry complexScalarRep_injective α x 0 0) h01
+  have h0 : CrossedProductZ.entry complexScalarRep_injective α 0 0 0 = 0 :=
+    complexScalarRep_injective (by rw [CrossedProductZ.pi_entry]; ext; simp)
+  have h1 : CrossedProductZ.entry complexScalarRep_injective α 1 0 0 = 1 := by
+    simpa using CrossedProductZ.entry_one complexScalarRep_injective α 0 0
+  rw [h0, h1] at h
+  exact zero_ne_one h
+
+/-- Non-vacuity witness for `IsNuclearCStarAlgebra.piFin` and
+`IsNuclearCStarAlgebra.cstarMatrix`: every finite multi-matrix $C^*$-algebra
+$\prod_{i : \mathrm{Fin}\, m} \mathrm{M}_{d_i}(\mathbb{C})$ is nuclear. -/
+theorem isNuclear_piFin_cstarMatrix_complex (m : ℕ) (d : Fin m → ℕ) :
+    IsNuclearCStarAlgebra (∀ i : Fin m, CStarMatrix (Fin (d i)) (Fin (d i)) ℂ) :=
+  IsNuclearCStarAlgebra.piFin fun i ↦ instIsNuclearCStarAlgebraComplex.cstarMatrix (d i)
+
+end ConcreteWitnesses
+
+end CStarAlgebra

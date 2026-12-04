@@ -1,0 +1,182 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The PaperLib contributors
+-/
+module
+
+public import PaperLib.LinearAlgebra.Determinant.GeneralizedVandermonde
+public import Mathlib.Basic.Real.Basic
+
+import Mathlib.Topology.Instances.Matrix
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Order.IntermediateValue
+
+/-!
+# Strict Positivity and Nonnegativity of Real Generalized Vandermonde Determinants
+
+Over the real numbers `ℝ`, this module strengthens nonsingularity of generalized Vandermonde
+matrices (`Matrix.det_genVandermonde_ne_zero`) to sharp sign results when both nodes and
+exponents are ordered:
+
+1. **Strict positivity (`Matrix.det_genVandermonde_pos`)**:
+   if `c : Fin n → ℝ` satisfies `0 < c i` for all `i` and is strictly increasing (`StrictMono c`),
+   and `e : Fin n → ℕ` is strictly increasing (`StrictMono e`), then
+   `0 < (genVandermonde c e).det`. The proof connects `c` to the reference geometric nodes
+   `c₀ i = 2 ^ i` via straight-line convex interpolation `(1 - t) * c₀ i + t * c i` for
+   `t ∈ [0, 1]`, observes that `(genVandermonde c₀ e).det > 0` by transposing to a classical
+   Vandermonde determinant at `2 ^ e j`, and applies the intermediate value theorem together with
+   `Matrix.det_genVandermonde_ne_zero` along the segment.
+2. **Nonnegativity (`Matrix.det_genVandermonde_nonneg`)**:
+   if `c : Fin n → ℝ` satisfies `0 ≤ c i` for all `i` and is monotone (`Monotone c`), and
+   `e : Fin n → ℕ` is monotone (`Monotone e`), then `0 ≤ (genVandermonde c e).det`, proved by
+   column equality when `e` fails to be injective and by positive perturbation
+   `c i + ε * (i + 1)` as `ε → 0⁺` when `e` is strictly increasing.
+3. **Non-vacuity witness (`Matrix.det_genVandermonde_pos_witness_fin_three`)**:
+   an explicit `Fin 3` instantiation for nodes `![1, 2, 3]` and exponents `![0, 2, 5]`.
+
+## Main declarations
+
+* `Matrix.det_genVandermonde_pos`
+* `Matrix.det_genVandermonde_nonneg`
+* `Matrix.det_genVandermonde_pos_witness_fin_three`
+-/
+
+public section
+
+namespace Matrix
+
+section RealPositivity
+
+private lemma refNodes_strictMono {n : ℕ} : StrictMono (fun i : Fin n ↦ (2 : ℝ) ^ i.val) :=
+  fun _ _ hij ↦ pow_lt_pow_right₀ (by norm_num : (1 : ℝ) < 2) hij
+
+private lemma det_genVandermonde_refNodes_pos {n : ℕ} {e : Fin n → ℕ} (he_mono : StrictMono e) :
+    0 < (genVandermonde (fun i : Fin n ↦ (2 : ℝ) ^ i.val) e).det := by
+  have hmat :
+      genVandermonde (fun i : Fin n ↦ (2 : ℝ) ^ i.val) e =
+        (vandermonde (fun k : Fin n ↦ (2 : ℝ) ^ e k))ᵀ := by
+    ext i j
+    simp only [genVandermonde_apply, transpose_apply, vandermonde_apply]
+    rw [← pow_mul, Nat.mul_comm, pow_mul]
+  rw [hmat, det_transpose, det_vandermonde]
+  refine Finset.prod_pos fun i _ ↦ Finset.prod_pos fun j hj ↦ ?_
+  have hij : i < j := Finset.mem_Ioi.mp hj
+  exact sub_pos.mpr (pow_lt_pow_right₀ (by norm_num : (1 : ℝ) < 2) (he_mono hij))
+
+private lemma interpNodes_pos {n : ℕ} {c : Fin n → ℝ} (hc_pos : ∀ i, 0 < c i) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) (i : Fin n) :
+    0 < (1 - t) * (2 : ℝ) ^ i.val + t * c i := by
+  by_cases ht0 : t = 0
+  · subst ht0
+    simp only [sub_zero, one_mul, zero_mul, add_zero]
+    positivity
+  · have ht_pos : 0 < t := lt_of_le_of_ne ht.1 (Ne.symm ht0)
+    have h1 : 0 ≤ (1 - t) * (2 : ℝ) ^ i.val :=
+      mul_nonneg (sub_nonneg.mpr ht.2) (by positivity)
+    exact add_pos_of_nonneg_of_pos h1 (mul_pos ht_pos (hc_pos i))
+
+private lemma interpNodes_strictMono {n : ℕ} {c : Fin n → ℝ} (hc_mono : StrictMono c) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    StrictMono (fun i : Fin n ↦ (1 - t) * (2 : ℝ) ^ i.val + t * c i) := by
+  intro i j hij
+  by_cases ht0 : t = 0
+  · subst ht0
+    simp only [sub_zero, one_mul, zero_mul, add_zero]
+    exact refNodes_strictMono hij
+  · have ht_pos : 0 < t := lt_of_le_of_ne ht.1 (Ne.symm ht0)
+    have h1 : (1 - t) * (2 : ℝ) ^ i.val ≤ (1 - t) * (2 : ℝ) ^ j.val :=
+      mul_le_mul_of_nonneg_left (refNodes_strictMono hij).le (sub_nonneg.mpr ht.2)
+    have h2 : t * c i < t * c j := mul_lt_mul_of_pos_left (hc_mono hij) ht_pos
+    exact add_lt_add_of_le_of_lt h1 h2
+
+private lemma continuous_det_genVandermonde_interp {n : ℕ} (c : Fin n → ℝ) (e : Fin n → ℕ) :
+    Continuous (fun t : ℝ ↦
+      (genVandermonde (fun i : Fin n ↦ (1 - t) * (2 : ℝ) ^ i.val + t * c i) e).det) := by
+  refine Continuous.matrix_det ?_
+  refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_
+  simp only [genVandermonde_apply]
+  fun_prop
+
+/-- **Strict positivity of real generalized Vandermonde determinants**: for `n` strictly
+positive, strictly increasing nodes `c : Fin n → ℝ` and strictly increasing exponents
+`e : Fin n → ℕ`, the generalized Vandermonde matrix `genVandermonde c e` has strictly positive
+determinant. -/
+theorem det_genVandermonde_pos {n : ℕ} {c : Fin n → ℝ} {e : Fin n → ℕ}
+    (hc_pos : ∀ i, 0 < c i) (hc_mono : StrictMono c) (he_mono : StrictMono e) :
+    0 < (genVandermonde c e).det := by
+  let f : ℝ → ℝ :=
+    fun t ↦ (genVandermonde (fun i : Fin n ↦ (1 - t) * (2 : ℝ) ^ i.val + t * c i) e).det
+  have hf0 : 0 < f 0 := by
+    simpa [f] using det_genVandermonde_refNodes_pos he_mono
+  have hf1 : f 1 = (genVandermonde c e).det := by
+    simp [f]
+  have hf_ne : ∀ t ∈ Set.Icc (0 : ℝ) 1, f t ≠ 0 := by
+    intro t ht
+    exact det_genVandermonde_ne_zero (interpNodes_strictMono hc_mono ht).injective
+      (interpNodes_pos hc_pos ht) he_mono.injective
+  rw [← hf1]
+  by_contra hle
+  push Not at hle
+  have hmem : (0 : ℝ) ∈ Set.Icc (f 1) (f 0) := ⟨hle, hf0.le⟩
+  obtain ⟨t, ht, hft⟩ :=
+    intermediate_value_Icc' (zero_le_one : (0 : ℝ) ≤ 1)
+      (continuous_det_genVandermonde_interp c e).continuousOn hmem
+  exact hf_ne t ht hft
+
+private lemma continuous_det_genVandermonde_perturb {n : ℕ} (c : Fin n → ℝ) (e : Fin n → ℕ) :
+    Continuous
+      (fun ε : ℝ ↦ (genVandermonde (fun i : Fin n ↦ c i + ε * ((i.val : ℝ) + 1)) e).det) := by
+  refine Continuous.matrix_det ?_
+  refine continuous_pi fun i ↦ continuous_pi fun j ↦ ?_
+  simp only [genVandermonde_apply]
+  fun_prop
+
+/-- **Nonnegativity of real generalized Vandermonde determinants**: for `n` nonnegative,
+monotone nodes `c : Fin n → ℝ` and monotone exponents `e : Fin n → ℕ`, the generalized
+Vandermonde matrix `genVandermonde c e` has nonnegative determinant. -/
+theorem det_genVandermonde_nonneg {n : ℕ} {c : Fin n → ℝ} {e : Fin n → ℕ}
+    (hc_nonneg : ∀ i, 0 ≤ c i) (hc_mono : Monotone c) (he_mono : Monotone e) :
+    0 ≤ (genVandermonde c e).det := by
+  by_cases he_inj : Function.Injective e
+  · have he_strict : StrictMono e := he_mono.strictMono_of_injective he_inj
+    let g : ℝ → ℝ :=
+      fun ε ↦ (genVandermonde (fun i : Fin n ↦ c i + ε * ((i.val : ℝ) + 1)) e).det
+    have hg0 : g 0 = (genVandermonde c e).det := by
+      simp [g]
+    have hg_pos : ∀ ε : ℝ, 0 < ε → 0 < g ε := by
+      intro ε hε
+      refine det_genVandermonde_pos ?_ ?_ he_strict
+      · intro i
+        exact add_pos_of_nonneg_of_pos (hc_nonneg i) (mul_pos hε (by positivity))
+      · intro i j hij
+        have hstep : (i.val : ℝ) + 1 < (j.val : ℝ) + 1 := by
+          exact_mod_cast Nat.succ_lt_succ hij
+        exact add_lt_add_of_le_of_lt (hc_mono hij.le) (mul_lt_mul_of_pos_left hstep hε)
+    have ht : Filter.Tendsto g (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds (g 0)) :=
+      ((continuous_det_genVandermonde_perturb c e).tendsto 0).mono_left nhdsWithin_le_nhds
+    rw [← hg0]
+    refine ge_of_tendsto ht ?_
+    exact eventually_nhdsWithin_of_forall (s := Set.Ioi 0) fun ε hε ↦ (hg_pos ε hε).le
+  · unfold Function.Injective at he_inj
+    push Not at he_inj
+    obtain ⟨j₁, j₂, heq, hne⟩ := he_inj
+    have hcol : ∀ k : Fin n, genVandermonde c e k j₁ = genVandermonde c e k j₂ :=
+      fun k ↦ by simp [genVandermonde_apply, heq]
+    rw [Matrix.det_zero_of_column_eq hne hcol]
+
+/-- Non-vacuity witness on `Fin 3`: `c = ![1, 2, 3]` and `e = ![0, 2, 5]` satisfy the hypotheses
+of `Matrix.det_genVandermonde_pos`, so their generalized Vandermonde determinant is strictly
+positive. -/
+theorem det_genVandermonde_pos_witness_fin_three :
+    0 < (genVandermonde (![1, 2, 3] : Fin 3 → ℝ) ![0, 2, 5]).det := by
+  refine det_genVandermonde_pos ?_ ?_ ?_
+  · intro i
+    fin_cases i <;> norm_num
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all; norm_num
+  · decide
+
+end RealPositivity
+
+end Matrix

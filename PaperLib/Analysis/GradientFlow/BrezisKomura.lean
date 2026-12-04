@@ -1,0 +1,1447 @@
+/-
+Copyright (c) 2026 The PaperLib contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import PaperLib.Analysis.GradientFlow.EVIGeneration.Semigroup
+public import PaperLib.Analysis.GradientFlow.HilbertSubdifferential
+public import TauCeti.Analysis.GradientFlow.EVI.MaximalSlope
+
+import PaperLib.Analysis.Variational.BrezisChainRule
+import TauCeti.Analysis.Convex.Uniform.Basic
+import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
+import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
+import TauCeti.Analysis.ODE.Gronwall
+import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
+import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Reparam
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+
+/-!
+# Brezis–Kōmura Equivalence, Global Generation, and Slope Monotonicity
+
+On an arbitrary real Hilbert space `H`, for a proper, lower semicontinuous, `λ`-geodesically
+convex energy `φ : H → EReal` (`lam : ℝ`), metric `EVI_λ` solutions (`TauCeti.IsEVISolution`)
+coincide with strong subdifferential gradient trajectories
+(`TauCeti.IsSubdifferentialGradientCurve`), regularize instantaneously into `dom(∂_λ φ)` at every
+`t > 0`, satisfy `u'(t) = -∂_λ^∘ φ(u(t))` a.e. together with the quadratic subdifferential energy
+identity, and are generated globally on `closure {x | φ x ≠ ⊤}` as limits of iterated resolvents.
+
+Moreover, on any metric space, `λ`-geodesic convexity yields `λ`-weighted descending-slope
+monotonicity `|∂φ|(u(t)) ≤ e^{-λ(t - s)} |∂φ|(u(s))` (`0 < s ≤ t`), and on a real Hilbert space
+`t ↦ e^{λ t} ‖∂_λ^∘ φ(u(t))‖` is antitone and right-continuous on `(0, +∞)`.
+
+## Main declarations
+
+* `GradientFlow.mem_strongSubdifferential_of_tendsto_weak`: weak-strong sequential closedness of
+  `strongSubdifferential`.
+* `GradientFlow.ae_hasDerivAt_neg_minimalSubgradient_of_metricDerivative_eq`: separable-subspace
+  strong differentiability `HasDerivAt u (-minimalSubgradient lam φ (u t)) t` a.e. along
+  maximal-slope curves.
+* `GradientFlow.strongSubdifferential_nonempty_of_isEVISolution`,
+  `GradientFlow.ae_hasDerivAt_neg_minimalSubgradient_of_isEVISolution`,
+  `GradientFlow.isSubdifferentialGradientCurve_of_isEVISolution`,
+  `GradientFlow.isEVISolution_of_isSubdifferentialGradientCurve`, and
+  `GradientFlow.isEVISolution_iff_isSubdifferentialGradientCurve`: Brezis–Kōmura equivalence.
+* `GradientFlow.energy_identity_subdifferential_of_isEVISolution` and
+  `GradientFlow.apply_le_apply_zero_of_isEVISolution`: quadratic subdifferential energy identity and
+  energy decrease from `t = 0`.
+* `GradientFlow.norm_proximalMap_sub_le_of_geodesicallyConvex`,
+  `GradientFlow.eviDomain_eq_closure_of_geodesicallyConvex`,
+  `GradientFlow.tendsto_iterate_proximalMap_eviFlow`, and
+  `GradientFlow.existsUnique_isSubdifferentialGradientCurve_of_mem_closure`: global Brezis–Kōmura
+  generation, `λ`-contraction, and Crandall–Liggett resolvent convergence.
+* `GradientFlow.descendingSlope_le_exp_mul_of_isEVISolution`,
+  `GradientFlow.antitoneOn_exp_mul_norm_minimalSubgradient_of_isEVISolution`, and
+  `GradientFlow.continuousWithinAt_Ici_exp_mul_norm_minimalSubgradient_of_isEVISolution`:
+  `λ`-weighted slope monotonicity and right-continuity.
+* `GradientFlow.strongSubdifferential_zero_norm_zero`,
+  `GradientFlow.not_subsingleton_strongSubdifferential_zero_norm_zero`,
+  `GradientFlow.minimalSubgradient_zero_norm_zero`,
+  `GradientFlow.strongSubdifferential_zero_norm_of_ne_zero`,
+  `GradientFlow.minimalSubgradient_zero_norm_of_ne_zero`,
+  `GradientFlow.isSubdifferentialGradientCurve_norm_extinction`,
+  `GradientFlow.isEVISolution_norm_extinction`, and
+  `GradientFlow.not_isSubdifferentialGradientCurve_norm_const`: norm-functional and
+  finite-extinction witnesses.
+-/
+
+public section
+
+noncomputable section
+
+open Filter MeasureTheory Set Topology TopologicalSpace Real TauCeti
+open scoped ENNReal NNReal RealInnerProductSpace Interval
+
+namespace GradientFlow
+
+/-! ### Weak compactness and weak-strong subdifferential closedness -/
+
+section WeakClosedness
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+  {lam : ℝ} {φ : H → EReal}
+
+private lemma exists_weak_subseq_of_norm_le [CompleteSpace H] {v : ℕ → H} {R : ℝ}
+    (hR : ∀ n, ‖v n‖ ≤ R) :
+    ∃ (w : H) (k : ℕ → ℕ), StrictMono k ∧ ‖w‖ ≤ max R 0 ∧
+      ∀ y : H, Tendsto (fun n ↦ ⟪v (k n), y⟫) atTop (𝓝 ⟪w, y⟫) := by
+  have hK := isSeqCompact_toWeakSpace_of_isCompact
+    (isCompact_toWeakSpace_closedBall (𝕜 := ℝ) (E := H)
+      surjective_inclusionInDoubleDual_of_uniformConvexSpace 0 (max R 0))
+  obtain ⟨_, ⟨w, hw, rfl⟩, k, hk, hlim⟩ := hK (x := fun n ↦ toWeakSpace ℝ H (v n))
+    fun n ↦ mem_image_of_mem _ (mem_closedBall_zero_iff.2 ((hR n).trans (le_max_left R 0)))
+  refine ⟨w, k, hk, mem_closedBall_zero_iff.1 hw, fun y ↦ ?_⟩
+  have heval : Tendsto (fun n ↦ ⟪y, v (k n)⟫) atTop (𝓝 ⟪y, w⟫) :=
+    ((WeakBilin.eval_continuous (topDualPairing ℝ H).flip (innerSL ℝ y)).tendsto
+      (toWeakSpace ℝ H w)).comp hlim
+  simpa only [real_inner_comm y] using heval
+
+/-- **Weak-strong sequential closedness of `strongSubdifferential`.** -/
+theorem mem_strongSubdifferential_of_tendsto_weak (hbot : ∀ z, φ z ≠ ⊥)
+    (hlsc : LowerSemicontinuous φ) {p w : ℕ → H} {x₀ w_lim : H} {M : ℝ}
+    (hp : Tendsto p atTop (𝓝 x₀)) (hM : ∀ n, ‖w n‖ ≤ M)
+    (hw_mem : ∀ n, w n ∈ strongSubdifferential lam φ (p n))
+    (hw_weak : ∀ y : H, Tendsto (fun n ↦ ⟪w n, y⟫) atTop (𝓝 ⟪w_lim, y⟫))
+    (hx_top : φ x₀ ≠ ⊤) :
+    w_lim ∈ strongSubdifferential lam φ x₀ := by
+  rw [mem_strongSubdifferential_iff]
+  refine ⟨hbot x₀, hx_top, fun y ↦ ?_⟩
+  rcases eq_or_ne (φ y) ⊤ with hyt | hyt
+  · exact hyt ▸ le_top
+  rw [← EReal.coe_toReal hx_top (hbot x₀), ← EReal.coe_toReal hyt (hbot y), ← EReal.coe_add,
+    EReal.coe_le_coe_iff]
+  have hlim_in : Tendsto (fun n ↦ ⟪w n, y - p n⟫) atTop (𝓝 ⟪w_lim, y - x₀⟫) := by
+    have hsplit (n : ℕ) : ⟪w n, y - p n⟫ = ⟪w n, y - x₀⟫ + ⟪w n, x₀ - p n⟫ := by
+      rw [← inner_add_right, sub_add_sub_cancel]
+    simp_rw [hsplit]
+    have hrem : Tendsto (fun n ↦ ⟪w n, x₀ - p n⟫) atTop (𝓝 0) := by
+      refine squeeze_zero_norm (a := fun n ↦ max M 0 * ‖x₀ - p n‖) (fun n ↦ ?_) ?_
+      · rw [Real.norm_eq_abs]
+        exact (abs_real_inner_le_norm _ _).trans
+          (mul_le_mul_of_nonneg_right ((hM n).trans (le_max_left M 0)) (norm_nonneg _))
+      · have hp0 : Tendsto (fun n ↦ ‖x₀ - p n‖) atTop (𝓝 0) := by
+          simpa [Function.comp_def, dist_comm, dist_eq_norm] using
+            tendsto_iff_dist_tendsto_zero.1 hp
+        simpa using hp0.const_mul (max M 0)
+    simpa using (hw_weak (y - x₀)).add hrem
+  have hlim_quad :
+      Tendsto (fun n ↦ lam / 2 * ‖y - p n‖ ^ 2) atTop (𝓝 (lam / 2 * ‖y - x₀‖ ^ 2)) :=
+    (((continuous_const.sub continuous_id).norm.pow 2).const_mul
+      (lam / 2)).continuousAt.tendsto.comp hp
+  by_contra! hgt
+  set δ := (φ x₀).toReal + (⟪w_lim, y - x₀⟫ + lam / 2 * ‖y - x₀‖ ^ 2) - (φ y).toReal
+  have hδ : 0 < δ := sub_pos.2 hgt
+  have hφ_ev : ∀ᶠ n in atTop, (((φ x₀).toReal - δ / 3 : ℝ) : EReal) < φ (p n) := by
+    refine hp.eventually ((hlsc.isOpen_preimage _).mem_nhds ?_)
+    change (((φ x₀).toReal - δ / 3 : ℝ) : EReal) < φ x₀
+    conv_rhs => rw [← EReal.coe_toReal hx_top (hbot x₀)]
+    rw [EReal.coe_lt_coe_iff]; linarith
+  have hin_ev := (hlim_in.add hlim_quad).eventually
+    (lt_mem_nhds (show ⟪w_lim, y - x₀⟫ + lam / 2 * ‖y - x₀‖ ^ 2 - δ / 3 <
+      ⟪w_lim, y - x₀⟫ + lam / 2 * ‖y - x₀‖ ^ 2 by linarith))
+  obtain ⟨n, hn_φ, hn_in⟩ := (hφ_ev.and hin_ev).exists
+  have hp_top : φ (p n) ≠ ⊤ := (mem_strongSubdifferential_iff.1 (hw_mem n)).2.1
+  rw [← EReal.coe_toReal hp_top (hbot (p n)), EReal.coe_lt_coe_iff] at hn_φ
+  have hsub := toReal_add_le_toReal_of_mem_strongSubdifferential (hw_mem n) hyt
+  simp only [δ] at hδ hn_φ hn_in; linarith
+
+omit [InnerProductSpace ℝ H] in
+private lemma isProper_sub_quad (hφ : IsProper φ) (lam : ℝ) :
+    IsProper (fun z : H ↦ φ z - ((lam / 2 * ‖z‖ ^ 2 : ℝ) : EReal)) := by
+  rw [isProper_iff]
+  refine ⟨fun z ↦ ?_, let ⟨x₀, hx₀⟩ := hφ.exists_ne_top; ⟨x₀, ?_⟩⟩
+  · rcases eq_or_ne (φ z) ⊤ with hzt | hzt
+    · rw [hzt, EReal.top_sub_coe]; exact top_ne_bot
+    · rw [← EReal.coe_toReal hzt (hφ.ne_bot z), ← EReal.coe_sub]; exact EReal.coe_ne_bot _
+  · rw [← EReal.coe_toReal hx₀ (hφ.ne_bot x₀), ← EReal.coe_sub]; exact EReal.coe_ne_top _
+
+omit [InnerProductSpace ℝ H] in
+private lemma lowerSemicontinuous_sub_quad (hlsc : LowerSemicontinuous φ) (lam : ℝ) :
+    LowerSemicontinuous (fun z : H ↦ φ z - ((lam / 2 * ‖z‖ ^ 2 : ℝ) : EReal)) := by
+  have hcont : Continuous (fun z : H ↦ ((-(lam / 2 * ‖z‖ ^ 2) : ℝ) : EReal)) :=
+    continuous_coe_real_ereal.comp ((continuous_norm.pow 2).const_mul (lam / 2)).neg
+  simpa only [EReal.coe_neg, ← sub_eq_add_neg] using
+    hlsc.add' hcont.lowerSemicontinuous fun _ ↦
+      EReal.continuousAt_add (Or.inr (EReal.coe_ne_bot _)) (Or.inr (EReal.coe_ne_top _))
+
+end WeakClosedness
+
+/-! ### Strong subdifferential trajectories are `EVI_λ` solutions -/
+
+section SubdiffToEVI
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+  {lam : ℝ} {φ : H → EReal} {u : ℝ → H}
+
+private lemma integral_nonpos_of_ae_le_zero {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hf : IntervalIntegrable f volume a b) (hle : ∀ᵐ r ∂volume.restrict (Ioc a b), f r ≤ 0) :
+    ∫ r in a..b, f r ≤ 0 := by
+  rw [intervalIntegral.integral_of_le hab]
+  simpa using integral_mono_ae hf.1 (integrableOn_zero) hle
+
+private lemma norm_sub_add_le_of_isSubdifferentialGradientCurve
+    (hu : IsSubdifferentialGradientCurve lam φ u) {s t h : ℝ} (hs : 0 < s) (hst : s ≤ t)
+    (hh : 0 ≤ h) :
+    ‖u (t + h) - u t‖ ≤ Real.exp (-lam * (t - s)) * ‖u (s + h) - u s‖ := by
+  obtain ⟨-, hu_ac, -, hu_ae⟩ := isSubdifferentialGradientCurve_iff.1 hu
+  have hu₂ : AbsolutelyContinuousOnInterval (fun r ↦ u (r + h)) s t := by
+    have hmap : MapsTo (fun r : ℝ ↦ (1 : ℝ) * r + h) (uIcc s t) (uIcc (s + h) (t + h)) := by
+      rw [uIcc_of_le hst, uIcc_of_le (by linarith)]
+      exact fun r hr ↦ ⟨by linarith [hr.1], by linarith [hr.2]⟩
+    simpa [Function.comp_def] using (hu_ac (by linarith) (by linarith)).comp_affine 1 h hmap
+  set g : ℝ → ℝ := fun r ↦ Real.exp (2 * lam * r) * (‖u (r + h) - u r‖ ^ 2 / 2)
+  have hg_ac : AbsolutelyContinuousOnInterval g s t := by
+    have hpair := (LipschitzWith.id.lipschitzOnWith.absolutelyContinuousOnInterval).prodMk
+      (hu₂.prodMk (hu_ac hs hst))
+    have hsmooth : ContDiff ℝ 1 (fun p : ℝ × (H × H) ↦
+        Real.exp (2 * lam * p.1) * (‖p.2.1 - p.2.2‖ ^ 2 / 2)) := by
+      have hsub : ContDiff ℝ 1 (fun p : ℝ × (H × H) ↦ p.2.1 - p.2.2) :=
+        (contDiff_fst.comp contDiff_snd).sub (contDiff_snd.comp contDiff_snd)
+      exact ((contDiff_const.mul contDiff_fst).exp).mul <| by
+        simpa only [real_inner_self_eq_norm_sq] using (hsub.inner ℝ hsub).div_const 2
+    exact hpair.comp_of_contDiffAt fun _ _ ↦ hsmooth.contDiffAt
+  have hshift_ae := (measurePreserving_add_right volume h).quasiMeasurePreserving.ae hu_ae
+  have hderiv_nonpos : ∀ᵐ r ∂volume.restrict (Ioc s t), deriv g r ≤ 0 := by
+    rw [ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [hu_ae, hshift_ae] with r hr₁ hr₂ hr_mem
+    obtain ⟨v₁, hv₁, hsub₁⟩ := hr₁ (hs.trans hr_mem.1)
+    obtain ⟨v₂, hv₂, hsub₂⟩ := hr₂ (by linarith [hs, hr_mem.1])
+    have hv₂' : HasDerivAt (fun x ↦ u (x + h)) v₂ r := by
+      simpa [Function.comp_def] using hv₂.scomp r ((hasDerivAt_id r).add_const h)
+    have hsub_d : HasDerivAt (fun x ↦ u (x + h) - u x) (v₂ - v₁) r := hv₂'.sub hv₁
+    have hdh : HasDerivAt (fun x ↦ ‖u (x + h) - u x‖ ^ 2 / 2) ⟪u (r + h) - u r, v₂ - v₁⟫ r := by
+      convert hsub_d.norm_sq.div_const 2 using 1; ring
+    have hexp : HasDerivAt (fun x ↦ Real.exp (2 * lam * x))
+        (Real.exp (2 * lam * r) * (2 * lam)) r := by
+      simpa [mul_comm] using ((hasDerivAt_id r).const_mul (2 * lam)).exp
+    have hg_d : HasDerivAt g (Real.exp (2 * lam * r) *
+        (2 * lam * (‖u (r + h) - u r‖ ^ 2 / 2) + ⟪u (r + h) - u r, v₂ - v₁⟫)) r := by
+      convert hexp.mul hdh using 1; ring
+    rw [hg_d.deriv]
+    have hmono := lam_mul_norm_sub_sq_le_inner_of_mem_strongSubdifferential hsub₂ hsub₁
+    rw [real_inner_comm, show -v₂ - -v₁ = -(v₂ - v₁) by abel, inner_neg_right] at hmono
+    exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
+  have hgt_le : g t ≤ g s := by
+    have := hg_ac.integral_deriv_eq_sub
+    have := integral_nonpos_of_ae_le_zero hst hg_ac.intervalIntegrable_deriv hderiv_nonpos
+    linarith
+  have h1 : Real.exp (2 * lam * t) * ‖u (t + h) - u t‖ ^ 2 ≤
+      Real.exp (2 * lam * s) * ‖u (s + h) - u s‖ ^ 2 := by dsimp only [g] at hgt_le; linarith
+  have h2 := mul_le_mul_of_nonneg_left h1 (Real.exp_pos (-(2 * lam * t))).le
+  rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul,
+    ← mul_assoc, ← Real.exp_add] at h2
+  have hpow : Real.exp (-lam * (t - s)) ^ 2 = Real.exp (-(2 * lam * t) + 2 * lam * s) := by
+    rw [← Real.exp_nat_mul]; congr 1; ring
+  exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg (Real.exp_pos _).le (norm_nonneg _))
+    two_ne_zero).1 (by rwa [mul_pow, hpow])
+
+private lemma exists_lipschitzOnWith_Icc_of_isSubdifferentialGradientCurve
+    (hu : IsSubdifferentialGradientCurve lam φ u) {s T : ℝ} (hs : 0 < s) :
+    ∃ K : ℝ≥0, LipschitzOnWith K u (Icc s T) := by
+  obtain ⟨-, -, -, hu_ae⟩ := isSubdifferentialGradientCurve_iff.1 hu
+  have : (ae (volume.restrict (Ioo (0 : ℝ) s))).NeBot := ae_neBot.2 <| by
+    rw [Ne, Measure.restrict_eq_zero, Real.volume_Ioo, ENNReal.ofReal_eq_zero]; linarith
+  obtain ⟨s₀, h1, hs₀_mem⟩ :=
+    ((ae_restrict_of_ae (μ := volume) (s := Ioo (0 : ℝ) s) hu_ae).and
+      (ae_restrict_mem measurableSet_Ioo)).exists
+  obtain ⟨v₀, hv₀, -⟩ := h1 hs₀_mem.1
+  have hslope_lim : Tendsto (fun h : ℝ ↦ ‖u (s₀ + h) - u s₀‖ / h) (𝓝[>] 0) (𝓝 ‖v₀‖) := by
+    have hcomp : Tendsto (fun h : ℝ ↦ s₀ + h) (𝓝[>] 0) (𝓝[>] s₀) :=
+      tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+        ((continuous_const_add s₀).tendsto' 0 s₀ (add_zero s₀) |>.mono_left nhdsWithin_le_nhds)
+        (eventually_nhdsWithin_of_forall fun h (hh : 0 < h) ↦ mem_Ioi.2 (by linarith))
+    refine (((hasDerivAt_iff_tendsto_slope.1 hv₀).mono_left (nhdsGT_le_nhdsNE s₀)).norm.comp
+      hcomp).congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+    simp only [Function.comp_apply, slope_def_module, add_sub_cancel_left, norm_smul,
+      Real.norm_of_nonneg (inv_nonneg.2 hh.le), inv_mul_eq_div]
+  obtain ⟨δ, hδ_mem, hδ_sub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1
+    (hslope_lim.eventually (gt_mem_nhds (lt_add_one ‖v₀‖)))
+  have hδ_pos : 0 < δ := hδ_mem
+  set K_real : ℝ := Real.exp (|lam| * T) * (‖v₀‖ + 1)
+  refine ⟨K_real.toNNReal, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩
+  rw [Real.coe_toNNReal _ (by positivity)]
+  wlog hxy : x ≤ y generalizing x y
+  · rw [dist_comm, dist_comm x]; exact this y hy x hx (le_of_not_ge hxy)
+  rcases hxy.eq_or_lt with rfl | hxy_lt
+  · simp
+  have hstep : ∀ a ∈ Icc s T, ∀ b ∈ Icc s T, a < b → b - a ≤ δ →
+      ‖u b - u a‖ ≤ K_real * (b - a) := fun a ha b hb hab hba ↦ by
+    have hcontr := norm_sub_add_le_of_isSubdifferentialGradientCurve hu hs₀_mem.1
+      (hs₀_mem.2.le.trans ha.1) (sub_nonneg.2 hab.le)
+    rw [add_sub_cancel] at hcontr
+    have hbase : ‖u (s₀ + (b - a)) - u s₀‖ ≤ (‖v₀‖ + 1) * (b - a) :=
+      ((div_lt_iff₀ (sub_pos.2 hab)).1 (hδ_sub ⟨sub_pos.2 hab, hba⟩)).le
+    have hexp : Real.exp (-lam * (a - s₀)) ≤ Real.exp (|lam| * T) := Real.exp_le_exp.2 (by
+      have h1 := mul_le_mul_of_nonneg_right (neg_le_abs lam)
+        (show 0 ≤ a - s₀ by linarith [hs₀_mem.2, ha.1])
+      have h2 := mul_le_mul_of_nonneg_left
+        (show a - s₀ ≤ T by linarith [ha.2, hs₀_mem.1]) (abs_nonneg lam)
+      linarith)
+    exact hcontr.trans ((mul_le_mul hexp hbase (norm_nonneg _) (Real.exp_pos _).le).trans_eq
+      (by dsimp [K_real]; ring))
+  obtain ⟨N, hN⟩ := exists_nat_gt ((y - x) / δ)
+  have hN1 : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+  set h := (y - x) / ((N : ℝ) + 1)
+  have hh_pos : 0 < h := div_pos (sub_pos.2 hxy_lt) hN1
+  have hh_le : h ≤ δ := (div_le_iff₀ hN1).2 (by nlinarith [(div_lt_iff₀ hδ_pos).1 hN, hδ_pos])
+  set pts : ℕ → ℝ := fun k ↦ x + k * h
+  have hpts_mem (k : ℕ) (hk : k ≤ N + 1) : pts k ∈ Icc s T := by
+    have hmul : (k : ℝ) * h ≤ y - x :=
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hh_pos.le).trans_eq
+        (mul_div_cancel₀ _ hN1.ne')
+    exact ⟨by dsimp [pts]; nlinarith [hx.1, (Nat.cast_nonneg k : (0 : ℝ) ≤ k)],
+      by dsimp [pts]; linarith [hy.2]⟩
+  have htel : u y - u x = ∑ k ∈ Finset.range (N + 1), (u (pts (k + 1)) - u (pts k)) := by
+    have hsum := Finset.sum_range_sub (fun k ↦ u (pts k)) (N + 1)
+    have hlast : pts (N + 1) = y := by
+      simp only [pts, Nat.cast_add, Nat.cast_one, h, mul_div_cancel₀ _ hN1.ne', add_sub_cancel]
+    have hfirst : pts 0 = x := by simp [pts]
+    rw [hlast, hfirst] at hsum; exact hsum.symm
+  rw [dist_eq_norm, norm_sub_rev, Real.dist_eq, abs_of_nonpos (sub_nonpos.2 hxy), neg_sub, htel]
+  calc ‖∑ k ∈ Finset.range (N + 1), (u (pts (k + 1)) - u (pts k))‖
+      ≤ ∑ k ∈ Finset.range (N + 1), ‖u (pts (k + 1)) - u (pts k)‖ := norm_sum_le _ _
+    _ ≤ ∑ _k ∈ Finset.range (N + 1), (K_real * h) := Finset.sum_le_sum fun k hk ↦ by
+        have hk_lt : k < N + 1 := Finset.mem_range.1 hk
+        have hdiff : pts (k + 1) - pts k = h := by simp only [pts, Nat.cast_add, Nat.cast_one]; ring
+        simpa only [hdiff] using hstep (pts k) (hpts_mem k hk_lt.le) (pts (k + 1))
+          (hpts_mem (k + 1) hk_lt) (by linarith) (by linarith)
+    _ = K_real * (y - x) := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
+        calc ((N : ℝ) + 1) * (K_real * h) = K_real * (((N : ℝ) + 1) * h) := by ring
+          _ = K_real * (y - x) := by rw [mul_div_cancel₀ _ hN1.ne']
+
+private lemma antitoneOn_comp_of_isSubdifferentialGradientCurve [CompleteSpace H]
+    (hφ : IsProper φ) (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ)
+    (hu : IsSubdifferentialGradientCurve lam φ u) :
+    AntitoneOn (fun t ↦ φ (u t)) (Ioi 0) := by
+  obtain ⟨hu_cont0, hu_ac, hu_fin, hu_ae⟩ := isSubdifferentialGradientCurve_iff.1 hu
+  intro s (hs : 0 < s) t (ht : 0 < t) hst
+  rcases hst.eq_or_lt with rfl | hst_lt
+  · exact le_rfl
+  set ψ : H → EReal := fun z ↦ φ z - ((lam / 2 * ‖z‖ ^ 2 : ℝ) : EReal)
+  have hψ_prop := isProper_sub_quad hφ lam
+  have hψ_conv := (geodesicallyConvex_iff_convex_epigraph_sub hφ.ne_bot).1 hgc
+  have hψ_lsc := lowerSemicontinuous_sub_quad hlsc lam
+  obtain ⟨K, hK⟩ := exists_lipschitzOnWith_Icc_of_isSubdifferentialGradientCurve hu hs
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hu_cont0.mono (Icc_subset_Ici_self.trans (Ici_subset_Ici.2 hs.le)))
+  have hψ_top : ∀ r ∈ Icc s t, ψ (u r) ≠ ⊤ := fun r hr ↦ by
+    have hr0 := hs.trans_le hr.1
+    rw [show ψ (u r) = φ (u r) - ((lam / 2 * ‖u r‖ ^ 2 : ℝ) : EReal) from rfl,
+      ← EReal.coe_toReal (hu_fin hr0).1 (hu_fin hr0).2, ← EReal.coe_sub]
+    exact EReal.coe_ne_top _
+  set L : ℝ := ((K : ℝ) + |lam| * max M 0) * (K : ℝ)
+  have hψ_lip_step : ∀ s₁ ∈ Icc s t, ∀ s₂ ∈ Icc s t, s₁ ≤ s₂ →
+      |(ψ (u s₂)).toReal - (ψ (u s₁)).toReal| ≤ L * (s₂ - s₁) := by
+    intro s₁ hs₁ s₂ hs₂ hs₁₂
+    have hlim := ((tendsto_moreauEnvelope_nhdsGT hψ_prop hψ_conv hψ_lsc (hψ_top s₂ hs₂)).sub
+      (tendsto_moreauEnvelope_nhdsGT hψ_prop hψ_conv hψ_lsc (hψ_top s₁ hs₁))).abs
+    refine le_of_tendsto hlim (eventually_nhdsWithin_of_forall fun τ (hτ : 0 < τ) ↦ ?_)
+    set f_τ : ℝ → ℝ := fun r ↦ moreauEnvelope ψ τ (u r)
+    have hf_ac : AbsolutelyContinuousOnInterval f_τ s₁ s₂ :=
+      (hu_ac (hs.trans_le hs₁.1) hs₁₂).comp_of_contDiffAt fun _ _ ↦
+        (contDiff_one_moreauEnvelope hψ_prop hψ_conv hψ_lsc hτ).contDiffAt
+    have hderiv_le : ∀ᵐ r ∂volume.restrict (Ioc s₁ s₂), ‖deriv f_τ r‖ ≤ L := by
+      rw [ae_restrict_iff' measurableSet_Ioc]
+      filter_upwards [hu_ae] with r hr hr_mem
+      have hr_Icc : r ∈ Icc s t := ⟨hs₁.1.trans hr_mem.1.le, hr_mem.2.trans hs₂.2⟩
+      obtain ⟨v, hv, hsub⟩ := hr (hs.trans_le hr_Icc.1)
+      have hv_norm : ‖v‖ ≤ K := by
+        refine le_of_tendsto ((hasDerivAt_iff_tendsto_slope.1 hv).mono_left
+          (nhdsLT_le_nhdsNE r)).norm ?_
+        filter_upwards [Ioo_mem_nhdsLT (hs₁.1.trans_lt hr_mem.1)] with z hz
+        simp only [slope_def_module, norm_smul, Real.norm_eq_abs, abs_inv,
+          abs_of_neg (sub_neg.2 hz.2), inv_mul_eq_div]
+        rw [div_le_iff₀ (by linarith [hz.2])]
+        have hdist := hK.dist_le_mul z ⟨hz.1.le, hz.2.le.trans hr_Icc.2⟩ r hr_Icc
+        rwa [dist_eq_norm, Real.dist_eq, abs_of_neg (sub_neg.2 hz.2)] at hdist
+      have hf_d : HasDerivAt f_τ ⟪(τ : ℝ)⁻¹ • (u r - proximalMap ψ τ (u r)), v⟫ r :=
+        ((hasGradientAt_moreauEnvelope hψ_prop hψ_conv hψ_lsc hτ
+          (u r)).hasFDerivAt.comp_hasDerivAt r hv).congr_deriv
+          (InnerProductSpace.toDual_apply_apply (𝕜 := ℝ) (E := H))
+      rw [hf_d.deriv, Real.norm_eq_abs]
+      have hg_norm := norm_smul_sub_proximalMap_le_of_mem_subdifferential hψ_prop hψ_conv hψ_lsc hτ
+        (mem_strongSubdifferential_iff_mem_subdifferential_sub.1 hsub)
+      have hξ_norm : ‖-v - lam • u r‖ ≤ (K : ℝ) + |lam| * max M 0 := by
+        calc ‖-v - lam • u r‖ ≤ ‖v‖ + |lam| * ‖u r‖ := by
+              simpa [norm_neg, norm_smul, Real.norm_eq_abs] using norm_sub_le (-v) (lam • u r)
+          _ ≤ (K : ℝ) + |lam| * max M 0 := add_le_add hv_norm
+              (mul_le_mul_of_nonneg_left ((hM r hr_Icc).trans (le_max_left M 0)) (abs_nonneg lam))
+      exact (abs_real_inner_le_norm _ _).trans
+        (mul_le_mul (hg_norm.trans hξ_norm) hv_norm (norm_nonneg _) (by positivity))
+    rw [← hf_ac.integral_deriv_eq_sub, ← Real.norm_eq_abs]
+    calc ‖∫ r in s₁..s₂, deriv f_τ r‖
+        ≤ ∫ r in s₁..s₂, ‖deriv f_τ r‖ := intervalIntegral.norm_integral_le_integral_norm hs₁₂
+      _ ≤ ∫ _r in s₁..s₂, L := by
+          rw [intervalIntegral.integral_of_le hs₁₂, intervalIntegral.integral_of_le hs₁₂]
+          exact integral_mono_ae hf_ac.intervalIntegrable_deriv.1.norm
+            (integrableOn_const (hs := measure_Ioc_lt_top.ne)) hderiv_le
+      _ = L * (s₂ - s₁) := by rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+  have hψ_ac : AbsolutelyContinuousOnInterval (fun r ↦ (ψ (u r)).toReal) s t := by
+    refine LipschitzOnWith.absolutelyContinuousOnInterval (K := L.toNNReal) ?_
+    rw [uIcc_of_le hst]
+    refine LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_
+    rw [Real.coe_toNNReal _ (by positivity), Real.dist_eq, Real.dist_eq]
+    rcases le_total a b with hab | hba
+    · rw [abs_sub_comm, abs_of_nonpos (sub_nonpos.2 hab), neg_sub]
+      exact hψ_lip_step a ha b hb hab
+    · rw [abs_of_nonneg (sub_nonneg.2 hba)]; exact hψ_lip_step b hb a ha hba
+  have hquad_ac : AbsolutelyContinuousOnInterval (fun r ↦ lam / 2 * ‖u r‖ ^ 2) s t := by
+    have hsmooth : ContDiff ℝ 1 (fun z : H ↦ lam / 2 * ‖z‖ ^ 2) := by
+      have hinner : ContDiff ℝ 1 (fun z : H ↦ ⟪z, z⟫) := contDiff_id.inner ℝ contDiff_id
+      simpa only [real_inner_self_eq_norm_sq] using contDiff_const.mul hinner
+    exact (hu_ac hs hst).comp_of_contDiffAt (φ := fun z : H ↦ lam / 2 * ‖z‖ ^ 2) fun _ _ ↦
+      hsmooth.contDiffAt
+  have hφ_eq : EqOn ((fun r ↦ (ψ (u r)).toReal) + fun r ↦ lam / 2 * ‖u r‖ ^ 2)
+      (fun r ↦ (φ (u r)).toReal) (uIcc s t) := by
+    intro r hr
+    have hr0 : 0 < r := hs.trans_le (uIcc_of_le hst ▸ hr).1
+    have hψr : ψ (u r) = (((φ (u r)).toReal - lam / 2 * ‖u r‖ ^ 2 : ℝ) : EReal) := by
+      change φ (u r) - ((lam / 2 * ‖u r‖ ^ 2 : ℝ) : EReal) = _
+      conv_lhs => rw [← EReal.coe_toReal (hu_fin hr0).1 (hu_fin hr0).2]
+      rw [← EReal.coe_sub]
+    simp only [Pi.add_apply, hψr, EReal.toReal_coe]; ring
+  have hφ_ac : AbsolutelyContinuousOnInterval (fun r ↦ (φ (u r)).toReal) s t :=
+    (hψ_ac.add hquad_ac).congr hφ_eq
+  have hderiv_nonpos : ∀ᵐ r ∂volume.restrict (Ioc s t),
+      deriv (fun z ↦ (φ (u z)).toReal) r ≤ 0 := by
+    rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm, ae_restrict_iff' measurableSet_Ioo]
+    filter_upwards [hu_ae, hψ_ac.ae_differentiableAt] with r hr hψ_diff hr_Ioo
+    obtain ⟨v, hv, hsub⟩ := hr (hs.trans hr_Ioo.1)
+    have hfin_ψ : ∀ᶠ z in 𝓝 r, ψ (u z) ≠ ⊤ :=
+      Filter.mem_of_superset (isOpen_Ioo.mem_nhds hr_Ioo) fun z hz ↦
+        hψ_top z (Ioo_subset_Icc_self hz)
+    have hd_ψ := hasDerivAt_comp_toReal_of_mem_subdifferential hv hfin_ψ
+      (hψ_diff (uIcc_of_le hst ▸ Ioo_subset_Icc_self hr_Ioo))
+      (mem_strongSubdifferential_iff_mem_subdifferential_sub.1 hsub)
+    have hd_q : HasDerivAt (fun z ↦ lam / 2 * ‖u z‖ ^ 2) (lam * ⟪u r, v⟫) r := by
+      convert (hv.norm_sq.const_mul (lam / 2)) using 1; ring
+    have hd_φ : HasDerivAt (fun z ↦ (φ (u z)).toReal)
+        (⟪v, -v - lam • u r⟫ + lam * ⟪u r, v⟫) r :=
+      (hd_ψ.add hd_q).congr_of_eventuallyEq <|
+        Filter.mem_of_superset (isOpen_Ioo.mem_nhds hr_Ioo) fun z hz ↦
+          (hφ_eq (uIcc_of_le hst ▸ Ioo_subset_Icc_self hz)).symm
+    rw [hd_φ.deriv, inner_sub_right, inner_neg_right, real_inner_smul_right,
+      real_inner_self_eq_norm_sq, real_inner_comm v (u r)]
+    nlinarith [sq_nonneg ‖v‖]
+  have hreal_le : (φ (u t)).toReal ≤ (φ (u s)).toReal := by
+    have := hφ_ac.integral_deriv_eq_sub
+    have := integral_nonpos_of_ae_le_zero hst hφ_ac.intervalIntegrable_deriv hderiv_nonpos
+    linarith
+  change φ (u t) ≤ φ (u s)
+  rw [← EReal.coe_toReal (hu_fin ht).1 (hu_fin ht).2,
+    ← EReal.coe_toReal (hu_fin hs).1 (hu_fin hs).2, EReal.coe_le_coe_iff]
+  exact hreal_le
+
+/-- **Strong subdifferential trajectories are `EVI_λ` solutions.** On any real Hilbert space `H`,
+for proper lower semicontinuous `λ`-geodesically convex `φ`, every
+`IsSubdifferentialGradientCurve lam φ u` is an `IsEVISolution lam φ u`. -/
+theorem isEVISolution_of_isSubdifferentialGradientCurve [CompleteSpace H] (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ)
+    (hu : IsSubdifferentialGradientCurve lam φ u) :
+    IsEVISolution lam φ u := by
+  obtain ⟨hu_cont, hu_ac, hu_fin, hu_ae⟩ := isSubdifferentialGradientCurve_iff.1 hu
+  have hanti := antitoneOn_comp_of_isSubdifferentialGradientCurve hφ hlsc hgc hu
+  have hreg_pos : ∀ y, φ y ≠ ⊤ → ∀ s t : ℝ, 0 < s → s < t →
+      φ (u t) ≤ φ y + (((dist (u s) y ^ 2 - Real.exp (lam * (t - s)) * dist (u t) y ^ 2) /
+        (2 * ∫ r in 0..(t - s), Real.exp (lam * r)) : ℝ) : EReal) := by
+    intro y hy s t hs hst
+    have ht : 0 < t := hs.trans hst
+    set q : ℝ → ℝ := fun r ↦ Real.exp (lam * (r - s)) * (‖u r - y‖ ^ 2 / 2)
+    have hq_ac : AbsolutelyContinuousOnInterval q s t := by
+      have hpair := (LipschitzWith.id.lipschitzOnWith.absolutelyContinuousOnInterval).prodMk
+        (hu_ac hs hst.le)
+      have hsmooth : ContDiff ℝ 1 (fun p : ℝ × H ↦
+          Real.exp (lam * (p.1 - s)) * (‖p.2 - y‖ ^ 2 / 2)) := by
+        have hsub : ContDiff ℝ 1 (fun p : ℝ × H ↦ p.2 - y) := contDiff_snd.sub contDiff_const
+        exact ((contDiff_const.mul (contDiff_fst.sub contDiff_const)).exp).mul <| by
+          simpa only [real_inner_self_eq_norm_sq] using (hsub.inner ℝ hsub).div_const 2
+      exact hpair.comp_of_contDiffAt fun _ _ ↦ hsmooth.contDiffAt
+    have hderiv_le : ∀ᵐ r ∂volume.restrict (Ioc s t),
+        deriv q r ≤ Real.exp (lam * (r - s)) * ((φ y).toReal - (φ (u t)).toReal) := by
+      rw [ae_restrict_iff' measurableSet_Ioc]
+      filter_upwards [hu_ae] with r hr hr_mem
+      have hr0 := hs.trans hr_mem.1
+      obtain ⟨v, hv, hsub⟩ := hr hr0
+      have hq_d : HasDerivAt q (Real.exp (lam * (r - s)) *
+          (⟪-v, y - u r⟫ + lam / 2 * ‖y - u r‖ ^ 2)) r := by
+        have h1 : HasDerivAt (fun x ↦ Real.exp (lam * (x - s)))
+            (Real.exp (lam * (r - s)) * lam) r := by
+          simpa [mul_comm] using (((hasDerivAt_id r).sub_const s).const_mul lam).exp
+        have h2 : HasDerivAt (fun x ↦ ‖u x - y‖ ^ 2 / 2) ⟪u r - y, v⟫ r := by
+          convert (hv.sub_const y).norm_sq.div_const 2 using 1; ring
+        convert h1.mul h2 using 1
+        rw [norm_sub_rev (u r) y, show y - u r = -(u r - y) by abel, inner_neg_left,
+          inner_neg_right, neg_neg, real_inner_comm]; ring
+      rw [hq_d.deriv]
+      have hsub_r := toReal_add_le_toReal_of_mem_strongSubdifferential hsub hy
+      have hanti_r := EReal.toReal_le_toReal (hanti hr0 ht hr_mem.2) (hu_fin ht).2 (hu_fin hr0).1
+      exact mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos _).le
+    have hint_rhs : IntervalIntegrable
+        (fun r ↦ Real.exp (lam * (r - s)) * ((φ y).toReal - (φ (u t)).toReal)) volume s t :=
+      ((Real.continuous_exp.comp (continuous_const.mul (continuous_id.sub continuous_const))).mul
+        continuous_const).intervalIntegrable s t
+    have hle_int : q t - q s ≤
+        ∫ r in s..t, Real.exp (lam * (r - s)) * ((φ y).toReal - (φ (u t)).toReal) := by
+      rw [← hq_ac.integral_deriv_eq_sub, intervalIntegral.integral_of_le hst.le,
+        intervalIntegral.integral_of_le hst.le]
+      exact integral_mono_ae hq_ac.intervalIntegrable_deriv.1 hint_rhs.1 hderiv_le
+    have hcomp_int :
+        ∫ r in s..t, Real.exp (lam * (r - s)) = ∫ r in 0..(t - s), Real.exp (lam * r) := by
+      simpa [sub_self] using
+        intervalIntegral.integral_comp_sub_right (fun r ↦ Real.exp (lam * r)) s (a := s) (b := t)
+    rw [intervalIntegral.integral_mul_const, hcomp_int] at hle_int
+    have hEpos := integral_exp_mul_pos lam (sub_pos.2 hst)
+    rw [← EReal.coe_toReal (hu_fin ht).1 (hu_fin ht).2,
+      ← EReal.coe_toReal hy (hφ.ne_bot y), ← EReal.coe_add, EReal.coe_le_coe_iff,
+      ← sub_le_iff_le_add', le_div_iff₀ (by positivity)]
+    simp only [q, sub_self, mul_zero, Real.exp_zero, one_mul] at hle_int
+    rw [dist_eq_norm, dist_eq_norm]; linarith
+  refine isEVISolution_of_apply_le hlsc hu_cont ⟨u 1, (hu_fin one_pos).1⟩
+    (fun t ht ↦ (hu_fin ht).2) fun y hy s t hs hst ↦ ?_
+  rcases hs.eq_or_lt with rfl | hs_pos
+  · have hE_cont : Continuous fun T : ℝ ↦ ∫ r in 0..T, Real.exp (lam * r) :=
+      intervalIntegral.continuous_primitive
+        (fun _ _ ↦ (by fun_prop : Continuous fun r ↦ Real.exp (lam * r)).intervalIntegrable _ _) 0
+    have hden_ne : 2 * ∫ r in 0..(t - 0), Real.exp (lam * r) ≠ 0 :=
+      (mul_pos two_pos (integral_exp_mul_pos lam (by linarith))).ne'
+    have hu0 : Tendsto u (𝓝[>] 0) (𝓝 (u 0)) :=
+      (hu_cont 0 self_mem_Ici).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
+    have hlim : Tendsto (fun s : ℝ ↦
+        (φ y).toReal + (dist (u s) y ^ 2 - Real.exp (lam * (t - s)) * dist (u t) y ^ 2) /
+          (2 * ∫ r in 0..(t - s), Real.exp (lam * r))) (𝓝[>] 0)
+        (𝓝 ((φ y).toReal + (dist (u 0) y ^ 2 - Real.exp (lam * (t - 0)) * dist (u t) y ^ 2) /
+          (2 * ∫ r in 0..(t - 0), Real.exp (lam * r)))) :=
+      tendsto_const_nhds.add <| Tendsto.div
+        (((hu0.dist tendsto_const_nhds).pow 2).sub
+          (((by fun_prop : Continuous fun s : ℝ ↦
+            Real.exp (lam * (t - s)) * dist (u t) y ^ 2).tendsto 0).mono_left nhdsWithin_le_nhds))
+        ((((hE_cont.comp (continuous_sub_left t)).const_mul 2).tendsto 0).mono_left
+          nhdsWithin_le_nhds) hden_ne
+    rw [← EReal.coe_toReal (hu_fin hst).1 (hu_fin hst).2,
+      ← EReal.coe_toReal hy (hφ.ne_bot y), ← EReal.coe_add, EReal.coe_le_coe_iff]
+    refine ge_of_tendsto hlim ?_
+    filter_upwards [Ioo_mem_nhdsGT hst] with s hs_mem
+    have hr := hreg_pos y hy s t hs_mem.1 hs_mem.2
+    rwa [← EReal.coe_toReal (hu_fin hst).1 (hu_fin hst).2,
+      ← EReal.coe_toReal hy (hφ.ne_bot y), ← EReal.coe_add, EReal.coe_le_coe_iff] at hr
+  · exact hreg_pos y hy s t hs_pos hst
+
+end SubdiffToEVI
+
+/-! ### Separable-subspace differentiability and Brezis–Kōmura equivalence -/
+
+section EVIToSubdiff
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+  {lam : ℝ} {φ : H → EReal} {u : ℝ → H}
+
+/-- **Separable-subspace strong differentiability along maximal-slope trajectories.** On any
+(possibly non-separable) real Hilbert space `H`, if `φ` is proper, lower semicontinuous, and
+`λ`-geodesically convex, `u` is absolutely continuous on `[a, b]` inside `dom(φ)`, and for a.e.
+`t ∈ (a, b)` one has finite descending slope, `metricDerivative u t = descendingSlope φ (u t)`,
+and `(φ ∘ u)'(t) = -|∂φ|(u(t))²`, then for a.e. `t ∈ (a, b)`, `u` is Fréchet differentiable at `t`
+with `u'(t) = -minimalSubgradient lam φ (u t)` and
+`(φ ∘ u)'(t) = -‖minimalSubgradient lam φ (u t)‖²`. -/
+theorem ae_hasDerivAt_neg_minimalSubgradient_of_metricDerivative_eq [CompleteSpace H]
+    (hφ : IsProper φ) (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ)
+    {a b : ℝ} (hab : a ≤ b) (huAC : AbsolutelyContinuousOnInterval u a b)
+    (hdom : ∀ t ∈ Icc a b, φ (u t) ≠ ⊤)
+    (hae : ∀ᵐ t ∂volume.restrict (Ioo a b),
+      descendingSlope φ (u t) ≠ ⊤ ∧
+      metricDerivative u t = descendingSlope φ (u t) ∧
+      HasDerivAt (fun s ↦ (φ (u s)).toReal) (-(descendingSlope φ (u t)).toReal ^ 2) t) :
+    ∀ᵐ t ∂volume.restrict (Ioo a b),
+      HasDerivAt u (-minimalSubgradient lam φ (u t)) t ∧
+      HasDerivAt (fun s ↦ (φ (u s)).toReal) (-‖minimalSubgradient lam φ (u t)‖ ^ 2) t := by
+  have hcomp : IsCompact (u '' Icc a b) :=
+    isCompact_Icc.image_of_continuousOn (uIcc_of_le hab ▸ huAC.continuousOn')
+  set H₀ : Submodule ℝ H := (Submodule.span ℝ (u '' Icc a b)).topologicalClosure
+  obtain ⟨D, -, hD_cnt, hD_dense⟩ :=
+    (hcomp.isSeparable.span.closure : IsSeparable (H₀ : Set H)).exists_countable_dense_subset
+  have : Countable D := hD_cnt.to_subtype
+  have hD_diff : ∀ᵐ t : ℝ, ∀ z : D, t ∈ uIcc a b →
+      DifferentiableAt ℝ (fun s ↦ ⟪(z : H), u s⟫) t := ae_all_iff.2 fun z ↦
+    ((LipschitzWith.of_dist_le_mul (K := ‖(z : H)‖₊) fun x y ↦ by
+      rw [Real.dist_eq, ← inner_sub_right, dist_eq_norm, coe_nnNorm]
+      exact abs_real_inner_le_norm (z : H) (x - y)).comp_absolutelyContinuousOnInterval
+      huAC).ae_differentiableAt
+  rw [ae_restrict_iff' measurableSet_Ioo] at hae ⊢
+  filter_upwards [hae, hD_diff, huAC.ae_tendsto_metricDerivative] with t ht hproj hmet ht_Ioo
+  have ht_Icc : t ∈ Icc a b := Ioo_subset_Icc_self ht_Ioo
+  have ht_uIcc : t ∈ uIcc a b := uIcc_of_le hab ▸ ht_Icc
+  obtain ⟨hsl_top, hmet_eq, hφ_deriv⟩ := ht ht_Ioo
+  have hne := (descendingSlope_ne_top_iff_strongSubdifferential_nonempty hφ hlsc hgc
+    (hdom t ht_Icc)).1 hsl_top
+  set w := minimalSubgradient lam φ (u t)
+  have hw_mem := minimalSubgradient_mem hne
+  have hsl_toReal : (descendingSlope φ (u t)).toReal = ‖w‖ := by
+    rw [descendingSlope_eq_ofReal_norm_minimalSubgradient hφ hlsc hgc hne,
+      ENNReal.toReal_ofReal (norm_nonneg w)]
+  rw [hsl_toReal] at hφ_deriv
+  have hnorm_slope : Tendsto (fun s ↦ ‖slope u t s‖) (𝓝[≠] t) (𝓝 ‖w‖) := by
+    have h1 := (ENNReal.tendsto_toReal (hmet_eq.symm ▸ hsl_top)).comp (hmet ht_uIcc)
+    rw [hmet_eq, hsl_toReal] at h1
+    refine h1.congr' (eventually_nhdsWithin_of_forall fun s _ ↦ ?_)
+    simp only [Function.comp_apply, slope_def_module, norm_smul, Real.norm_eq_abs, abs_inv,
+      inv_mul_eq_div, edist_dist, dist_eq_norm, ENNReal.toReal_div,
+      ENNReal.toReal_ofReal (norm_nonneg _), ENNReal.toReal_ofReal (abs_nonneg _)]
+  have hright : Tendsto (slope u t) (𝓝[>] t) (𝓝 (-w)) := by
+    have hnorm_r := hnorm_slope.mono_left (nhdsGT_le_nhdsNE t)
+    have hφ_r := (hasDerivAt_iff_tendsto_slope.1 hφ_deriv).mono_left (nhdsGT_le_nhdsNE t)
+    have hst0 : Tendsto (fun s : ℝ ↦ s - t) (𝓝[>] t) (𝓝 0) := by
+      have hc : Continuous (fun s : ℝ ↦ s - t) := continuous_id.sub continuous_const
+      simpa using (hc.tendsto t).mono_left nhdsWithin_le_nhds
+    have hrhs_lim : Tendsto (fun s ↦ ‖slope u t s‖ ^ 2 -
+        2 * (-slope (fun r ↦ (φ (u r)).toReal) t s +
+          lam / 2 * (s - t) * ‖slope u t s‖ ^ 2) + ‖w‖ ^ 2) (𝓝[>] t) (𝓝 0) := by
+      have h1 := ((hnorm_r.pow 2).sub ((hφ_r.neg.add
+        (((tendsto_const_nhds (x := lam / 2)).mul hst0).mul (hnorm_r.pow 2))).const_mul 2)).add
+        (tendsto_const_nhds (x := ‖w‖ ^ 2))
+      rwa [show ‖w‖ ^ 2 - 2 * (-(-‖w‖ ^ 2) + lam / 2 * 0 * ‖w‖ ^ 2) + ‖w‖ ^ 2 = 0 by ring] at h1
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    have hsq_lim : Tendsto (fun s ↦ ‖slope u t s - (-w)‖ ^ 2) (𝓝[>] t) (𝓝 0) := by
+      refine squeeze_zero' (Eventually.of_forall fun _ ↦ sq_nonneg _) ?_ hrhs_lim
+      filter_upwards [Ioo_mem_nhdsGT ht_Ioo.2] with s hs
+      have hst : 0 < s - t := sub_pos.2 hs.1
+      have hsub := toReal_add_le_toReal_of_mem_strongSubdifferential hw_mem
+        (hdom s ⟨ht_Ioo.1.le.trans hs.1.le, hs.2.le⟩)
+      have h1 : ⟪-w, slope u t s⟫ = (s - t)⁻¹ * (-⟪w, u s - u t⟫) := by
+        simp only [slope_def_module, real_inner_smul_right, inner_neg_left, mul_neg]
+      have h2 : (s - t) * ‖slope u t s‖ ^ 2 = (s - t)⁻¹ * ‖u s - u t‖ ^ 2 := by
+        simp only [slope_def_module, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hst.le),
+          mul_pow]; field_simp
+      have hmul := mul_le_mul_of_nonneg_left (show -((φ (u s)).toReal - (φ (u t)).toReal) +
+          lam / 2 * ‖u s - u t‖ ^ 2 ≤ -⟪w, u s - u t⟫ by linarith) (inv_nonneg.2 hst.le)
+      rw [norm_sub_sq_real, norm_neg, real_inner_comm (-w) (slope u t s), h1,
+        mul_assoc (lam / 2) (s - t), h2, slope_def_field, ← neg_div]
+      linarith [show (s - t)⁻¹ * (-((φ (u s)).toReal - (φ (u t)).toReal) +
+          lam / 2 * ‖u s - u t‖ ^ 2) = -((φ (u s)).toReal - (φ (u t)).toReal) / (s - t) +
+          lam / 2 * ((s - t)⁻¹ * ‖u s - u t‖ ^ 2) by ring]
+    simpa [Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using
+      (Real.continuous_sqrt.tendsto 0).comp hsq_lim
+  have hnegw_mem : -w ∈ (H₀ : Set H) :=
+    (Submodule.isClosed_topologicalClosure _).mem_of_tendsto hright <| by
+      filter_upwards [Ioo_mem_nhdsGT ht_Ioo.2] with s hs
+      exact H₀.smul_mem _ (H₀.sub_mem
+        (Submodule.le_topologicalClosure _ (Submodule.subset_span
+          ⟨s, ⟨ht_Ioo.1.le.trans hs.1.le, hs.2.le⟩, rfl⟩))
+        (Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨t, ht_Icc, rfl⟩)))
+  have hleft : Tendsto (slope u t) (𝓝[<] t) (𝓝 (-w)) := by
+    have hnorm_l := hnorm_slope.mono_left (nhdsLT_le_nhdsNE t)
+    have hinner_l : Tendsto (fun s ↦ ⟪-w, slope u t s⟫) (𝓝[<] t) (𝓝 (‖w‖ ^ 2)) := by
+      rw [Metric.tendsto_nhds]
+      intro ε hε
+      obtain ⟨z, hzD, hz_close⟩ := Metric.mem_closure_iff.1 (hD_dense hnegw_mem)
+        (ε / (4 * (‖w‖ + 1))) (by positivity)
+      have hz_diff := hproj ⟨z, hzD⟩ ht_uIcc
+      have hz_slope_eq (s : ℝ) : slope (fun r ↦ ⟪z, u r⟫) t s = ⟪z, slope u t s⟫ := by
+        simp only [slope_def_module, real_inner_smul_right, inner_sub_right, smul_eq_mul]
+      have hz_deriv_eq : deriv (fun r ↦ ⟪z, u r⟫) t = ⟪z, -w⟫ :=
+        tendsto_nhds_unique
+          ((hasDerivAt_iff_tendsto_slope.1 hz_diff.hasDerivAt).mono_left (nhdsGT_le_nhdsNE t))
+          ((((continuous_const.inner continuous_id).tendsto (-w)).comp hright).congr
+            fun s ↦ (hz_slope_eq s).symm)
+      have hz_slope_l : Tendsto (fun s ↦ ⟪z, slope u t s⟫) (𝓝[<] t) (𝓝 ⟪z, -w⟫) := by
+        have h1 :=
+          (hasDerivAt_iff_tendsto_slope.1 hz_diff.hasDerivAt).mono_left (nhdsLT_le_nhdsNE t)
+        rw [hz_deriv_eq] at h1; exact h1.congr hz_slope_eq
+      filter_upwards [hnorm_l.eventually (gt_mem_nhds (lt_add_one ‖w‖)),
+        hz_slope_l.eventually (Metric.ball_mem_nhds ⟪z, -w⟫ (half_pos hε))] with s hs_norm hs_z
+      rw [Real.dist_eq] at hs_z ⊢; rw [dist_eq_norm] at hz_close
+      have hsplit : ⟪-w, slope u t s⟫ - ‖w‖ ^ 2 =
+          ⟪-w - z, slope u t s⟫ + (⟪z, slope u t s⟫ - ⟪z, -w⟫) + ⟪z - -w, -w⟫ := by
+        rw [inner_sub_left, inner_sub_left, inner_neg_left, inner_neg_right, inner_neg_left,
+          inner_neg_right, real_inner_self_eq_norm_sq]; ring
+      rw [hsplit]
+      have h1 := (abs_real_inner_le_norm (-w - z) (slope u t s)).trans
+        (mul_le_mul_of_nonneg_left hs_norm.le (norm_nonneg _))
+      have h2 : |⟪z - -w, -w⟫| ≤ ‖-w - z‖ * ‖w‖ := by
+        rw [norm_sub_rev (-w) z, ← norm_neg w]; exact abs_real_inner_le_norm _ _
+      have h3 : ‖-w - z‖ * (2 * ‖w‖ + 1) < ε / 2 :=
+        (mul_lt_mul_of_pos_right hz_close (by positivity)).trans_le <|
+          (mul_le_mul_of_nonneg_left (show 2 * ‖w‖ + 1 ≤ 2 * (‖w‖ + 1) by linarith)
+            (by positivity)).trans_eq (by field_simp; ring)
+      calc |⟪-w - z, slope u t s⟫ + (⟪z, slope u t s⟫ - ⟪z, -w⟫) + ⟪z - -w, -w⟫|
+          ≤ |⟪-w - z, slope u t s⟫| + |⟪z, slope u t s⟫ - ⟪z, -w⟫| + |⟪z - -w, -w⟫| :=
+            (abs_add_le _ _).trans (add_le_add_left (abs_add_le _ _) _)
+        _ < ε := by linarith
+    have hsq_lim : Tendsto (fun s ↦ ‖slope u t s - (-w)‖ ^ 2) (𝓝[<] t) (𝓝 0) := by
+      have h1 := ((hnorm_l.pow 2).sub (hinner_l.const_mul 2)).add
+        (tendsto_const_nhds (x := ‖w‖ ^ 2))
+      rw [show ‖w‖ ^ 2 - 2 * ‖w‖ ^ 2 + ‖w‖ ^ 2 = 0 by ring] at h1
+      exact h1.congr fun s ↦ by
+        rw [norm_sub_sq_real, norm_neg, real_inner_comm (slope u t s) (-w)]
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    simpa [Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using
+      (Real.continuous_sqrt.tendsto 0).comp hsq_lim
+  exact ⟨hasDerivAt_iff_tendsto_slope_left_right.2 ⟨hleft, hright⟩, hφ_deriv⟩
+
+/-- **Instantaneous subdifferential smoothing.** Along every `EVI_λ` solution `u` of a proper,
+lower semicontinuous, `λ`-geodesically convex energy `φ` on a real Hilbert space `H`,
+`strongSubdifferential lam φ (u t)` is nonempty for every `t > 0`. -/
+theorem strongSubdifferential_nonempty_of_isEVISolution [CompleteSpace H] (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) (hu : IsEVISolution lam φ u)
+    {t : ℝ} (ht : 0 < t) :
+    (strongSubdifferential lam φ (u t)).Nonempty :=
+  (descendingSlope_ne_top_iff_strongSubdifferential_nonempty hφ hlsc hgc (hu.apply_ne_top ht)).1
+    (hu.descendingSlope_ne_top hlsc ht)
+
+/-- **Minimal-norm velocity selection and differential energy identity.** Along every `EVI_λ`
+solution `u` of a proper, lower semicontinuous, `λ`-geodesically convex energy `φ` on a real
+Hilbert space `H`, for Lebesgue-almost every `t > 0`, `u` is Fréchet differentiable at `t` with
+`u'(t) = -minimalSubgradient lam φ (u t)` and
+`(φ ∘ u)'(t) = -‖minimalSubgradient lam φ (u t)‖ ^ 2`. -/
+theorem ae_hasDerivAt_neg_minimalSubgradient_of_isEVISolution [CompleteSpace H] (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) (hu : IsEVISolution lam φ u) :
+    ∀ᵐ t : ℝ, 0 < t →
+      HasDerivAt u (-minimalSubgradient lam φ (u t)) t ∧
+      HasDerivAt (fun s ↦ (φ (u s)).toReal) (-‖minimalSubgradient lam φ (u t)‖ ^ 2) t := by
+  have hn : ∀ n : ℕ, ∀ᵐ t : ℝ, t ∈ Ioo (((n : ℝ) + 2)⁻¹) ((n : ℝ) + 2) →
+      HasDerivAt u (-minimalSubgradient lam φ (u t)) t ∧
+      HasDerivAt (fun s ↦ (φ (u s)).toReal) (-‖minimalSubgradient lam φ (u t)‖ ^ 2) t := by
+    intro n
+    set a : ℝ := ((n : ℝ) + 2)⁻¹; set b : ℝ := (n : ℝ) + 2
+    have ha_pos : 0 < a := by positivity
+    have hab : a ≤ b := (inv_le_one_of_one_le₀ (by linarith [n.cast_nonneg (α := ℝ)])).trans
+      (by linarith [n.cast_nonneg (α := ℝ)])
+    rw [← ae_restrict_iff' measurableSet_Ioo]
+    refine ae_hasDerivAt_neg_minimalSubgradient_of_metricDerivative_eq hφ hlsc hgc hab
+      ((hu.isCurveOfMaximalSlope hlsc).absolutelyContinuousOnInterval ha_pos (ha_pos.trans_le hab))
+      (fun t ht ↦ hu.apply_ne_top (ha_pos.trans_le ht.1)) ?_
+    rw [ae_restrict_iff' measurableSet_Ioo]
+    filter_upwards [hu.ae_descendingSlope_eq_metricDerivative hlsc,
+      hu.ae_hasDerivAt_toReal hlsc] with t h1 h2 ht
+    have ht0 := ha_pos.trans ht.1
+    exact ⟨hu.descendingSlope_ne_top hlsc ht0, (h1 ht0).symm, h2 ht0⟩
+  filter_upwards [ae_all_iff.2 hn] with t ht ht0
+  obtain ⟨n, hn_gt⟩ := exists_nat_gt (max t t⁻¹)
+  exact ht n ⟨inv_lt_of_inv_lt₀ ht0 (lt_of_le_of_lt (le_max_right t t⁻¹) (by linarith)),
+    lt_of_le_of_lt (le_max_left t t⁻¹) (by linarith)⟩
+
+/-- **`EVI_λ` solutions are strong subdifferential gradient trajectories.** -/
+theorem isSubdifferentialGradientCurve_of_isEVISolution [CompleteSpace H] (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) (hu : IsEVISolution lam φ u) :
+    IsSubdifferentialGradientCurve lam φ u := by
+  rw [isSubdifferentialGradientCurve_iff]
+  refine ⟨hu.continuousOn, fun a b ha hab ↦
+    (hu.isCurveOfMaximalSlope hlsc).absolutelyContinuousOnInterval ha (ha.trans_le hab),
+    fun t ht ↦ ⟨hu.apply_ne_top ht, hu.apply_ne_bot ht⟩, ?_⟩
+  filter_upwards [ae_hasDerivAt_neg_minimalSubgradient_of_isEVISolution hφ hlsc hgc hu]
+    with t ht ht0
+  refine ⟨-minimalSubgradient lam φ (u t), (ht ht0).1, ?_⟩
+  rw [neg_neg]
+  exact minimalSubgradient_mem (strongSubdifferential_nonempty_of_isEVISolution hφ hlsc hgc hu ht0)
+
+/-- **Brezis–Kōmura equivalence.** On any real Hilbert space `H`, for a proper, lower
+semicontinuous, `λ`-geodesically convex energy `φ : H → EReal`, a curve `u : ℝ → H` is an
+`EVI_λ` solution if and only if it is a strong subdifferential gradient trajectory of `(φ, λ)`. -/
+theorem isEVISolution_iff_isSubdifferentialGradientCurve [CompleteSpace H] (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) :
+    IsEVISolution lam φ u ↔ IsSubdifferentialGradientCurve lam φ u :=
+  ⟨fun h ↦ isSubdifferentialGradientCurve_of_isEVISolution hφ hlsc hgc h,
+    fun h ↦ isEVISolution_of_isSubdifferentialGradientCurve hφ hlsc hgc h⟩
+
+/-- **Quadratic subdifferential energy identity on `[t₀, T]` (`0 < t₀ ≤ T`).** -/
+theorem energy_identity_subdifferential_of_isEVISolution [CompleteSpace H] (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) (hu : IsEVISolution lam φ u)
+    {t₀ T : ℝ} (ht₀ : 0 < t₀) (hle : t₀ ≤ T) :
+    IntervalIntegrable (fun t ↦ ‖deriv u t‖ ^ 2) volume t₀ T ∧
+    IntervalIntegrable (fun t ↦ ‖minimalSubgradient lam φ (u t)‖ ^ 2) volume t₀ T ∧
+    ∫ t in t₀..T, (‖deriv u t‖ ^ 2 + ‖minimalSubgradient lam φ (u t)‖ ^ 2) =
+      2 * ((φ (u t₀)).toReal - (φ (u T)).toReal) ∧
+    ∀ t ≥ t₀, φ (u t) ≤ φ (u t₀) := by
+  have hT : 0 < T := ht₀.trans_le hle
+  have hanti : ∀ t ≥ t₀, φ (u t) ≤ φ (u t₀) := fun t ht ↦
+    hu.antitoneOn hlsc ht₀ (ht₀.trans_le ht) ht
+  have hdiss_eq := hu.apply_eq_add_dissipation hlsc ht₀ hle
+  have huAC := (hu.isCurveOfMaximalSlope hlsc).absolutelyContinuousOnInterval ht₀ hT
+  have hslope_eq_curv : (∫⁻ r in Ι t₀ T, descendingSlope φ (u r) ^ (2 : ℝ)) =
+      curveAction 2 u t₀ T := by
+    rw [curveAction_def]
+    refine setLIntegral_congr_fun_ae measurableSet_uIoc ?_
+    filter_upwards [hu.ae_descendingSlope_eq_metricDerivative hlsc] with r hr hrI
+    rw [hr (ht₀.trans (uIoc_of_le hle ▸ hrI).1)]
+  have hd_eq : dissipation 2 2 (descendingSlope φ) u t₀ T = curveAction 2 u t₀ T := by
+    rw [dissipation_def, hslope_eq_curv, Real.HolderConjugate.two_two.div_add_div_ennreal]
+  rw [hd_eq] at hdiss_eq
+  have hcurv_top : curveAction 2 u t₀ T ≠ ⊤ := fun htop ↦ hu.apply_ne_top ht₀ <| by
+    rw [hdiss_eq, htop, EReal.coe_ennreal_top, EReal.add_top_of_ne_bot (hu.apply_ne_bot hT)]
+  have hcurv_eq : curveAction 2 u t₀ T = ENNReal.ofReal ((φ (u t₀)).toReal - (φ (u T)).toReal) := by
+    rw [← EReal.coe_toReal (hu.apply_ne_top ht₀) (hu.apply_ne_bot ht₀),
+      ← EReal.coe_toReal (hu.apply_ne_top hT) (hu.apply_ne_bot hT),
+      ← EReal.coe_ennreal_toReal hcurv_top, ← EReal.coe_add, EReal.coe_eq_coe_iff] at hdiss_eq
+    rw [← ENNReal.ofReal_toReal hcurv_top]; exact congrArg ENNReal.ofReal (by linarith)
+  have hae_eq : ∀ᵐ t ∂volume.restrict (Ioc t₀ T),
+      metricDerivative u t ^ (2 : ℝ) = ENNReal.ofReal (‖deriv u t‖ ^ 2) ∧
+      ‖deriv u t‖ ^ 2 = ‖minimalSubgradient lam φ (u t)‖ ^ 2 := by
+    rw [ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [ae_hasDerivAt_neg_minimalSubgradient_of_isEVISolution hφ hlsc hgc hu]
+      with t ht htI
+    obtain ⟨hd, -⟩ := ht (ht₀.trans htI.1)
+    refine ⟨?_, by rw [hd.deriv, norm_neg]⟩
+    rw [hd.metricDerivative_eq, ← hd.deriv, ← ofReal_norm, ← Real.rpow_two ‖deriv u t‖,
+      ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two]
+  have hmeas_v : AEMeasurable (fun t ↦ ‖deriv u t‖ ^ 2) (volume.restrict (Ioc t₀ T)) :=
+    (((uIoc_of_le hle ▸ huAC.aemeasurable_metricDerivative).pow_const (2 : ℝ)).ennreal_toReal).congr
+      (hae_eq.mono fun t h ↦ by
+        change (metricDerivative u t ^ (2 : ℝ)).toReal = ‖deriv u t‖ ^ 2
+        rw [h.1, ENNReal.toReal_ofReal (sq_nonneg _)])
+  have hlint_v : ∫⁻ t in Ioc t₀ T, ENNReal.ofReal (‖deriv u t‖ ^ 2) =
+      ENNReal.ofReal ((φ (u t₀)).toReal - (φ (u T)).toReal) := by
+    rw [← hcurv_eq, curveAction_def, uIoc_of_le hle]
+    exact (lintegral_congr_ae (hae_eq.mono fun _ h ↦ h.1)).symm
+  have hint_v : IntervalIntegrable (fun t ↦ ‖deriv u t‖ ^ 2) volume t₀ T := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hle]
+    refine ⟨hmeas_v.aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun _ ↦ sq_nonneg _), hlint_v]
+    exact ENNReal.ofReal_lt_top
+  have hint_g : IntervalIntegrable (fun t ↦ ‖minimalSubgradient lam φ (u t)‖ ^ 2) volume t₀ T :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hle).2 <|
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hle).1 hint_v).congr_fun_ae
+        (hae_eq.mono fun _ h ↦ h.2)
+  have hint_v_eq : ∫ t in t₀..T, ‖deriv u t‖ ^ 2 = (φ (u t₀)).toReal - (φ (u T)).toReal := by
+    rw [intervalIntegral.integral_of_le hle,
+      integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun _ ↦ sq_nonneg _)
+        hint_v.1.aestronglyMeasurable, hlint_v, ENNReal.toReal_ofReal]
+    exact sub_nonneg.2 (EReal.toReal_le_toReal (hanti T hle) (hu.apply_ne_bot hT)
+      (hu.apply_ne_top ht₀))
+  have hint_g_eq : ∫ t in t₀..T, ‖minimalSubgradient lam φ (u t)‖ ^ 2 =
+      (φ (u t₀)).toReal - (φ (u T)).toReal := by
+    rw [← hint_v_eq, intervalIntegral.integral_of_le hle, intervalIntegral.integral_of_le hle]
+    exact (integral_congr_ae (hae_eq.mono fun _ h ↦ h.2)).symm
+  refine ⟨hint_v, hint_g, ?_, hanti⟩
+  rw [intervalIntegral.integral_add hint_v hint_g, hint_v_eq, hint_g_eq]; ring
+
+omit [InnerProductSpace ℝ H] in
+/-- Along an `EVI_λ` solution `u`, `φ (u t) ≤ φ (u 0)` for all `t ≥ 0`. -/
+theorem apply_le_apply_zero_of_isEVISolution (hlsc : LowerSemicontinuous φ)
+    (hu : IsEVISolution lam φ u) {t : ℝ} (ht : 0 ≤ t) :
+    φ (u t) ≤ φ (u 0) := by
+  rcases ht.eq_or_lt with rfl | ht_pos
+  · exact le_rfl
+  have hreg := hu.apply_le hlsc (y := u 0) ht_pos
+  rw [dist_self, zero_pow two_ne_zero, zero_sub] at hreg
+  have hE := integral_exp_mul_pos lam ht_pos
+  have hnonpos : -Real.exp (lam * t) * dist (u t) (u 0) ^ 2 /
+      (2 * ∫ r in 0..t, Real.exp (lam * r)) ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg
+      (by nlinarith [Real.exp_pos (lam * t), sq_nonneg (dist (u t) (u 0))])
+      (by positivity)
+  exact hreg.trans (by simpa using add_le_add_right (EReal.coe_nonpos.2 hnonpos) (φ (u 0)))
+
+end EVIToSubdiff
+
+/-! ### Global Brezis–Kōmura semigroup generation and Crandall–Liggett formula -/
+
+section GlobalGeneration
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+  {lam : ℝ} {φ : H → EReal}
+
+/-- **Resolvent `(1 + λτ)⁻¹`-contraction.** For proper, lower semicontinuous, `λ`-geodesically
+convex `φ` on a real Hilbert space `H` and `0 < τ` with `0 < 1 + λ * τ`, `proximalMap φ τ` is
+`(1 + λ * τ)⁻¹`-Lipschitz on `H`. -/
+theorem norm_proximalMap_sub_le_of_geodesicallyConvex (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) {τ : ℝ≥0} (hτ : 0 < τ)
+    (hlamτ : 0 < 1 + lam * τ) (x₁ x₂ : H) :
+    ‖proximalMap φ τ x₁ - proximalMap φ τ x₂‖ ≤ (1 + lam * τ)⁻¹ * ‖x₁ - x₂‖ := by
+  have hτ' : (0 : ℝ) < τ := NNReal.coe_pos.2 hτ
+  have hs₁ := smul_sub_mem_strongSubdifferential_of_mem_moreauYosidaResolvent hφ hgc hτ hlamτ <|
+    proximalMap_mem_of_nonempty
+      (existsUnique_mem_moreauYosidaResolvent_of_geodesicallyConvex hφ hlsc hgc hτ hlamτ x₁).exists
+  have hs₂ := smul_sub_mem_strongSubdifferential_of_mem_moreauYosidaResolvent hφ hgc hτ hlamτ <|
+    proximalMap_mem_of_nonempty
+      (existsUnique_mem_moreauYosidaResolvent_of_geodesicallyConvex hφ hlsc hgc hτ hlamτ x₂).exists
+  set p₁ := proximalMap φ τ x₁; set p₂ := proximalMap φ τ x₂
+  have hmono := lam_mul_norm_sub_sq_le_inner_of_mem_strongSubdifferential hs₁ hs₂
+  rw [show (τ : ℝ)⁻¹ • (x₁ - p₁) - (τ : ℝ)⁻¹ • (x₂ - p₂) = (τ : ℝ)⁻¹ • ((x₁ - x₂) - (p₁ - p₂))
+    by rw [← smul_sub]; congr 1; abel,
+    real_inner_smul_left, inner_sub_left, real_inner_self_eq_norm_sq] at hmono
+  have hmul := mul_le_mul_of_nonneg_left hmono hτ'.le
+  rw [← mul_assoc (τ : ℝ) (τ : ℝ)⁻¹, mul_inv_cancel₀ hτ'.ne', one_mul] at hmul
+  have hle_sq : (1 + lam * (τ : ℝ)) * ‖p₁ - p₂‖ ^ 2 ≤ ‖x₁ - x₂‖ * ‖p₁ - p₂‖ := by
+    linarith [real_inner_le_norm (x₁ - x₂) (p₁ - p₂)]
+  by_cases hp : ‖p₁ - p₂‖ = 0
+  · rw [hp]; positivity
+  · exact (le_inv_mul_iff₀ hlamτ).2 <| le_of_mul_le_mul_right (by linarith [sq ‖p₁ - p₂‖])
+      (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hp))
+
+private lemma one_add_lam_mul_pos_of_lt {τ : ℝ≥0} (hτ₀ : 0 < τ)
+    (hτ : τ < ⟨(|lam| + 1)⁻¹, by positivity⟩) : 0 < 1 + lam * τ := by
+  have h1 : |lam| * (τ : ℝ) ≤ |lam| * (|lam| + 1)⁻¹ :=
+    mul_le_mul_of_nonneg_left (NNReal.coe_lt_coe.2 hτ).le (abs_nonneg lam)
+  have h2 : |lam| * (|lam| + 1)⁻¹ < 1 := by
+    rw [← div_eq_mul_inv, div_lt_one (by positivity)]; linarith [abs_nonneg lam]
+  have h3 : -(lam * (τ : ℝ)) ≤ |lam| * (τ : ℝ) :=
+    (neg_le_abs _).trans_eq (by rw [abs_mul, abs_of_pos (NNReal.coe_pos.2 hτ₀)])
+  linarith
+
+private lemma hasUniformPenalizedResolvent_of_geodesicallyConvex (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) :
+    HasUniformPenalizedResolvent lam ⟨(|lam| + 1)⁻¹, by positivity⟩ φ :=
+  hgc.hasUniformPenalizedResolvent (by change (0 : ℝ) < (|lam| + 1)⁻¹; positivity) hφ hlsc
+    fun τ hτ _ _ ↦ (existsUnique_mem_moreauYosidaResolvent_of_geodesicallyConvex hφ hlsc hgc
+      hτ.1 (one_add_lam_mul_pos_of_lt hτ.1 hτ.2) _).exists
+
+/-- **Domain identification on a real Hilbert space.** -/
+theorem eviDomain_eq_closure_of_geodesicallyConvex (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) :
+    eviDomain lam φ = closure {x | φ x ≠ ⊤} :=
+  (hasUniformPenalizedResolvent_of_geodesicallyConvex hφ hlsc hgc).eviDomain_eq_closure
+
+/-- **Crandall–Liggett exponential formula on `closure {x | φ x ≠ ⊤}`.** For every
+`x₀ ∈ closure {x | φ x ≠ ⊤}` and `t > 0`, `(proximalMap φ (t / (k + 1)))^[k + 1] x₀` converges
+strongly in `H` to `eviFlow lam φ t.toNNReal x₀`. -/
+theorem tendsto_iterate_proximalMap_eviFlow (hφ : IsProper φ) (hlsc : LowerSemicontinuous φ)
+    (hgc : GeodesicallyConvex lam φ) {x₀ : H} (hx₀ : x₀ ∈ closure {x | φ x ≠ ⊤}) {t : ℝ}
+    (ht : 0 < t) :
+    Tendsto (fun k : ℕ ↦ (proximalMap φ (Real.toNNReal (t / ((k : ℝ) + 1))))^[k + 1] x₀)
+      atTop (𝓝 (eviFlow lam φ t.toNNReal x₀)) := by
+  have hpr := hasUniformPenalizedResolvent_of_geodesicallyConvex hφ hlsc hgc
+  have hdom : eviDomain lam φ = closure {x | φ x ≠ ⊤} := hpr.eviDomain_eq_closure
+  have hiter_dom : ∀ y : H, φ y ≠ ⊤ →
+      Tendsto (fun k : ℕ ↦ (proximalMap φ (Real.toNNReal (t / ((k : ℝ) + 1))))^[k + 1] y)
+        atTop (𝓝 (eviFlow lam φ t.toNNReal y)) := fun y hy ↦ by
+    set U : ℝ≥0 → ℕ → H := fun τ n ↦ (proximalMap φ τ)^[n] y
+    have hpt := (hpr.tendstoUniformlyOn_movementInterpolant hy (U := U) (fun _ _ ↦ rfl)
+      (fun τ hτ n ↦ by
+        rw [show U τ (n + 1) = proximalMap φ τ (U τ n) from Function.iterate_succ_apply' _ n y]
+        exact proximalMap_mem_of_nonempty
+          (existsUnique_mem_moreauYosidaResolvent_of_geodesicallyConvex hφ hlsc hgc hτ.1
+            (one_add_lam_mul_pos_of_lt hτ.1 hτ.2) _).exists) ht.le).tendsto_at ⟨ht.le, le_rfl⟩
+    have hτ_lim : Tendsto (fun k : ℕ ↦ Real.toNNReal (t / ((k : ℝ) + 1))) atTop (𝓝[>] 0) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+        (Eventually.of_forall fun k ↦ Real.toNNReal_pos.2 (by positivity))
+      have h1 : Tendsto (fun k : ℕ ↦ t / ((k : ℝ) + 1)) atTop (𝓝 0) := by
+        simpa [div_eq_mul_inv, one_div] using
+          ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul t)
+      have h2 := (continuous_real_toNNReal.tendsto 0).comp h1
+      simpa only [Function.comp_def, Real.toNNReal_zero] using h2
+    refine (hpt.comp hτ_lim).congr fun k ↦ ?_
+    simp only [Function.comp_apply, movementInterpolant_def, U]
+    rw [Real.coe_toNNReal _ (by positivity), div_div_eq_mul_div, mul_div_cancel_left₀ _ ht.ne',
+      show (k : ℝ) + 1 = ((k + 1 : ℕ) : ℝ) by push_cast; ring, Nat.ceil_natCast]
+  have hlip_iter : ∀ (k : ℕ) (τ : ℝ≥0), 0 < τ → 0 < 1 + lam * τ → ∀ a b : H,
+      ‖(proximalMap φ τ)^[k] a - (proximalMap φ τ)^[k] b‖ ≤ ((1 + lam * τ)⁻¹) ^ k * ‖a - b‖ := by
+    intro k τ hτ hlamτ a b
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', pow_succ']
+      exact (norm_proximalMap_sub_le_of_geodesicallyConvex hφ hlsc hgc hτ hlamτ _ _).trans <|
+        (mul_le_mul_of_nonneg_left ih (inv_nonneg.2 hlamτ.le)).trans_eq (by ring)
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  set C : ℝ := Real.exp (2 * |lam| * t) + Real.exp (-lam * t)
+  obtain ⟨y, hy, hy_dist⟩ := Metric.mem_closure_iff.1 hx₀ (ε / (2 * C)) (by positivity)
+  obtain ⟨N₁, hN₁⟩ := Metric.tendsto_atTop.1 (hiter_dom y hy) (ε / 2) (half_pos hε)
+  obtain ⟨N₂, hN₂⟩ := exists_nat_gt (2 * |lam| * t)
+  refine ⟨max N₁ N₂, fun k hk ↦ ?_⟩
+  set τ : ℝ≥0 := Real.toNNReal (t / ((k : ℝ) + 1))
+  have hτ_pos : 0 < τ := Real.toNNReal_pos.2 (by positivity)
+  have hτ_coe : (τ : ℝ) = t / ((k : ℝ) + 1) := Real.coe_toNNReal _ (by positivity)
+  have hhalf : |lam| * (τ : ℝ) ≤ 1 / 2 := by
+    rw [hτ_coe, mul_div_assoc', div_le_iff₀ (by positivity)]
+    have hk' : (N₂ : ℝ) ≤ (k : ℝ) := by exact_mod_cast (le_max_right N₁ N₂).trans hk
+    linarith
+  have hneg : -(lam * (τ : ℝ)) ≤ |lam| * (τ : ℝ) :=
+    (neg_le_abs _).trans_eq (by rw [abs_mul, abs_of_pos (NNReal.coe_pos.2 hτ_pos)])
+  have hlamτ : 0 < 1 + lam * (τ : ℝ) := by linarith
+  have hpow_le : ((1 + lam * (τ : ℝ))⁻¹) ^ (k + 1) ≤ Real.exp (2 * |lam| * t) := by
+    have hstep1 : (1 + lam * (τ : ℝ))⁻¹ ≤ 1 + 2 * |lam| * (τ : ℝ) := by
+      rw [inv_le_comm₀ hlamτ (by positivity), ← one_div, div_le_iff₀ (by positivity)]
+      nlinarith [mul_nonneg (abs_nonneg lam) (NNReal.coe_pos.2 hτ_pos).le]
+    have hstep_le : (1 + lam * (τ : ℝ))⁻¹ ≤ Real.exp (2 * |lam| * (τ : ℝ)) :=
+      hstep1.trans (by linarith [Real.add_one_le_exp (2 * |lam| * (τ : ℝ))])
+    calc ((1 + lam * (τ : ℝ))⁻¹) ^ (k + 1)
+        ≤ Real.exp (2 * |lam| * (τ : ℝ)) ^ (k + 1) :=
+          pow_le_pow_left₀ (inv_nonneg.2 hlamτ.le) hstep_le (k + 1)
+      _ = Real.exp (((k + 1 : ℕ) : ℝ) * (2 * |lam| * (τ : ℝ))) := (Real.exp_nat_mul _ _).symm
+      _ = Real.exp (2 * |lam| * t) := by
+          congr 1; rw [hτ_coe, Nat.cast_add, Nat.cast_one]; field_simp
+  have h1 : dist ((proximalMap φ τ)^[k + 1] x₀) ((proximalMap φ τ)^[k + 1] y) <
+      Real.exp (2 * |lam| * t) * (ε / (2 * C)) := by
+    have h1_le : dist ((proximalMap φ τ)^[k + 1] x₀) ((proximalMap φ τ)^[k + 1] y) ≤
+        Real.exp (2 * |lam| * t) * dist x₀ y := by
+      rw [dist_eq_norm, dist_eq_norm]
+      exact (hlip_iter (k + 1) τ hτ_pos hlamτ x₀ y).trans
+        (mul_le_mul_of_nonneg_right hpow_le (norm_nonneg _))
+    exact h1_le.trans_lt (mul_lt_mul_of_pos_left hy_dist (Real.exp_pos _))
+  have h2 := hN₁ k ((le_max_left N₁ N₂).trans hk)
+  have h3 : dist (eviFlow lam φ t.toNNReal y) (eviFlow lam φ t.toNNReal x₀) <
+      Real.exp (-lam * t) * (ε / (2 * C)) := by
+    have hc := dist_eviFlow_le hlsc (hdom ▸ subset_closure hy) (hdom ▸ hx₀) t.toNNReal
+    rw [Real.coe_toNNReal t ht.le, dist_comm y x₀, show -(lam * t) = -lam * t by ring] at hc
+    exact hc.trans_lt (mul_lt_mul_of_pos_left hy_dist (Real.exp_pos _))
+  have htri1 := dist_triangle ((proximalMap φ τ)^[k + 1] x₀) ((proximalMap φ τ)^[k + 1] y)
+    (eviFlow lam φ t.toNNReal x₀)
+  have htri2 := dist_triangle ((proximalMap φ τ)^[k + 1] y) (eviFlow lam φ t.toNNReal y)
+    (eviFlow lam φ t.toNNReal x₀)
+  have hC_pos : 0 < C := by positivity
+  have hsum : Real.exp (2 * |lam| * t) * (ε / (2 * C)) + ε / 2 +
+      Real.exp (-lam * t) * (ε / (2 * C)) = ε := by
+    have : Real.exp (2 * |lam| * t) * (ε / (2 * C)) +
+        Real.exp (-lam * t) * (ε / (2 * C)) = C * (ε / (2 * C)) := by dsimp [C]; ring
+    rw [show Real.exp (2 * |lam| * t) * (ε / (2 * C)) + ε / 2 +
+      Real.exp (-lam * t) * (ε / (2 * C)) = C * (ε / (2 * C)) + ε / 2 by linarith]
+    field_simp; ring
+  linarith
+
+/-- **Global Brezis–Kōmura generation on `closure {x | φ x ≠ ⊤}`.** -/
+theorem existsUnique_isSubdifferentialGradientCurve_of_mem_closure (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) {x₀ : H}
+    (hx₀ : x₀ ∈ closure {x | φ x ≠ ⊤}) :
+    ∃ u : ℝ → H,
+      u 0 = x₀ ∧
+      IsEVISolution lam φ u ∧
+      IsSubdifferentialGradientCurve lam φ u ∧
+      (∀ v : ℝ → H, IsSubdifferentialGradientCurve lam φ v → v 0 = x₀ → EqOn v u (Ici 0)) ∧
+      (∀ v : ℝ → H, IsSubdifferentialGradientCurve lam φ v → ∀ t ≥ 0,
+        ‖u t - v t‖ ≤ Real.exp (-lam * t) * ‖u 0 - v 0‖) ∧
+      (∀ t > 0, Tendsto
+        (fun k : ℕ ↦ (proximalMap φ (Real.toNNReal (t / ((k : ℝ) + 1))))^[k + 1] x₀)
+        atTop (𝓝 (u t))) := by
+  have hx₀' : x₀ ∈ eviDomain lam φ :=
+    (eviDomain_eq_closure_of_geodesicallyConvex hφ hlsc hgc) ▸ hx₀
+  set u : ℝ → H := fun t ↦ eviFlow lam φ t.toNNReal x₀
+  have hu_evi : IsEVISolution lam φ u := isEVISolution_eviFlow hx₀'
+  refine ⟨u, by simp [u], hu_evi,
+    isSubdifferentialGradientCurve_of_isEVISolution hφ hlsc hgc hu_evi,
+    fun v hv hv0 ↦
+      (isEVISolution_of_isSubdifferentialGradientCurve hφ hlsc hgc hv).eqOn hu_evi hlsc
+        (by simp [u, hv0]),
+    (fun v hv t ht ↦ by
+      simpa only [dist_eq_norm, show -(lam * t) = -lam * t by ring] using
+        hu_evi.dist_le (isEVISolution_of_isSubdifferentialGradientCurve hφ hlsc hgc hv) hlsc ht),
+    fun t ht ↦ tendsto_iterate_proximalMap_eviFlow hφ hlsc hgc hx₀ ht⟩
+
+end GlobalGeneration
+
+/-! ### `λ`-weighted slope monotonicity and right-continuity -/
+
+section SlopeMonotonicity
+
+private theorem descendingSlope_le_of_eventually_dist_le_right_of_isEVISolution {X : Type*}
+    [MetricSpace X] {lam : ℝ} {φ : X → EReal} {u : ℝ → X} (h : IsEVISolution lam φ u) {t K : ℝ}
+    (ht : 0 < t) (hK0 : 0 ≤ K) (hK : ∀ᶠ σ in 𝓝[>] t, dist (u σ) (u t) ≤ K * (σ - t)) :
+    descendingSlope φ (u t) ≤ ENNReal.ofReal K := by
+  have hsub : ∀ y : X, φ (u t) - φ y ≤
+      ((K * dist (u t) y - lam * (dist (u t) y ^ 2 / 2) : ℝ) : EReal) := by
+    intro y
+    rcases eq_or_ne (φ y) ⊤ with hy | hy
+    · rw [hy, EReal.sub_top]; exact bot_le
+    set D := dist (u t) y
+    have hL : ((-(K * D) : ℝ) : EReal) ≤
+        limsup (fun σ ↦ ((slope (fun r ↦ dist (u r) y ^ 2 / 2) t σ : ℝ) : EReal)) (𝓝[>] t) := by
+      refine le_limsup_of_frequently_le (Eventually.frequently ?_)
+      filter_upwards [hK, self_mem_nhdsWithin] with σ hσ (hσt : t < σ)
+      rw [EReal.coe_le_coe_iff, slope_def_field, le_div_iff₀ (sub_pos.2 hσt)]
+      have h₁ : D ≤ dist (u σ) (u t) + dist (u σ) y := by
+        have := dist_triangle (u t) (u σ) y; rwa [dist_comm (u t) (u σ)] at this
+      have hsq : D ^ 2 - 2 * D * dist (u σ) (u t) ≤ dist (u σ) y ^ 2 := by
+        rcases le_total D (dist (u σ) (u t)) with hle | hle
+        · nlinarith [mul_le_mul_of_nonneg_left hle (dist_nonneg (x := u t) (y := y)),
+            sq_nonneg (dist (u σ) y)]
+        · nlinarith [mul_le_mul (show D - dist (u σ) (u t) ≤ dist (u σ) y by linarith)
+            (show D - dist (u σ) (u t) ≤ dist (u σ) y by linarith) (sub_nonneg.2 hle)
+            (dist_nonneg (x := u σ) (y := y)), sq_nonneg (dist (u σ) (u t))]
+      nlinarith [mul_le_mul_of_nonneg_left hσ (dist_nonneg (x := u t) (y := y))]
+    have hEVI := (add_le_add hL le_rfl).trans (h.limsup_slope_add_le hy ht)
+    rw [← EReal.coe_toReal (h.apply_ne_top ht) (h.apply_ne_bot ht)] at hEVI ⊢
+    induction hφy : φ y using EReal.rec with
+    | bot =>
+      rw [hφy, EReal.bot_sub, ← EReal.coe_add] at hEVI
+      exact absurd hEVI (not_le.2 (EReal.bot_lt_coe _))
+    | top => exact absurd hφy hy
+    | coe q =>
+      rw [hφy, ← EReal.coe_add, ← EReal.coe_sub, EReal.coe_le_coe_iff] at hEVI
+      rw [← EReal.coe_sub, EReal.coe_le_coe_iff]; linarith
+  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ descendingSlope_le_of_eventually_le ?_
+  filter_upwards [nhdsWithin_le_nhds (Metric.ball_mem_nhds (u t)
+    (div_pos (NNReal.coe_pos.2 hε) (by positivity : (0 : ℝ) < |lam| + 1)))] with y hy
+  rw [Metric.mem_ball, dist_comm, lt_div_iff₀ (by positivity)] at hy
+  refine (EReal.toENNReal_le_toENNReal (hsub y)).trans ?_
+  rw [EReal.real_coe_toENNReal, edist_dist, ← ENNReal.ofReal_coe_nnreal,
+    ← ENNReal.ofReal_add hK0 ε.coe_nonneg, ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have hD : 0 ≤ dist (u t) y := dist_nonneg
+  have h1 : |lam| * dist (u t) y ≤ ε := by nlinarith
+  have h2 : -(lam * (dist (u t) y ^ 2 / 2)) ≤ |lam| * (dist (u t) y ^ 2 / 2) := by
+    nlinarith [neg_le_abs lam, sq_nonneg (dist (u t) y)]
+  have h3 : |lam| * (dist (u t) y ^ 2 / 2) ≤ (ε : ℝ) * dist (u t) y := by
+    nlinarith [mul_le_mul_of_nonneg_right h1 hD, sq_nonneg (dist (u t) y), abs_nonneg lam]
+  linarith
+
+/-- **`λ`-weighted monotonicity of descending slope on metric spaces.** For a lower semicontinuous,
+`λ`-geodesically convex energy `φ : X → EReal` on a metric space `X`, along every `EVI_λ` solution
+`u` and for all `0 < s ≤ t`,
+`descendingSlope φ (u t) ≤ ENNReal.ofReal (Real.exp (-lam * (t - s))) * descendingSlope φ (u s)`. -/
+theorem descendingSlope_le_exp_mul_of_isEVISolution {X : Type*} [MetricSpace X] {lam : ℝ}
+    {φ : X → EReal} {u : ℝ → X} (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ)
+    (hu : IsEVISolution lam φ u) {s t : ℝ} (hs : 0 < s) (hst : s ≤ t) :
+    descendingSlope φ (u t) ≤
+      ENNReal.ofReal (Real.exp (-lam * (t - s))) * descendingSlope φ (u s) := by
+  have ht : 0 < t := hs.trans_le hst
+  have hsl_top : descendingSlope φ (u s) ≠ ⊤ := hu.descendingSlope_ne_top hlsc hs
+  set S : ℝ := (descendingSlope φ (u s)).toReal
+  have hstep_s : ∀ h : ℝ, 0 < h → 0 < 1 + lam * h / 2 →
+      dist (u s) (u (s + h)) / h ≤ (1 + lam * h / 2)⁻¹ * S := by
+    intro h hh hlamh
+    have hsh : 0 < s + h := by linarith
+    have huAC := (hu.isCurveOfMaximalSlope hlsc).absolutelyContinuousOnInterval hs hsh
+    have hdiss_eq := hu.apply_eq_add_dissipation hlsc hs (le_add_of_nonneg_right hh.le)
+    have hslope_eq : (∫⁻ r in Ι s (s + h), descendingSlope φ (u r) ^ (2 : ℝ)) =
+        curveAction 2 u s (s + h) := by
+      rw [curveAction_def]
+      refine setLIntegral_congr_fun_ae measurableSet_uIoc ?_
+      filter_upwards [hu.ae_descendingSlope_eq_metricDerivative hlsc] with r hr hrI
+      rw [hr (hs.trans (uIoc_of_le (le_add_of_nonneg_right hh.le) ▸ hrI).1)]
+    have hd_eq : dissipation 2 2 (descendingSlope φ) u s (s + h) = curveAction 2 u s (s + h) := by
+      rw [dissipation_def, hslope_eq, Real.HolderConjugate.two_two.div_add_div_ennreal]
+    rw [hd_eq] at hdiss_eq
+    have hcurv_top : curveAction 2 u s (s + h) ≠ ⊤ := fun htop ↦ hu.apply_ne_top hs <| by
+      rw [hdiss_eq, htop, EReal.coe_ennreal_top, EReal.add_top_of_ne_bot (hu.apply_ne_bot hsh)]
+    have hcurv_eq : curveAction 2 u s (s + h) =
+        ENNReal.ofReal ((φ (u s)).toReal - (φ (u (s + h))).toReal) := by
+      rw [← EReal.coe_toReal (hu.apply_ne_top hs) (hu.apply_ne_bot hs),
+        ← EReal.coe_toReal (hu.apply_ne_top hsh) (hu.apply_ne_bot hsh),
+        ← EReal.coe_ennreal_toReal hcurv_top, ← EReal.coe_add, EReal.coe_eq_coe_iff] at hdiss_eq
+      rw [← ENNReal.ofReal_toReal hcurv_top]; exact congrArg ENNReal.ofReal (by linarith)
+    have hholder := huAC.dist_rpow_le_mul_toReal_curveAction one_le_two left_mem_uIcc right_mem_uIcc
+      (le_add_of_nonneg_right hh.le) (hcurv_eq.symm ▸ ENNReal.ofReal_ne_top)
+    rw [hcurv_eq, add_sub_cancel_left, show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one,
+      ENNReal.toReal_ofReal (sub_nonneg.2 (EReal.toReal_le_toReal
+        (hu.antitoneOn hlsc hs hsh (le_add_of_nonneg_right hh.le))
+        (hu.apply_ne_bot hsh) (hu.apply_ne_top hs)))] at hholder
+    have hsq_le : dist (u s) (u (s + h)) ^ 2 / h ≤ (φ (u s)).toReal - (φ (u (s + h))).toReal :=
+      (div_le_iff₀ hh).2 (by simpa only [Real.rpow_two, mul_comm] using hholder)
+    by_cases heq : u (s + h) = u s
+    · rw [heq, dist_self, zero_div]; positivity
+    have hd_pos : 0 < dist (u s) (u (s + h)) := dist_pos.2 (Ne.symm heq)
+    have hsl_le := hgc.le_descendingSlope (hu.apply_ne_top hs) (u (s + h))
+    rw [← EReal.coe_toReal (hu.apply_ne_top hs) (hu.apply_ne_bot hs),
+      ← EReal.coe_toReal (hu.apply_ne_top hsh) (hu.apply_ne_bot hsh),
+      ← EReal.coe_sub, ← EReal.coe_add, EReal.real_coe_toENNReal, edist_dist,
+      ← ENNReal.ofReal_div_of_pos hd_pos] at hsl_le
+    have hsl_real : ((φ (u s)).toReal - (φ (u (s + h))).toReal +
+        lam / 2 * dist (u s) (u (s + h)) ^ 2) / dist (u s) (u (s + h)) ≤ S := by
+      have h1 := ENNReal.toReal_mono hsl_top hsl_le
+      by_cases hnum : 0 ≤ ((φ (u s)).toReal - (φ (u (s + h))).toReal +
+          lam / 2 * dist (u s) (u (s + h)) ^ 2) / dist (u s) (u (s + h))
+      · rwa [ENNReal.toReal_ofReal hnum] at h1
+      · linarith [ENNReal.toReal_nonneg (a := descendingSlope φ (u s))]
+    have hmul := (div_le_iff₀ hd_pos).1 hsl_real
+    have hid : (1 + lam * h / 2) * (dist (u s) (u (s + h)) / h) * dist (u s) (u (s + h)) =
+        dist (u s) (u (s + h)) ^ 2 / h + lam / 2 * dist (u s) (u (s + h)) ^ 2 := by field_simp
+    exact (le_inv_mul_iff₀ hlamh).2 (le_of_mul_le_mul_right (by linarith) hd_pos)
+  set C : ℝ := Real.exp (-lam * (t - s)) * S
+  have hC_nn : 0 ≤ C := mul_nonneg (Real.exp_pos _).le ENNReal.toReal_nonneg
+  rw [← ENNReal.ofReal_toReal hsl_top, ← ENNReal.ofReal_mul (Real.exp_pos _).le]
+  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ ?_
+  rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_add hC_nn ε.coe_nonneg]
+  refine descendingSlope_le_of_eventually_dist_le_right_of_isEVISolution hu ht (by positivity) ?_
+  have hlim_rhs : Tendsto (fun σ : ℝ ↦ Real.exp (-lam * (t - s)) *
+      (1 + lam * (σ - t) / 2)⁻¹ * S) (𝓝[>] t) (𝓝 C) := by
+    have h1 : ContinuousAt (fun σ : ℝ ↦ Real.exp (-lam * (t - s)) *
+        (1 + lam * (σ - t) / 2)⁻¹ * S) t := by
+      have hne : (1 : ℝ) + lam * (t - t) / 2 ≠ 0 := by simp
+      fun_prop (disch := assumption)
+    simpa [C] using h1.tendsto.mono_left nhdsWithin_le_nhds
+  have hpos_den : ∀ᶠ σ in 𝓝[>] t, 0 < 1 + lam * (σ - t) / 2 :=
+    ((by fun_prop : ContinuousAt (fun σ : ℝ ↦ 1 + lam * (σ - t) / 2) t).tendsto.mono_left
+      nhdsWithin_le_nhds).eventually (lt_mem_nhds (by simp))
+  filter_upwards [hlim_rhs.eventually (gt_mem_nhds (lt_add_of_pos_right C (NNReal.coe_pos.2 hε))),
+    hpos_den, self_mem_nhdsWithin] with σ hσ_lt hσ_den (hσt : t < σ)
+  have hh : 0 < σ - t := sub_pos.2 hσt
+  have hcontr : dist (u t) (u σ) ≤ Real.exp (-lam * (t - s)) * dist (u s) (u (s + (σ - t))) := by
+    simpa only [zero_add, sub_add_cancel, show t - s + (s + (σ - t)) = σ by ring,
+      show -(lam * (t - s)) = -lam * (t - s) by ring] using
+      (hu.comp_add_const hs.le).dist_le (hu.comp_add_const (by linarith : 0 ≤ s + (σ - t)))
+        hlsc (sub_nonneg.2 hst)
+  rw [dist_comm, ← div_le_iff₀ hh]
+  calc dist (u t) (u σ) / (σ - t)
+      ≤ Real.exp (-lam * (t - s)) * (dist (u s) (u (s + (σ - t))) / (σ - t)) := by
+        rw [← mul_div_assoc]; exact div_le_div_of_nonneg_right hcontr hh.le
+    _ ≤ Real.exp (-lam * (t - s)) * ((1 + lam * (σ - t) / 2)⁻¹ * S) :=
+        mul_le_mul_of_nonneg_left (hstep_s (σ - t) hh hσ_den) (Real.exp_pos _).le
+    _ ≤ C + ε := by linarith
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+  {lam : ℝ} {φ : H → EReal} {u : ℝ → H}
+
+/-- **`λ`-weighted monotonicity of the minimal-subgradient norm.** Along every `EVI_λ` solution `u`
+of a proper, lower semicontinuous, `λ`-geodesically convex energy `φ` on a real Hilbert space `H`,
+`t ↦ Real.exp (lam * t) * ‖minimalSubgradient lam φ (u t)‖` is antitone on `(0, +∞)`. -/
+theorem antitoneOn_exp_mul_norm_minimalSubgradient_of_isEVISolution (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) (hu : IsEVISolution lam φ u) :
+    AntitoneOn (fun t ↦ Real.exp (lam * t) * ‖minimalSubgradient lam φ (u t)‖) (Ioi 0) := by
+  intro s (hs : 0 < s) t (ht : 0 < t) hst
+  have hmon := descendingSlope_le_exp_mul_of_isEVISolution hlsc hgc hu hs hst
+  rw [descendingSlope_eq_ofReal_norm_minimalSubgradient hφ hlsc hgc
+      (strongSubdifferential_nonempty_of_isEVISolution hφ hlsc hgc hu ht),
+    descendingSlope_eq_ofReal_norm_minimalSubgradient hφ hlsc hgc
+      (strongSubdifferential_nonempty_of_isEVISolution hφ hlsc hgc hu hs),
+    ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at hmon
+  have h1 := mul_le_mul_of_nonneg_left hmon (Real.exp_pos (lam * t)).le
+  rwa [← mul_assoc, ← Real.exp_add, show lam * t + -lam * (t - s) = lam * s by ring] at h1
+
+/-- **Right-continuity of `t ↦ e^{λ t} ‖∂_λ^∘ φ(u(t))‖` on `(0, +∞)`.** -/
+theorem continuousWithinAt_Ici_exp_mul_norm_minimalSubgradient_of_isEVISolution (hφ : IsProper φ)
+    (hlsc : LowerSemicontinuous φ) (hgc : GeodesicallyConvex lam φ) (hu : IsEVISolution lam φ u)
+    {t₀ : ℝ} (ht₀ : 0 < t₀) :
+    ContinuousWithinAt (fun t ↦ Real.exp (lam * t) * ‖minimalSubgradient lam φ (u t)‖)
+      (Ici t₀) t₀ := by
+  set f : ℝ → ℝ := fun t ↦ Real.exp (lam * t) * ‖minimalSubgradient lam φ (u t)‖
+  have hanti := antitoneOn_exp_mul_norm_minimalSubgradient_of_isEVISolution hφ hlsc hgc hu
+  rw [ContinuousWithinAt, Filter.tendsto_iff_seq_tendsto]
+  intro ts hts
+  obtain ⟨hts_lim, hts_ev⟩ := tendsto_nhdsWithin_iff.1 hts
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.1 hts_ev
+  suffices Tendsto (fun n ↦ f (ts (n + N₀))) atTop (𝓝 (f t₀)) from
+    (tendsto_add_atTop_iff_nat N₀).1 this
+  set s : ℕ → ℝ := fun n ↦ ts (n + N₀)
+  have hs_ge (n : ℕ) : t₀ ≤ s n := mem_Ici.1 (hN₀ (n + N₀) (Nat.le_add_left N₀ n))
+  have hs_lim : Tendsto s atTop (𝓝 t₀) := hts_lim.comp (tendsto_add_atTop_nat N₀)
+  have hf_le (n : ℕ) : f (s n) ≤ f t₀ := hanti ht₀ (ht₀.trans_le (hs_ge n)) (hs_ge n)
+  by_contra hnot
+  rw [Metric.tendsto_atTop] at hnot; push Not at hnot
+  obtain ⟨ε, hε, hfreq⟩ := hnot
+  choose m hm using hfreq
+  set seq : ℕ → ℕ := fun n ↦ Nat.recOn n (m 0) fun _ prev ↦ m (prev + 1)
+  have hseq_mono : StrictMono seq := strictMono_nat_of_lt_succ fun n ↦ (hm _).1
+  have hseq_le (n : ℕ) : f (s (seq n)) ≤ f t₀ - ε := by
+    have hdist : ε ≤ dist (f (s (seq n))) (f t₀) := by cases n <;> exact (hm _).2
+    rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.2 (hf_le (seq n)))] at hdist; linarith
+  set r : ℕ → ℝ := fun n ↦ s (seq n)
+  have hr_lim : Tendsto r atTop (𝓝 t₀) := hs_lim.comp hseq_mono.tendsto_atTop
+  set w : ℕ → H := fun n ↦ minimalSubgradient lam φ (u (r n))
+  set w₀ : H := minimalSubgradient lam φ (u t₀)
+  have hnorm_lim_ub : Tendsto (fun n ↦ Real.exp (-lam * r n) * (f t₀ - ε)) atTop
+      (𝓝 (‖w₀‖ - Real.exp (-lam * t₀) * ε)) := by
+    have hcont : Continuous (fun x : ℝ ↦ Real.exp (-lam * x)) := by fun_prop
+    have h1 := ((hcont.tendsto t₀).comp hr_lim).mul_const (f t₀ - ε)
+    have hval : Real.exp (-lam * t₀) * (f t₀ - ε) = ‖w₀‖ - Real.exp (-lam * t₀) * ε := by
+      dsimp only [f]
+      rw [mul_sub, ← mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
+    rw [hval] at h1
+    exact h1
+  set δ := Real.exp (-lam * t₀) * ε / 2
+  have hδ : 0 < δ := by positivity
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hnorm_lim_ub.eventually
+    (gt_mem_nhds (show ‖w₀‖ - Real.exp (-lam * t₀) * ε < ‖w₀‖ - δ by
+      have : 0 < Real.exp (-lam * t₀) * ε := by positivity
+      dsimp only [δ]; linarith)))
+  have hw_le (n : ℕ) : ‖w (n + N)‖ ≤ ‖w₀‖ - δ := by
+    have h2 := mul_le_mul_of_nonneg_left (hseq_le (n + N)) (Real.exp_pos (-lam * r (n + N))).le
+    rw [← mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul] at h2
+    have hN' := (hN (n + N) (Nat.le_add_left N n)).le
+    rw [neg_mul] at hN'
+    exact h2.trans hN'
+  obtain ⟨w_lim, k, hk_mono, hw_lim_norm, hw_weak⟩ := exists_weak_subseq_of_norm_le hw_le
+  have hu_lim : Tendsto (fun n ↦ u (r (k n + N))) atTop (𝓝 (u t₀)) :=
+    (hu.continuousOn.continuousAt (Ici_mem_nhds ht₀)).tendsto.comp
+      ((hr_lim.comp (tendsto_add_atTop_nat N)).comp hk_mono.tendsto_atTop)
+  have hw_mem : w_lim ∈ strongSubdifferential lam φ (u t₀) :=
+    mem_strongSubdifferential_of_tendsto_weak hφ.ne_bot hlsc hu_lim (fun n ↦ hw_le (k n))
+      (fun n ↦ minimalSubgradient_mem
+        (strongSubdifferential_nonempty_of_isEVISolution hφ hlsc hgc hu
+        (ht₀.trans_le (hs_ge (seq (k n + N))))))
+      hw_weak (hu.apply_ne_top ht₀)
+  have hle_w₀ := norm_minimalSubgradient_le hw_mem
+  have hnn : 0 ≤ ‖w₀‖ - δ := (norm_nonneg (w (0 + N))).trans (hw_le 0)
+  rw [max_eq_left hnn] at hw_lim_norm; linarith
+
+end SlopeMonotonicity
+
+/-! ### Non-smooth subdifferential witness: the norm functional on a Hilbert space -/
+
+section NormWitness
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+
+omit [InnerProductSpace ℝ H] in
+/-- The norm functional `x ↦ (‖x‖ : EReal)` is proper on any real inner product space. -/
+theorem isProper_norm : IsProper (fun x : H ↦ (‖x‖ : EReal)) := isProper_coe norm
+
+omit [InnerProductSpace ℝ H] in
+/-- The norm functional `x ↦ (‖x‖ : EReal)` is lower semicontinuous. -/
+theorem lowerSemicontinuous_norm : LowerSemicontinuous (fun x : H ↦ (‖x‖ : EReal)) :=
+  (continuous_coe_real_ereal.comp continuous_norm).lowerSemicontinuous
+
+/-- The norm functional `x ↦ (‖x‖ : EReal)` is `0`-geodesically convex. -/
+theorem geodesicallyConvex_zero_norm : GeodesicallyConvex 0 (fun x : H ↦ (‖x‖ : EReal)) := by
+  rw [geodesicallyConvex_iff_convex_epigraph_sub (fun _ ↦ EReal.coe_ne_bot _)]
+  intro p₁ hp₁ p₂ hp₂ a b ha hb hab
+  simp only [mem_ofPred_eq, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul,
+    zero_div, zero_mul, EReal.coe_zero, sub_zero, EReal.coe_le_coe_iff] at hp₁ hp₂ ⊢
+  calc ‖a • p₁.1 + b • p₂.1‖ ≤ ‖a • p₁.1‖ + ‖b • p₂.1‖ := norm_add_le _ _
+    _ = a * ‖p₁.1‖ + b * ‖p₂.1‖ := by
+        rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
+    _ ≤ a * p₁.2 + b * p₂.2 := by gcongr
+
+/-- The `0`-subdifferential of `x ↦ (‖x‖ : EReal)` at `0` is `closedBall 0 1`. -/
+theorem strongSubdifferential_zero_norm_zero :
+    strongSubdifferential 0 (fun x : H ↦ (‖x‖ : EReal)) 0 = Metric.closedBall 0 1 := by
+  ext v
+  simp only [mem_strongSubdifferential_iff, ne_eq, norm_zero, sub_zero, zero_div, zero_mul,
+    add_zero, EReal.coe_zero, zero_add, EReal.coe_le_coe_iff, Metric.mem_closedBall,
+    dist_zero_right, EReal.zero_ne_bot, EReal.zero_ne_top, not_false_eq_true, true_and]
+  constructor
+  · intro h
+    have hv := h v; rw [real_inner_self_eq_norm_sq] at hv
+    by_cases hv0 : ‖v‖ = 0
+    · linarith
+    · exact le_of_mul_le_mul_right (by nlinarith) (lt_of_le_of_ne (norm_nonneg v) (Ne.symm hv0))
+  · exact fun hv y ↦ (real_inner_le_norm v y).trans (by nlinarith [norm_nonneg y])
+
+/-- On any nontrivial real inner product space `H`, `strongSubdifferential 0 (‖·‖) 0` is not a
+subsingleton. -/
+theorem not_subsingleton_strongSubdifferential_zero_norm_zero [Nontrivial H] :
+    ¬ (strongSubdifferential 0 (fun x : H ↦ (‖x‖ : EReal)) 0).Subsingleton := by
+  rw [strongSubdifferential_zero_norm_zero]
+  obtain ⟨e, he⟩ := exists_ne (0 : H)
+  intro hsub
+  have h1 : ‖e‖⁻¹ • e ∈ Metric.closedBall 0 1 := by
+    rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_of_nonneg (by positivity),
+      inv_mul_cancel₀ (norm_ne_zero_iff.2 he)]
+  have hnorm := congrArg norm (hsub (by simp : (0 : H) ∈ Metric.closedBall 0 1) h1)
+  rw [norm_zero, norm_smul, Real.norm_of_nonneg (by positivity),
+    inv_mul_cancel₀ (norm_ne_zero_iff.2 he)] at hnorm
+  norm_num at hnorm
+
+/-- The minimal-norm `0`-subgradient of `x ↦ (‖x‖ : EReal)` at `0` is `0`. -/
+theorem minimalSubgradient_zero_norm_zero [CompleteSpace H] :
+    minimalSubgradient 0 (fun x : H ↦ (‖x‖ : EReal)) 0 = 0 := by
+  have hne : (strongSubdifferential 0 (fun x : H ↦ (‖x‖ : EReal)) 0).Nonempty := by
+    rw [strongSubdifferential_zero_norm_zero]; exact ⟨0, by simp⟩
+  exact ((eq_minimalSubgradient_iff hne).2
+    ⟨by rw [strongSubdifferential_zero_norm_zero]; simp, fun _ _ ↦ by simp⟩).symm
+
+/-- For every `x ≠ 0`, `strongSubdifferential 0 (‖·‖) x = {‖x‖⁻¹ • x}`. -/
+theorem strongSubdifferential_zero_norm_of_ne_zero {x : H} (hx : x ≠ 0) :
+    strongSubdifferential 0 (fun z : H ↦ (‖z‖ : EReal)) x = {‖x‖⁻¹ • x} := by
+  have hx_pos : 0 < ‖x‖ := norm_pos_iff.2 hx
+  ext v
+  simp only [mem_strongSubdifferential_iff, ne_eq, EReal.coe_ne_bot, EReal.coe_ne_top,
+    not_false_eq_true, true_and, zero_div, zero_mul, add_zero, ← EReal.coe_add,
+    EReal.coe_le_coe_iff, mem_singleton_iff]
+  constructor
+  · intro hv
+    have h0 := hv 0; rw [zero_sub, inner_neg_right, norm_zero] at h0
+    have h2 := hv ((2 : ℝ) • x)
+    rw [show (2 : ℝ) • x - x = x by module, norm_smul, Real.norm_of_nonneg (by norm_num)] at h2
+    have hinner : ⟪v, x⟫ = ‖x‖ := le_antisymm (by linarith) (by linarith)
+    have hunit : ‖v‖ ≤ 1 := by
+      have hvx := hv (x + v); rw [add_sub_cancel_left, real_inner_self_eq_norm_sq] at hvx
+      have htri := norm_add_le x v
+      by_cases hv0 : ‖v‖ = 0
+      · linarith
+      · exact le_of_mul_le_mul_right (by nlinarith)
+          (lt_of_le_of_ne (norm_nonneg v) (Ne.symm hv0))
+    have hsq : ‖v - ‖x‖⁻¹ • x‖ ^ 2 ≤ 0 := by
+      rw [norm_sub_sq_real, real_inner_smul_right, hinner, norm_smul,
+        Real.norm_of_nonneg (inv_nonneg.2 hx_pos.le), mul_pow,
+        inv_mul_cancel₀ hx_pos.ne', show (‖x‖⁻¹) ^ 2 * ‖x‖ ^ 2 = 1 by field_simp]
+      nlinarith [norm_nonneg v]
+    exact sub_eq_zero.1 (norm_eq_zero.1 (le_antisymm (by nlinarith [norm_nonneg (v - ‖x‖⁻¹ • x)])
+      (norm_nonneg _)))
+  · rintro rfl y
+    rw [real_inner_smul_left, inner_sub_right, real_inner_self_eq_norm_sq]
+    have hcs : ‖x‖⁻¹ * ⟪x, y⟫ ≤ ‖y‖ :=
+      (mul_le_mul_of_nonneg_left (real_inner_le_norm x y) (inv_nonneg.2 hx_pos.le)).trans_eq
+        (by field_simp)
+    linarith [show ‖x‖⁻¹ * ‖x‖ ^ 2 = ‖x‖ by field_simp]
+
+/-- For every `x ≠ 0`, `minimalSubgradient 0 (‖·‖) x = ‖x‖⁻¹ • x`. -/
+theorem minimalSubgradient_zero_norm_of_ne_zero [CompleteSpace H] {x : H} (hx : x ≠ 0) :
+    minimalSubgradient 0 (fun z : H ↦ (‖z‖ : EReal)) x = ‖x‖⁻¹ • x := by
+  have hne : (strongSubdifferential 0 (fun z : H ↦ (‖z‖ : EReal)) x).Nonempty := by
+    rw [strongSubdifferential_zero_norm_of_ne_zero hx]; exact singleton_nonempty _
+  simpa only [strongSubdifferential_zero_norm_of_ne_zero hx, mem_singleton_iff] using
+    minimalSubgradient_mem hne
+
+/-- **Finite-extinction Brezis–Kōmura trajectory for the norm functional.** For every `x₀ : H`,
+`t ↦ max (1 - t / ‖x₀‖) 0 • x₀` is a strong subdifferential gradient trajectory of `(‖·‖, 0)`
+starting at `x₀` and reaching `0` at `t = ‖x₀‖`. -/
+theorem isSubdifferentialGradientCurve_norm_extinction (x₀ : H) :
+    IsSubdifferentialGradientCurve 0 (fun z : H ↦ (‖z‖ : EReal))
+      (fun t : ℝ ↦ max (1 - t / ‖x₀‖) 0 • x₀) := by
+  rw [isSubdifferentialGradientCurve_iff]
+  by_cases hx₀ : x₀ = 0
+  · subst hx₀
+    refine ⟨by simpa using continuousOn_const, fun a b _ _ ↦ by
+      simpa using (LipschitzWith.const (0 : H)).lipschitzOnWith.absolutelyContinuousOnInterval,
+      fun _ _ ↦ ⟨EReal.coe_ne_top _, EReal.coe_ne_bot _⟩, Eventually.of_forall fun t _ ↦
+        ⟨0, by simpa using hasDerivAt_const t (0 : H), by
+          rw [neg_zero, smul_zero, strongSubdifferential_zero_norm_zero]; simp⟩⟩
+  · have hx₀_pos : 0 < ‖x₀‖ := norm_pos_iff.2 hx₀
+    have hlip : LipschitzWith 1 (fun t : ℝ ↦ max (1 - t / ‖x₀‖) 0 • x₀) :=
+      LipschitzWith.of_dist_le_mul fun s t ↦ by
+        rw [dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs, NNReal.coe_one, one_mul,
+          Real.dist_eq]
+        have h1 := (abs_max_sub_max_le_abs (1 - s / ‖x₀‖) (1 - t / ‖x₀‖) 0).trans_eq <| by
+          rw [show (1 - s / ‖x₀‖) - (1 - t / ‖x₀‖) = -(s - t) / ‖x₀‖ by ring,
+            abs_div, abs_neg, abs_of_pos hx₀_pos]
+        exact (mul_le_mul_of_nonneg_right h1 hx₀_pos.le).trans_eq (div_mul_cancel₀ _ hx₀_pos.ne')
+    refine ⟨hlip.continuous.continuousOn, fun a b _ _ ↦
+      hlip.lipschitzOnWith.absolutelyContinuousOnInterval,
+      fun _ _ ↦ ⟨EReal.coe_ne_top _, EReal.coe_ne_bot _⟩, ?_⟩
+    filter_upwards [volume.ae_ne ‖x₀‖] with t ht_ne _
+    rcases lt_or_gt_of_ne ht_ne with hlt | hgt
+    · have hc_pos : 0 < 1 - t / ‖x₀‖ := sub_pos.2 ((div_lt_one hx₀_pos).2 hlt)
+      have hd : HasDerivAt (fun r : ℝ ↦ max (1 - r / ‖x₀‖) 0 • x₀) (-(‖x₀‖⁻¹ • x₀)) t := by
+        have hev : (fun r : ℝ ↦ max (1 - r / ‖x₀‖) 0 • x₀) =ᶠ[𝓝 t]
+            fun r : ℝ ↦ (1 - r / ‖x₀‖) • x₀ := by
+          filter_upwards [Iio_mem_nhds hlt] with r hr
+          rw [max_eq_left (sub_nonneg.2 ((div_le_one hx₀_pos).2 hr.le))]
+        refine HasDerivAt.congr_of_eventuallyEq ?_ hev
+        simpa [div_eq_mul_inv, neg_smul] using
+          ((hasDerivAt_const t (1 : ℝ)).sub ((hasDerivAt_id t).div_const ‖x₀‖)).smul_const x₀
+      refine ⟨-(‖x₀‖⁻¹ • x₀), hd, ?_⟩
+      rw [neg_neg, max_eq_left hc_pos.le,
+        strongSubdifferential_zero_norm_of_ne_zero (smul_ne_zero hc_pos.ne' hx₀),
+        mem_singleton_iff, norm_smul, Real.norm_of_nonneg hc_pos.le, smul_smul, mul_inv_rev,
+        mul_assoc, inv_mul_cancel₀ hc_pos.ne', mul_one]
+    · have hd : HasDerivAt (fun r : ℝ ↦ max (1 - r / ‖x₀‖) 0 • x₀) 0 t := by
+        have hev : (fun r : ℝ ↦ max (1 - r / ‖x₀‖) 0 • x₀) =ᶠ[𝓝 t] fun _ : ℝ ↦ (0 : H) := by
+          filter_upwards [Ioi_mem_nhds hgt] with r hr
+          rw [max_eq_right (sub_nonpos.2 ((one_le_div hx₀_pos).2 hr.le)), zero_smul]
+        exact (hasDerivAt_const t (0 : H)).congr_of_eventuallyEq hev
+      refine ⟨0, hd, ?_⟩
+      rw [neg_zero, max_eq_right (sub_nonpos.2 ((one_le_div hx₀_pos).2 hgt.le)), zero_smul,
+        strongSubdifferential_zero_norm_zero]; simp
+
+/-- The finite-extinction curve `t ↦ max (1 - t / ‖x₀‖) 0 • x₀` is the unique `EVI_0` solution for
+the norm functional `z ↦ (‖z‖ : EReal)` starting at `x₀`. -/
+theorem isEVISolution_norm_extinction [CompleteSpace H] (x₀ : H) :
+    IsEVISolution 0 (fun z : H ↦ (‖z‖ : EReal)) (fun t : ℝ ↦ max (1 - t / ‖x₀‖) 0 • x₀) :=
+  isEVISolution_of_isSubdifferentialGradientCurve
+    isProper_norm lowerSemicontinuous_norm geodesicallyConvex_zero_norm
+    (isSubdifferentialGradientCurve_norm_extinction x₀)
+
+/-- Negative witness on any Hilbert space: for `x₀ ≠ 0`, the constant curve `t ↦ x₀` is not a
+strong subdifferential gradient trajectory for the norm functional. -/
+theorem not_isSubdifferentialGradientCurve_norm_const {x₀ : H} (hx₀ : x₀ ≠ 0) :
+    ¬ IsSubdifferentialGradientCurve 0 (fun z : H ↦ (‖z‖ : EReal)) (fun _ : ℝ ↦ x₀) := by
+  intro h
+  obtain ⟨-, -, -, hae⟩ := isSubdifferentialGradientCurve_iff.1 h
+  have : (ae (volume.restrict (Ioi (0 : ℝ)))).NeBot := ae_neBot.2 (by simp)
+  obtain ⟨t, ht, ht0⟩ :=
+    ((ae_restrict_of_ae (μ := volume) (s := Ioi (0 : ℝ)) hae).and
+      (ae_restrict_mem measurableSet_Ioi)).exists
+  obtain ⟨v, hv, hmem⟩ := ht ht0
+  rw [hv.unique (hasDerivAt_const t x₀), neg_zero,
+    strongSubdifferential_zero_norm_of_ne_zero hx₀, mem_singleton_iff] at hmem
+  exact smul_ne_zero (inv_ne_zero (norm_ne_zero_iff.2 hx₀)) hx₀ hmem.symm
+
+end NormWitness
+
+end GradientFlow
+
+end
+
+end

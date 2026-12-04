@@ -1,0 +1,1448 @@
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
+
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-!
+# Subtractive Euclidean Algorithm, Three-Gap Sets, and Metallic Recurrences
+
+This module develops the value set `Nat.subtractiveEuclidSet` of the subtractive Euclidean
+algorithm, consecutive difference sets `Nat.consecutiveDiffs` on finite sets of natural numbers,
+the three-gap rotation point set `Nat.threeGapPoints` and gap set `Nat.threeGapSet`, and the
+metallic recurrence sequences `Nat.metallicSeq`.
+
+## Main declarations
+
+- `Nat.consecutiveDiffs`: the set of gaps between consecutive elements of a `Finset ℕ`, with
+  translation invariance (`Nat.consecutiveDiffs_image_add_left`), scaling equivariance
+  (`Nat.consecutiveDiffs_image_mul_left`), and interval restriction
+  (`Nat.consecutiveDiffs_subset_of_Icc`).
+- `Nat.subtractiveEuclidSet`: the set of positive integers visited by the subtractive Euclidean
+  algorithm, with symmetry (`Nat.subtractiveEuclidSet_comm`), step equations, finiteness,
+  divisibility by `Nat.gcd` (`Nat.sInf_subtractiveEuclidSet_eq_gcd`), scaling, and division
+  decompositions (`Nat.subtractiveEuclidSet_add_mul`, `Nat.subtractiveEuclidSet_mod`).
+- `Nat.threeGapPoints`, `Nat.threeGapSet`: finite modular rotation orbits and their consecutive
+  gaps, culminating in `Nat.threeGapSet_subset_subtractiveEuclidSet`,
+  `Nat.iUnion_threeGapSet_eq_subtractiveEuclidSet`, and
+  `Nat.min_pos_neg_mul_mod_mem_subtractiveEuclidSet`.
+- `Nat.metallicSeq`: metallic Fibonacci sequences (`Nat.metallicSeq_one_eq_fib`), their
+  subtractive Euclidean value sets (`Nat.subtractiveEuclidSet_metallic`,
+  `Nat.subtractiveEuclidSet_fib`), shifted recurrence
+  (`Nat.metallicSeq_sub_mul_recurrence`), and concrete witnesses.
+-/
+
+@[expose] public section
+
+namespace Nat
+
+/-! ### Consecutive Differences on Finite Sets of Natural Numbers -/
+
+/-- The set of consecutive differences `y - x` between adjacent elements `x < y` of `A : Finset ℕ`.
+-/
+def consecutiveDiffs (A : Finset ℕ) : Set ℕ :=
+  {δ : ℕ | ∃ x ∈ A, ∃ y ∈ A, x < y ∧ (∀ z ∈ A, z ≤ x ∨ y ≤ z) ∧ δ = y - x}
+
+/-- Definitional unfolding of `Nat.consecutiveDiffs`. -/
+theorem consecutiveDiffs_def (A : Finset ℕ) :
+    consecutiveDiffs A =
+      {δ : ℕ | ∃ x ∈ A, ∃ y ∈ A, x < y ∧ (∀ z ∈ A, z ≤ x ∨ y ≤ z) ∧ δ = y - x} :=
+  rfl
+
+/-- Membership characterization for `Nat.consecutiveDiffs`. -/
+theorem mem_consecutiveDiffs_iff {A : Finset ℕ} {δ : ℕ} :
+    δ ∈ consecutiveDiffs A ↔
+      ∃ x ∈ A, ∃ y ∈ A, x < y ∧ (∀ z ∈ A, z ≤ x ∨ y ≤ z) ∧ δ = y - x :=
+  Iff.rfl
+
+/-- Every consecutive difference of a finite set of natural numbers is positive. -/
+theorem pos_of_mem_consecutiveDiffs {A : Finset ℕ} {δ : ℕ} (h : δ ∈ consecutiveDiffs A) :
+    0 < δ := by
+  rcases h with ⟨x, _, y, _, hxy, _, rfl⟩
+  omega
+
+/-- A singleton has no consecutive differences. -/
+@[simp]
+theorem consecutiveDiffs_singleton (a : ℕ) : consecutiveDiffs {a} = ∅ := by
+  ext δ
+  simp only [mem_consecutiveDiffs_iff, Finset.mem_singleton, Set.mem_empty_iff_false, iff_false,
+    not_exists, not_and]
+  rintro x hx y hy hxy
+  subst hx hy
+  exact absurd hxy (lt_irrefl _)
+
+/-- The consecutive difference set of a two-element set `{a, b}` with `a < b` is `{b - a}`. -/
+theorem consecutiveDiffs_pair {a b : ℕ} (hab : a < b) :
+    consecutiveDiffs {a, b} = {b - a} := by
+  ext δ
+  simp only [mem_consecutiveDiffs_iff, Finset.mem_insert, Finset.mem_singleton,
+    Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨x, hx, y, hy, hxy, _, rfl⟩
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> omega
+  · rintro rfl
+    refine ⟨a, Or.inl rfl, b, Or.inr rfl, hab, ?_, rfl⟩
+    rintro z (rfl | rfl) <;> omega
+
+/-- Shifting a finite set of natural numbers on the left preserves its consecutive differences. -/
+theorem consecutiveDiffs_image_add_left (A : Finset ℕ) (m : ℕ) :
+    consecutiveDiffs (A.image (m + ·)) = consecutiveDiffs A := by
+  ext δ
+  simp only [mem_consecutiveDiffs_iff, Finset.mem_image]
+  constructor
+  · rintro ⟨x', ⟨x, hx, rfl⟩, y', ⟨y, hy, rfl⟩, hxy, hadj, rfl⟩
+    refine ⟨x, hx, y, hy, by omega, ?_, by omega⟩
+    intro z hz
+    have h := hadj (m + z) ⟨z, hz, rfl⟩
+    omega
+  · rintro ⟨x, hx, y, hy, hxy, hadj, rfl⟩
+    refine ⟨m + x, ⟨x, hx, rfl⟩, m + y, ⟨y, hy, rfl⟩, by omega, ?_, by omega⟩
+    rintro z' ⟨z, hz, rfl⟩
+    have h := hadj z hz
+    omega
+
+/-- Scaling a finite set of natural numbers by a positive factor scales its consecutive differences.
+-/
+theorem consecutiveDiffs_image_mul_left (A : Finset ℕ) {g : ℕ} (hg : 0 < g) :
+    consecutiveDiffs (A.image (g * ·)) = (g * ·) '' consecutiveDiffs A := by
+  ext δ
+  simp only [mem_consecutiveDiffs_iff, Finset.mem_image, Set.mem_image]
+  constructor
+  · rintro ⟨x', ⟨x, hx, rfl⟩, y', ⟨y, hy, rfl⟩, hxy, hadj, rfl⟩
+    have hxy' : x < y := (Nat.mul_lt_mul_left hg).mp hxy
+    refine ⟨y - x, ⟨x, hx, y, hy, hxy', ?_, rfl⟩, Nat.mul_sub_left_distrib g y x⟩
+    intro z hz
+    rcases hadj (g * z) ⟨z, hz, rfl⟩ with hzx | hyz
+    · exact Or.inl (Nat.le_of_mul_le_mul_left hzx hg)
+    · exact Or.inr (Nat.le_of_mul_le_mul_left hyz hg)
+  · rintro ⟨δ₀, ⟨x, hx, y, hy, hxy, hadj, rfl⟩, rfl⟩
+    refine ⟨g * x, ⟨x, hx, rfl⟩, g * y, ⟨y, hy, rfl⟩,
+      (Nat.mul_lt_mul_left hg).mpr hxy, ?_, Nat.mul_sub_left_distrib g y x⟩
+    rintro z' ⟨z, hz, rfl⟩
+    rcases hadj z hz with hzx | hyz
+    · exact Or.inl (Nat.mul_le_mul_left g hzx)
+    · exact Or.inr (Nat.mul_le_mul_left g hyz)
+
+/-- Restricting a finite set `B` to an interval `[a, b]` preserves consecutive differences. -/
+theorem consecutiveDiffs_subset_of_Icc (A B : Finset ℕ) (a b : ℕ)
+    (hA : ∀ x, x ∈ A ↔ x ∈ B ∧ a ≤ x ∧ x ≤ b) :
+    consecutiveDiffs A ⊆ consecutiveDiffs B := by
+  intro δ hδ
+  rcases hδ with ⟨x, hxA, y, hyA, hxy, hadj, rfl⟩
+  obtain ⟨hxB, hax, _⟩ := (hA x).mp hxA
+  obtain ⟨hyB, _, hyb⟩ := (hA y).mp hyA
+  refine ⟨x, hxB, y, hyB, hxy, ?_, rfl⟩
+  intro z hzB
+  by_cases hza : z < a
+  · exact Or.inl (le_trans (le_of_lt hza) hax)
+  · by_cases hbz : b < z
+    · exact Or.inr (le_trans hyb (le_of_lt hbz))
+    · exact hadj z ((hA z).mpr ⟨hzB, by omega, by omega⟩)
+
+/-! ### Subtractive Euclidean Algorithm Value Set -/
+
+/-- The set of positive natural numbers visited during the subtractive Euclidean algorithm
+started at `(x, y)`. -/
+def subtractiveEuclidSet (x y : ℕ) : Set ℕ :=
+  if x = 0 ∨ y = 0 then ∅
+  else
+    insert x (insert y
+      (if x = y then ∅
+       else if y < x then subtractiveEuclidSet (x - y) y
+       else subtractiveEuclidSet x (y - x)))
+termination_by x + y
+decreasing_by all_goals omega
+
+/-- When the first argument is `0`, `Nat.subtractiveEuclidSet` is empty. -/
+@[simp]
+theorem subtractiveEuclidSet_zero_left (y : ℕ) : subtractiveEuclidSet 0 y = ∅ := by
+  rw [subtractiveEuclidSet]; simp
+
+/-- When the second argument is `0`, `Nat.subtractiveEuclidSet` is empty. -/
+@[simp]
+theorem subtractiveEuclidSet_zero_right (x : ℕ) : subtractiveEuclidSet x 0 = ∅ := by
+  rw [subtractiveEuclidSet]; simp
+
+/-- When both arguments are equal and positive, `Nat.subtractiveEuclidSet x x = {x}`. -/
+@[simp]
+theorem subtractiveEuclidSet_self {x : ℕ} (hx : 0 < x) : subtractiveEuclidSet x x = {x} := by
+  rw [subtractiveEuclidSet]; simp [hx.ne']
+
+/-- For positive `x` and `y`, `x ∈ subtractiveEuclidSet x y`. -/
+theorem left_mem_subtractiveEuclidSet {x y : ℕ} (hx : 0 < x) (hy : 0 < y) :
+    x ∈ subtractiveEuclidSet x y := by
+  rw [subtractiveEuclidSet]; simp [hx.ne', hy.ne']
+
+/-- For positive `x` and `y`, `y ∈ subtractiveEuclidSet x y`. -/
+theorem right_mem_subtractiveEuclidSet {x y : ℕ} (hx : 0 < x) (hy : 0 < y) :
+    y ∈ subtractiveEuclidSet x y := by
+  rw [subtractiveEuclidSet]; simp [hx.ne', hy.ne']
+
+/-- Reduction step of `Nat.subtractiveEuclidSet` when `0 < y < x`. -/
+theorem subtractiveEuclidSet_step_left {x y : ℕ} (hy : 0 < y) (hyx : y < x) :
+    subtractiveEuclidSet x y = insert x (subtractiveEuclidSet (x - y) y) := by
+  have hx : 0 < x := lt_trans hy hyx
+  conv_lhs => rw [subtractiveEuclidSet]
+  have hne : x ≠ y := hyx.ne'
+  simp only [hx.ne', hy.ne', or_self, ↓reduceIte, hne, hyx]
+  rw [Set.insert_eq_of_mem (right_mem_subtractiveEuclidSet (by omega) hy)]
+
+/-- Reduction step of `Nat.subtractiveEuclidSet` when `0 < x < y`. -/
+theorem subtractiveEuclidSet_step_right {x y : ℕ} (hx : 0 < x) (hxy : x < y) :
+    subtractiveEuclidSet x y = insert y (subtractiveEuclidSet x (y - x)) := by
+  have hy : 0 < y := lt_trans hx hxy
+  conv_lhs => rw [subtractiveEuclidSet]
+  have hne : x ≠ y := hxy.ne
+  have hnlt : ¬ (y < x) := not_lt.mpr hxy.le
+  simp only [hx.ne', hy.ne', or_self, ↓reduceIte, hne, hnlt]
+  rw [Set.insert_comm x y,
+    Set.insert_eq_of_mem (left_mem_subtractiveEuclidSet hx (by omega))]
+
+private theorem subtractiveEuclidSet_comm_aux :
+    ∀ n x y : ℕ, x + y = n → subtractiveEuclidSet x y = subtractiveEuclidSet y x := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro x y hxy
+    rcases Nat.eq_zero_or_pos x with rfl | hx
+    · simp
+    · rcases Nat.eq_zero_or_pos y with rfl | hy
+      · simp
+      · rcases lt_trichotomy x y with hlt | rfl | hgt
+        · rw [subtractiveEuclidSet_step_right hx hlt, subtractiveEuclidSet_step_left hx hlt,
+            ih (x + (y - x)) (by omega) x (y - x) rfl]
+        · rfl
+        · rw [subtractiveEuclidSet_step_left hy hgt, subtractiveEuclidSet_step_right hy hgt,
+            ih ((x - y) + y) (by omega) (x - y) y rfl]
+
+/-- Symmetry of `Nat.subtractiveEuclidSet` in its two arguments. -/
+theorem subtractiveEuclidSet_comm (x y : ℕ) :
+    subtractiveEuclidSet x y = subtractiveEuclidSet y x :=
+  subtractiveEuclidSet_comm_aux (x + y) x y rfl
+
+private theorem pos_of_mem_subtractiveEuclidSet_aux :
+    ∀ n x y z : ℕ, x + y = n → z ∈ subtractiveEuclidSet x y → 0 < z := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro x y z hxy hz
+    rcases Nat.eq_zero_or_pos x with rfl | hx
+    · simp at hz
+    · rcases Nat.eq_zero_or_pos y with rfl | hy
+      · simp at hz
+      · rcases lt_trichotomy x y with hlt | rfl | hgt
+        · rw [subtractiveEuclidSet_step_right hx hlt] at hz
+          rcases hz with hzy | hz
+          · exact hzy ▸ hy
+          · exact ih (x + (y - x)) (by omega) x (y - x) z rfl hz
+        · rw [subtractiveEuclidSet_self hx, Set.mem_singleton_iff] at hz
+          exact hz ▸ hx
+        · rw [subtractiveEuclidSet_step_left hy hgt] at hz
+          rcases hz with hzx | hz
+          · exact hzx ▸ hx
+          · exact ih ((x - y) + y) (by omega) (x - y) y z rfl hz
+
+/-- Every element of `Nat.subtractiveEuclidSet x y` is positive. -/
+theorem pos_of_mem_subtractiveEuclidSet {x y z : ℕ} (hz : z ∈ subtractiveEuclidSet x y) :
+    0 < z :=
+  pos_of_mem_subtractiveEuclidSet_aux (x + y) x y z rfl hz
+
+private theorem le_max_of_mem_subtractiveEuclidSet_aux :
+    ∀ n x y z : ℕ, x + y = n → z ∈ subtractiveEuclidSet x y → z ≤ max x y := by
+  intro n; induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro x y z hxy hz
+    rcases Nat.eq_zero_or_pos x with rfl | hx; · simp at hz
+    rcases Nat.eq_zero_or_pos y with rfl | hy; · simp at hz
+    rcases lt_trichotomy x y with hlt | rfl | hgt
+    · rw [subtractiveEuclidSet_step_right hx hlt] at hz
+      rcases hz with rfl | hz
+      · exact le_max_right x z
+      · exact (ih (x + (y - x)) (by omega) x (y - x) z rfl hz).trans (by omega)
+    · rw [subtractiveEuclidSet_self hx, Set.mem_singleton_iff] at hz; exact hz ▸ le_max_left x x
+    · rw [subtractiveEuclidSet_step_left hy hgt] at hz
+      rcases hz with rfl | hz
+      · exact le_max_left z y
+      · exact (ih ((x - y) + y) (by omega) (x - y) y z rfl hz).trans (by omega)
+
+/-- Every element of `Nat.subtractiveEuclidSet x y` is bounded above by `max x y`. -/
+theorem le_max_of_mem_subtractiveEuclidSet {x y z : ℕ} (hz : z ∈ subtractiveEuclidSet x y) :
+    z ≤ max x y :=
+  le_max_of_mem_subtractiveEuclidSet_aux (x + y) x y z rfl hz
+
+private theorem finite_subtractiveEuclidSet_aux :
+    ∀ n x y : ℕ, x + y = n → (subtractiveEuclidSet x y).Finite := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro x y hxy
+    rcases Nat.eq_zero_or_pos x with rfl | hx
+    · simp
+    · rcases Nat.eq_zero_or_pos y with rfl | hy
+      · simp
+      · rcases lt_trichotomy x y with hlt | rfl | hgt
+        · rw [subtractiveEuclidSet_step_right hx hlt]
+          exact (ih (x + (y - x)) (by omega) x (y - x) rfl).insert y
+        · simp [hx]
+        · rw [subtractiveEuclidSet_step_left hy hgt]
+          exact (ih ((x - y) + y) (by omega) (x - y) y rfl).insert x
+
+/-- `Nat.subtractiveEuclidSet x y` is finite for all `x, y : ℕ`. -/
+theorem finite_subtractiveEuclidSet (x y : ℕ) : (subtractiveEuclidSet x y).Finite :=
+  finite_subtractiveEuclidSet_aux (x + y) x y rfl
+
+private theorem nat_gcd_dvd_aux :
+    ∀ n x y z : ℕ, x + y = n → z ∈ subtractiveEuclidSet x y → Nat.gcd x y ∣ z := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro x y z hxy hz
+    rcases Nat.eq_zero_or_pos x with rfl | hx
+    · simp at hz
+    · rcases Nat.eq_zero_or_pos y with rfl | hy
+      · simp at hz
+      · rcases lt_trichotomy x y with hlt | rfl | hgt
+        · rw [subtractiveEuclidSet_step_right hx hlt] at hz
+          rcases hz with hzy | hz
+          · exact hzy ▸ Nat.gcd_dvd_right x y
+          · rw [← Nat.gcd_sub_self_right hlt.le]
+            exact ih (x + (y - x)) (by omega) x (y - x) z rfl hz
+        · rw [subtractiveEuclidSet_self hx, Set.mem_singleton_iff] at hz
+          exact hz ▸ Nat.gcd_dvd_left x x
+        · rw [subtractiveEuclidSet_step_left hy hgt] at hz
+          rcases hz with hzx | hz
+          · exact hzx ▸ Nat.gcd_dvd_left x y
+          · rw [← Nat.gcd_sub_self_left hgt.le]
+            exact ih ((x - y) + y) (by omega) (x - y) y z rfl hz
+
+/-- Every element of `Nat.subtractiveEuclidSet x y` is divisible by `Nat.gcd x y`. -/
+theorem nat_gcd_dvd_of_mem_subtractiveEuclidSet {x y z : ℕ}
+    (hz : z ∈ subtractiveEuclidSet x y) : Nat.gcd x y ∣ z :=
+  nat_gcd_dvd_aux (x + y) x y z rfl hz
+
+private theorem nat_gcd_mem_aux :
+    ∀ n x y : ℕ, x + y = n → 0 < x → 0 < y → Nat.gcd x y ∈ subtractiveEuclidSet x y := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro x y hxy hx hy
+    rcases lt_trichotomy x y with hlt | rfl | hgt
+    · rw [subtractiveEuclidSet_step_right hx hlt, ← Nat.gcd_sub_self_right hlt.le]
+      exact Set.mem_insert_of_mem y (ih (x + (y - x)) (by omega) x (y - x) rfl hx (by omega))
+    · simp [hx]
+    · rw [subtractiveEuclidSet_step_left hy hgt, ← Nat.gcd_sub_self_left hgt.le]
+      exact Set.mem_insert_of_mem x (ih ((x - y) + y) (by omega) (x - y) y rfl (by omega) hy)
+
+/-- For positive `x` and `y`, `Nat.gcd x y ∈ subtractiveEuclidSet x y`. -/
+theorem nat_gcd_mem_subtractiveEuclidSet {x y : ℕ} (hx : 0 < x) (hy : 0 < y) :
+    Nat.gcd x y ∈ subtractiveEuclidSet x y :=
+  nat_gcd_mem_aux (x + y) x y rfl hx hy
+
+/-- For positive `x` and `y`, the minimum of `Nat.subtractiveEuclidSet x y` is `Nat.gcd x y`. -/
+theorem sInf_subtractiveEuclidSet_eq_gcd {x y : ℕ} (hx : 0 < x) (hy : 0 < y) :
+    sInf (subtractiveEuclidSet x y) = Nat.gcd x y := by
+  refine le_antisymm (Nat.sInf_le (nat_gcd_mem_subtractiveEuclidSet hx hy)) ?_
+  refine le_csInf ⟨x, left_mem_subtractiveEuclidSet hx hy⟩ fun z hz ↦ ?_
+  exact Nat.le_of_dvd (pos_of_mem_subtractiveEuclidSet hz)
+    (nat_gcd_dvd_of_mem_subtractiveEuclidSet hz)
+
+private theorem mul_subtractiveEuclidSet_aux :
+    ∀ n g x y : ℕ, x + y = n → 0 < g →
+      subtractiveEuclidSet (g * x) (g * y) = (g * ·) '' subtractiveEuclidSet x y := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro g x y hxy hg
+    rcases Nat.eq_zero_or_pos x with rfl | hx
+    · simp
+    · rcases Nat.eq_zero_or_pos y with rfl | hy
+      · simp
+      · rcases lt_trichotomy x y with hlt | rfl | hgt
+        · have hlt' : g * x < g * y := (Nat.mul_lt_mul_left hg).mpr hlt
+          rw [subtractiveEuclidSet_step_right hx hlt,
+            subtractiveEuclidSet_step_right ((Nat.mul_pos_iff_of_pos_left hg).mpr hx) hlt',
+            ← Nat.mul_sub_left_distrib g y x,
+            ih (x + (y - x)) (by omega) g x (y - x) rfl hg, Set.image_insert_eq]
+        · simp [hx, hg]
+        · have hgt' : g * y < g * x := (Nat.mul_lt_mul_left hg).mpr hgt
+          rw [subtractiveEuclidSet_step_left hy hgt,
+            subtractiveEuclidSet_step_left ((Nat.mul_pos_iff_of_pos_left hg).mpr hy) hgt',
+            ← Nat.mul_sub_left_distrib g x y,
+            ih ((x - y) + y) (by omega) g (x - y) y rfl hg, Set.image_insert_eq]
+
+/-- Scaling both inputs by a positive factor `g` scales `Nat.subtractiveEuclidSet` by `g`. -/
+theorem mul_subtractiveEuclidSet (g x y : ℕ) (hg : 0 < g) :
+    subtractiveEuclidSet (g * x) (g * y) = (g * ·) '' subtractiveEuclidSet x y :=
+  mul_subtractiveEuclidSet_aux (x + y) g x y rfl hg
+
+/-- For positive `x`, `Nat.subtractiveEuclidSet x 1 = Set.Icc 1 x`. -/
+theorem subtractiveEuclidSet_one_right (x : ℕ) (hx : 0 < x) :
+    subtractiveEuclidSet x 1 = Set.Icc 1 x := by
+  induction x with
+  | zero => omega
+  | succ k ih =>
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simp
+    · rw [subtractiveEuclidSet_step_left Nat.one_pos (by omega), Nat.add_sub_cancel, ih hk]
+      ext z
+      simp only [Set.mem_insert_iff, Set.mem_Icc]
+      omega
+
+/-- For positive `e` and `c`, `Nat.subtractiveEuclidSet e (c * e)` is the set of multiples
+`i * e` with `1 ≤ i ≤ c`. -/
+theorem subtractiveEuclidSet_mul_right (e c : ℕ) (he : 0 < e) (hc : 0 < c) :
+    subtractiveEuclidSet e (c * e) = {z : ℕ | ∃ i ∈ Set.Icc 1 c, z = i * e} := by
+  calc subtractiveEuclidSet e (c * e)
+      = subtractiveEuclidSet (e * 1) (e * c) := by rw [mul_one, mul_comm c e]
+    _ = (e * ·) '' subtractiveEuclidSet 1 c := mul_subtractiveEuclidSet e 1 c he
+    _ = (e * ·) '' subtractiveEuclidSet c 1 := by rw [subtractiveEuclidSet_comm 1 c]
+    _ = (e * ·) '' Set.Icc 1 c := by rw [subtractiveEuclidSet_one_right c hc]
+    _ = {z : ℕ | ∃ i ∈ Set.Icc 1 c, z = i * e} := by
+      ext z
+      simp [mul_comm, eq_comm]
+
+/-- Quotient-remainder decomposition of `Nat.subtractiveEuclidSet (q * y + x) y` for positive
+`x` and `y`. -/
+theorem subtractiveEuclidSet_add_mul (q y x : ℕ) (hx : 0 < x) (hy : 0 < y) :
+    subtractiveEuclidSet (q * y + x) y =
+      {z : ℕ | ∃ r ≤ q, z = r * y + x} ∪ subtractiveEuclidSet x y := by
+  induction q with
+  | zero =>
+    simp only [zero_mul, zero_add, nonpos_iff_eq_zero, exists_eq_left]
+    ext z
+    simp only [Set.mem_union, Set.mem_ofPred_eq]
+    constructor
+    · exact Or.inr
+    · rintro (rfl | hz)
+      · exact left_mem_subtractiveEuclidSet hx hy
+      · exact hz
+  | succ k ih =>
+    have hstep : y < (k + 1) * y + x := by nlinarith
+    have hsub : (k + 1) * y + x - y = k * y + x := by
+      rw [Nat.add_mul, one_mul]
+      omega
+    rw [subtractiveEuclidSet_step_left hy hstep, hsub, ih]
+    ext z
+    simp only [Set.mem_insert_iff, Set.mem_union, Set.mem_ofPred_eq]
+    constructor
+    · rintro (rfl | ⟨r, hr, rfl⟩ | hz)
+      · exact Or.inl ⟨k + 1, le_rfl, rfl⟩
+      · exact Or.inl ⟨r, Nat.le_succ_of_le hr, rfl⟩
+      · exact Or.inr hz
+    · rintro (⟨r, hr, rfl⟩ | hz)
+      · rcases Nat.eq_or_lt_of_le hr with rfl | hr'
+        · exact Or.inl rfl
+        · exact Or.inr (Or.inl ⟨r, Nat.lt_succ_iff.mp hr', rfl⟩)
+      · exact Or.inr (Or.inr hz)
+
+/-- Euclidean division decomposition of `Nat.subtractiveEuclidSet e d` when `0 < e` and
+`¬ e ∣ d`. -/
+theorem subtractiveEuclidSet_mod (e d : ℕ) (he : 0 < e) (hd : ¬ e ∣ d) :
+    subtractiveEuclidSet e d =
+      subtractiveEuclidSet e (d % e) ∪ {z : ℕ | ∃ i < d / e, z = d - i * e} := by
+  have hr : 0 < d % e := Nat.pos_of_ne_zero fun h ↦ hd (Nat.dvd_of_mod_eq_zero h)
+  have hdiv : d / e * e + d % e = d := by
+    rw [mul_comm (d / e) e]
+    exact Nat.div_add_mod d e
+  rw [subtractiveEuclidSet_comm e d]
+  conv_lhs => rw [← hdiv]
+  rw [subtractiveEuclidSet_add_mul (d / e) e (d % e) hr he, subtractiveEuclidSet_comm (d % e) e]
+  ext z
+  simp only [Set.mem_union, Set.mem_ofPred_eq]
+  constructor
+  · rintro (⟨k, hk, rfl⟩ | hz)
+    · rcases Nat.eq_zero_or_pos k with rfl | hkpos
+      · exact Or.inl (by simpa using right_mem_subtractiveEuclidSet he hr)
+      · have hd_eq : k * e + d % e = d - (d / e - k) * e := by
+          have h1 : (d / e - k) * e + (k * e + d % e) = d := by
+            rw [← add_assoc, ← Nat.add_mul, Nat.sub_add_cancel hk, hdiv]
+          omega
+        exact Or.inr ⟨d / e - k, by omega, hd_eq⟩
+    · exact Or.inl hz
+  · rintro (hz | ⟨i, hi, rfl⟩)
+    · exact Or.inr hz
+    · have hd_eq : (d / e - i) * e + d % e = d - i * e := by
+        rw [Nat.sub_mul, ← Nat.sub_add_comm (Nat.mul_le_mul_right e hi.le), hdiv]
+      exact Or.inl ⟨d / e - i, Nat.sub_le (d / e) i, hd_eq.symm⟩
+
+/-! ### Three-Gap Rotation Sets and Gap Realization -/
+
+/-- The finite set of modular rotation points `(j * ρ) % e` for `0 ≤ j < J`. -/
+def threeGapPoints (e ρ J : ℕ) : Finset ℕ :=
+  (Finset.range J).image (fun j ↦ (j * ρ) % e)
+
+/-- The set of consecutive differences of `insert e (threeGapPoints e ρ J)`. -/
+def threeGapSet (e ρ J : ℕ) : Set ℕ :=
+  consecutiveDiffs (insert e (threeGapPoints e ρ J))
+
+/-- Definitional unfolding of `Nat.threeGapPoints`. -/
+theorem threeGapPoints_def (e ρ J : ℕ) :
+    threeGapPoints e ρ J = (Finset.range J).image (fun j ↦ (j * ρ) % e) :=
+  rfl
+
+/-- Definitional unfolding of `Nat.threeGapSet`. -/
+theorem threeGapSet_def (e ρ J : ℕ) :
+    threeGapSet e ρ J = consecutiveDiffs (insert e (threeGapPoints e ρ J)) :=
+  rfl
+
+/-- For `J = 1` and `0 < e`, `Nat.threeGapSet e ρ 1 = {e}`. -/
+@[simp]
+theorem threeGapSet_one {e : ℕ} (he : 0 < e) (ρ : ℕ) : threeGapSet e ρ 1 = {e} := by
+  rw [threeGapSet_def, threeGapPoints_def, Finset.range_one, Finset.image_singleton,
+    zero_mul, Nat.zero_mod, Finset.pair_comm, consecutiveDiffs_pair he, Nat.sub_zero]
+
+private theorem exists_block_of_lt {b : ℕ → ℕ} {q x : ℕ}
+    (hb0 : b 0 ≤ x) (hxq : x < b (q + 1)) :
+    ∃ m ≤ q, b m ≤ x ∧ x < b (m + 1) := by
+  induction q with
+  | zero => exact ⟨0, le_rfl, hb0, hxq⟩
+  | succ k ih =>
+    rcases lt_or_ge x (b (k + 1)) with hlt | hge
+    · obtain ⟨m, hm, h1, h2⟩ := ih hlt
+      exact ⟨m, Nat.le_succ_of_le hm, h1, h2⟩
+    · exact ⟨k + 1, le_rfl, hge, hxq⟩
+
+private theorem consecutiveDiffs_subset_of_blocks {B : Finset ℕ} {b : ℕ → ℕ} {q : ℕ}
+    (hb0 : b 0 = 0) (hb_mem : ∀ m ≤ q + 1, b m ∈ B) (hB_le : ∀ z ∈ B, z ≤ b (q + 1)) :
+    consecutiveDiffs B ⊆
+      ⋃ m ≤ q, consecutiveDiffs (B.filter (fun z ↦ b m ≤ z ∧ z ≤ b (m + 1))) := by
+  intro δ hδ
+  rcases hδ with ⟨x, hxB, y, hyB, hxy, hadj, rfl⟩
+  have hy_le : y ≤ b (q + 1) := hB_le y hyB
+  obtain ⟨m, hm, hbx, hxb⟩ := exists_block_of_lt (by omega : b 0 ≤ x) (lt_of_lt_of_le hxy hy_le)
+  have hyb : y ≤ b (m + 1) := by
+    rcases hadj (b (m + 1)) (hb_mem (m + 1) (Nat.add_le_add_right hm 1)) with hle | hle
+    · omega
+    · exact hle
+  refine Set.mem_iUnion₂.mpr ⟨m, hm, x, ?_, y, ?_, hxy, ?_, rfl⟩
+  · exact Finset.mem_filter.mpr ⟨hxB, hbx, hxb.le⟩
+  · exact Finset.mem_filter.mpr ⟨hyB, le_trans hbx hxy.le, hyb⟩
+  · intro z hz
+    exact hadj z (Finset.mem_filter.mp hz).1
+
+private theorem subtractiveEuclidSet_sub_eq {r ρ : ℕ} (hr : 0 < r) (hrρ : r < ρ) :
+    subtractiveEuclidSet r ρ = subtractiveEuclidSet ρ (ρ - r) := by
+  have hr' : 0 < ρ - r := by omega
+  have hlt : ρ - r < ρ := by omega
+  have h : ρ - (ρ - r) = r := by omega
+  conv_lhs => rw [subtractiveEuclidSet_step_right hr hrρ]
+  conv_rhs => rw [subtractiveEuclidSet_step_left hr' hlt, h]
+
+private theorem sub_mul_mem_consecutiveDiffs_insert {E K ρ : ℕ}
+    (hK : 1 ≤ K) (hlt : (K - 1) * ρ < E) :
+    E - (K - 1) * ρ ∈
+      consecutiveDiffs (insert E ((Finset.range K).image (fun j ↦ j * ρ))) := by
+  refine ⟨(K - 1) * ρ, Finset.mem_insert_of_mem (Finset.mem_image.mpr
+    ⟨K - 1, Finset.mem_range.mpr (by omega), rfl⟩), E, Finset.mem_insert_self _ _, hlt, ?_, rfl⟩
+  intro z hz
+  rcases Finset.mem_insert.mp hz with rfl | hzmem
+  · exact Or.inr le_rfl
+  · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hzmem
+    rw [Finset.mem_range] at hj
+    exact Or.inl (Nat.mul_le_mul_right ρ (by omega))
+
+private theorem mem_consecutiveDiffs_insert_range_mul {E K ρ δ : ℕ}
+    (hρ : 0 < ρ) (hlt : (K - 1) * ρ < E)
+    (hδ : δ ∈ consecutiveDiffs (insert E ((Finset.range K).image (fun j ↦ j * ρ)))) :
+    δ = ρ ∨ δ = E - (K - 1) * ρ := by
+  rcases hδ with ⟨x, hx, y, hy, hxy, hadj, rfl⟩
+  simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_range] at hx hy
+  rcases hx with hx_eq | ⟨j, hj, rfl⟩
+  · rcases hy with hy_eq | ⟨k, hk, rfl⟩
+    · rw [hx_eq, hy_eq] at hxy
+      exact absurd hxy (lt_irrefl _)
+    · have hmul : k * ρ ≤ (K - 1) * ρ := Nat.mul_le_mul_right ρ (by omega)
+      rw [hx_eq] at hxy
+      omega
+  · by_cases hj1 : j + 1 < K
+    · have hmem : (j + 1) * ρ ∈ insert E ((Finset.range K).image (fun j ↦ j * ρ)) :=
+        Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨j + 1, Finset.mem_range.mpr hj1, rfl⟩)
+      have hy_le : y ≤ (j + 1) * ρ := by
+        rcases hadj ((j + 1) * ρ) hmem with hle | hle
+        · have : j + 1 ≤ j := Nat.le_of_mul_le_mul_right hle hρ
+          omega
+        · exact hle
+      have hy_eq : y = (j + 1) * ρ := by
+        rcases hy with hy_eq | ⟨k, hk, rfl⟩
+        · have hmul : (j + 1) * ρ ≤ (K - 1) * ρ := Nat.mul_le_mul_right ρ (by omega)
+          rw [hy_eq]
+          omega
+        · have hjk : j < k := Nat.lt_of_mul_lt_mul_right hxy
+          have hmul : (j + 1) * ρ ≤ k * ρ := Nat.mul_le_mul_right ρ hjk
+          omega
+      rw [hy_eq, Nat.add_mul, one_mul, Nat.add_sub_cancel_left]
+      exact Or.inl rfl
+    · have hj_eq : j = K - 1 := by omega
+      have hy_eq : y = E := by
+        rcases hy with hy_eq | ⟨k, hk, rfl⟩
+        · exact hy_eq
+        · have hjk : j < k := Nat.lt_of_mul_lt_mul_right hxy
+          omega
+      rw [hy_eq, hj_eq]
+      exact Or.inr rfl
+
+private theorem threeGapPoints_mul_eq {q ρ J : ℕ} (hq : 0 < q) (hρ : 0 < ρ) :
+    threeGapPoints (q * ρ) ρ J = (Finset.range (min J q)).image (fun j ↦ j * ρ) := by
+  ext z
+  simp only [threeGapPoints_def, Finset.mem_image, Finset.mem_range, lt_min_iff]
+  constructor
+  · rintro ⟨j, hj, rfl⟩
+    refine ⟨j % q, ⟨lt_of_le_of_lt (Nat.mod_le j q) hj, Nat.mod_lt j hq⟩, ?_⟩
+    have hdiv : j = (j / q) * q + j % q := by
+      rw [mul_comm (j / q) q]
+      exact (Nat.div_add_mod j q).symm
+    have hmul : j * ρ = (j / q) * (q * ρ) + (j % q) * ρ := by
+      rw [← mul_assoc, ← Nat.add_mul, ← hdiv]
+    rw [hmul, Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod,
+      Nat.mod_eq_of_lt (Nat.mul_lt_mul_of_pos_right (Nat.mod_lt j hq) hρ)]
+  · rintro ⟨j, ⟨hjJ, hjq⟩, rfl⟩
+    exact ⟨j, hjJ, Nat.mod_eq_of_lt (Nat.mul_lt_mul_of_pos_right hjq hρ)⟩
+
+private theorem threeGapPoints_le_add_one {e q r ρ J : ℕ}
+    (he : e = q * ρ + r) (hr : 0 < r) (hJ : J ≤ q + 1) :
+    threeGapPoints e ρ J = (Finset.range J).image (fun j ↦ j * ρ) := by
+  ext z
+  simp only [threeGapPoints_def, Finset.mem_image, Finset.mem_range]
+  constructor
+  · rintro ⟨j, hj, rfl⟩
+    have hmul : j * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ (by omega)
+    exact ⟨j, hj, (Nat.mod_eq_of_lt (by omega)).symm⟩
+  · rintro ⟨j, hj, rfl⟩
+    have hmul : j * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ (by omega)
+    exact ⟨j, hj, Nat.mod_eq_of_lt (by omega)⟩
+
+private def gapU (r' ρ t : ℕ) : ℕ := (t * r') % ρ
+
+private def gapC (r' ρ t : ℕ) : ℕ := (t * r') / ρ
+
+private def gapLen (q r r' ρ t : ℕ) : ℕ := if gapU r' ρ t < r then q + 1 else q
+
+private def gapBase (q r' ρ t : ℕ) : ℕ := t * (q + 1) - gapC r' ρ t
+
+private theorem gapU_lt {ρ : ℕ} (hρ : 0 < ρ) (r' t : ℕ) : gapU r' ρ t < ρ :=
+  Nat.mod_lt _ hρ
+
+private theorem gapC_le {r' ρ : ℕ} (hr' : r' < ρ) (t : ℕ) : gapC r' ρ t ≤ t := by
+  rw [gapC, Nat.div_le_iff_le_mul_add_pred (by omega)]
+  nlinarith
+
+private theorem gap_div_mod (r' ρ t : ℕ) : gapC r' ρ t * ρ + gapU r' ρ t = t * r' := by
+  rw [gapC, gapU, mul_comm]
+  exact Nat.div_add_mod (t * r') ρ
+
+private theorem gapC_le_mul {r' ρ : ℕ} (hr' : r' < ρ) (q t : ℕ) :
+    gapC r' ρ t ≤ t * (q + 1) :=
+  le_trans (gapC_le hr' t) (Nat.le_mul_of_pos_right t (Nat.succ_pos q))
+
+private theorem gapBase_succ {q r r' ρ : ℕ} (hr : 0 < r) (hrr' : r + r' = ρ) (t : ℕ) :
+    gapBase q r' ρ (t + 1) = gapBase q r' ρ t + gapLen q r r' ρ t := by
+  have hρ : 0 < ρ := by omega
+  have hr' : r' < ρ := by omega
+  have hdiv := gap_div_mod r' ρ t
+  have hc_le := gapC_le_mul hr' q t
+  have hmul : (t + 1) * r' = t * r' + r' := by rw [Nat.add_mul, one_mul]
+  by_cases hu : gapU r' ρ t < r
+  · have hc1 : gapC r' ρ (t + 1) = gapC r' ρ t := by
+      rw [gapC, hmul, ← hdiv, add_assoc, add_comm (gapC r' ρ t * ρ),
+        Nat.add_mul_div_right _ _ hρ, Nat.div_eq_of_lt (by omega), zero_add]
+    rw [gapBase, gapBase, gapLen, hc1, Nat.add_mul, one_mul]
+    split_ifs
+    omega
+  · have hlt : gapU r' ρ t + r' - ρ < ρ := by have := gapU_lt hρ r' t; omega
+    have hc1 : gapC r' ρ (t + 1) = gapC r' ρ t + 1 := by
+      have hid : t * r' + r' = (gapU r' ρ t + r' - ρ) + (gapC r' ρ t + 1) * ρ := by
+        rw [Nat.add_mul, one_mul]; omega
+      rw [gapC, hmul, hid, Nat.add_mul_div_right _ _ hρ, Nat.div_eq_of_lt hlt, zero_add]
+    rw [gapBase, gapBase, gapLen, hc1, Nat.add_mul, one_mul]
+    split_ifs
+    omega
+
+private theorem gapBase_strictMono {q r r' ρ : ℕ} (hr : 0 < r) (hrr' : r + r' = ρ)
+    (hq : 1 ≤ q) : StrictMono (gapBase q r' ρ) := by
+  refine strictMono_nat_of_lt_succ fun t ↦ ?_
+  rw [gapBase_succ hr hrr' t, gapLen]
+  split_ifs <;> omega
+
+private theorem gapBase_add_mul_mod {e q r r' ρ t m : ℕ}
+    (he : e = q * ρ + r) (hr : 0 < r) (hrr' : r + r' = ρ)
+    (hm : m < gapLen q r r' ρ t) :
+    ((gapBase q r' ρ t + m) * ρ) % e = m * ρ + gapU r' ρ t := by
+  have hρ : 0 < ρ := by omega
+  have hr' : r' < ρ := by omega
+  have hdiv := gap_div_mod r' ρ t
+  have hc_le := gapC_le_mul hr' q t
+  have h_eq : (gapBase q r' ρ t + m) * ρ = t * e + (m * ρ + gapU r' ρ t) := by
+    have h1 : (gapBase q r' ρ t + m) * ρ + gapC r' ρ t * ρ = (t * (q + 1) + m) * ρ := by
+      rw [← Nat.add_mul, gapBase]; congr 1; omega
+    have h2 : t * e + (m * ρ + gapU r' ρ t) + gapC r' ρ t * ρ = (t * (q + 1) + m) * ρ := by
+      calc t * e + (m * ρ + gapU r' ρ t) + gapC r' ρ t * ρ
+          = t * (q * ρ + r) + m * ρ + (gapC r' ρ t * ρ + gapU r' ρ t) := by rw [he]; ring
+        _ = t * (q * ρ + (r + r')) + m * ρ := by rw [hdiv]; ring
+        _ = (t * (q + 1) + m) * ρ := by rw [hrr']; ring
+    omega
+  have h_lt : m * ρ + gapU r' ρ t < e := by
+    rw [gapLen] at hm
+    split_ifs at hm with hu
+    · have : m * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ (Nat.lt_succ_iff.mp hm)
+      omega
+    · have h1 : (m + 1) * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ hm
+      have h2 : (m + 1) * ρ = m * ρ + ρ := by rw [Nat.add_mul, one_mul]
+      have h3 : gapU r' ρ t < ρ := gapU_lt hρ r' t
+      omega
+  rw [h_eq, Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod, Nat.mod_eq_of_lt h_lt]
+
+private theorem exists_gapBase_add {q r r' ρ : ℕ} (hr : 0 < r) (hrr' : r + r' = ρ)
+    (hq : 1 ≤ q) (j : ℕ) :
+    ∃ t m, m < gapLen q r r' ρ t ∧ j = gapBase q r' ρ t + m := by
+  induction j with
+  | zero =>
+    refine ⟨0, 0, ?_, by simp [gapBase, gapC]⟩
+    rw [gapLen]; split_ifs <;> omega
+  | succ k ih =>
+    obtain ⟨t, m, hm, rfl⟩ := ih
+    by_cases hm1 : m + 1 < gapLen q r r' ρ t
+    · exact ⟨t, m + 1, hm1, rfl⟩
+    · refine ⟨t + 1, 0, ?_, ?_⟩
+      · rw [gapLen]; split_ifs <;> omega
+      · rw [gapBase_succ hr hrr' t, add_zero, add_assoc, (by omega : m + 1 = gapLen q r r' ρ t)]
+
+private theorem exists_card_of_antitone_pred {P : ℕ → Prop}
+    (hanti : ∀ a b, a ≤ b → P b → P a) {J : ℕ} (hnot : ¬ P J) :
+    ∃ N : ℕ, ∀ t, P t ↔ t < N := by
+  classical
+  induction J with
+  | zero =>
+    exact ⟨0, fun t ↦ ⟨fun ht ↦ absurd (hanti 0 t (Nat.zero_le t) ht) hnot,
+      fun ht ↦ absurd ht (Nat.not_lt_zero t)⟩⟩
+  | succ k ih =>
+    by_cases hPk : P k
+    · refine ⟨k + 1, fun t ↦ ⟨fun ht ↦ ?_, fun ht ↦ hanti t k (by omega) hPk⟩⟩
+      by_contra hge
+      exact hnot (hanti (k + 1) t (by omega) ht)
+    · exact ih hPk
+
+private theorem exists_gapBase_block_len {q r r' ρ : ℕ}
+    (hr : 0 < r) (hrr' : r + r' = ρ) (hq : 1 ≤ q) {m J : ℕ} (hmJ : m < J) :
+    ∃ N ≥ 1, ∀ t, gapBase q r' ρ t + m < J ↔ t < N := by
+  have hmono := gapBase_strictMono hr hrr' hq
+  have hanti : ∀ a c, a ≤ c → gapBase q r' ρ c + m < J → gapBase q r' ρ a + m < J :=
+    fun a c hac hc ↦ by have := hmono.monotone hac; omega
+  have hnot : ¬ (gapBase q r' ρ J + m < J) := by
+    have hle : J ≤ gapBase q r' ρ J := hmono.id_le J
+    omega
+  obtain ⟨N, hN⟩ := exists_card_of_antitone_pred hanti hnot
+  have h0 : gapBase q r' ρ 0 + m < J := by
+    simp only [gapBase, zero_mul, gapC, Nat.zero_div, Nat.sub_zero, zero_add]; exact hmJ
+  exact ⟨N, (hN 0).mp h0, hN⟩
+
+private theorem threeGap_mid_block_eq {e q r r' ρ J m N : ℕ}
+    (he : e = q * ρ + r) (hr : 0 < r) (hrr' : r + r' = ρ) (hq : 1 ≤ q) (hqJ : q < J)
+    (hm : m < q) (hN : ∀ t, gapBase q r' ρ t + m < J ↔ t < N) :
+    (insert e (threeGapPoints e ρ J)).filter (fun z ↦ m * ρ ≤ z ∧ z ≤ (m + 1) * ρ) =
+      (insert ρ (threeGapPoints ρ r' N)).image (m * ρ + ·) := by
+  have hρ : 0 < ρ := by omega
+  have hsucc : ∀ k, (k + 1) * ρ = k * ρ + ρ := fun k ↦ by rw [Nat.add_mul, one_mul]
+  ext z
+  simp only [Finset.mem_filter, Finset.mem_insert, threeGapPoints_def, Finset.mem_image,
+    Finset.mem_range]
+  constructor
+  · rintro ⟨rfl | ⟨j, hj, rfl⟩, hlo, hhi⟩
+    · have h1 : (m + 1) * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ hm
+      omega
+    · obtain ⟨t, m', hm', rfl⟩ := exists_gapBase_add hr hrr' hq j
+      rw [gapBase_add_mul_mod he hr hrr' hm'] at hlo hhi ⊢
+      have hu : gapU r' ρ t < ρ := gapU_lt hρ r' t
+      rcases lt_trichotomy m' m with hlt | rfl | hgt
+      · have h1 : (m' + 1) * ρ ≤ m * ρ := Nat.mul_le_mul_right ρ hlt
+        have h2 := hsucc m'
+        omega
+      · exact ⟨gapU r' ρ t, Or.inr ⟨t, (hN t).mp hj, rfl⟩, rfl⟩
+      · have h1 : (m + 1) * ρ ≤ m' * ρ := Nat.mul_le_mul_right ρ hgt
+        have h2 := hsucc m
+        have hu0 : gapU r' ρ t = 0 := by omega
+        have hm'1 : m' = m + 1 := Nat.eq_of_mul_eq_mul_right hρ (by omega)
+        rw [hm'1, hu0, add_zero]
+        exact ⟨ρ, Or.inl rfl, h2.symm⟩
+  · rintro ⟨u, hu, rfl⟩
+    rcases hu with hu_eq | ⟨t, ht, hu_eq⟩
+    · rw [hu_eq]
+      have h1 := hsucc m
+      have h2 : (m + 1) * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ hm
+      refine ⟨Or.inr ⟨m + 1, by omega, ?_⟩, by omega, by omega⟩
+      rw [h1, Nat.mod_eq_of_lt (by omega)]
+    · rw [← hu_eq]
+      have hj : gapBase q r' ρ t + m < J := (hN t).mpr ht
+      have hm_len : m < gapLen q r r' ρ t := by rw [gapLen]; split_ifs <;> omega
+      have hmod := gapBase_add_mul_mod he hr hrr' hm_len
+      dsimp only [gapU] at hmod
+      have hu : (t * r') % ρ < ρ := Nat.mod_lt _ hρ
+      have h1 := hsucc m
+      exact ⟨Or.inr ⟨gapBase q r' ρ t + m, hj, hmod⟩, by omega, by omega⟩
+
+private theorem threeGap_top_block_eq {e q r r' ρ J N : ℕ}
+    (he : e = q * ρ + r) (hr : 0 < r) (hrr' : r + r' = ρ) (hq : 1 ≤ q) (hqJ : q < J)
+    (hN : ∀ t, gapBase q r' ρ t + q < J ↔ t < N) :
+    (insert e (threeGapPoints e ρ J)).filter (fun z ↦ q * ρ ≤ z ∧ z ≤ e) =
+      (insert r ((threeGapPoints ρ r' N).filter (· < r))).image (q * ρ + ·) := by
+  have hρ : 0 < ρ := by omega
+  ext z
+  simp only [Finset.mem_filter, Finset.mem_insert, threeGapPoints_def, Finset.mem_image,
+    Finset.mem_range]
+  constructor
+  · rintro ⟨rfl | ⟨j, hj, rfl⟩, hlo, hhi⟩
+    · exact ⟨r, Or.inl rfl, he.symm⟩
+    · obtain ⟨t, m', hm', rfl⟩ := exists_gapBase_add hr hrr' hq j
+      rw [gapBase_add_mul_mod he hr hrr' hm'] at hlo hhi ⊢
+      have hu : gapU r' ρ t < ρ := gapU_lt hρ r' t
+      rcases lt_or_ge m' q with hlt | hge
+      · have h1 : (m' + 1) * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ hlt
+        have h2 : (m' + 1) * ρ = m' * ρ + ρ := by rw [Nat.add_mul, one_mul]
+        omega
+      · have hm'_le : m' ≤ q := by rw [gapLen] at hm'; split_ifs at hm' <;> omega
+        have hm'_eq : m' = q := by omega
+        subst hm'_eq
+        have hur : gapU r' ρ t < r := by
+          rw [gapLen] at hm'
+          split_ifs at hm' with hu'
+          · exact hu'
+          · omega
+        exact ⟨gapU r' ρ t, Or.inr ⟨⟨t, (hN t).mp hj, rfl⟩, hur⟩, rfl⟩
+  · rintro ⟨u, hu, rfl⟩
+    rcases hu with hu_eq | ⟨⟨t, ht, hu_eq⟩, hur⟩
+    · rw [hu_eq]
+      exact ⟨Or.inl he.symm, by omega, by omega⟩
+    · subst hu_eq
+      have hj : gapBase q r' ρ t + q < J := (hN t).mpr ht
+      have hq_len : q < gapLen q r r' ρ t := by simp [gapLen, gapU, hur]
+      have hmod := gapBase_add_mul_mod he hr hrr' hq_len
+      dsimp only [gapU] at hmod
+      exact ⟨Or.inr ⟨gapBase q r' ρ t + q, hj, hmod⟩, by omega, by omega⟩
+
+private theorem threeGap_top_diffs_subset {r r' ρ N : ℕ}
+    (hr : 0 < r) (hrr' : r + r' = ρ) (hN : 1 ≤ N) :
+    consecutiveDiffs (insert r ((threeGapPoints ρ r' N).filter (· < r))) ⊆
+      ⋃ K ≥ 1, threeGapSet ρ r' K := by
+  have hρ : 0 < ρ := by omega
+  intro δ hδ
+  rcases hδ with ⟨x, hx, y, hy, hxy, hadj, rfl⟩
+  simp only [Finset.mem_insert, Finset.mem_filter] at hx hy
+  have hy_le_r : y ≤ r := by
+    rcases hy with hy_eq | ⟨_, hur⟩
+    · exact hy_eq.le
+    · exact hur.le
+  rcases lt_or_eq_of_le hy_le_r with hyr | hyr
+  · refine Set.mem_iUnion₂.mpr ⟨N, hN, x, ?_, y, ?_, hxy, ?_, rfl⟩
+    · rcases hx with rfl | ⟨hxmem, _⟩
+      · omega
+      · exact Finset.mem_insert_of_mem hxmem
+    · rcases hy with hy_eq | ⟨hymem, _⟩
+      · omega
+      · exact Finset.mem_insert_of_mem hymem
+    · intro z hz
+      rcases Finset.mem_insert.mp hz with rfl | hzmem
+      · omega
+      · by_cases hzr : z < r
+        · exact hadj z (Finset.mem_insert_of_mem (Finset.mem_filter.mpr ⟨hzmem, hzr⟩))
+        · omega
+  · rw [hyr] at hxy ⊢
+    rw [threeGapPoints_def, Finset.mem_image] at hx
+    rcases hx with rfl | ⟨⟨t₀, ht₀, rfl⟩, ht₀r⟩
+    · exact absurd hxy (lt_irrefl _)
+    · rw [Finset.mem_range] at ht₀
+      have hmax : ∀ t < N, gapU r' ρ t < r → gapU r' ρ t ≤ gapU r' ρ t₀ := by
+        intro t ht htr
+        have hmem : gapU r' ρ t ∈ insert r ((threeGapPoints ρ r' N).filter (· < r)) :=
+          Finset.mem_insert_of_mem (Finset.mem_filter.mpr
+            ⟨Finset.mem_image.mpr ⟨t, Finset.mem_range.mpr ht, rfl⟩, htr⟩)
+        rcases hadj (gapU r' ρ t) hmem with hle | hle
+        · exact hle
+        · omega
+      have hdiv0 : gapC r' ρ t₀ * ρ + gapU r' ρ t₀ = t₀ * r' := by
+        rw [gapC, gapU, mul_comm]
+        exact Nat.div_add_mod (t₀ * r') ρ
+      have hu1_lt : gapU r' ρ t₀ + r' < ρ := by
+        change (t₀ * r') % ρ < r at ht₀r
+        dsimp only [gapU]
+        omega
+      have hu1_eq : ((t₀ + 1) * r') % ρ = gapU r' ρ t₀ + r' := by
+        have hmul : (t₀ + 1) * r' = gapC r' ρ t₀ * ρ + (gapU r' ρ t₀ + r') := by
+          rw [Nat.add_mul, one_mul, ← hdiv0, add_assoc]
+        rw [hmul, Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod,
+          Nat.mod_eq_of_lt hu1_lt]
+      have hdiff_eq : r - (t₀ * r') % ρ = ρ - gapU r' ρ (t₀ + 1) := by
+        have h1 : gapU r' ρ (t₀ + 1) = (t₀ * r') % ρ + r' := hu1_eq
+        omega
+      refine Set.mem_iUnion₂.mpr ⟨t₀ + 2, by omega, gapU r' ρ (t₀ + 1), ?_, ρ,
+        Finset.mem_insert_self _ _, hu1_lt.trans_eq' hu1_eq.symm, ?_, hdiff_eq⟩
+      · exact Finset.mem_insert_of_mem
+          (Finset.mem_image.mpr ⟨t₀ + 1, Finset.mem_range.mpr (by omega), rfl⟩)
+      · intro z hz
+        rcases Finset.mem_insert.mp hz with rfl | hzmem
+        · exact Or.inr le_rfl
+        · obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hzmem
+          rw [Finset.mem_range] at ht
+          refine Or.inl ?_
+          by_contra hgt
+          rw [not_le] at hgt
+          change ((t₀ + 1) * r') % ρ < (t * r') % ρ at hgt
+          have ht_ne : t ≠ t₀ + 1 := by
+            rintro rfl
+            exact absurd hgt (lt_irrefl _)
+          have ht_le : t ≤ t₀ := by omega
+          have htr' : r' < (t * r') % ρ := by omega
+          obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := by
+            rcases Nat.eq_zero_or_pos t with rfl | htpos
+            · rw [zero_mul, Nat.zero_mod] at htr'
+              omega
+            · exact ⟨t - 1, by omega⟩
+          have hdivs : gapC r' ρ s * ρ + gapU r' ρ s = s * r' := by
+            rw [gapC, gapU, mul_comm]
+            exact Nat.div_add_mod (s * r') ρ
+          have hus_lt : gapU r' ρ s + r' < ρ := by
+            by_contra hge
+            rw [not_lt] at hge
+            have hus' : gapU r' ρ s < ρ := gapU_lt hρ r' s
+            have hmul : (s + 1) * r' = (gapC r' ρ s + 1) * ρ + (gapU r' ρ s + r' - ρ) := by
+              rw [Nat.add_mul, one_mul, Nat.add_mul, one_mul]
+              omega
+            have hmod : ((s + 1) * r') % ρ = gapU r' ρ s + r' - ρ := by
+              rw [hmul, Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod,
+                Nat.mod_eq_of_lt (by omega)]
+            rw [hu1_eq, hmod] at hgt
+            omega
+          have hmul : (s + 1) * r' = gapC r' ρ s * ρ + (gapU r' ρ s + r') := by
+            rw [Nat.add_mul, one_mul, ← hdivs, add_assoc]
+          have hmod : ((s + 1) * r') % ρ = gapU r' ρ s + r' := by
+            rw [hmul, Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod,
+              Nat.mod_eq_of_lt hus_lt]
+          rw [hu1_eq, hmod] at hgt
+          have hle_max := hmax s (by omega) (by omega)
+          omega
+
+private theorem threeGapSet_subset_aux :
+    ∀ n e ρ J : ℕ, e + ρ = n → 0 < ρ → ρ < e → 1 ≤ J →
+      threeGapSet e ρ J ⊆ subtractiveEuclidSet e ρ := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro e ρ J hsum hρ hρe hJ
+    set q := e / ρ
+    set r := e % ρ
+    have hq : 1 ≤ q := Nat.div_pos hρe.le hρ
+    have he : e = q * ρ + r := by
+      rw [mul_comm q ρ]
+      exact (Nat.div_add_mod e ρ).symm
+    rcases Nat.eq_zero_or_pos r with hr0 | hr
+    · have heq : e = q * ρ := by omega
+      rw [heq, subtractiveEuclidSet_comm (q * ρ) ρ, subtractiveEuclidSet_mul_right ρ q hρ hq]
+      intro δ hδ
+      rw [threeGapSet_def, threeGapPoints_mul_eq hq hρ] at hδ
+      have hM1 : 1 ≤ min J q := le_min hJ hq
+      have hMq : min J q ≤ q := min_le_right J q
+      have hmul : (min J q - 1) * ρ < q * ρ := Nat.mul_lt_mul_of_pos_right (by omega) hρ
+      rcases mem_consecutiveDiffs_insert_range_mul hρ hmul hδ with hδ_eq | hδ_eq
+      · rw [hδ_eq]
+        exact ⟨1, ⟨le_rfl, hq⟩, (one_mul ρ).symm⟩
+      · rw [hδ_eq, ← Nat.sub_mul]
+        exact ⟨q - (min J q - 1), ⟨by omega, Nat.sub_le q (min J q - 1)⟩, rfl⟩
+    · have hr_lt : r < ρ := Nat.mod_lt e hρ
+      set r' := ρ - r
+      have hrr' : r + r' = ρ := by omega
+      have hr' : 0 < r' := by omega
+      have hr'_lt : r' < ρ := by omega
+      have ih' : ∀ K ≥ 1, threeGapSet ρ r' K ⊆ subtractiveEuclidSet ρ r' :=
+        fun K hK ↦ ih (ρ + r') (by omega) ρ r' K rfl hr' hr'_lt hK
+      have hE : subtractiveEuclidSet ρ r' ⊆ subtractiveEuclidSet e ρ := by
+        intro z hz
+        rw [he, subtractiveEuclidSet_add_mul q ρ r hr hρ, subtractiveEuclidSet_sub_eq hr hr_lt]
+        exact Or.inr hz
+      rcases le_or_gt J q with hJq | hqJ
+      · intro δ hδ
+        rw [threeGapSet_def, threeGapPoints_le_add_one he hr (by omega)] at hδ
+        have hmul : (J - 1) * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ (by omega)
+        rcases mem_consecutiveDiffs_insert_range_mul hρ (by omega) hδ with rfl | rfl
+        · exact hE (ih' 1 le_rfl (by simp [threeGapSet_one hρ r']))
+        · rw [he, subtractiveEuclidSet_add_mul q ρ r hr hρ]
+          refine Or.inl ⟨q - (J - 1), Nat.sub_le q (J - 1), ?_⟩
+          have h1 : (q - (J - 1)) * ρ + (J - 1) * ρ = q * ρ := by
+            rw [← Nat.add_mul, Nat.sub_add_cancel (by omega)]
+          omega
+      · set B := insert e (threeGapPoints e ρ J)
+        have hB_le : ∀ z ∈ B, z ≤ e := by
+          intro z hz
+          rcases Finset.mem_insert.mp hz with rfl | hz
+          · exact le_rfl
+          · obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hz
+            exact (Nat.mod_lt _ (by omega)).le
+        let b : ℕ → ℕ := fun m ↦ if m ≤ q then m * ρ else e
+        have hb_le : ∀ m ≤ q, b m = m * ρ := fun m hm ↦ by simp [b, hm]
+        have hb_gt : b (q + 1) = e := by simp [b]
+        have hb_mem : ∀ m ≤ q + 1, b m ∈ B := by
+          intro m hm
+          by_cases hmq : m ≤ q
+          · rw [hb_le m hmq]
+            have hmul : m * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ hmq
+            exact Finset.mem_insert_of_mem (Finset.mem_image.mpr
+              ⟨m, Finset.mem_range.mpr (by omega), Nat.mod_eq_of_lt (by omega)⟩)
+          · have hme : m = q + 1 := by omega
+            rw [hme, hb_gt]
+            exact Finset.mem_insert_self _ _
+        have hb0 : b 0 = 0 := by simp [b]
+        have hb_gt' : ∀ z ∈ B, z ≤ b (q + 1) := fun z hz ↦ by rw [hb_gt]; exact hB_le z hz
+        intro δ hδ
+        have hblocks := consecutiveDiffs_subset_of_blocks hb0 hb_mem hb_gt' hδ
+        simp only [Set.mem_iUnion, exists_prop] at hblocks
+        rcases hblocks with ⟨m, hm, hmδ⟩
+        rcases lt_or_eq_of_le hm with hmq | rfl
+        · rw [hb_le m hmq.le, hb_le (m + 1) hmq] at hmδ
+          obtain ⟨N, hN_pos, hN⟩ := exists_gapBase_block_len hr hrr' hq (by omega : m < J)
+          rw [threeGap_mid_block_eq he hr hrr' hq hqJ hmq hN,
+            consecutiveDiffs_image_add_left] at hmδ
+          exact hE (ih' N hN_pos hmδ)
+        · rw [hb_le q le_rfl, hb_gt] at hmδ
+          obtain ⟨N, hN_pos, hN⟩ := exists_gapBase_block_len hr hrr' hq hqJ
+          rw [threeGap_top_block_eq he hr hrr' hq hqJ hN,
+            consecutiveDiffs_image_add_left] at hmδ
+          have htop := threeGap_top_diffs_subset hr hrr' hN_pos hmδ
+          simp only [Set.mem_iUnion, exists_prop] at htop
+          rcases htop with ⟨K, hK, hKδ⟩
+          exact hE (ih' K hK hKδ)
+
+/-- For `0 < ρ < e` and `1 ≤ J`, every consecutive gap of `Nat.threeGapSet e ρ J` lies in
+`Nat.subtractiveEuclidSet e ρ`. -/
+theorem threeGapSet_subset_subtractiveEuclidSet {e ρ J : ℕ}
+    (hρ_pos : 0 < ρ) (hρ_lt : ρ < e) (hJ : 1 ≤ J) :
+    threeGapSet e ρ J ⊆ subtractiveEuclidSet e ρ :=
+  threeGapSet_subset_aux (e + ρ) e ρ J rfl hρ_pos hρ_lt hJ
+
+private theorem iUnion_threeGapSet_aux :
+    ∀ n e ρ : ℕ, e + ρ = n → 0 < ρ → ρ < e →
+      subtractiveEuclidSet e ρ ⊆ ⋃ J ≥ 1, threeGapSet e ρ J := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro e ρ hsum hρ hρe
+    set q := e / ρ
+    set r := e % ρ
+    have hq : 1 ≤ q := Nat.div_pos hρe.le hρ
+    have he : e = q * ρ + r := (mul_comm q ρ) ▸ (Nat.div_add_mod e ρ).symm
+    rcases Nat.eq_zero_or_pos r with hr0 | hr
+    · have heq : e = q * ρ := by omega
+      rw [heq, subtractiveEuclidSet_comm (q * ρ) ρ, subtractiveEuclidSet_mul_right ρ q hρ hq]
+      rintro z ⟨i, ⟨hi1, hiq⟩, rfl⟩
+      refine Set.mem_iUnion₂.mpr ⟨q + 1 - i, by omega, ?_⟩
+      rw [threeGapSet_def, threeGapPoints_mul_eq hq hρ, min_eq_left (by omega)]
+      have hlt : (q + 1 - i - 1) * ρ < q * ρ := Nat.mul_lt_mul_of_pos_right (by omega) hρ
+      have hmem := sub_mul_mem_consecutiveDiffs_insert (by omega : 1 ≤ q + 1 - i) hlt
+      rwa [show q + 1 - i - 1 = q - i by omega, ← Nat.sub_mul,
+        show q - (q - i) = i by omega] at hmem
+    · have hr_lt : r < ρ := Nat.mod_lt e hρ
+      set r' := ρ - r
+      have hrr' : r + r' = ρ := by omega
+      have hr' : 0 < r' := by omega
+      have hr'_lt : r' < ρ := by omega
+      rw [he, subtractiveEuclidSet_add_mul q ρ r hr hρ, subtractiveEuclidSet_sub_eq hr hr_lt]
+      rintro z (⟨m, hm, rfl⟩ | hz)
+      · refine Set.mem_iUnion₂.mpr ⟨q + 1 - m, by omega, ?_⟩
+        rw [threeGapSet_def, threeGapPoints_le_add_one rfl hr (by omega)]
+        have hmul : (q + 1 - m - 1) * ρ ≤ q * ρ := Nat.mul_le_mul_right ρ (by omega)
+        have hmem := sub_mul_mem_consecutiveDiffs_insert
+          (E := q * ρ + r) (ρ := ρ) (by omega : 1 ≤ q + 1 - m) (by omega)
+        have h1 : q * ρ + r - (q + 1 - m - 1) * ρ = m * ρ + r := by
+          rw [show q + 1 - m - 1 = q - m by omega]
+          have : (q - m) * ρ + m * ρ = q * ρ := by rw [← Nat.add_mul, Nat.sub_add_cancel hm]
+          omega
+        rwa [h1] at hmem
+      · have hsub := ih (ρ + r') (by omega) ρ r' rfl hr' hr'_lt hz
+        simp only [Set.mem_iUnion, exists_prop] at hsub
+        rcases hsub with ⟨N, hN, hNδ⟩
+        set J := gapBase q r' ρ N
+        have hmono := gapBase_strictMono hr hrr' hq
+        have hJ1 : gapBase q r' ρ 1 ≤ J := hmono.monotone hN
+        have hbase1 : gapBase q r' ρ 1 = q + 1 := by
+          rw [gapBase_succ hr hrr' 0]; simp [gapBase, gapC, gapLen, gapU, hr]
+        have hqJ : q < J := by omega
+        refine Set.mem_iUnion₂.mpr ⟨J, by omega, ?_⟩
+        have hN_iff : ∀ t, gapBase q r' ρ t + 0 < J ↔ t < N := fun t ↦ by
+          rw [add_zero]; exact hmono.lt_iff_lt
+        have hblk := threeGap_mid_block_eq he hr hrr' hq hqJ (by omega : 0 < q) hN_iff
+        have hsub_blk := consecutiveDiffs_subset_of_Icc
+          ((insert e (threeGapPoints e ρ J)).filter (fun z ↦ 0 * ρ ≤ z ∧ z ≤ (0 + 1) * ρ))
+          (insert e (threeGapPoints e ρ J)) (0 * ρ) ((0 + 1) * ρ)
+          (fun w ↦ by simp)
+        rw [hblk, zero_mul, consecutiveDiffs_image_add_left, ← threeGapSet_def, he] at hsub_blk
+        exact hsub_blk hNδ
+
+/-- The union of `Nat.threeGapSet e ρ J` over all `J ≥ 1` equals
+`Nat.subtractiveEuclidSet e ρ`. -/
+theorem iUnion_threeGapSet_eq_subtractiveEuclidSet {e ρ : ℕ}
+    (hρ_pos : 0 < ρ) (hρ_lt : ρ < e) :
+    (⋃ J ≥ 1, threeGapSet e ρ J) = subtractiveEuclidSet e ρ := by
+  refine subset_antisymm ?_ (iUnion_threeGapSet_aux (e + ρ) e ρ rfl hρ_pos hρ_lt)
+  refine Set.iUnion₂_subset fun J hJ ↦ ?_
+  exact threeGapSet_subset_subtractiveEuclidSet hρ_pos hρ_lt hJ
+
+/-- The union of `Nat.threeGapSet e ρ J` over all `J ≥ 1` equals `Nat.subtractiveEuclidSet e ρ`
+for all `0 < ρ ≤ e`. -/
+theorem iUnion_threeGapSet_eq_subtractiveEuclidSet_le {e ρ : ℕ}
+    (hρ_pos : 0 < ρ) (hρ_le : ρ ≤ e) :
+    (⋃ J ≥ 1, threeGapSet e ρ J) = subtractiveEuclidSet e ρ := by
+  rcases lt_or_eq_of_le hρ_le with hlt | rfl
+  · exact iUnion_threeGapSet_eq_subtractiveEuclidSet hρ_pos hlt
+  · have hJ_eq : ∀ J ≥ 1, threeGapSet ρ ρ J = {ρ} := by
+      intro J hJ
+      have hpts : threeGapPoints ρ ρ J = {0} := by
+        ext z
+        simp only [threeGapPoints_def, Finset.mem_image, Finset.mem_range, Nat.mul_mod_left,
+          Finset.mem_singleton]
+        exact ⟨fun ⟨_, _, h⟩ ↦ h.symm, fun h ↦ ⟨0, hJ, h.symm⟩⟩
+      rw [threeGapSet_def, hpts, Finset.insert_eq, Finset.union_comm, ← Finset.insert_eq]
+      exact consecutiveDiffs_pair hρ_pos
+    rw [subtractiveEuclidSet_self hρ_pos]
+    ext z
+    simp only [Set.mem_iUnion, exists_prop, Set.mem_singleton_iff]
+    exact ⟨fun ⟨J, hJ, hz⟩ ↦ by rwa [hJ_eq J hJ] at hz,
+      fun hz ↦ ⟨1, le_rfl, by rwa [hJ_eq 1 le_rfl]⟩⟩
+
+/-- General three-gap residue formula for `0 < e` and `¬ e ∣ d`. -/
+theorem subtractiveEuclidSet_eq_iUnion_threeGapSet_union {e d : ℕ}
+    (he : 0 < e) (hd : ¬ e ∣ d) :
+    subtractiveEuclidSet e d =
+      (⋃ J ≥ 1, threeGapSet e (d % e) J) ∪ {z : ℕ | ∃ i < d / e, z = d - i * e} := by
+  have hr : 0 < d % e := Nat.pos_of_ne_zero fun h ↦ hd (Nat.dvd_of_mod_eq_zero h)
+  rw [subtractiveEuclidSet_mod e d he hd,
+    iUnion_threeGapSet_eq_subtractiveEuclidSet hr (Nat.mod_lt d he)]
+
+/-- For `0 < e`, `¬ e ∣ d`, and `1 ≤ J`, the minimum positive remainder `e - (d * t) % e` over
+`1 ≤ t ≤ J` with `¬ e ∣ d * t` belongs to `Nat.threeGapSet e (e - d % e) (J + 1)`. -/
+theorem min_pos_neg_mul_mod_mem_threeGapSet {e d J : ℕ} (he : 0 < e) (hd : ¬ e ∣ d)
+    (hJ : 1 ≤ J) :
+    sInf {r : ℕ | ∃ t ∈ Set.Icc 1 J, ¬ e ∣ d * t ∧ r = e - (d * t) % e} ∈
+      threeGapSet e (e - d % e) (J + 1) := by
+  set S : Set ℕ := {r : ℕ | ∃ t ∈ Set.Icc 1 J, ¬ e ∣ d * t ∧ r = e - (d * t) % e}
+  have hr : 0 < d % e := Nat.pos_of_ne_zero fun h ↦ hd (Nat.dvd_of_mod_eq_zero h)
+  have hr_lt : d % e < e := Nat.mod_lt d he
+  have hdiv_d : d = (d / e) * e + d % e := (mul_comm (d / e) e) ▸ (Nat.div_add_mod d e).symm
+  have hmul_sub : ∀ t : ℕ, t * (e - d % e) + t * (d % e) = t * e := fun t ↦ by
+    rw [← Nat.mul_add, Nat.sub_add_cancel hr_lt.le]
+  have h1S : e - d % e ∈ S := ⟨1, ⟨le_rfl, hJ⟩, by simpa using hd, by simp⟩
+  set δ := sInf S
+  obtain ⟨t₀, ht₀, hndvd₀, hδ_eq⟩ := Nat.sInf_mem ⟨e - d % e, h1S⟩
+  change δ = e - (d * t₀) % e at hδ_eq
+  rw [Set.mem_Icc] at ht₀
+  have hdt₀_pos : 0 < (d * t₀) % e :=
+    Nat.pos_of_ne_zero fun h ↦ hndvd₀ (Nat.dvd_of_mod_eq_zero h)
+  have hdt₀_lt : (d * t₀) % e < e := Nat.mod_lt (d * t₀) he
+  have hδ_pos : 0 < δ := by omega
+  have hδ_lt : δ < e := by omega
+  have hmod_eq : ∀ t : ℕ, ¬ e ∣ d * t → (t * (e - d % e)) % e = e - (d * t) % e := by
+    intro t hndvd
+    have hdt_pos : 0 < (d * t) % e :=
+      Nat.pos_of_ne_zero fun h ↦ hndvd (Nat.dvd_of_mod_eq_zero h)
+    have hdt_lt : (d * t) % e < e := Nat.mod_lt (d * t) he
+    have ht_pos : 0 < t := Nat.pos_of_ne_zero fun h ↦ hndvd (h ▸ dvd_zero e)
+    have hmul_mod : (d * t) % e = (t * (d % e)) % e := by
+      have h1 : d * t = e * (d / e * t) + t * (d % e) := by
+        calc d * t = ((d / e) * e + d % e) * t := by rw [← hdiv_d]
+          _ = e * (d / e * t) + t * (d % e) := by ring
+      rw [h1, Nat.add_mod, Nat.mul_mod_right, zero_add, Nat.mod_mod]
+    set k := (t * (d % e)) / e
+    have hdiv_t : k * e + (d * t) % e = t * (d % e) :=
+      (hmul_mod ▸ mul_comm k e ▸ Nat.div_add_mod (t * (d % e)) e)
+    have hke_lt : k * e < t * e := by
+      have h1 : (d % e) * t < e * t := Nat.mul_lt_mul_of_pos_right hr_lt ht_pos
+      rw [mul_comm (d % e) t, mul_comm e t] at h1
+      omega
+    have hk_lt : k < t := Nat.lt_of_mul_lt_mul_right hke_lt
+    have htr' : t * (e - d % e) = (t - k - 1) * e + (e - (d * t) % e) := by
+      have h1 := hmul_sub t
+      have h2 : (t - k - 1) * e + k * e + e = t * e := by
+        calc (t - k - 1) * e + k * e + e = ((t - k - 1) + k + 1) * e := by ring
+          _ = t * e := by rw [show t - k - 1 + k + 1 = t by omega]
+      omega
+    rw [htr', Nat.add_mod, Nat.mul_mod_left, zero_add, Nat.mod_mod, Nat.mod_eq_of_lt (by omega)]
+  refine ⟨0, Finset.mem_insert_of_mem
+      (Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (Nat.succ_pos J), by simp⟩),
+    δ, Finset.mem_insert_of_mem (Finset.mem_image.mpr
+      ⟨t₀, Finset.mem_range.mpr (by omega), by rw [hmod_eq t₀ hndvd₀, ← hδ_eq]⟩),
+    hδ_pos, ?_, (Nat.sub_zero δ).symm⟩
+  intro z hz
+  rcases Finset.mem_insert.mp hz with rfl | hzmem
+  · exact Or.inr hδ_lt.le
+  · obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hzmem
+    rw [Finset.mem_range] at ht
+    rcases Nat.eq_zero_or_pos t with rfl | htpos
+    · simp
+    · by_cases hdvd : e ∣ d * t
+      · obtain ⟨c, hc⟩ := hdvd
+        have hmul_e : e ∣ t * (d % e) := by
+          have h1 : t * (d % e) + e * (d / e * t) = e * c := by
+            calc t * (d % e) + e * (d / e * t) = ((d / e) * e + d % e) * t := by ring
+              _ = d * t := by rw [← hdiv_d]
+              _ = e * c := hc
+          obtain ⟨m, hm⟩ : e ∣ t * (d % e) + e * (d / e * t) := ⟨c, h1⟩
+          have h2 : e * (d / e * t) ≤ e * m := by omega
+          refine ⟨m - d / e * t, ?_⟩
+          rw [Nat.mul_sub_left_distrib]
+          omega
+        obtain ⟨m, hm⟩ := hmul_e
+        have hme_le : m ≤ t := Nat.le_of_mul_le_mul_left (by
+          rw [← hm]
+          exact (Nat.mul_le_mul_left t hr_lt.le).trans_eq (mul_comm t e)) he
+        have htr' : t * (e - d % e) = (t - m) * e := by
+          have h1 := hmul_sub t
+          have h2 : (t - m) * e + e * m = t * e := by
+            calc (t - m) * e + e * m = ((t - m) + m) * e := by ring
+              _ = t * e := by rw [Nat.sub_add_cancel hme_le]
+          omega
+        rw [htr', Nat.mul_mod_left]
+        exact Or.inl (Nat.zero_le 0)
+      · rw [hmod_eq t hdvd]
+        exact Or.inr (Nat.sInf_le ⟨t, ⟨htpos, by omega⟩, hdvd, rfl⟩)
+
+/-- For `0 < e`, `¬ e ∣ d`, and `1 ≤ J`, the minimum positive remainder `e - (d * t) % e` over
+`1 ≤ t ≤ J` with `¬ e ∣ d * t` belongs to `Nat.subtractiveEuclidSet e d`. -/
+theorem min_pos_neg_mul_mod_mem_subtractiveEuclidSet {e d J : ℕ} (he : 0 < e) (hd : ¬ e ∣ d)
+    (hJ : 1 ≤ J) :
+    sInf {r : ℕ | ∃ t ∈ Set.Icc 1 J, ¬ e ∣ d * t ∧ r = e - (d * t) % e} ∈
+      subtractiveEuclidSet e d := by
+  have hr : 0 < d % e := Nat.pos_of_ne_zero fun h ↦ hd (Nat.dvd_of_mod_eq_zero h)
+  have hr_lt : d % e < e := Nat.mod_lt d he
+  have hmem := min_pos_neg_mul_mod_mem_threeGapSet he hd hJ
+  have hsub := threeGapSet_subset_subtractiveEuclidSet (by omega : 0 < e - d % e)
+    (by omega : e - d % e < e) (Nat.succ_pos J) hmem
+  rw [subtractiveEuclidSet_mod e d he hd]
+  refine Or.inl ?_
+  rw [← subtractiveEuclidSet_sub_eq hr hr_lt, subtractiveEuclidSet_comm (d % e) e] at hsub
+  exact hsub
+
+/-! ### Metallic Fibonacci and Fibonacci Euclidean Theorems -/
+
+/-- The `m`-metallic Fibonacci sequence with `metallicSeq m 0 = 0`, `metallicSeq m 1 = 1`, and
+`metallicSeq m (n + 2) = m * metallicSeq m (n + 1) + metallicSeq m n`. -/
+def metallicSeq (m : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => m * metallicSeq m (n + 1) + metallicSeq m n
+
+/-- Base case `n = 0` for `Nat.metallicSeq`. -/
+@[simp]
+theorem metallicSeq_zero (m : ℕ) : metallicSeq m 0 = 0 :=
+  rfl
+
+/-- Base case `n = 1` for `Nat.metallicSeq`. -/
+@[simp]
+theorem metallicSeq_one (m : ℕ) : metallicSeq m 1 = 1 :=
+  rfl
+
+/-- Recurrence step for `Nat.metallicSeq`. -/
+@[simp]
+theorem metallicSeq_succ_succ (m n : ℕ) :
+    metallicSeq m (n + 2) = m * metallicSeq m (n + 1) + metallicSeq m n :=
+  rfl
+
+private theorem metallicSeq_one_eq_fib_pair (n : ℕ) :
+    metallicSeq 1 n = Nat.fib n ∧ metallicSeq 1 (n + 1) = Nat.fib (n + 1) := by
+  induction n with
+  | zero => simp
+  | succ k ih =>
+    refine ⟨ih.2, ?_⟩
+    rw [metallicSeq_succ_succ, one_mul, ih.1, ih.2, Nat.fib_add_two, add_comm]
+
+/-- For `m = 1`, `Nat.metallicSeq 1` coincides with `Nat.fib`. -/
+theorem metallicSeq_one_eq_fib (n : ℕ) : metallicSeq 1 n = Nat.fib n :=
+  (metallicSeq_one_eq_fib_pair n).1
+
+private theorem metallicSeq_pos {m : ℕ} (hm : 0 < m) {n : ℕ} (hn : 0 < n) :
+    0 < metallicSeq m n := by
+  induction n with
+  | zero => omega
+  | succ k ih =>
+    rcases k with _ | k'
+    · simp
+    · rw [metallicSeq_succ_succ]
+      exact Nat.add_pos_left (Nat.mul_pos hm (ih (Nat.succ_pos k'))) _
+
+/-- Explicit union formula for `Nat.subtractiveEuclidSet (metallicSeq m n) (metallicSeq m (n - 1))`
+when `0 < m` and `2 ≤ n`. -/
+theorem subtractiveEuclidSet_metallic {m : ℕ} (hm : 0 < m) {n : ℕ} (hn : 2 ≤ n) :
+    subtractiveEuclidSet (metallicSeq m n) (metallicSeq m (n - 1)) =
+      ⋃ i ∈ Finset.Icc 2 n, ⋃ j ∈ Finset.range m,
+        {metallicSeq m i - j * metallicSeq m (i - 1)} := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  induction k with
+  | zero =>
+    simp only [zero_add, Finset.Icc_self, Finset.mem_singleton, Set.iUnion_iUnion_eq_left]
+    have h21 : 2 - 1 = 1 := rfl
+    rw [h21, metallicSeq_succ_succ, metallicSeq_one, metallicSeq_zero, mul_one, add_zero,
+      subtractiveEuclidSet_one_right m hm]
+    ext z
+    simp only [Set.mem_Icc, Finset.mem_range, Set.mem_iUnion, Set.mem_singleton_iff]
+    exact ⟨fun ⟨h1, hzm⟩ ↦ ⟨m - z, by omega, by omega⟩, fun ⟨j, hj, h⟩ ↦ by omega⟩
+  | succ k ih =>
+    have ih' := ih (by omega : 2 ≤ k + 2)
+    have hpos1 : 0 < metallicSeq m (k + 1) := metallicSeq_pos hm (Nat.succ_pos k)
+    have hpos2 : 0 < metallicSeq m (k + 2) := metallicSeq_pos hm (by omega)
+    have hsub1 : k + 3 - 1 = k + 2 := by omega
+    have hsub2 : k + 2 - 1 = k + 1 := by omega
+    rw [hsub1, metallicSeq_succ_succ,
+      subtractiveEuclidSet_add_mul m (metallicSeq m (k + 2)) (metallicSeq m (k + 1)) hpos1 hpos2,
+      subtractiveEuclidSet_comm (metallicSeq m (k + 1)) (metallicSeq m (k + 2))]
+    rw [hsub2] at ih'
+    rw [ih']
+    have hsub_step : ∀ t ≤ m,
+        m * metallicSeq m (k + 2) + metallicSeq m (k + 1) -
+          (m - t) * metallicSeq m (k + 2) =
+          t * metallicSeq m (k + 2) + metallicSeq m (k + 1) := by
+      intro t ht
+      have hadd : (m - t) * metallicSeq m (k + 2) + t * metallicSeq m (k + 2) =
+          m * metallicSeq m (k + 2) := by
+        rw [← Nat.add_mul, Nat.sub_add_cancel ht]
+      have hmul : t * metallicSeq m (k + 2) ≤ m * metallicSeq m (k + 2) :=
+        Nat.mul_le_mul_right _ ht
+      omega
+    have hk11 : k + 1 + 1 = k + 2 := rfl
+    ext z
+    simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_Icc,
+      Finset.mem_range, Set.mem_singleton_iff]
+    constructor
+    · rintro (⟨r, hr, rfl⟩ | ⟨i, hi, j, hj, rfl⟩)
+      · rcases Nat.eq_zero_or_pos r with rfl | hrpos
+        · have hmem : metallicSeq m (k + 1) ∈
+              subtractiveEuclidSet (metallicSeq m (k + 2)) (metallicSeq m (k + 1)) :=
+            right_mem_subtractiveEuclidSet hpos2 hpos1
+          rw [ih'] at hmem
+          simp only [Set.mem_iUnion, Finset.mem_Icc, Finset.mem_range,
+            Set.mem_singleton_iff] at hmem
+          obtain ⟨i, hi, j, hj, h⟩ := hmem
+          rw [zero_mul, zero_add]
+          exact ⟨i, ⟨hi.1, Nat.le_succ_of_le hi.2⟩, j, hj, h⟩
+        · refine ⟨k + 3, ⟨by omega, le_rfl⟩, m - r, by omega, ?_⟩
+          conv_rhs => rw [hsub1, metallicSeq_succ_succ, hk11]
+          exact (hsub_step r hr).symm
+      · exact ⟨i, ⟨hi.1, Nat.le_succ_of_le hi.2⟩, j, hj, rfl⟩
+    · rintro ⟨i, hi, j, hj, rfl⟩
+      rcases Nat.eq_or_lt_of_le hi.2 with rfl | hik
+      · refine Or.inl ⟨m - j, Nat.sub_le m j, ?_⟩
+        conv_lhs => rw [hsub1, metallicSeq_succ_succ, hk11]
+        have h := hsub_step (m - j) (Nat.sub_le m j)
+        rw [Nat.sub_sub_self hj.le] at h
+        exact h
+      · exact Or.inr ⟨i, ⟨hi.1, Nat.lt_succ_iff.mp hik⟩, j, hj, rfl⟩
+
+/-- Positivity of shifted metallic sequences for `j < m` and `2 ≤ i`. -/
+theorem metallicSeq_sub_mul_pos (m j i : ℕ) (hj : j < m) (hi : 2 ≤ i) :
+    0 < metallicSeq m i - j * metallicSeq m (i - 1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hi
+  have hsub : k + 2 - 1 = k + 1 := rfl
+  have hpos : 0 < metallicSeq m (k + 1) := metallicSeq_pos (by omega) (Nat.succ_pos k)
+  have hmul : (j + 1) * metallicSeq m (k + 1) ≤ m * metallicSeq m (k + 1) :=
+    Nat.mul_le_mul_right _ hj
+  rw [Nat.add_mul, one_mul] at hmul
+  rw [hsub]
+  rw [metallicSeq_succ_succ]
+  omega
+
+/-- Shifted metallic sequence recurrence for `j < m` and `2 ≤ i`. -/
+theorem metallicSeq_sub_mul_recurrence (m j i : ℕ) (hj : j < m) (hi : 2 ≤ i) :
+    metallicSeq m (i + 1) - j * metallicSeq m i =
+      m * (metallicSeq m i - j * metallicSeq m (i - 1)) +
+        (metallicSeq m (i - 1) - j * metallicSeq m (i - 2)) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hi
+  have h1 : k + 2 + 1 = k + 3 := rfl
+  have h2 : k + 2 - 1 = k + 1 := rfl
+  have h3 : k + 2 - 2 = k := rfl
+  rw [h1, h2, h3]
+  have hle1 : j * metallicSeq m k ≤ metallicSeq m (k + 1) := by
+    rcases k with _ | k'
+    · simp
+    · exact Nat.le_of_lt
+        (Nat.sub_pos_iff_lt.mp (metallicSeq_sub_mul_pos m j (k' + 2) hj (by omega)))
+  have hle2 : j * metallicSeq m (k + 1) ≤ metallicSeq m (k + 2) :=
+    Nat.le_of_lt (Nat.sub_pos_iff_lt.mp (metallicSeq_sub_mul_pos m j (k + 2) hj (by omega)))
+  have hle3 : j * metallicSeq m (k + 2) ≤ metallicSeq m (k + 3) :=
+    Nat.le_of_lt (Nat.sub_pos_iff_lt.mp (metallicSeq_sub_mul_pos m j (k + 3) hj (by omega)))
+  zify [hle1, hle2, hle3]
+  simp only [metallicSeq_succ_succ, Nat.cast_add, Nat.cast_mul]
+  ring
+
+/-- For `2 ≤ n`, `Nat.subtractiveEuclidSet (Nat.fib n) (Nat.fib (n - 1))` is the set of
+Fibonacci numbers `Nat.fib i` for `1 ≤ i ≤ n`. -/
+theorem subtractiveEuclidSet_fib {n : ℕ} (hn : 2 ≤ n) :
+    subtractiveEuclidSet (Nat.fib n) (Nat.fib (n - 1)) =
+      {z : ℕ | ∃ i ∈ Set.Icc 1 n, z = Nat.fib i} := by
+  rw [← metallicSeq_one_eq_fib n, ← metallicSeq_one_eq_fib (n - 1),
+    subtractiveEuclidSet_metallic Nat.one_pos hn]
+  ext z
+  simp only [Finset.range_one, Finset.mem_singleton, Set.iUnion_iUnion_eq_left, zero_mul,
+    Nat.sub_zero, metallicSeq_one_eq_fib, Set.mem_iUnion, Finset.mem_Icc,
+    Set.mem_singleton_iff, Set.mem_ofPred_eq, Set.mem_Icc]
+  constructor
+  · rintro ⟨i, hi, rfl⟩
+    exact ⟨i, ⟨by omega, hi.2⟩, rfl⟩
+  · rintro ⟨i, ⟨hi1, hin⟩, rfl⟩
+    rcases Nat.eq_or_lt_of_le hi1 with rfl | hi2
+    · exact ⟨2, ⟨le_rfl, hn⟩, by simp⟩
+    · exact ⟨i, ⟨hi2, hin⟩, rfl⟩
+
+private theorem setOf_le_zero (a b : ℕ) :
+    {z : ℕ | ∃ r ≤ 0, z = r * a + b} = {b} := by
+  ext z; simp
+
+private theorem setOf_le_succ (k a b : ℕ) :
+    {z : ℕ | ∃ r ≤ k + 1, z = r * a + b} =
+      insert ((k + 1) * a + b) {z : ℕ | ∃ r ≤ k, z = r * a + b} := by
+  ext z; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff]
+  exact ⟨fun ⟨r, hr, h⟩ ↦ (by omega : r ≤ k ∨ r = k + 1).elim
+      (fun h' ↦ Or.inr ⟨r, h', h⟩) (fun h' ↦ Or.inl (h.trans (h' ▸ rfl))),
+    fun h ↦ h.elim (fun h' ↦ ⟨k + 1, le_rfl, h'⟩) (fun ⟨r, hr, h'⟩ ↦ ⟨r, by omega, h'⟩)⟩
+
+/-- Concrete Fibonacci witness: `Nat.subtractiveEuclidSet 8 5 = {1, 2, 3, 5, 8}`. -/
+theorem subtractiveEuclidSet_eight_five :
+    subtractiveEuclidSet 8 5 = {1, 2, 3, 5, 8} := by
+  have h1 := subtractiveEuclidSet_add_mul 1 5 3 (by omega) (by omega)
+  have h2 := subtractiveEuclidSet_add_mul 1 3 2 (by omega) (by omega)
+  have h3 := subtractiveEuclidSet_add_mul 1 2 1 (by omega) (by omega)
+  rw [show (8 : ℕ) = 1 * 5 + 3 by rfl, h1, subtractiveEuclidSet_comm 3 5,
+    show (5 : ℕ) = 1 * 3 + 2 by rfl, h2, subtractiveEuclidSet_comm 2 3,
+    show (3 : ℕ) = 1 * 2 + 1 by rfl, h3, subtractiveEuclidSet_comm 1 2,
+    subtractiveEuclidSet_one_right 2 (by omega)]
+  ext z; simp only [Set.mem_union, setOf_le_succ, setOf_le_zero, Set.mem_Icc, Set.mem_insert_iff,
+    Set.mem_singleton_iff]; omega
+
+/-- Concrete Pell sequence witness:
+`Nat.subtractiveEuclidSet 29 12 = {1, 2, 3, 5, 7, 12, 17, 29}`. -/
+theorem subtractiveEuclidSet_29_12 :
+    subtractiveEuclidSet 29 12 = {1, 2, 3, 5, 7, 12, 17, 29} := by
+  have h1 := subtractiveEuclidSet_add_mul 2 12 5 (by omega) (by omega)
+  have h2 := subtractiveEuclidSet_add_mul 2 5 2 (by omega) (by omega)
+  have h3 := subtractiveEuclidSet_add_mul 2 2 1 (by omega) (by omega)
+  rw [show (29 : ℕ) = 2 * 12 + 5 by rfl, h1, subtractiveEuclidSet_comm 5 12,
+    show (12 : ℕ) = 2 * 5 + 2 by rfl, h2, subtractiveEuclidSet_comm 2 5,
+    show (5 : ℕ) = 2 * 2 + 1 by rfl, h3, subtractiveEuclidSet_comm 1 2,
+    subtractiveEuclidSet_one_right 2 (by omega)]
+  ext z; simp only [Set.mem_union, setOf_le_succ, setOf_le_zero, Set.mem_Icc, Set.mem_insert_iff,
+    Set.mem_singleton_iff]; omega
+
+/-- Concrete three-gap union witness for `(12, 5)`:
+`⋃ J ≥ 1, Nat.threeGapSet 12 5 J = {1, 2, 3, 5, 7, 12}`. -/
+theorem iUnion_threeGapSet_twelve_five_eq :
+    (⋃ J ≥ 1, threeGapSet 12 5 J) = {1, 2, 3, 5, 7, 12} := by
+  have h1 := subtractiveEuclidSet_add_mul 2 5 2 (by omega) (by omega)
+  have h2 := subtractiveEuclidSet_add_mul 2 2 1 (by omega) (by omega)
+  rw [iUnion_threeGapSet_eq_subtractiveEuclidSet (by omega) (by omega),
+    show (12 : ℕ) = 2 * 5 + 2 by rfl, h1, subtractiveEuclidSet_comm 2 5,
+    show (5 : ℕ) = 2 * 2 + 1 by rfl, h2, subtractiveEuclidSet_comm 1 2,
+    subtractiveEuclidSet_one_right 2 (by omega)]
+  ext z; simp only [Set.mem_union, setOf_le_succ, setOf_le_zero, Set.mem_Icc, Set.mem_insert_iff,
+    Set.mem_singleton_iff]; omega
+
+end Nat

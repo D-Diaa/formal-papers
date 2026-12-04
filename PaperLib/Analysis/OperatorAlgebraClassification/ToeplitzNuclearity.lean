@@ -1,0 +1,1410 @@
+module
+
+public import PaperLib.Analysis.OperatorAlgebraClassification.CrossedProductNuclearity
+public import PaperLib.Analysis.OperatorAlgebraClassification.TorusPVExact
+
+import PaperLib.Analysis.OperatorSpace.Choi
+import PaperLib.Analysis.OperatorSpace.CompletelyPositive
+import PaperLib.Analysis.OperatorSpace.KadisonSchwarz
+
+/-!
+# CPAP Nuclearity and Unital $K$-Theory Isomorphisms for Pimsner--Voiculescu Toeplitz Algebras
+
+This module establishes permanence of nuclearity (`CStarAlgebra.IsNuclearCStarAlgebra`) for the
+spatial Pimsner--Voiculescu Toeplitz $C^*$-algebra `CStarAlgebra.PVToeplitz π α` associated to an
+injective unital $*$-representation $\pi : A \to \mathcal{B}(H)$ of a nuclear unital $C^*$-algebra
+$A$ and a $*$-automorphism $\alpha \in \mathrm{Aut}(A)$, together with the adjoint covariance
+identity for `PVToeplitz.iso π α`, the unital $K_0$ and $K_1$ Pimsner--Voiculescu Toeplitz
+isomorphisms induced by `PVToeplitz.baseIncl π α`, and a concrete non-degenerate instantiation on
+the classical Coburn Toeplitz algebra $\mathcal{T}(\mathbb{C}, \mathrm{id})$.
+
+To prove CPAP nuclearity of $\mathcal{T}(A, \alpha)$, we combine spatial $(i, j)$-matrix entry
+compression $\mathcal{T}(A, \alpha) \to \mathrm{M}_{2(L+1)}(A)$ on $\ell^2(\mathbb{N}, H)$ with the
+symbol quotient $\mathcal{T}(A, \alpha) \to A \rtimes_\alpha \mathbb{Z}$ and reconstruct via a
+square-root partition of unity $A_L^2 + B_L^2 = 1$ in $\mathcal{T}(A, \alpha)$ built from
+Cesàro-tapered scalar diagonal weights whose commutators with unilateral shift powers decay at rate
+$O((L + 1)^{-1/2})$.
+
+## Main declarations
+
+* `CStarAlgebra.PVToeplitz.star_iso_mul_baseIncl`:
+  adjoint covariance relation $V^* \iota(a) = \iota(\alpha^{-1}(a)) V^*$ in `PVToeplitz π α`.
+* `CStarAlgebra.PVToeplitz.entryCLM`, `CStarAlgebra.PVToeplitz.entryCLM_mem_range`,
+  `CStarAlgebra.PVToeplitz.entry`, `CStarAlgebra.PVToeplitz.compressCP`,
+  `CStarAlgebra.PVToeplitz.isContractive_compressCP`, `CStarAlgebra.PVToeplitz.cornerHom`,
+  `CStarAlgebra.PVToeplitz.sectionCP`:
+  spatial matrix entry extraction on $\ell^2(\mathbb{N}, H)$, finite-window c.c.p. compression into
+  $\mathrm{M}_m(A)$, compact corner $*$-homomorphism, and completely positive Toeplitz section lift.
+* `CStarAlgebra.cesaroWeightVal`, `CStarAlgebra.cesaroWeightVal_bounds`,
+  `CStarAlgebra.cesaroWeightVal_lip`:
+  piecewise-linear Cesàro cutoff profile on $\mathbb{N}$ and its $[0, 1]$-bounds and
+  $(L + 1)^{-1}$-Lipschitz estimate.
+* `CStarAlgebra.IsNuclearCStarAlgebra.pvToeplitz`:
+  CPAP nuclearity of `CStarAlgebra.PVToeplitz π α` for any nuclear unital $C^*$-algebra $A$ and
+  injective representation $\pi$.
+* `CStarAlgebra.PVToeplitz.orderedK0_bijective`, `CStarAlgebra.PVToeplitz.orderedK0Equiv`,
+  `CStarAlgebra.PVToeplitz.orderedK0Equiv_apply`, `CStarAlgebra.PVToeplitz.k1Group_bijective`,
+  `CStarAlgebra.PVToeplitz.k1GroupEquiv`, `CStarAlgebra.PVToeplitz.k1GroupEquiv_apply`:
+  canonical additive isomorphisms $K_0(A) \simeq_+ K_0(\mathcal{T}(A, \alpha))$ and
+  $K_1(A) \simeq_+ K_1(\mathcal{T}(A, \alpha))$ induced by `PVToeplitz.baseIncl π α`.
+* `CStarAlgebra.nontrivial_isNuclear_and_kTheory_pvToeplitz_complex`:
+  concrete non-degenerate witness on the classical Toeplitz algebra
+  $\mathcal{T}(\mathbb{C}, \mathrm{id})$.
+-/
+
+public section
+
+noncomputable section
+
+open scoped CStarAlgebra ComplexOrder Topology InnerProductSpace
+
+namespace CStarAlgebra
+
+/-! ### Section 1: Adjoint Covariance and Spatial Matrix Entries of `PVToeplitz` -/
+
+section AdjointCovarianceAndEntries
+
+/-- Adjoint covariance relation $V^* \iota(a) = \iota(\alpha^{-1}(a)) V^*$ in `PVToeplitz π α`. -/
+theorem PVToeplitz.star_iso_mul_baseIncl {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (a : A) :
+    star (PVToeplitz.iso π α) * PVToeplitz.baseIncl π α a =
+      PVToeplitz.baseIncl π α (α.symm a) * star (PVToeplitz.iso π α) := by
+  have h := congrArg star (PVToeplitz.iso_mul_baseIncl π α (star (α.symm a)))
+  simpa only [star_mul, ← map_star, α.apply_symm_apply, star_star] using h.symm
+
+private lemma hilbertSeq_sum_apply {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (S : Finset ι) (f : ι → HilbertSeq H) (i : ℕ) :
+    (∑ r ∈ S, f r) i = ∑ r ∈ S, f r i := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, lp.coeFn_add, Pi.add_apply, Finset.sum_insert ha, ih]
+
+/-- Spatial `(i, j)`-matrix entry compression `(coordEval H i).comp (T.comp (coordIncl H j))` of an
+operator `T` on `HilbertSeq H = ℓ²(ℕ, H)`. -/
+def PVToeplitz.entryCLM {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (T : HilbertSeq H →L[ℂ] HilbertSeq H) (i j : ℕ) : H →L[ℂ] H :=
+  (coordEval H i).comp (T.comp (coordIncl H j))
+
+/-- Definitional formula for `PVToeplitz.entryCLM`. -/
+theorem PVToeplitz.entryCLM_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (T : HilbertSeq H →L[ℂ] HilbertSeq H) (i j : ℕ) :
+    PVToeplitz.entryCLM T i j = (coordEval H i).comp (T.comp (coordIncl H j)) := (rfl)
+
+/-- Vector evaluation of `PVToeplitz.entryCLM`. -/
+@[simp, grind =]
+theorem PVToeplitz.entryCLM_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (T : HilbertSeq H →L[ℂ] HilbertSeq H) (i j : ℕ) (v : H) :
+    PVToeplitz.entryCLM T i j v = T (coordIncl H j v) i := (rfl)
+
+private lemma mem_iSup_compactEmbed_local {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [NonUnitalCStarAlgebra A]
+    (π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)) {y : HilbertSeq H →L[ℂ] HilbertSeq H}
+    (hy : y ∈ (⨆ k : ℕ, (compactEmbed π (k + 1)).range :
+      NonUnitalStarSubalgebra ℂ (HilbertSeq H →L[ℂ] HilbertSeq H))) :
+    ∃ (n : ℕ) (M : NonUnitalMatrix (n + 1) A),
+      compactEmbed π (n + 1) M = y := by
+  have hmono : Monotone (fun k : ℕ ↦ (compactEmbed π (k + 1)).range) := by
+    intro k m hkm z ⟨M, hM⟩
+    exact ⟨nonUnitalMatrixPad (Nat.add_le_add_right hkm 1) M, by
+      rw [← hM]
+      exact DFunLike.congr_fun
+        (compactEmbed_comp_pad π (Nat.add_le_add_right hkm 1)) M⟩
+  have hdir := hmono.directed_le
+  let U : NonUnitalStarSubalgebra ℂ (HilbertSeq H →L[ℂ] HilbertSeq H) :=
+    { carrier := ⋃ k : ℕ, ((compactEmbed π (k + 1)).range :
+        Set (HilbertSeq H →L[ℂ] HilbertSeq H))
+      add_mem' := fun {u v} hu hv ↦ by
+        obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hu; obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hv
+        obtain ⟨m, him, hjm⟩ := hdir i j; exact Set.mem_iUnion.mpr ⟨m, add_mem (him hi) (hjm hj)⟩
+      zero_mem' := Set.mem_iUnion.mpr ⟨0, zero_mem _⟩
+      mul_mem' := fun {u v} hu hv ↦ by
+        obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hu; obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hv
+        obtain ⟨m, him, hjm⟩ := hdir i j; exact Set.mem_iUnion.mpr ⟨m, mul_mem (him hi) (hjm hj)⟩
+      smul_mem' := fun c {u} hu ↦ by
+        obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hu
+        exact Set.mem_iUnion.mpr ⟨i, SMulMemClass.smul_mem c hi⟩
+      star_mem' := fun {u} hu ↦ by
+        obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hu; exact Set.mem_iUnion.mpr ⟨i, star_mem hi⟩ }
+  exact Set.mem_iUnion.mp ((iSup_le fun k _ hz ↦ Set.mem_iUnion.mpr ⟨k, hz⟩ : _ ≤ U) hy)
+
+private lemma entryCLM_compactEmbed {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (n : ℕ) (M : NonUnitalMatrix n A) (i j : ℕ) :
+    PVToeplitz.entryCLM (compactEmbed (toNonUnitalRep π) n M) i j =
+      if hi : i < n then if hj : j < n then
+        π (nonUnitalMatrixVal n A M ⟨i, hi⟩ ⟨j, hj⟩).snd else 0 else 0 := by
+  ext v; rw [PVToeplitz.entryCLM_apply]
+  change (∑ r : Fin n, ∑ s : Fin n, (coordIncl H r.1).comp
+      ((π (nonUnitalMatrixVal n A M r s).snd).comp (coordEval H s.1))) (coordIncl H j v) i = _
+  simp only [sum_apply, hilbertSeq_sum_apply, ContinuousLinearMap.comp_apply, coordEval_apply]
+  have hterm : ∀ r s : Fin n,
+      coordIncl H r.1 (π (nonUnitalMatrixVal n A M r s).snd (coordIncl H j v s.1)) i =
+        if i = r.1 ∧ j = s.1 then π (nonUnitalMatrixVal n A M r s).snd v else 0 := fun r s ↦ by
+    rw [coordIncl_apply, coordIncl_apply, lp.single_apply, lp.single_apply]
+    by_cases hi_r : i = r.1 <;> by_cases hj_s : j = s.1
+    · subst hi_r; subst hj_s; simp
+    · subst hi_r; simp [hj_s, Ne.symm hj_s]
+    · simp [hi_r]
+    · simp [hi_r]
+  simp_rw [hterm]
+  by_cases hi : i < n
+  · by_cases hj : j < n
+    · simp only [hi, hj, ↓reduceDIte]
+      rw [Finset.sum_eq_single ⟨i, hi⟩]
+      · rw [Finset.sum_eq_single ⟨j, hj⟩]
+        · simp
+        · intro s _ hs; simp [show j ≠ s.1 from fun h ↦ hs (Fin.ext h.symm)]
+        · intro hnot; exact absurd (Finset.mem_univ _) hnot
+      · intro r _ hr; refine Finset.sum_eq_zero fun s _ ↦ ?_
+        simp [show i ≠ r.1 from fun h ↦ hr (Fin.ext h.symm)]
+      · intro hnot; exact absurd (Finset.mem_univ _) hnot
+    · simp only [hi, hj, ↓reduceDIte, zero_apply]
+      refine Finset.sum_eq_zero fun r _ ↦ Finset.sum_eq_zero fun s _ ↦ ?_
+      simp [show j ≠ s.1 from fun h ↦ hj (h ▸ s.2)]
+  · simp only [hi, ↓reduceDIte, zero_apply]
+    refine Finset.sum_eq_zero fun r _ ↦ Finset.sum_eq_zero fun s _ ↦ ?_
+    simp [show i ≠ r.1 from fun h ↦ hi (h ▸ r.2)]
+
+/-- For an injective unital representation `π : A →⋆ₐ[ℂ] (H →L[ℂ] H)`, every `(i, j)`-matrix entry
+of `PVToeplitz.op π α x` lies in `Set.range π`. -/
+theorem PVToeplitz.entryCLM_mem_range {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (x : PVToeplitz π α) (i j : ℕ) :
+    PVToeplitz.entryCLM (PVToeplitz.op π α x) i j ∈ Set.range π := by
+  have hiso : Isometry π :=
+    AddMonoidHomClass.isometry_of_norm π (NonUnitalStarAlgHom.norm_map π.toNonUnitalStarAlgHom hπ)
+  have hcl_range : IsClosed (Set.range π) := hiso.isClosedEmbedding.isClosed_range
+  obtain ⟨a_sec, ha_sec⟩ :
+      PVToeplitz.entryCLM (pvToeplitzSection π α (PVToeplitz.sym π α x)) i j ∈ Set.range π := by
+    have heq : PVToeplitz.entryCLM (pvToeplitzSection π α (PVToeplitz.sym π α x)) i j =
+        CrossedProductZ.entryCLM (CrossedProductZ.val π α (PVToeplitz.sym π α x)) i j := by
+      ext v
+      rw [PVToeplitz.entryCLM_apply, CrossedProductZ.entryCLM_apply]
+      change (posProjZ H (CrossedProductZ.val π α (PVToeplitz.sym π α x)
+          (posInclZ H (coordIncl H j v)))) i =
+        (CrossedProductZ.val π α (PVToeplitz.sym π α x) (coordInclZ H (j : ℤ) v)) (i : ℤ)
+      rw [posProjZ_apply]
+      exact congrArg (fun ξ : HilbertZ H ↦
+        CrossedProductZ.val π α (PVToeplitz.sym π α x) ξ (i : ℤ))
+        (DFunLike.congr_fun (posInclZ_comp_coordIncl H j) v)
+    rw [heq]; exact CrossedProductZ.entryCLM_mem_range hπ α _ i j
+  have hcont : Continuous (fun S : HilbertSeq H →L[ℂ] HilbertSeq H ↦ PVToeplitz.entryCLM S i j) :=
+    (LinearMap.mkContinuous
+      ({ toFun := fun S ↦ PVToeplitz.entryCLM S i j
+         map_add' := fun S₁ S₂ ↦ by ext v; simp [PVToeplitz.entryCLM_apply]
+         map_smul' := fun c S ↦ by ext v; simp [PVToeplitz.entryCLM_apply] } :
+        (HilbertSeq H →L[ℂ] HilbertSeq H) →ₗ[ℂ] (H →L[ℂ] H))
+      (‖coordEval H i‖ * ‖coordIncl H j‖) fun S ↦ by
+        calc ‖(coordEval H i).comp (S.comp (coordIncl H j))‖
+            ≤ ‖coordEval H i‖ * ‖S.comp (coordIncl H j)‖ := ContinuousLinearMap.opNorm_comp_le _ _
+          _ ≤ ‖coordEval H i‖ * (‖S‖ * ‖coordIncl H j‖) :=
+              mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _)
+          _ = (‖coordEval H i‖ * ‖coordIncl H j‖) * ‖S‖ := by ring).continuous
+  obtain ⟨a_k, ha_k⟩ :
+      PVToeplitz.entryCLM (PVToeplitz.op π α x - pvToeplitzSection π α (PVToeplitz.sym π α x)) i j ∈
+        Set.range π := by
+    refine closure_minimal (fun S hS ↦ ?_) (hcl_range.preimage hcont) x.2
+    obtain ⟨n, M, rfl⟩ := mem_iSup_compactEmbed_local (toNonUnitalRep π) hS
+    change PVToeplitz.entryCLM (compactEmbed (toNonUnitalRep π) (n + 1) M) i j ∈ Set.range π
+    rw [entryCLM_compactEmbed]
+    by_cases hi : i < n + 1
+    · by_cases hj : j < n + 1
+      · simp only [hi, hj, ↓reduceDIte]; exact ⟨_, rfl⟩
+      · exact ⟨0, by simp [hi, hj]⟩
+    · exact ⟨0, by simp [hi]⟩
+  refine ⟨a_k + a_sec, ?_⟩
+  rw [map_add, ha_k, ha_sec]; ext v; simp [PVToeplitz.entryCLM_def]
+
+/-- Unique preimage in `A` of the `(i, j)`-matrix entry of `PVToeplitz.op π α x` under an
+injective representation `π`. -/
+def PVToeplitz.entry {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (x : PVToeplitz π α) (i j : ℕ) : A :=
+  (PVToeplitz.entryCLM_mem_range hπ α x i j).choose
+
+/-- Applying `π` to `PVToeplitz.entry hπ α x i j` recovers the spatial `(i, j)`-matrix entry
+`PVToeplitz.entryCLM (PVToeplitz.op π α x) i j`. -/
+theorem PVToeplitz.pi_entry {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (x : PVToeplitz π α) (i j : ℕ) :
+    π (PVToeplitz.entry hπ α x i j) = PVToeplitz.entryCLM (PVToeplitz.op π α x) i j :=
+  (PVToeplitz.entryCLM_mem_range hπ α x i j).choose_spec
+
+/-- The `(i, j)`-entry of the unit `1 : PVToeplitz π α` is the Kronecker delta in `A`. -/
+theorem PVToeplitz.entry_one {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (i j : ℕ) :
+    PVToeplitz.entry hπ α 1 i j = if i = j then 1 else 0 := by
+  apply hπ
+  rw [PVToeplitz.pi_entry, PVToeplitz.entryCLM_def]
+  change (coordEval H i).comp
+    ((1 : HilbertSeq H →L[ℂ] HilbertSeq H).comp (coordIncl H j)) = _
+  rw [ContinuousLinearMap.one_def, ContinuousLinearMap.id_comp, coordEval_comp_coordIncl]
+  split_ifs <;> simp [ContinuousLinearMap.one_def]
+
+end AdjointCovarianceAndEntries
+
+/-! ### Section 2: Toeplitz Compression, Corner Homomorphism, and Section Lift -/
+
+section ToeplitzCPMaps
+
+/-- Finite-window compression `PVToeplitz π α →CP CStarMatrix (Fin m) (Fin m) A` restricting
+spatial matrix entries on `ℓ²(ℕ, H)` to `{0, …, m - 1} × {0, …, m - 1}`. -/
+def PVToeplitz.compressCP {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ) :
+    PVToeplitz π α →CP CStarMatrix (Fin m) (Fin m) A where
+  toLinearMap :=
+    { toFun := fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun i j ↦
+        PVToeplitz.entry hπ α x i.1 j.1
+      map_add' := fun x y ↦ CStarMatrix.ext fun i j ↦ hπ <| by
+        change π (PVToeplitz.entry hπ α (x + y) _ _) =
+          π (PVToeplitz.entry hπ α x _ _ + PVToeplitz.entry hπ α y _ _)
+        rw [map_add, PVToeplitz.pi_entry, PVToeplitz.pi_entry, PVToeplitz.pi_entry]
+        simp [PVToeplitz.entryCLM_def, ContinuousLinearMap.add_comp,
+          ContinuousLinearMap.comp_add]
+      map_smul' := fun c x ↦ CStarMatrix.ext fun i j ↦ hπ <| by
+        change π (PVToeplitz.entry hπ α (c • x) _ _) = π (c • PVToeplitz.entry hπ α x _ _)
+        rw [map_smul, PVToeplitz.pi_entry, PVToeplitz.pi_entry]
+        simp [PVToeplitz.entryCLM_def, ContinuousLinearMap.smul_comp] }
+  map_cstarMatrix_nonneg' k M hM := by
+    let eA := CStarMatrix.blockNonUnitalStarAlgEquiv (m := Fin k) (n := Fin m) (A := A)
+    rw [← CStarMatrix.blockNonUnitalStarAlgEquiv_nonneg_iff]
+    have hinj : Function.Injective (CStarMatrix.mapₙₐ (n := Fin k × Fin m)
+        π.toNonUnitalStarAlgHom) :=
+      fun X Y h ↦ CStarMatrix.ext fun p q ↦ hπ (CStarMatrix.ext_iff.mpr h p q)
+    rw [← NonUnitalStarAlgHom.map_le_map_iff (CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom) hinj,
+      map_zero, CStarMatrix.nonneg_iff_forall_sum_nonneg]
+    intro X
+    refine nonneg_clm_of_forall_inner fun w ↦ ?_
+    obtain ⟨R, rfl⟩ := nonneg_iff_eq_star_mul_self.mp hM
+    let ξ : Fin k → HilbertSeq H := fun r ↦
+      ∑ p : Fin k, ∑ i : Fin m,
+        PVToeplitz.op π α (R r p) (coordIncl H i.1 ((X (p, i)) w))
+    have hsum_eq :
+        ⟪w, (∑ p : Fin k × Fin m, ∑ q : Fin k × Fin m,
+          star (X p) * (CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom
+            (eA (CStarMatrix.map (star R * R)
+              (fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun i j ↦
+                PVToeplitz.entry hπ α x i.1 j.1))) p q) * X q) w⟫_ℂ =
+        ∑ r : Fin k, ⟪ξ r, ξ r⟫_ℂ := by
+      simp only [sum_apply, inner_sum]
+      simp_rw [Fintype.sum_prod_type]
+      have hentry : ∀ (p q : Fin k) (i j : Fin m),
+          ⟪w, (star (X (p, i)) * (CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom
+            (eA (CStarMatrix.map (star R * R)
+              (fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun a b ↦
+                PVToeplitz.entry hπ α x a.1 b.1))) (p, i) (q, j)) *
+            X (q, j)) w⟫_ℂ =
+          ∑ r : Fin k, ⟪PVToeplitz.op π α (R r p) (coordIncl H i.1 ((X (p, i)) w)),
+            PVToeplitz.op π α (R r q) (coordIncl H j.1 ((X (q, j)) w))⟫_ℂ := fun p q i j ↦ by
+        change ⟪w, (star (X (p, i))) (π (PVToeplitz.entry hπ α ((star R * R) p q) i.1 j.1)
+          ((X (q, j)) w))⟫_ℂ = _
+        rw [PVToeplitz.pi_entry, ContinuousLinearMap.star_eq_adjoint,
+          ContinuousLinearMap.adjoint_inner_right]
+        change ⟪(X (p, i)) w, coordEval H i.1
+          (PVToeplitz.op π α ((star R * R) p q)
+            (coordIncl H j.1 ((X (q, j)) w)))⟫_ℂ = _
+        rw [← adjoint_coordIncl, ContinuousLinearMap.adjoint_inner_right,
+          CStarMatrix.mul_apply, ← PVToeplitz.opHom_apply, map_sum,
+          sum_apply, inner_sum]
+        refine Finset.sum_congr rfl fun r _ ↦ ?_
+        rw [CStarMatrix.star_apply, map_mul, map_star, ContinuousLinearMap.mul_def,
+          ContinuousLinearMap.comp_apply, ContinuousLinearMap.star_eq_adjoint,
+          ContinuousLinearMap.adjoint_inner_right]
+        rfl
+      simp_rw [hentry]
+      have hreord : ∀ (f : Fin k → Fin m → Fin k → Fin m → Fin k → ℂ),
+          (∑ p : Fin k, ∑ i : Fin m, ∑ q : Fin k, ∑ j : Fin m, ∑ r : Fin k, f p i q j r) =
+          ∑ r : Fin k, ∑ p : Fin k, ∑ i : Fin m, ∑ q : Fin k, ∑ j : Fin m, f p i q j r :=
+        fun f ↦ by
+          trans ∑ p : Fin k, ∑ i : Fin m, ∑ q : Fin k, ∑ r : Fin k, ∑ j : Fin m, f p i q j r
+          · refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun i _ ↦
+              Finset.sum_congr rfl fun q _ ↦ Finset.sum_comm
+          trans ∑ p : Fin k, ∑ i : Fin m, ∑ r : Fin k, ∑ q : Fin k, ∑ j : Fin m, f p i q j r
+          · refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+          trans ∑ p : Fin k, ∑ r : Fin k, ∑ i : Fin m, ∑ q : Fin k, ∑ j : Fin m, f p i q j r
+          · refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_comm
+          exact Finset.sum_comm
+      rw [hreord]
+      refine Finset.sum_congr rfl fun r _ ↦ ?_
+      dsimp only [ξ]
+      rw [sum_inner]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [sum_inner]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp only [inner_sum]
+    change 0 ≤ ⟪w, (∑ p : Fin k × Fin m, ∑ q : Fin k × Fin m,
+      star (X p) * (CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom
+        (eA (CStarMatrix.map (star R * R)
+          (fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun i j ↦
+            PVToeplitz.entry hπ α x i.1 j.1))) p q) * X q) w⟫_ℂ
+    rw [hsum_eq]
+    exact Finset.sum_nonneg fun r _ ↦ by
+      rw [inner_self_eq_norm_sq_to_K]; positivity
+
+/-- Definitional formula for `PVToeplitz.compressCP`. -/
+theorem PVToeplitz.compressCP_def {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ) :
+    ⇑(PVToeplitz.compressCP hπ α m) =
+      fun x ↦ CStarMatrix.ofMatrix <| Matrix.of fun i j ↦
+        PVToeplitz.entry hπ α x i.1 j.1 := (rfl)
+
+/-- Entrywise evaluation of `PVToeplitz.compressCP`. -/
+@[simp, grind =]
+theorem PVToeplitz.compressCP_apply {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ)
+    (x : PVToeplitz π α) (i j : Fin m) :
+    PVToeplitz.compressCP hπ α m x i j = PVToeplitz.entry hπ α x i.1 j.1 := (rfl)
+
+/-- The finite-window compression `PVToeplitz.compressCP hπ α m` is contractive. -/
+theorem PVToeplitz.isContractive_compressCP {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ) :
+    (PVToeplitz.compressCP hπ α m).IsContractive := by
+  rw [CompletelyPositiveMap.isContractive_iff_map_one_le_one]
+  have h1 : PVToeplitz.compressCP hπ α m 1 = 1 := by
+    ext i j; rw [PVToeplitz.compressCP_apply, PVToeplitz.entry_one, CStarMatrix.one_apply]
+    by_cases hij : i = j
+    · subst hij; simp
+    · simp [hij, show i.1 ≠ j.1 from fun h ↦ hij (Fin.ext h)]
+  rw [h1]
+
+/-- Finite-rank compact corner non-unital $*$-homomorphism
+`CStarMatrix (Fin m) (Fin m) A →⋆ₙₐ[ℂ] PVToeplitz π α` with zero symbol. -/
+def PVToeplitz.cornerHom {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (m : ℕ) :
+    CStarMatrix (Fin m) (Fin m) A →⋆ₙₐ[ℂ] PVToeplitz π α where
+  toFun M := PVToeplitz.mk π α (cstarMatrixRep π m M) 0 (by
+    rw [pvToeplitzSection_zero, sub_zero]
+    let M_nu : NonUnitalMatrix m A :=
+      ⟨CStarMatrix.ofMatrix (Matrix.of fun i j ↦ Unitization.inr (M i j)),
+        fun i j ↦ by change unitizationFstHom A (Unitization.inr _) = 0; simp⟩
+    have heq : cstarMatrixRep π m M = compactEmbed (toNonUnitalRep π) m M_nu := by
+      change (∑ i : Fin m, ∑ j : Fin m,
+          (coordIncl H i.1).comp ((π (M i j)).comp (coordEval H j.1))) =
+        ∑ i : Fin m, ∑ j : Fin m,
+          (coordIncl H i.1).comp
+            ((toNonUnitalRep π (nonUnitalMatrixVal m A M_nu i j).snd).comp (coordEval H j.1))
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      have hsnd : (nonUnitalMatrixVal m A M_nu i j).snd = M i j :=
+        Unitization.snd_inr (R := ℂ) (M i j)
+      rw [hsnd]; rfl
+    rw [heq]
+    cases m with
+    | zero =>
+      have hM0 : M_nu = 0 := nonUnitalMatrixVal_injective 0 A (CStarMatrix.ext fun i ↦ Fin.elim0 i)
+      rw [hM0, map_zero]
+      exact zero_mem _
+    | succ r =>
+      exact NonUnitalStarSubalgebra.le_topologicalClosure _
+        (le_iSup (fun k ↦ (compactEmbed (toNonUnitalRep π) (k + 1)).range) r ⟨M_nu, rfl⟩))
+  map_zero' := PVToeplitz.ext π α (map_zero _) rfl
+  map_add' M₁ M₂ := PVToeplitz.ext π α (map_add _ M₁ M₂) (zero_add _).symm
+  map_smul' c M := PVToeplitz.ext π α (map_smul _ c M) (smul_zero _).symm
+  map_mul' M₁ M₂ := PVToeplitz.ext π α (map_mul _ M₁ M₂) (zero_mul _).symm
+  map_star' M := PVToeplitz.ext π α (map_star _ M) (star_zero _).symm
+
+/-- Completely positive Toeplitz compression section
+`CrossedProductZ π α →CP PVToeplitz π α` bundling `PVToeplitz.sectionLift π α`. -/
+def PVToeplitz.sectionCP {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) :
+    CrossedProductZ π α →CP PVToeplitz π α where
+  toLinearMap :=
+    { toFun := PVToeplitz.sectionLift π α
+      map_add' := fun b₁ b₂ ↦ PVToeplitz.ext π α (pvToeplitzSection_add π α b₁ b₂) rfl
+      map_smul' := fun c b ↦ PVToeplitz.ext π α (pvToeplitzSection_smul π α c b) rfl }
+  map_cstarMatrix_nonneg' k M hM := by
+    obtain ⟨R, rfl⟩ := nonneg_iff_eq_star_mul_self.mp hM
+    let ι_sub : PVToeplitz π α →⋆ₙₐ[ℂ]
+        (HilbertSeq H →L[ℂ] HilbertSeq H) × CrossedProductZ π α :=
+      (pvToeplitzSubalgebra π α).subtype.toNonUnitalStarAlgHom
+    have hinj : Function.Injective (CStarMatrix.mapₙₐ (n := Fin k) ι_sub) :=
+      fun X Y h ↦ CStarMatrix.ext fun i j ↦ Subtype.ext (CStarMatrix.ext_iff.mpr h i j)
+    rw [← NonUnitalStarAlgHom.map_le_map_iff (CStarMatrix.mapₙₐ ι_sub) hinj,
+      map_zero, CStarMatrix.nonneg_iff_forall_sum_nonneg]
+    intro X
+    have hfst : 0 ≤ ∑ i : Fin k, ∑ j : Fin k, star (X i).1 *
+        pvToeplitzSection π α ((star R * R) i j) * (X j).1 := by
+      refine nonneg_clm_of_forall_inner fun w ↦ ?_
+      let ξ : Fin k → HilbertZ H := fun r ↦
+        ∑ j : Fin k, CrossedProductZ.val π α (R r j) (posInclZ H ((X j).1 w))
+      have hsum_eq :
+          ⟪w, (∑ i : Fin k, ∑ j : Fin k, star (X i).1 *
+            pvToeplitzSection π α ((star R * R) i j) * (X j).1) w⟫_ℂ =
+          ∑ r : Fin k, ⟪ξ r, ξ r⟫_ℂ := by
+        simp only [sum_apply, inner_sum]
+        have hentry : ∀ i j : Fin k,
+            ⟪w, (star (X i).1 * pvToeplitzSection π α ((star R * R) i j) * (X j).1) w⟫_ℂ =
+            ∑ r : Fin k, ⟪CrossedProductZ.val π α (R r i) (posInclZ H ((X i).1 w)),
+              CrossedProductZ.val π α (R r j) (posInclZ H ((X j).1 w))⟫_ℂ := fun i j ↦ by
+          change ⟪w, (star (X i).1) (posProjZ H
+            (CrossedProductZ.val π α ((star R * R) i j) (posInclZ H ((X j).1 w))))⟫_ℂ = _
+          rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
+            ← adjoint_posInclZ, ContinuousLinearMap.adjoint_inner_right,
+            CStarMatrix.mul_apply, map_sum, sum_apply, inner_sum]
+          refine Finset.sum_congr rfl fun r _ ↦ ?_
+          rw [CStarMatrix.star_apply, map_mul, map_star, ContinuousLinearMap.mul_def,
+            ContinuousLinearMap.comp_apply, ContinuousLinearMap.star_eq_adjoint,
+            ContinuousLinearMap.adjoint_inner_right]
+        rw [Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ hentry i j]
+        have hreord : ∀ (f : Fin k → Fin k → Fin k → ℂ),
+            (∑ i : Fin k, ∑ j : Fin k, ∑ r : Fin k, f i j r) =
+            ∑ r : Fin k, ∑ i : Fin k, ∑ j : Fin k, f i j r := fun f ↦ by
+          trans ∑ i : Fin k, ∑ r : Fin k, ∑ j : Fin k, f i j r
+          · exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+          exact Finset.sum_comm
+        rw [hreord]
+        refine Finset.sum_congr rfl fun r _ ↦ ?_
+        dsimp only [ξ]
+        rw [sum_inner]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        simp only [inner_sum]
+      rw [hsum_eq]
+      exact Finset.sum_nonneg fun r _ ↦ by
+        rw [inner_self_eq_norm_sq_to_K]; positivity
+    have hsnd : 0 ≤ ∑ i : Fin k, ∑ j : Fin k, star (X i).2 * (star R * R) i j * (X j).2 :=
+      CStarMatrix.nonneg_iff_forall_sum_nonneg.mp (star_mul_self_nonneg R) (fun i ↦ (X i).2)
+    have hpair :
+        (∑ i : Fin k, ∑ j : Fin k,
+          star (X i) * (pvToeplitzSection π α ((star R * R) i j), (star R * R) i j) *
+            X j) =
+        (∑ i : Fin k, ∑ j : Fin k,
+          star (X i).1 * pvToeplitzSection π α ((star R * R) i j) * (X j).1,
+          ∑ i : Fin k, ∑ j : Fin k, star (X i).2 * (star R * R) i j * (X j).2) :=
+      Prod.ext (by simp [Prod.fst_sum]) (by simp [Prod.snd_sum])
+    change (0 : (HilbertSeq H →L[ℂ] HilbertSeq H) × CrossedProductZ π α) ≤
+      ∑ i : Fin k, ∑ j : Fin k,
+        star (X i) * (pvToeplitzSection π α ((star R * R) i j), (star R * R) i j) * X j
+    rw [hpair]
+    exact ⟨hfst, hsnd⟩
+
+end ToeplitzCPMaps
+
+/-! ### Section 3: Cesàro-Tapered Cutoffs and CPAP Nuclearity of `PVToeplitz` -/
+
+section PVToeplitzNuclearity
+
+/-- Piecewise-linear Cesàro cutoff profile on `ℕ` at scale `L : ℕ`: equal to `1` on `[0, L]`,
+linearly interpolating from `1` to `0` on `[L + 1, 2(L + 1))`, and `0` on `[2(L + 1), ∞)`. -/
+def cesaroWeightVal (L n : ℕ) : ℝ :=
+  if n < L + 1 then 1
+  else if n < 2 * (L + 1) then ((2 * (L + 1) - n : ℕ) : ℝ) / ((L + 1 : ℕ) : ℝ)
+  else 0
+
+/-- Definitional formula for `cesaroWeightVal`. -/
+theorem cesaroWeightVal_def (L n : ℕ) :
+    cesaroWeightVal L n =
+      if n < L + 1 then 1
+      else if n < 2 * (L + 1) then ((2 * (L + 1) - n : ℕ) : ℝ) / ((L + 1 : ℕ) : ℝ)
+      else 0 := (rfl)
+
+/-- Every value `cesaroWeightVal L n` lies in `[0, 1]`. -/
+theorem cesaroWeightVal_bounds (L n : ℕ) :
+    0 ≤ cesaroWeightVal L n ∧ cesaroWeightVal L n ≤ 1 := by
+  rw [cesaroWeightVal_def]
+  by_cases h1 : n < L + 1
+  · simp [h1]
+  · simp only [h1, ↓reduceIte]
+    by_cases h2 : n < 2 * (L + 1)
+    · simp only [h2, ↓reduceIte]
+      refine ⟨by positivity, ?_⟩
+      rw [div_le_one (by positivity)]
+      exact_mod_cast (show 2 * (L + 1) - n ≤ L + 1 by omega)
+    · simp [h2]
+
+/-- Discrete `(L + 1)⁻¹`-Lipschitz bound for `cesaroWeightVal L`. -/
+theorem cesaroWeightVal_lip (L m n : ℕ) :
+    |cesaroWeightVal L m - cesaroWeightVal L n| ≤
+      ((Int.natAbs ((m : ℤ) - (n : ℤ)) : ℝ)) / ((L + 1 : ℕ) : ℝ) := by
+  have hval : ∀ r : ℕ,
+      cesaroWeightVal L r =
+        min 1 (max 0 (((2 * (L + 1) : ℝ) - (r : ℝ)) / ((L + 1 : ℕ) : ℝ))) := fun r ↦ by
+    rw [cesaroWeightVal_def]
+    by_cases h1 : r < L + 1
+    · simp only [h1, ↓reduceIte]
+      symm; apply min_eq_left; refine le_max_of_le_right ?_
+      rw [le_div_iff₀ (by positivity)]
+      have hr : (r : ℝ) ≤ (L : ℝ) := by exact_mod_cast Nat.le_of_lt_succ h1
+      push_cast; linarith
+    · simp only [h1, ↓reduceIte]
+      by_cases h2 : r < 2 * (L + 1)
+      · simp only [h2, ↓reduceIte]
+        have hsub : ((2 * (L + 1) - r : ℕ) : ℝ) = (2 * (L + 1) : ℝ) - (r : ℝ) := by
+          rw [Nat.cast_sub (le_of_lt h2)]; push_cast; ring
+        rw [hsub]
+        have hge0 : 0 ≤ ((2 * (L + 1) : ℝ) - (r : ℝ)) / ((L + 1 : ℕ) : ℝ) := by
+          refine div_nonneg ?_ (by positivity)
+          have hr : (r : ℝ) ≤ (2 * (L + 1) : ℝ) := by exact_mod_cast le_of_lt h2
+          linarith
+        have hle1 : ((2 * (L + 1) : ℝ) - (r : ℝ)) / ((L + 1 : ℕ) : ℝ) ≤ 1 := by
+          rw [div_le_one (by positivity)]
+          have hr : ((L + 1 : ℕ) : ℝ) ≤ (r : ℝ) := by exact_mod_cast not_lt.mp h1
+          push_cast at hr ⊢; linarith
+        rw [max_eq_right hge0, min_eq_right hle1]
+      · simp only [h2, ↓reduceIte]
+        have hle0 : ((2 * (L + 1) : ℝ) - (r : ℝ)) / ((L + 1 : ℕ) : ℝ) ≤ 0 := by
+          refine div_nonpos_of_nonpos_of_nonneg ?_ (by positivity)
+          have hr : (2 * (L + 1) : ℝ) ≤ (r : ℝ) := by exact_mod_cast not_lt.mp h2
+          linarith
+        rw [max_eq_left hle0, min_eq_right zero_le_one]
+  have hmin : ∀ a b : ℝ, |min 1 a - min 1 b| ≤ |a - b| := fun a b ↦ by
+    have h1 := abs_nonneg (a - b)
+    have h2 := le_abs_self (a - b)
+    have h3 := neg_le_abs (a - b)
+    rw [min_def, min_def]; split_ifs <;> rw [abs_le] <;> constructor <;> linarith
+  have hmax : ∀ a b : ℝ, |max 0 a - max 0 b| ≤ |a - b| := fun a b ↦ by
+    have h1 := abs_nonneg (a - b)
+    have h2 := le_abs_self (a - b)
+    have h3 := neg_le_abs (a - b)
+    rw [max_def, max_def]; split_ifs <;> rw [abs_le] <;> constructor <;> linarith
+  rw [hval m, hval n]
+  have hdenom : 0 < ((L + 1 : ℕ) : ℝ) := by positivity
+  calc |min 1 (max 0 (((2 * (L + 1) : ℝ) - (m : ℝ)) / ((L + 1 : ℕ) : ℝ))) -
+          min 1 (max 0 (((2 * (L + 1) : ℝ) - (n : ℝ)) / ((L + 1 : ℕ) : ℝ)))|
+      ≤ |(((2 * (L + 1) : ℝ) - (m : ℝ)) / ((L + 1 : ℕ) : ℝ)) -
+          (((2 * (L + 1) : ℝ) - (n : ℝ)) / ((L + 1 : ℕ) : ℝ))| := (hmin _ _).trans (hmax _ _)
+    _ = |(n : ℝ) - (m : ℝ)| / ((L + 1 : ℕ) : ℝ) := by
+        rw [← sub_div, show ((2 * (L + 1) : ℝ) - (m : ℝ)) - ((2 * (L + 1) : ℝ) - (n : ℝ)) =
+          (n : ℝ) - (m : ℝ) by ring, abs_div, abs_of_pos hdenom]
+    _ = ((Int.natAbs ((m : ℤ) - (n : ℤ)) : ℝ)) / ((L + 1 : ℕ) : ℝ) := by
+        rw [abs_sub_comm]; congr 1
+        rw [show (m : ℝ) - (n : ℝ) = (((m : ℤ) - (n : ℤ) : ℤ) : ℝ) by push_cast; ring,
+          ← Int.cast_abs, ← Int.natCast_natAbs]; rfl
+
+private def scalarWeightOp (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (w : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ n, |w n| ≤ C) :
+    HilbertSeq H →L[ℂ] HilbertSeq H :=
+  diagOp (fun n ↦ (w n : ℂ) • ContinuousLinearMap.id ℂ H) hC fun n ↦ by
+    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
+    exact (mul_le_of_le_one_right (abs_nonneg _) ContinuousLinearMap.norm_id_le).trans (hw n)
+
+private lemma scalarWeightOp_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (w : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ n, |w n| ≤ C)
+    (ξ : HilbertSeq H) (n : ℕ) :
+    scalarWeightOp H w hC hw ξ n = (w n : ℂ) • ξ n := rfl
+
+private lemma norm_scalarWeightOp_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (w : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ n, |w n| ≤ C) :
+    ‖scalarWeightOp H w hC hw‖ ≤ C :=
+  norm_diagOp_le _ hC fun n ↦ by
+    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
+    exact (mul_le_of_le_one_right (abs_nonneg _) ContinuousLinearMap.norm_id_le).trans (hw n)
+
+private lemma isSelfAdjoint_scalarWeightOp {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (w : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ n, |w n| ≤ C) :
+    IsSelfAdjoint (scalarWeightOp H w hC hw) := by
+  rw [isSelfAdjoint_iff, scalarWeightOp, diagOp_star]
+  ext ξ n
+  change (star ((w n : ℂ) • ContinuousLinearMap.id ℂ H)) (ξ n) =
+    ((w n : ℂ) • ContinuousLinearMap.id ℂ H) (ξ n)
+  rw [star_smul, Complex.star_def, Complex.conj_ofReal, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_id]
+
+private lemma scalarWeightOp_mul {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (w₁ w₂ : ℕ → ℝ) {C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
+    (hw₁ : ∀ n, |w₁ n| ≤ C₁) (hw₂ : ∀ n, |w₂ n| ≤ C₂) :
+    scalarWeightOp H w₁ hC₁ hw₁ * scalarWeightOp H w₂ hC₂ hw₂ =
+      scalarWeightOp H (fun n ↦ w₁ n * w₂ n) (mul_nonneg hC₁ hC₂)
+        (fun n ↦ by rw [abs_mul]; exact mul_le_mul (hw₁ n) (hw₂ n) (abs_nonneg _) hC₁) := by
+  ext ξ n
+  change scalarWeightOp H w₁ hC₁ hw₁ (scalarWeightOp H w₂ hC₂ hw₂ ξ) n = _
+  rw [scalarWeightOp_apply, scalarWeightOp_apply, scalarWeightOp_apply, smul_smul,
+    Complex.ofReal_mul]
+
+private def sqrtCesaroSeq (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] (L : ℕ) :
+    HilbertSeq H →L[ℂ] HilbertSeq H :=
+  scalarWeightOp H (fun n ↦ √(cesaroWeightVal L n)) zero_le_one fun n ↦ by
+    rw [abs_of_nonneg (Real.sqrt_nonneg _)]
+    exact Real.sqrt_le_one.mpr (cesaroWeightVal_bounds L n).2
+
+private def sqrtOneSubCesaroSeq (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (L : ℕ) :
+    HilbertSeq H →L[ℂ] HilbertSeq H :=
+  scalarWeightOp H (fun n ↦ √(1 - cesaroWeightVal L n)) zero_le_one fun n ↦ by
+    rw [abs_of_nonneg (Real.sqrt_nonneg _)]
+    exact Real.sqrt_le_one.mpr (by linarith [(cesaroWeightVal_bounds L n).1])
+
+private lemma sqrtCesaroSeq_sq_add_sqrtOneSubCesaroSeq_sq {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] (L : ℕ) :
+    sqrtCesaroSeq H L * sqrtCesaroSeq H L +
+      sqrtOneSubCesaroSeq H L * sqrtOneSubCesaroSeq H L = 1 := by
+  rw [sqrtCesaroSeq, sqrtOneSubCesaroSeq, scalarWeightOp_mul, scalarWeightOp_mul]
+  ext ξ n
+  change (↑(√(cesaroWeightVal L n) * √(cesaroWeightVal L n)) : ℂ) • ξ n +
+      (↑(√(1 - cesaroWeightVal L n) * √(1 - cesaroWeightVal L n)) : ℂ) • ξ n = ξ n
+  rw [Real.mul_self_sqrt (cesaroWeightVal_bounds L n).1,
+    Real.mul_self_sqrt (sub_nonneg.mpr (cesaroWeightVal_bounds L n).2),
+    ← add_smul, ← Complex.ofReal_add, add_sub_cancel, Complex.ofReal_one, one_smul]
+
+private lemma scalarWeightOp_diag_compact_diff {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (N : ℕ) (w : ℕ → ℝ) (hw0 : ∀ n, N ≤ n → w n = 0)
+    {C : ℝ} (hC : 0 ≤ C) (hw : ∀ n, |w n| ≤ C) :
+    scalarWeightOp H w hC hw ∈ compactSubalgebra (toNonUnitalRep π) := by
+  have heq : scalarWeightOp H w hC hw =
+      ∑ i ∈ Finset.range N, ((w i : ℂ)) •
+        ((coordIncl H i).comp
+          ((toNonUnitalRep π (1 : A)).comp (coordEval H i))) := by
+    ext ξ n
+    rw [scalarWeightOp_apply, sum_apply, hilbertSeq_sum_apply]
+    by_cases hn : n < N
+    · rw [Finset.sum_eq_single n]
+      · change _ = ((w n : ℂ) • coordIncl H n (π 1 (ξ n))) n
+        rw [map_one, ContinuousLinearMap.one_def, ContinuousLinearMap.id_apply, lp.coeFn_smul,
+          Pi.smul_apply, coordIncl_apply]
+        simp [lp.single_apply]
+      · intro i _ hin
+        change ((w i : ℂ) • coordIncl H i (π 1 (ξ i))) n = 0
+        rw [lp.coeFn_smul, Pi.smul_apply, coordIncl_apply]
+        simp [lp.single_apply, Ne.symm hin]
+      · intro hnot; exact absurd (Finset.mem_range.mpr hn) hnot
+    · rw [hw0 n (not_lt.mp hn), Complex.ofReal_zero, zero_smul]
+      symm
+      refine Finset.sum_eq_zero fun i hi ↦ ?_
+      have hin : n ≠ i := by have := Finset.mem_range.mp hi; omega
+      change ((w i : ℂ) • coordIncl H i (π 1 (ξ i))) n = 0
+      rw [lp.coeFn_smul, Pi.smul_apply, coordIncl_apply]
+      simp [lp.single_apply, hin]
+  rw [heq]
+  exact sum_mem fun i _ ↦ SMulMemClass.smul_mem _
+    (coordIncl_comp_rep_comp_coordEval_mem_compactSubalgebra (toNonUnitalRep π) i i 1)
+
+private def pvSqrtCesaro {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (L : ℕ) :
+    PVToeplitz π α :=
+  PVToeplitz.mk π α (sqrtCesaroSeq H L) 0 (by
+    rw [pvToeplitzSection_zero, sub_zero]
+    refine scalarWeightOp_diag_compact_diff π (2 * (L + 1)) _ (fun n hn ↦ ?_) zero_le_one _
+    have h1 : ¬ (n < L + 1) := by omega
+    have h2 : ¬ (n < 2 * (L + 1)) := by omega
+    simp [cesaroWeightVal_def, h1, h2])
+
+private def pvSqrtOneSubCesaro {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (L : ℕ) :
+    PVToeplitz π α :=
+  PVToeplitz.mk π α (sqrtOneSubCesaroSeq H L) 1 (by
+    rw [pvToeplitzSection_one, ← neg_sub]
+    refine neg_mem ?_
+    have heq : (1 : HilbertSeq H →L[ℂ] HilbertSeq H) -
+        sqrtOneSubCesaroSeq H L =
+        scalarWeightOp H (fun n ↦ 1 - √(1 - cesaroWeightVal L n)) zero_le_one (fun n ↦ by
+          have hb := cesaroWeightVal_bounds L n
+          have hs0 : 0 ≤ √(1 - cesaroWeightVal L n) := Real.sqrt_nonneg _
+          have hs1 : √(1 - cesaroWeightVal L n) ≤ 1 := Real.sqrt_le_one.mpr (by linarith)
+          rw [abs_of_nonneg (by linarith)]; linarith) := by
+      ext ξ n
+      change ξ n - sqrtOneSubCesaroSeq H L ξ n = _
+      rw [sqrtOneSubCesaroSeq, scalarWeightOp_apply, scalarWeightOp_apply,
+        Complex.ofReal_sub, Complex.ofReal_one, sub_smul, one_smul]
+    rw [heq]
+    refine scalarWeightOp_diag_compact_diff π (2 * (L + 1)) _ (fun n hn ↦ ?_) zero_le_one _
+    have h1 : ¬ (n < L + 1) := by omega
+    have h2 : ¬ (n < 2 * (L + 1)) := by omega
+    simp [cesaroWeightVal_def, h1, h2])
+
+private lemma pvSqrt_partition_of_unity {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (L : ℕ) :
+    pvSqrtCesaro π α L * pvSqrtCesaro π α L +
+      pvSqrtOneSubCesaro π α L * pvSqrtOneSubCesaro π α L = 1 := by
+  apply PVToeplitz.ext π α
+  · exact sqrtCesaroSeq_sq_add_sqrtOneSubCesaroSeq_sq L
+  · change (0 : CrossedProductZ π α) * 0 + 1 * 1 = 1
+    simp
+
+private def sandwichCP {C D : Type*}
+    [NonUnitalCStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
+    [NonUnitalCStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
+    (φ : C →CP D) (d : D) : C →CP D where
+  toLinearMap :=
+    { toFun := fun c ↦ star d * φ c * d
+      map_add' := fun c₁ c₂ ↦ by rw [map_add, mul_add, add_mul]
+      map_smul' := fun z c ↦ by rw [map_smul, mul_smul_comm, smul_mul_assoc]; rfl }
+  map_cstarMatrix_nonneg' k M hM := by
+    have h1 : 0 ≤ M.map φ := φ.map_cstarMatrix_nonneg M hM
+    rw [CStarMatrix.nonneg_iff_forall_sum_nonneg] at h1 ⊢
+    intro x
+    refine (h1 fun i ↦ d * x i).trans_eq ?_
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    simp only [CStarMatrix.map_apply, LinearMap.coe_mk, AddHom.coe_mk, star_mul, mul_assoc]
+
+private def addCP {C D : Type*}
+    [NonUnitalCStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
+    [NonUnitalCStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
+    (φ₁ φ₂ : C →CP D) : C →CP D where
+  toLinearMap := φ₁.toLinearMap + φ₂.toLinearMap
+  map_cstarMatrix_nonneg' k M hM := by
+    have h1 : 0 ≤ M.map φ₁ := φ₁.map_cstarMatrix_nonneg M hM
+    have h2 : 0 ≤ M.map φ₂ := φ₂.map_cstarMatrix_nonneg M hM
+    rw [CStarMatrix.nonneg_iff_forall_sum_nonneg] at h1 h2 ⊢
+    intro x
+    simp only [CStarMatrix.map_apply, LinearMap.add_apply, mul_add, add_mul,
+      Finset.sum_add_distrib] at h1 h2 ⊢
+    exact add_nonneg (h1 x) (h2 x)
+
+private lemma scalarWeightOp_comm_shiftPow_le {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (w : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C) (hw : ∀ n, |w n| ≤ C)
+    (k : ℤ) {M : ℝ} (hM : 0 ≤ M)
+    (hw_lip : ∀ m n : ℕ, Int.natAbs ((m : ℤ) - (n : ℤ)) = k.natAbs → |w m - w n| ≤ M) :
+    ‖scalarWeightOp H w hC hw * shiftPow H k -
+        shiftPow H k * scalarWeightOp H w hC hw‖ ≤ M := by
+  refine ContinuousLinearMap.opNorm_le_bound _ hM fun ξ ↦ ?_
+  have h1 := hasSum_norm_sq_hilbertSeq
+    ((scalarWeightOp H w hC hw * shiftPow H k -
+      shiftPow H k * scalarWeightOp H w hC hw) ξ)
+  cases k with
+  | ofNat d =>
+    have hpow : ∀ (r : ℕ) (ζ : HilbertSeq H) (n : ℕ),
+        (hilbertShift H ^ r) ζ n = if r ≤ n then ζ (n - r) else 0 := by
+      intro r; induction r with
+      | zero => intro ζ n; simp
+      | succ r ih =>
+        intro ζ n; rw [pow_succ', ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply]
+        cases n with
+        | zero => simp [hilbertShift_apply_zero]
+        | succ m =>
+          rw [hilbertShift_apply_succ, ih]
+          by_cases h : r ≤ m
+          · simp [h, Nat.succ_le_succ h]
+          · have h' : ¬ (r + 1 ≤ m + 1) := fun h1 ↦ h (Nat.le_of_succ_le_succ h1)
+            simp [h, h']
+    have hcoord : ∀ n : ℕ,
+        ‖((scalarWeightOp H w hC hw * shiftPow H (d : ℤ) -
+            shiftPow H (d : ℤ) * scalarWeightOp H w hC hw) ξ) n‖ ^ 2 ≤
+          if d ≤ n then M ^ 2 * ‖ξ (n - d)‖ ^ 2 else 0 := fun n ↦ by
+      change ‖scalarWeightOp H w hC hw ((hilbertShift H ^ d) ξ) n -
+          (hilbertShift H ^ d) (scalarWeightOp H w hC hw ξ) n‖ ^ 2 ≤ _
+      rw [scalarWeightOp_apply, hpow d ξ n, hpow d _ n]
+      by_cases hd : d ≤ n
+      · simp only [hd, ↓reduceIte, scalarWeightOp_apply, ← sub_smul, norm_smul]
+        have hnorm : ‖(w n : ℂ) - (w (n - d) : ℂ)‖ ≤ M := by
+          rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+          exact hw_lip n (n - d) (by
+            have hsub : (n : ℤ) - ((n - d : ℕ) : ℤ) = (d : ℤ) := by omega
+            rw [hsub]; rfl)
+        calc (‖(w n : ℂ) - (w (n - d) : ℂ)‖ * ‖ξ (n - d)‖) ^ 2
+            ≤ (M * ‖ξ (n - d)‖) ^ 2 :=
+              pow_le_pow_left₀ (by positivity)
+                (mul_le_mul_of_nonneg_right hnorm (norm_nonneg _)) 2
+          _ = M ^ 2 * ‖ξ (n - d)‖ ^ 2 := mul_pow _ _ 2
+      · simp [hd]
+    have h2 : HasSum (fun n : ℕ ↦ if d ≤ n then M ^ 2 * ‖ξ (n - d)‖ ^ 2 else 0)
+        (M ^ 2 * ‖ξ‖ ^ 2) := by
+      have hsub : HasSum (fun n : ℕ ↦ M ^ 2 * ‖ξ n‖ ^ 2) (M ^ 2 * ‖ξ‖ ^ 2) :=
+        (hasSum_norm_sq_hilbertSeq ξ).mul_left (M ^ 2)
+      have heq : (fun n : ℕ ↦ if d ≤ n + d then M ^ 2 * ‖ξ (n + d - d)‖ ^ 2 else 0) =
+          fun n : ℕ ↦ M ^ 2 * ‖ξ n‖ ^ 2 := funext fun n ↦ by
+        have hle : d ≤ n + d := by omega
+        simp [hle]
+      have hsh : HasSum (fun n ↦ if d ≤ n + d then M ^ 2 * ‖ξ (n + d - d)‖ ^ 2 else 0)
+          ((M ^ 2 * ‖ξ‖ ^ 2) - ∑ i ∈ Finset.range d,
+            if d ≤ i then M ^ 2 * ‖ξ (i - d)‖ ^ 2 else 0) := by
+        have h0 : ∑ i ∈ Finset.range d, (if d ≤ i then M ^ 2 * ‖ξ (i - d)‖ ^ 2 else 0) = 0 :=
+          Finset.sum_eq_zero fun i hi ↦ by
+            have hlt := Finset.mem_range.mp hi
+            have hnot : ¬ (d ≤ i) := by omega
+            simp [hnot]
+        rw [h0, sub_zero, heq]
+        exact hsub
+      exact (hasSum_nat_add_iff' (f := fun n ↦ if d ≤ n then M ^ 2 * ‖ξ (n - d)‖ ^ 2 else 0)
+        d).mp hsh
+    have hsq : ‖((scalarWeightOp H w hC hw * shiftPow H (d : ℤ) -
+        shiftPow H (d : ℤ) * scalarWeightOp H w hC hw) ξ)‖ ^ 2 ≤ (M * ‖ξ‖) ^ 2 := by
+      rw [mul_pow]; exact hasSum_le hcoord h1 h2
+    exact le_of_pow_le_pow_left₀ (by norm_num : (2 : ℕ) ≠ 0) (by positivity) hsq
+  | negSucc d =>
+    have hpow : ∀ (r : ℕ) (ζ : HilbertSeq H) (n : ℕ),
+        (star (hilbertShift H) ^ r) ζ n = ζ (n + r) := by
+      intro r; induction r with
+      | zero => intro ζ n; simp
+      | succ r ih =>
+        intro ζ n
+        rw [pow_succ', ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
+          star_hilbertShift_apply, ih]
+        exact congrArg (fun m ↦ ζ m) (by omega)
+    have hneg : Int.negSucc d = -((d + 1 : ℕ) : ℤ) := rfl
+    have hcoord : ∀ n : ℕ,
+        ‖((scalarWeightOp H w hC hw * shiftPow H (Int.negSucc d) -
+            shiftPow H (Int.negSucc d) * scalarWeightOp H w hC hw) ξ) n‖ ^ 2 ≤
+          M ^ 2 * ‖ξ (n + (d + 1))‖ ^ 2 := fun n ↦ by
+      rw [hneg, shiftPow_neg_ofNat]
+      change ‖scalarWeightOp H w hC hw ((star (hilbertShift H) ^ (d + 1)) ξ) n -
+          (star (hilbertShift H) ^ (d + 1)) (scalarWeightOp H w hC hw ξ) n‖ ^ 2 ≤ _
+      rw [scalarWeightOp_apply, hpow (d + 1) ξ n, hpow (d + 1) _ n,
+        scalarWeightOp_apply, ← sub_smul, norm_smul]
+      have hnorm : ‖(w n : ℂ) - (w (n + (d + 1)) : ℂ)‖ ≤ M := by
+        rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+        exact hw_lip n (n + (d + 1)) (by
+          have hsub : (n : ℤ) - ((n + (d + 1) : ℕ) : ℤ) = -((d + 1 : ℕ) : ℤ) := by
+            push_cast; ring
+          rw [hsub]; rfl)
+      calc (‖(w n : ℂ) - (w (n + (d + 1)) : ℂ)‖ * ‖ξ (n + (d + 1))‖) ^ 2
+          ≤ (M * ‖ξ (n + (d + 1))‖) ^ 2 :=
+            pow_le_pow_left₀ (by positivity)
+              (mul_le_mul_of_nonneg_right hnorm (norm_nonneg _)) 2
+        _ = M ^ 2 * ‖ξ (n + (d + 1))‖ ^ 2 := mul_pow _ _ 2
+    have h2 : HasSum (fun n : ℕ ↦ M ^ 2 * ‖ξ (n + (d + 1))‖ ^ 2)
+        (M ^ 2 * ‖ξ‖ ^ 2 - ∑ i ∈ Finset.range (d + 1), M ^ 2 * ‖ξ i‖ ^ 2) :=
+      (hasSum_nat_add_iff' (f := fun n ↦ M ^ 2 * ‖ξ n‖ ^ 2) (d + 1)).mpr
+        ((hasSum_norm_sq_hilbertSeq ξ).mul_left (M ^ 2))
+    have hsq : ‖((scalarWeightOp H w hC hw * shiftPow H (Int.negSucc d) -
+        shiftPow H (Int.negSucc d) * scalarWeightOp H w hC hw) ξ)‖ ^ 2 ≤ (M * ‖ξ‖) ^ 2 := by
+      rw [mul_pow]
+      refine (hasSum_le hcoord h1 h2).trans ?_
+      have hsum_nonneg : 0 ≤ ∑ i ∈ Finset.range (d + 1), M ^ 2 * ‖ξ i‖ ^ 2 :=
+        Finset.sum_nonneg fun _ _ ↦ by positivity
+      linarith
+    exact le_of_pow_le_pow_left₀ (by norm_num : (2 : ℕ) ≠ 0) (by positivity) hsq
+
+private lemma abs_sqrt_sub_sqrt_le (u v : ℝ) (hu : 0 ≤ u) (hv : 0 ≤ v) :
+    |√u - √v| ≤ √|u - v| := by
+  wlog hle : v ≤ u generalizing u v
+  · rw [abs_sub_comm, abs_sub_comm u v]
+    exact this v u hv hu (le_of_not_ge hle)
+  have hsq_le : √v ≤ √u := Real.sqrt_le_sqrt hle
+  rw [abs_of_nonneg (sub_nonneg.mpr hsq_le), abs_of_nonneg (sub_nonneg.mpr hle)]
+  refine (sq_le_sq₀ (sub_nonneg.mpr hsq_le) (Real.sqrt_nonneg _)).mp ?_
+  rw [Real.sq_sqrt (sub_nonneg.mpr hle)]
+  have hsq_u := Real.sq_sqrt hu
+  have hsq_v := Real.sq_sqrt hv
+  have hmul : 0 ≤ √v * (√u - √v) := mul_nonneg (Real.sqrt_nonneg _) (sub_nonneg.mpr hsq_le)
+  nlinarith
+
+private lemma tendsto_sqrt_natAbs_div_succ (k : ℤ) :
+    Filter.Tendsto (fun L : ℕ ↦ √((k.natAbs : ℝ) / ((L + 1 : ℕ) : ℝ)))
+      Filter.atTop (nhds 0) := by
+  have htend0 : Filter.Tendsto (fun L : ℕ ↦ (k.natAbs : ℝ) / ((L + 1 : ℕ) : ℝ))
+      Filter.atTop (nhds 0) := by
+    simpa [div_eq_mul_inv] using
+      (tendsto_const_nhds (x := (k.natAbs : ℝ))).mul
+        (tendsto_inv_atTop_zero.comp
+          (tendsto_natCast_atTop_atTop.comp (Filter.tendsto_add_atTop_nat 1)))
+  have h := (Real.continuous_sqrt.tendsto 0).comp htend0
+  rwa [Real.sqrt_zero] at h
+
+private lemma sqrtCesaro_comm_shiftPow_tendsto_zero {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (k : ℤ) :
+    Filter.Tendsto
+      (fun L : ℕ ↦ ‖sqrtCesaroSeq H L * shiftPow H k - shiftPow H k * sqrtCesaroSeq H L‖)
+      Filter.atTop (nhds 0) := by
+  refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun L ↦ ?_) (tendsto_sqrt_natAbs_div_succ k)
+  refine scalarWeightOp_comm_shiftPow_le _ zero_le_one _ k (Real.sqrt_nonneg _) fun m n hmn ↦ ?_
+  refine (abs_sqrt_sub_sqrt_le _ _ (cesaroWeightVal_bounds L m).1
+    (cesaroWeightVal_bounds L n).1).trans ?_
+  exact Real.sqrt_le_sqrt ((cesaroWeightVal_lip L m n).trans_eq (by rw [hmn]))
+
+private lemma sqrtOneSub_comm_shiftPow_tendsto_zero {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (k : ℤ) :
+    Filter.Tendsto
+      (fun L : ℕ ↦
+        ‖sqrtOneSubCesaroSeq H L * shiftPow H k - shiftPow H k * sqrtOneSubCesaroSeq H L‖)
+      Filter.atTop (nhds 0) := by
+  refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun L ↦ ?_) (tendsto_sqrt_natAbs_div_succ k)
+  refine scalarWeightOp_comm_shiftPow_le _ zero_le_one _ k (Real.sqrt_nonneg _) fun m n hmn ↦ ?_
+  refine (abs_sqrt_sub_sqrt_le _ _ (sub_nonneg.mpr (cesaroWeightVal_bounds L m).2)
+    (sub_nonneg.mpr (cesaroWeightVal_bounds L n).2)).trans (Real.sqrt_le_sqrt ?_)
+  rw [show (1 - cesaroWeightVal L m) - (1 - cesaroWeightVal L n) =
+    -(cesaroWeightVal L m - cesaroWeightVal L n) by ring, abs_neg]
+  exact (cesaroWeightVal_lip L m n).trans_eq (by rw [hmn])
+
+private lemma sqrtCesaro_sandwich_eq_corner {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (L : ℕ) (x : PVToeplitz π α) :
+    pvSqrtCesaro π α L *
+        PVToeplitz.cornerHom π α (2 * (L + 1)) (PVToeplitz.compressCP hπ α (2 * (L + 1)) x) *
+        pvSqrtCesaro π α L =
+      pvSqrtCesaro π α L * x * pvSqrtCesaro π α L := by
+  apply PVToeplitz.ext π α
+  · change sqrtCesaroSeq H L *
+        cstarMatrixRep π (2 * (L + 1)) (PVToeplitz.compressCP hπ α (2 * (L + 1)) x) *
+        sqrtCesaroSeq H L =
+      sqrtCesaroSeq H L * PVToeplitz.op π α x * sqrtCesaroSeq H L
+    ext ξ n
+    change sqrtCesaroSeq H L
+        (cstarMatrixRep π (2 * (L + 1)) (PVToeplitz.compressCP hπ α (2 * (L + 1)) x)
+          (sqrtCesaroSeq H L ξ)) n =
+      sqrtCesaroSeq H L (PVToeplitz.op π α x (sqrtCesaroSeq H L ξ)) n
+    have hA_apply : ∀ (ζ : HilbertSeq H) (k : ℕ),
+        sqrtCesaroSeq H L ζ k = (√(cesaroWeightVal L k) : ℂ) • ζ k :=
+      fun ζ k ↦ scalarWeightOp_apply _ _ _ ζ k
+    rw [hA_apply, hA_apply, cstarMatrixRep_apply_coord]
+    by_cases hn : n < 2 * (L + 1)
+    · simp only [hn, ↓reduceDIte]; congr 1
+      have htrunc : sqrtCesaroSeq H L ξ =
+          ∑ j : Fin (2 * (L + 1)), coordIncl H j.1 (sqrtCesaroSeq H L ξ j.1) := by
+        ext m; rw [hilbertSeq_sum_apply]
+        by_cases hm : m < 2 * (L + 1)
+        · symm; rw [Finset.sum_eq_single ⟨m, hm⟩]
+          · simp [coordIncl_apply, lp.single_apply]
+          · intro j _ hjm
+            simp [coordIncl_apply, lp.single_apply, show m ≠ j.1 from fun h ↦ hjm (Fin.ext h.symm)]
+          · intro hnot; exact absurd (Finset.mem_univ _) hnot
+        · have hw0 : cesaroWeightVal L m = 0 := by
+            rw [cesaroWeightVal_def]; simp [show ¬ (m < L + 1) by omega, hm]
+          rw [hA_apply, hw0, Real.sqrt_zero, Complex.ofReal_zero, zero_smul]
+          symm; refine Finset.sum_eq_zero fun j _ ↦ ?_
+          simp [coordIncl_apply, lp.single_apply, show m ≠ j.1 from fun h ↦ hm (h ▸ j.2)]
+      have hrhs : PVToeplitz.op π α x (sqrtCesaroSeq H L ξ) n =
+          ∑ j : Fin (2 * (L + 1)),
+            (PVToeplitz.op π α x (coordIncl H j.1 (sqrtCesaroSeq H L ξ j.1))) n := by
+        rw [congrArg (fun ζ ↦ PVToeplitz.op π α x ζ n) htrunc, map_sum, hilbertSeq_sum_apply]
+      refine Eq.trans ?_ hrhs.symm
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [PVToeplitz.compressCP_apply, PVToeplitz.pi_entry, PVToeplitz.entryCLM_apply]
+    · have hw0 : cesaroWeightVal L n = 0 := by
+        rw [cesaroWeightVal_def]; simp [show ¬ (n < L + 1) by omega, hn]
+      simp [hw0]
+  · change (0 : CrossedProductZ π α) * 0 * 0 = 0 * _ * 0; simp
+
+private lemma scalarWeightOp_comm_pvToeplitzSection_poly_tendsto {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (c : ℤ →₀ A)
+    (w : ℕ → ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C) (hw : ∀ L n, |w L n| ≤ C)
+    (htend_m : ∀ m : ℤ, Filter.Tendsto (fun L : ℕ ↦
+      ‖scalarWeightOp H (w L) hC (hw L) * shiftPow H m -
+        shiftPow H m * scalarWeightOp H (w L) hC (hw L)‖) Filter.atTop (nhds 0)) :
+    Filter.Tendsto (fun L : ℕ ↦
+      ‖scalarWeightOp H (w L) hC (hw L) * pvToeplitzSection π α (CrossedProductZ.poly π α c) -
+        pvToeplitzSection π α (CrossedProductZ.poly π α c) * scalarWeightOp H (w L) hC (hw L)‖)
+      Filter.atTop (nhds 0) := by
+  have hsum_tend : Filter.Tendsto
+      (fun L : ℕ ↦ ∑ m ∈ c.support,
+        ‖scalarWeightOp H (w L) hC (hw L) * shiftPow H m -
+          shiftPow H m * scalarWeightOp H (w L) hC (hw L)‖ * ‖c m‖)
+      Filter.atTop (nhds 0) := by
+    have hfin : ∀ s : Finset ℤ, Filter.Tendsto
+        (fun L : ℕ ↦ ∑ m ∈ s,
+          ‖scalarWeightOp H (w L) hC (hw L) * shiftPow H m -
+            shiftPow H m * scalarWeightOp H (w L) hC (hw L)‖ * ‖c m‖)
+        Filter.atTop (nhds 0) := fun s ↦ by
+      classical
+      induction s using Finset.induction_on with
+      | empty => simp
+      | insert a s ha ih =>
+        simp_rw [Finset.sum_insert ha]
+        have ha0 : Filter.Tendsto
+            (fun L : ℕ ↦ ‖scalarWeightOp H (w L) hC (hw L) * shiftPow H a -
+              shiftPow H a * scalarWeightOp H (w L) hC (hw L)‖ * ‖c a‖)
+            Filter.atTop (nhds 0) := by
+          have h := (htend_m a).mul_const ‖c a‖
+          rwa [zero_mul] at h
+        have hadd := ha0.add ih
+        rwa [add_zero] at hadd
+    exact hfin c.support
+  refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun L ↦ ?_) hsum_tend
+  rw [pvToeplitzSection_poly]
+  change ‖scalarWeightOp H (w L) hC (hw L) *
+      (∑ m ∈ c.support, shiftPow H m * twistDiagRep π α (c m)) -
+    (∑ m ∈ c.support, shiftPow H m * twistDiagRep π α (c m)) *
+      scalarWeightOp H (w L) hC (hw L)‖ ≤ _
+  rw [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ ↦ ?_)
+  have hcomm_diag : scalarWeightOp H (w L) hC (hw L) * twistDiagRep π α (c m) =
+      twistDiagRep π α (c m) * scalarWeightOp H (w L) hC (hw L) := by
+    ext ξ n
+    change scalarWeightOp H (w L) hC (hw L) (twistDiagRep π α (c m) ξ) n =
+      twistDiagRep π α (c m) (scalarWeightOp H (w L) hC (hw L) ξ) n
+    rw [scalarWeightOp_apply, twistDiagRep_apply, twistDiagRep_apply, scalarWeightOp_apply,
+      map_smul]
+  have hfactor : scalarWeightOp H (w L) hC (hw L) * (shiftPow H m * twistDiagRep π α (c m)) -
+      (shiftPow H m * twistDiagRep π α (c m)) * scalarWeightOp H (w L) hC (hw L) =
+      (scalarWeightOp H (w L) hC (hw L) * shiftPow H m -
+        shiftPow H m * scalarWeightOp H (w L) hC (hw L)) * twistDiagRep π α (c m) := by
+    calc scalarWeightOp H (w L) hC (hw L) * (shiftPow H m * twistDiagRep π α (c m)) -
+            (shiftPow H m * twistDiagRep π α (c m)) * scalarWeightOp H (w L) hC (hw L)
+        = (scalarWeightOp H (w L) hC (hw L) * shiftPow H m) * twistDiagRep π α (c m) -
+          shiftPow H m * (twistDiagRep π α (c m) * scalarWeightOp H (w L) hC (hw L)) := by
+          simp only [mul_assoc]
+      _ = (scalarWeightOp H (w L) hC (hw L) * shiftPow H m) * twistDiagRep π α (c m) -
+          shiftPow H m * (scalarWeightOp H (w L) hC (hw L) * twistDiagRep π α (c m)) := by
+          rw [← hcomm_diag]
+      _ = _ := by noncomm_ring
+  rw [hfactor]
+  exact (norm_mul_le _ _).trans
+    (mul_le_mul_of_nonneg_left (NonUnitalStarAlgHom.norm_apply_le _ _) (norm_nonneg _))
+
+private lemma sqrtCesaro_sandwich_compactEmbed_sub_self {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) {n_k L : ℕ} (hn_le : n_k ≤ L)
+    (M_k : NonUnitalMatrix (n_k + 1) A) :
+    sqrtCesaroSeq H L * compactEmbed (toNonUnitalRep π) (n_k + 1) M_k * sqrtCesaroSeq H L -
+      compactEmbed (toNonUnitalRep π) (n_k + 1) M_k = 0 := by
+  apply sub_eq_zero.mpr
+  let K_fin := compactEmbed (toNonUnitalRep π) (n_k + 1) M_k
+  have hA_apply : ∀ (ζ : HilbertSeq H) (m : ℕ),
+      sqrtCesaroSeq H L ζ m = (√(cesaroWeightVal L m) : ℂ) • ζ m :=
+    fun ζ m ↦ scalarWeightOp_apply _ _ _ ζ m
+  ext ξ m
+  change sqrtCesaroSeq H L (K_fin (sqrtCesaroSeq H L ξ)) m = K_fin ξ m
+  have hact_eq : K_fin (sqrtCesaroSeq H L ξ) = K_fin ξ := by
+    change (∑ r : Fin (n_k + 1), ∑ s : Fin (n_k + 1), (coordIncl H r.1).comp
+        ((π (nonUnitalMatrixVal (n_k + 1) A M_k r s).snd).comp (coordEval H s.1)))
+        (sqrtCesaroSeq H L ξ) =
+      (∑ r : Fin (n_k + 1), ∑ s : Fin (n_k + 1), (coordIncl H r.1).comp
+        ((π (nonUnitalMatrixVal (n_k + 1) A M_k r s).snd).comp (coordEval H s.1))) ξ
+    simp only [sum_apply, ContinuousLinearMap.comp_apply, coordEval_apply]
+    refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_
+    have hs_lt : s.1 < L + 1 := lt_of_lt_of_le s.2 (Nat.succ_le_succ hn_le)
+    have hw1 : cesaroWeightVal L s.1 = 1 := by rw [cesaroWeightVal_def]; simp [hs_lt]
+    have hAL : sqrtCesaroSeq H L ξ s.1 = ξ s.1 := by
+      rw [hA_apply, hw1, Real.sqrt_one, Complex.ofReal_one, one_smul]
+    rw [hAL]
+  rw [hact_eq, hA_apply]
+  by_cases hm : m < L + 1
+  · have hw1 : cesaroWeightVal L m = 1 := by rw [cesaroWeightVal_def]; simp [hm]
+    rw [hw1, Real.sqrt_one, Complex.ofReal_one, one_smul]
+  · have hzero : K_fin ξ m = 0 := by
+      have hm_ge : ¬ (m < n_k + 1) := by omega
+      change ((∑ r : Fin (n_k + 1), ∑ s : Fin (n_k + 1), (coordIncl H r.1).comp
+        ((π (nonUnitalMatrixVal (n_k + 1) A M_k r s).snd).comp (coordEval H s.1))) ξ) m = 0
+      simp only [sum_apply, hilbertSeq_sum_apply, ContinuousLinearMap.comp_apply, coordEval_apply]
+      refine Finset.sum_eq_zero fun r _ ↦ Finset.sum_eq_zero fun s _ ↦ ?_
+      rw [coordIncl_apply, lp.single_apply]
+      simp [show m ≠ r.1 from fun h ↦ hm_ge (h ▸ r.2)]
+    rw [hzero, smul_zero]
+
+private lemma pvToeplitz_cesaro_approx_tendsto {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [CStarAlgebra A]
+    (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (α : A ≃⋆ₐ[ℂ] A) (x : PVToeplitz π α) :
+    Filter.Tendsto
+      (fun L : ℕ ↦
+        ‖(pvSqrtCesaro π α L * x * pvSqrtCesaro π α L +
+          pvSqrtOneSubCesaro π α L * PVToeplitz.sectionCP π α (PVToeplitz.sym π α x) *
+            pvSqrtOneSubCesaro π α L) - x‖)
+      Filter.atTop (nhds 0) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  let b := PVToeplitz.sym π α x
+  let k_op := PVToeplitz.op π α x - pvToeplitzSection π α b
+  have hk_mem : k_op ∈ closure ((⨆ n : ℕ, (compactEmbed (toNonUnitalRep π) (n + 1)).range :
+      NonUnitalStarSubalgebra ℂ (HilbertSeq H →L[ℂ] HilbertSeq H)) :
+      Set (HilbertSeq H →L[ℂ] HilbertSeq H)) := x.2
+  obtain ⟨y_k, hy_k_mem, hy_k_dist⟩ :=
+    Metric.mem_closure_iff.mp hk_mem (ε / 12) (by linarith)
+  obtain ⟨n_k, M_k, rfl⟩ := mem_iSup_compactEmbed_local (toNonUnitalRep π) hy_k_mem
+  obtain ⟨y_b, hy_b_ball, ⟨c_b, rfl⟩⟩ :=
+    Metric.dense_iff.mp (CrossedProductZ.dense_range_poly π α) b (ε / 12) (by linarith)
+  have hb_dist : ‖CrossedProductZ.poly π α c_b - b‖ < ε / 12 := by
+    rw [Metric.mem_ball, dist_eq_norm] at hy_b_ball; exact hy_b_ball
+  have hk_dist : ‖k_op - compactEmbed (toNonUnitalRep π) (n_k + 1) M_k‖ < ε / 12 := by
+    rw [dist_eq_norm] at hy_k_dist; exact hy_k_dist
+  let T_poly := pvToeplitzSection π α (CrossedProductZ.poly π α c_b)
+  have hcommA := scalarWeightOp_comm_pvToeplitzSection_poly_tendsto π α c_b
+    (fun L n ↦ √(cesaroWeightVal L n)) 1 zero_le_one
+    (fun L n ↦ by
+      rw [abs_of_nonneg (Real.sqrt_nonneg _)]
+      exact Real.sqrt_le_one.mpr (cesaroWeightVal_bounds L n).2)
+    sqrtCesaro_comm_shiftPow_tendsto_zero
+  have hcommB := scalarWeightOp_comm_pvToeplitzSection_poly_tendsto π α c_b
+    (fun L n ↦ √(1 - cesaroWeightVal L n)) 1 zero_le_one
+    (fun L n ↦ by
+      rw [abs_of_nonneg (Real.sqrt_nonneg _)]
+      exact Real.sqrt_le_one.mpr (by linarith [(cesaroWeightVal_bounds L n).1]))
+    sqrtOneSub_comm_shiftPow_tendsto_zero
+  obtain ⟨L_A, hLA⟩ := Metric.tendsto_atTop.mp hcommA (ε / 12) (by linarith)
+  obtain ⟨L_B, hLB⟩ := Metric.tendsto_atTop.mp hcommB (ε / 12) (by linarith)
+  refine ⟨max (max L_A L_B) n_k, fun L hL ↦ ?_⟩
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _), PVToeplitz.norm_eq_max, max_lt_iff]
+  have hsym0 : PVToeplitz.sym π α
+      ((pvSqrtCesaro π α L * x * pvSqrtCesaro π α L +
+        pvSqrtOneSubCesaro π α L * PVToeplitz.sectionCP π α b * pvSqrtOneSubCesaro π α L) - x) =
+      0 := by change (0 * b * 0 + 1 * b * 1) - b = 0; simp
+  refine ⟨?_, by rw [hsym0, norm_zero]; exact hε⟩
+  set A_L := sqrtCesaroSeq H L
+  set B_L := sqrtOneSubCesaroSeq H L
+  have hnorm_AL : ‖A_L‖ ≤ 1 := norm_scalarWeightOp_le _ zero_le_one _
+  have hnorm_BL : ‖B_L‖ ≤ 1 := norm_scalarWeightOp_le _ zero_le_one _
+  let K_fin := compactEmbed (toNonUnitalRep π) (n_k + 1) M_k
+  let δk := k_op - K_fin
+  let δT := pvToeplitzSection π α b - T_poly
+  have hop_eq : PVToeplitz.op π α
+      ((pvSqrtCesaro π α L * x * pvSqrtCesaro π α L +
+        pvSqrtOneSubCesaro π α L * PVToeplitz.sectionCP π α b * pvSqrtOneSubCesaro π α L) - x) =
+      (A_L * δk * A_L - δk) + (A_L * K_fin * A_L - K_fin) +
+        (A_L * δT * A_L + B_L * δT * B_L - δT) +
+        (A_L * T_poly * A_L + B_L * T_poly * B_L - T_poly) := by
+    change (A_L * PVToeplitz.op π α x * A_L + B_L * pvToeplitzSection π α b * B_L) -
+        PVToeplitz.op π α x = _
+    rw [show PVToeplitz.op π α x = k_op + pvToeplitzSection π α b from (sub_add_cancel _ _).symm,
+      show k_op = δk + K_fin from (sub_add_cancel _ _).symm,
+      show pvToeplitzSection π α b = δT + T_poly from (sub_add_cancel _ _).symm]
+    noncomm_ring
+  have hterm1 : ‖A_L * δk * A_L - δk‖ < ε / 6 := by
+    calc ‖A_L * δk * A_L - δk‖ ≤ ‖A_L * δk * A_L‖ + ‖δk‖ := norm_sub_le _ _
+      _ ≤ (‖A_L‖ * ‖δk‖) * ‖A_L‖ + ‖δk‖ := add_le_add ((norm_mul_le _ _).trans
+          (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))) le_rfl
+      _ ≤ (1 * ‖δk‖) * 1 + ‖δk‖ := by gcongr
+      _ < 2 * (ε / 12) := by linarith
+      _ = ε / 6 := by ring
+  have hterm2 : A_L * K_fin * A_L - K_fin = 0 :=
+    sqrtCesaro_sandwich_compactEmbed_sub_self π ((le_max_right (max L_A L_B) n_k).trans hL) M_k
+  have hδT_norm : ‖δT‖ < ε / 12 := by
+    rw [show δT = pvToeplitzSection π α (b - CrossedProductZ.poly π α c_b) by
+      dsimp [δT, T_poly]; rw [pvToeplitzSection_sub]]
+    exact (norm_pvToeplitzSection_le π α _).trans_lt (by rwa [norm_sub_rev])
+  have hterm3 : ‖A_L * δT * A_L + B_L * δT * B_L - δT‖ < ε / 4 := by
+    calc ‖A_L * δT * A_L + B_L * δT * B_L - δT‖
+        ≤ (‖A_L * δT * A_L‖ + ‖B_L * δT * B_L‖) + ‖δT‖ :=
+          (norm_sub_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+      _ ≤ ((‖A_L‖ * ‖δT‖) * ‖A_L‖ + (‖B_L‖ * ‖δT‖) * ‖B_L‖) + ‖δT‖ := add_le_add (add_le_add
+          ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)))
+          ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))))
+          le_rfl
+      _ ≤ ((1 * ‖δT‖) * 1 + (1 * ‖δT‖) * 1) + ‖δT‖ := by gcongr
+      _ < 3 * (ε / 12) := by linarith
+      _ = ε / 4 := by ring
+  have hterm4 : ‖A_L * T_poly * A_L + B_L * T_poly * B_L - T_poly‖ < ε / 6 := by
+    have hdecomp4 : A_L * T_poly * A_L + B_L * T_poly * B_L - T_poly =
+        (A_L * T_poly - T_poly * A_L) * A_L + (B_L * T_poly - T_poly * B_L) * B_L := by
+      calc A_L * T_poly * A_L + B_L * T_poly * B_L - T_poly
+          = A_L * T_poly * A_L + B_L * T_poly * B_L - T_poly * (A_L * A_L + B_L * B_L) := by
+            rw [sqrtCesaroSeq_sq_add_sqrtOneSubCesaroSeq_sq L, mul_one]
+        _ = _ := by noncomm_ring
+    rw [hdecomp4]
+    have h1A : ‖A_L * T_poly - T_poly * A_L‖ < ε / 12 := by
+      have h := hLA L ((le_max_left L_A L_B).trans (le_max_left _ n_k) |>.trans hL)
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)] at h; exact h
+    have h1B : ‖B_L * T_poly - T_poly * B_L‖ < ε / 12 := by
+      have h := hLB L ((le_max_right L_A L_B).trans (le_max_left _ n_k) |>.trans hL)
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)] at h; exact h
+    calc ‖(A_L * T_poly - T_poly * A_L) * A_L + (B_L * T_poly - T_poly * B_L) * B_L‖
+        ≤ ‖A_L * T_poly - T_poly * A_L‖ * ‖A_L‖ + ‖B_L * T_poly - T_poly * B_L‖ * ‖B_L‖ :=
+          (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+      _ ≤ ‖A_L * T_poly - T_poly * A_L‖ * 1 + ‖B_L * T_poly - T_poly * B_L‖ * 1 := by gcongr
+      _ < (ε / 12) * 1 + (ε / 12) * 1 := by gcongr
+      _ = ε / 6 := by ring
+  rw [hop_eq, hterm2, add_zero]
+  calc ‖(A_L * δk * A_L - δk) + (A_L * δT * A_L + B_L * δT * B_L - δT) +
+          (A_L * T_poly * A_L + B_L * T_poly * B_L - T_poly)‖
+      ≤ (‖A_L * δk * A_L - δk‖ + ‖A_L * δT * A_L + B_L * δT * B_L - δT‖) +
+          ‖A_L * T_poly * A_L + B_L * T_poly * B_L - T_poly‖ :=
+        (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+    _ < (ε / 6 + ε / 4) + ε / 6 := add_lt_add (add_lt_add hterm1 hterm3) hterm4
+    _ < ε := by linarith
+
+/-- Pimsner--Voiculescu Toeplitz algebras over nuclear unital $C^*$-algebras are nuclear: if `A`
+satisfies `IsNuclearCStarAlgebra` and `π : A →⋆ₐ[ℂ] (H →L[ℂ] H)` is injective, then
+`PVToeplitz π α` satisfies `IsNuclearCStarAlgebra`. -/
+theorem IsNuclearCStarAlgebra.pvToeplitz {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (hA : IsNuclearCStarAlgebra A)
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) :
+    IsNuclearCStarAlgebra (PVToeplitz π α) where
+  approx_cpap F {ε} hε := by
+    classical
+    have hex : ∀ x : PVToeplitz π α, ∃ Lx : ℕ, ∀ L ≥ Lx,
+        ‖(pvSqrtCesaro π α L * x * pvSqrtCesaro π α L +
+          pvSqrtOneSubCesaro π α L * PVToeplitz.sectionCP π α (PVToeplitz.sym π α x) *
+            pvSqrtOneSubCesaro π α L) - x‖ < ε / 2 := fun x ↦
+      Metric.tendsto_atTop.mp (pvToeplitz_cesaro_approx_tendsto π α x) (ε / 2) (half_pos hε) |>.imp
+        fun Lx hLx L hL ↦ by
+          simpa [Real.dist_eq, abs_of_nonneg (norm_nonneg _)] using hLx L hL
+    choose Lfn hLfn using hex
+    let L : ℕ := F.sup Lfn
+    let m : ℕ := 2 * (L + 1)
+    let M_alg := CStarMatrix (Fin m) (Fin m) A
+    let C_alg := CrossedProductZ π α
+    let ι : PVToeplitz π α →CP (M_alg × C_alg) :=
+      (PVToeplitz.compressCP hπ α m).prod
+        (CompletelyPositiveMap.ofNonUnitalStarAlgHom (PVToeplitz.symHom π α).toNonUnitalStarAlgHom)
+    let ρ₁ : M_alg →CP PVToeplitz π α :=
+      sandwichCP (CompletelyPositiveMap.ofNonUnitalStarAlgHom (PVToeplitz.cornerHom π α m))
+        (pvSqrtCesaro π α L)
+    let ρ₂ : C_alg →CP PVToeplitz π α :=
+      sandwichCP (PVToeplitz.sectionCP π α) (pvSqrtOneSubCesaro π α L)
+    let ρ : (M_alg × C_alg) →CP PVToeplitz π α :=
+      addCP
+        (ρ₁.comp (CompletelyPositiveMap.ofNonUnitalStarAlgHom
+          (NonUnitalStarAlgHom.fst ℂ M_alg C_alg)))
+        (ρ₂.comp (CompletelyPositiveMap.ofNonUnitalStarAlgHom
+          (NonUnitalStarAlgHom.snd ℂ M_alg C_alg)))
+    have hsa_A : star (pvSqrtCesaro π α L) = pvSqrtCesaro π α L :=
+      PVToeplitz.ext π α (isSelfAdjoint_scalarWeightOp _ zero_le_one fun n ↦ by
+        rw [abs_of_nonneg (Real.sqrt_nonneg _)]
+        exact Real.sqrt_le_one.mpr (cesaroWeightVal_bounds L n).2) (star_zero _)
+    have hsa_B : star (pvSqrtOneSubCesaro π α L) = pvSqrtOneSubCesaro π α L :=
+      PVToeplitz.ext π α (isSelfAdjoint_scalarWeightOp _ zero_le_one fun n ↦ by
+        rw [abs_of_nonneg (Real.sqrt_nonneg _)]
+        exact Real.sqrt_le_one.mpr (by linarith [(cesaroWeightVal_bounds L n).1])) (star_one _)
+    have hι_contr : ι.IsContractive :=
+      (PVToeplitz.isContractive_compressCP hπ α m).prod
+        (CompletelyPositiveMap.isContractive_ofNonUnitalStarAlgHom _)
+    have hρ_contr : ρ.IsContractive := by
+      rw [CompletelyPositiveMap.isContractive_iff_map_one_le_one]
+      have h1 : ρ 1 = 1 := by
+        change (star (pvSqrtCesaro π α L) * PVToeplitz.cornerHom π α m (1 : M_alg) *
+            pvSqrtCesaro π α L) +
+          (star (pvSqrtOneSubCesaro π α L) * PVToeplitz.sectionCP π α 1 *
+            pvSqrtOneSubCesaro π α L) = 1
+        have hcomp1 : PVToeplitz.compressCP hπ α m 1 = (1 : M_alg) := by
+          ext i j; rw [PVToeplitz.compressCP_apply, PVToeplitz.entry_one, CStarMatrix.one_apply]
+          by_cases hij : i = j
+          · subst hij; simp
+          · simp [hij, show i.1 ≠ j.1 from fun h ↦ hij (Fin.ext h)]
+        have hsec1 : PVToeplitz.sectionCP π α 1 = 1 :=
+          PVToeplitz.ext π α (pvToeplitzSection_one π α) rfl
+        rw [← hcomp1, hsa_A, hsa_B, sqrtCesaro_sandwich_eq_corner hπ α L 1, hsec1, mul_one, mul_one,
+          pvSqrt_partition_of_unity]
+      rw [h1]
+    have hM_nuc : IsNuclearCStarAlgebra M_alg := hA.cstarMatrix m
+    have hC_nuc : IsNuclearCStarAlgebra C_alg := hA.crossedProductZ hπ α
+    obtain ⟨k, ψ, η, hψ, hη, hprod⟩ :=
+      (@instIsNuclearCStarAlgebraProd _ _ _ _ _ _ _ _ hM_nuc hC_nuc).approx_cpap
+        (F.image ι) (half_pos hε)
+    refine ⟨k, ψ.comp ι, ρ.comp η, hψ.comp hι_contr, hρ_contr.comp hη, fun x hx ↦ ?_⟩
+    have hρ_eval : ρ (ι x) = pvSqrtCesaro π α L * x * pvSqrtCesaro π α L +
+        pvSqrtOneSubCesaro π α L * PVToeplitz.sectionCP π α (PVToeplitz.sym π α x) *
+          pvSqrtOneSubCesaro π α L := by
+      change (star (pvSqrtCesaro π α L) * PVToeplitz.cornerHom π α m
+            (PVToeplitz.compressCP hπ α m x) * pvSqrtCesaro π α L) +
+        (star (pvSqrtOneSubCesaro π α L) * PVToeplitz.sectionCP π α (PVToeplitz.sym π α x) *
+          pvSqrtOneSubCesaro π α L) = _
+      rw [hsa_A, hsa_B, sqrtCesaro_sandwich_eq_corner hπ α L x]
+    have hret : ‖ρ (ι x) - x‖ < ε / 2 := by rw [hρ_eval]; exact hLfn x L (Finset.le_sup hx)
+    have h1 : ‖ρ (η (ψ (ι x))) - ρ (ι x)‖ < ε / 2 := by
+      rw [← map_sub]; exact (hρ_contr _).trans_lt (hprod (ι x) (Finset.mem_image_of_mem ι hx))
+    calc ‖(ρ.comp η) ((ψ.comp ι) x) - x‖
+        = ‖(ρ (η (ψ (ι x))) - ρ (ι x)) + (ρ (ι x) - x)‖ := by
+          change ‖ρ (η (ψ (ι x))) - x‖ = _; congr 1; abel
+      _ ≤ ‖ρ (η (ψ (ι x))) - ρ (ι x)‖ + ‖ρ (ι x) - x‖ := norm_add_le _ _
+      _ < ε / 2 + ε / 2 := add_lt_add h1 hret
+      _ = ε := add_halves ε
+
+end PVToeplitzNuclearity
+
+/-! ### Section 4: Unital $K_0$ and $K_1$ Pimsner--Voiculescu Toeplitz Isomorphisms -/
+
+section UnitalKTheoryBridges
+
+/-- For an injective unital representation `π` of a unital $C^*$-algebra `A`, the canonical base
+inclusion `PVToeplitz.baseIncl π α` induces a bijection on `StarProjection.OrderedK0`. -/
+theorem PVToeplitz.orderedK0_bijective {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) :
+    Function.Bijective (StarProjection.OrderedK0.map (PVToeplitz.baseIncl π α)) := by
+  have hbij := nk0_pvToeplitz_baseIncl_bijective hπ α
+  let eA := NK0.unitalEquiv A
+  let eT := NK0.unitalEquiv (PVToeplitz π α)
+  have hcomm : (StarProjection.OrderedK0.map (PVToeplitz.baseIncl π α) :
+      StarProjection.OrderedK0 A → StarProjection.OrderedK0 (PVToeplitz π α)) =
+      eT ∘ NK0.map (PVToeplitz.baseIncl π α).toNonUnitalStarAlgHom ∘ eA.symm := by
+    funext x
+    simp only [Function.comp_apply, NK0.unitalEquiv_map, eA, eT, AddEquiv.apply_symm_apply]
+  rw [hcomm]
+  exact eT.bijective.comp (hbij.comp eA.symm.bijective)
+
+/-- Canonical additive isomorphism $K_0(A) \simeq_+ K_0(\mathcal{T}(A, \alpha))$ induced by
+`PVToeplitz.baseIncl π α` for an injective representation `π`. -/
+def PVToeplitz.orderedK0Equiv {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) :
+    StarProjection.OrderedK0 A ≃+ StarProjection.OrderedK0 (PVToeplitz π α) :=
+  AddEquiv.ofBijective (StarProjection.OrderedK0.map (PVToeplitz.baseIncl π α))
+    (PVToeplitz.orderedK0_bijective hπ α)
+
+/-- Evaluation of `PVToeplitz.orderedK0Equiv` agrees with `StarProjection.OrderedK0.map`. -/
+@[simp, grind =]
+theorem PVToeplitz.orderedK0Equiv_apply {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (x : StarProjection.OrderedK0 A) :
+    PVToeplitz.orderedK0Equiv hπ α x =
+      StarProjection.OrderedK0.map (PVToeplitz.baseIncl π α) x := (rfl)
+
+/-- For an injective unital representation `π` of a unital $C^*$-algebra `A`, the canonical base
+inclusion `PVToeplitz.baseIncl π α` induces a bijection on `K1Group`. -/
+theorem PVToeplitz.k1Group_bijective {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) :
+    Function.Bijective (K1Group.map (PVToeplitz.baseIncl π α)) := by
+  have hbij := nk1_pvToeplitz_baseIncl_bijective hπ α
+  let eA := NK1.unitalEquiv A
+  let eT := NK1.unitalEquiv (PVToeplitz π α)
+  have hcomm : (K1Group.map (PVToeplitz.baseIncl π α) :
+      K1Group A → K1Group (PVToeplitz π α)) =
+      eT ∘ NK1.map (PVToeplitz.baseIncl π α).toNonUnitalStarAlgHom ∘ eA.symm := by
+    funext x
+    simp only [Function.comp_apply, NK1.unitalEquiv_map, eA, eT, AddEquiv.apply_symm_apply]
+  rw [hcomm]
+  exact eT.bijective.comp (hbij.comp eA.symm.bijective)
+
+/-- Canonical additive isomorphism $K_1(A) \simeq_+ K_1(\mathcal{T}(A, \alpha))$ induced by
+`PVToeplitz.baseIncl π α` for an injective representation `π`. -/
+def PVToeplitz.k1GroupEquiv {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A) :
+    K1Group A ≃+ K1Group (PVToeplitz π α) :=
+  AddEquiv.ofBijective (K1Group.map (PVToeplitz.baseIncl π α))
+    (PVToeplitz.k1Group_bijective hπ α)
+
+/-- Evaluation of `PVToeplitz.k1GroupEquiv` agrees with `K1Group.map`. -/
+@[simp, grind =]
+theorem PVToeplitz.k1GroupEquiv_apply {H A : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    {π : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hπ : Function.Injective π) (α : A ≃⋆ₐ[ℂ] A)
+    (x : K1Group A) :
+    PVToeplitz.k1GroupEquiv hπ α x = K1Group.map (PVToeplitz.baseIncl π α) x := (rfl)
+
+end UnitalKTheoryBridges
+
+/-! ### Section 5: Concrete Coburn Toeplitz Witness -/
+
+section ConcreteCoburnWitness
+
+/-- Non-vacuity witness on the classical Coburn Toeplitz $C^*$-algebra
+$\mathcal{T} = \mathcal{T}(\mathbb{C}, \mathrm{id})$ (`PVToeplitz complexScalarRep (.refl ℂ ℂ)`):
+$\mathcal{T}$ is nontrivial, nuclear, satisfies $K_0(\mathbb{C}) \simeq_+ K_0(\mathcal{T})$, and
+has trivial $K_1$-group $K_1(\mathcal{T}) = 0$. -/
+theorem nontrivial_isNuclear_and_kTheory_pvToeplitz_complex :
+    let α := StarAlgEquiv.refl ℂ ℂ
+    Nontrivial (PVToeplitz complexScalarRep α) ∧
+      IsNuclearCStarAlgebra (PVToeplitz complexScalarRep α) ∧
+      Nonempty (StarProjection.OrderedK0 ℂ ≃+
+        StarProjection.OrderedK0 (PVToeplitz complexScalarRep α)) ∧
+      Subsingleton (K1Group (PVToeplitz complexScalarRep α)) := by
+  intro α
+  refine ⟨⟨0, 1, fun h01 ↦ ?_⟩,
+    instIsNuclearCStarAlgebraComplex.pvToeplitz complexScalarRep_injective α,
+    ⟨PVToeplitz.orderedK0Equiv complexScalarRep_injective α⟩, ?_⟩
+  · have h := congrArg (fun x ↦ PVToeplitz.entry complexScalarRep_injective α x 0 0) h01
+    have h0 : PVToeplitz.entry complexScalarRep_injective α 0 0 0 = 0 :=
+      complexScalarRep_injective (by rw [PVToeplitz.pi_entry]; ext; simp)
+    have h1 : PVToeplitz.entry complexScalarRep_injective α 1 0 0 = 1 := by
+      simpa using PVToeplitz.entry_one complexScalarRep_injective α 0 0
+    rw [h0, h1] at h
+    exact zero_ne_one h
+  · have hsub : Subsingleton (K1Group ℂ) := K1Group.subsingleton_complex
+    exact (PVToeplitz.k1GroupEquiv complexScalarRep_injective α).symm.injective.subsingleton
+
+end ConcreteCoburnWitness
+
+end CStarAlgebra

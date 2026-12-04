@@ -1,0 +1,1015 @@
+module
+
+public import PaperLib.Algebra.ContinuedFractions.Cylinders
+public import Mathlib.Topology.MetricSpace.HausdorffDimension
+
+/-!
+# Periodic Digit Insertion and Hölder Dimension Bounds for Bounded Digit Averages
+
+This module establishes the periodic `1`-insertion anti-Hölder dimension comparison for zero-headed
+simple continued fractions with bounded partial-quotient prefix averages:
+
+1. **Periodic `1`-insertion and extraction (`GenContFract.insertOneEvery`,
+   `GenContFract.blockInsertMap`, `GenContFract.blockExtractMap`)**: inserting `1` before every
+   block of `L ≥ 1` partial quotients places `a_m` (`m ≥ 1`) at index `m + (m - 1) / L + 1` and
+   yields a left-invertible embedding on `(0, 1) \ ℚ`.
+2. **Prefix-sum reduction (`GenContFract.sum_Icc_insertOneEvery_eq`,
+   `GenContFract.sum_Icc_insertOneEvery_lt`,
+   `GenContFract.blockInsertMap_image_prefixAvgLe_subset`)**: exact prefix decomposition into
+   `(N + L) / (L + 1)` inserted `1`'s plus `N - (N + L) / (L + 1)` original partial quotients,
+   strictly lowering non-strict prefix averages `≤ β` below `α` whenever `1 < α < β` and
+   `L * (β - α) < α - 1`.
+3. **Continuant and exponential denominator bounds (`GenContFract.cfDenSeq_insertOneEvery_le`,
+   `GenContFract.two_pow_le_four_mul_cfDenSeq_sq`,
+   `GenContFract.two_pow_div_le_four_mul_cfDenSeq_rpow`)**: Wu single-digit insertion bounds
+   `q_{m + m/L + 1}(insertOneEvery L a) ≤ 2 ^ (m / L + 1) * q_m(a)` combined with Khintchine's
+   exponential growth `(2 : ℝ) ^ (m / L) ≤ 4 * q_m(a) ^ (2 / L)`.
+4. **Anti-Hölder separation and Hausdorff dimension comparison
+   (`GenContFract.exists_holderOnWith_blockExtractMap`,
+   `GenContFract.dimH_prefixAvgLe_le_mul_dimH_prefixAvgLt`)**: cylinder-diameter upper bounds,
+   Möbius parameter separation, and polynomial-vs-exponential domination (`m + 2 ≤ (L + 1) * 2^q`)
+   prove that `blockExtractMap L` is Hölder of exponent `L / (L + 6)` on the inserted image of the
+   `≤ β` prefix-average set, yielding the multiplicative Hausdorff dimension bound with factor
+   `1 + 6 / L`.
+
+## Main declarations
+
+- `GenContFract.insertOneEvery`, `GenContFract.insertOneEvery_def`,
+  `GenContFract.insertOneEvery_zero`, `GenContFract.insertOneEvery_succ`,
+  `GenContFract.one_le_insertOneEvery`, `GenContFract.insertOneEvery_slot`.
+- `GenContFract.blockInsertMap`, `GenContFract.blockInsertMap_def`,
+  `GenContFract.blockExtractMap`, `GenContFract.blockExtractMap_def`,
+  `GenContFract.blockExtractMap_blockInsertMap`.
+- `GenContFract.sum_Icc_insertOneEvery_eq`, `GenContFract.sum_Icc_insertOneEvery_lt`,
+  `GenContFract.blockInsertMap_image_prefixAvgLe_subset`.
+- `GenContFract.cfDenSeq_insertOneEvery_le`, `GenContFract.two_pow_le_four_mul_cfDenSeq_sq`,
+  `GenContFract.two_pow_div_le_four_mul_cfDenSeq_rpow`.
+- `GenContFract.exists_holderOnWith_blockExtractMap`,
+  `GenContFract.dimH_prefixAvgLe_le_mul_dimH_prefixAvgLt`.
+-/
+
+@[expose] public section
+
+open scoped ENNReal NNReal
+
+namespace GenContFract
+
+/-! ### Periodic `1`-Insertion and Real Extraction Maps -/
+
+section Definitions
+
+/-- Periodic insertion of the partial quotient `1` before every length-`L` block of a `1`-indexed
+sequence `a : ℕ → ℕ`: at `j = 0` it returns `0`, and at `j = k + 1 ≥ 1` it returns `1` when
+`k % (L + 1) = 0` and `a ((k / (L + 1)) * L + k % (L + 1))` otherwise. -/
+def insertOneEvery (L : ℕ) (a : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | k + 1 =>
+    if k % (L + 1) = 0 then 1
+    else a ((k / (L + 1)) * L + k % (L + 1))
+
+/-- Unfolding identity for `GenContFract.insertOneEvery`. -/
+theorem insertOneEvery_def (L : ℕ) (a : ℕ → ℕ) (j : ℕ) :
+    insertOneEvery L a j =
+      if j = 0 then 0
+      else if (j - 1) % (L + 1) = 0 then 1
+      else a (((j - 1) / (L + 1)) * L + (j - 1) % (L + 1)) := by
+  cases j with
+  | zero => rfl
+  | succ _ => rfl
+
+/-- Zero-index value `insertOneEvery L a 0 = 0`. -/
+@[simp, grind =]
+theorem insertOneEvery_zero (L : ℕ) (a : ℕ → ℕ) : insertOneEvery L a 0 = 0 := by
+  rfl
+
+/-- Successor formula for `insertOneEvery L a (k + 1)`. -/
+theorem insertOneEvery_succ (L : ℕ) (a : ℕ → ℕ) (k : ℕ) :
+    insertOneEvery L a (k + 1) =
+      if k % (L + 1) = 0 then 1
+      else a ((k / (L + 1)) * L + k % (L + 1)) := by
+  rfl
+
+/-- Real continued-fraction map inserting `1` every `L` canonical Gauss digits of `x`. -/
+noncomputable def blockInsertMap (L : ℕ) (x : ℝ) : ℝ :=
+  infEvalInt 0 (insertOneEvery L (cfDigit x))
+
+/-- Unfolding identity for `GenContFract.blockInsertMap`. -/
+theorem blockInsertMap_def (L : ℕ) (x : ℝ) :
+    blockInsertMap L x = infEvalInt 0 (insertOneEvery L (cfDigit x)) := by
+  rfl
+
+/-- Real continued-fraction extraction map reading digits at slots `m + (m - 1) / L + 1`. -/
+noncomputable def blockExtractMap (L : ℕ) (z : ℝ) : ℝ :=
+  infEvalInt 0 (fun m ↦ if m = 0 then 0 else cfDigit z (m + (m - 1) / L + 1))
+
+/-- Unfolding identity for `GenContFract.blockExtractMap`. -/
+theorem blockExtractMap_def (L : ℕ) (z : ℝ) :
+    blockExtractMap L z =
+      infEvalInt 0 (fun m ↦ if m = 0 then 0 else cfDigit z (m + (m - 1) / L + 1)) := by
+  rfl
+
+end Definitions
+
+/-! ### Slot Combinatorics and Left-Inverse Property -/
+
+section CombinatoricsAndLeftInverse
+
+private lemma infEvalInt_congr_pos_aux (a₀ : ℤ) {a b : ℕ → ℕ}
+    (h : ∀ i, 1 ≤ i → a i = b i) :
+    infEvalInt a₀ a = infEvalInt a₀ b := by
+  have hfn : (fun i : ℕ ↦ a (i + 1)) = fun i : ℕ ↦ b (i + 1) :=
+    funext fun i ↦ h (i + 1) (by omega)
+  have hfin : finEvalInt a₀ a = finEvalInt a₀ b := by
+    ext n
+    simp only [finEvalInt_def, hfn]
+  rw [infEvalInt_def, infEvalInt_def, hfin]
+
+/-- Positivity of digits (`1 ≤ a i` for `i ≥ 1`) is preserved by `insertOneEvery L`. -/
+theorem one_le_insertOneEvery {L : ℕ} {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) :
+    ∀ j, 1 ≤ j → 1 ≤ insertOneEvery L a j := by
+  intro j hj
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj
+  rw [insertOneEvery_succ]
+  split_ifs with hmod
+  · exact le_rfl
+  · exact ha ((k / (L + 1)) * L + k % (L + 1)) (by omega)
+
+private lemma insertOneEvery_block_offset (L q : ℕ) (a : ℕ → ℕ) {r : ℕ}
+    (hr1 : 1 ≤ r) (hrL : r ≤ L) :
+    insertOneEvery L a (q * (L + 1) + r + 1) = a (q * L + r) := by
+  have hlt : r < L + 1 := by omega
+  have hk : q * (L + 1) + r = r + (L + 1) * q := by ring
+  have hmod : (q * (L + 1) + r) % (L + 1) = r := by
+    rw [hk, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+  have hdiv : (q * (L + 1) + r) / (L + 1) = q := by
+    rw [hk, Nat.add_mul_div_left _ _ (Nat.succ_pos L), Nat.div_eq_of_lt hlt, zero_add]
+  have hr0 : r ≠ 0 := by omega
+  rw [insertOneEvery_succ, hmod, hdiv]
+  simp [hr0]
+
+/-- For `1 ≤ L` and `1 ≤ m`, the `m`-th original digit `a m` sits at index
+`m + (m - 1) / L + 1` in `insertOneEvery L a`. -/
+theorem insertOneEvery_slot {L : ℕ} (hL : 1 ≤ L) (a : ℕ → ℕ) {m : ℕ} (hm : 1 ≤ m) :
+    insertOneEvery L a (m + (m - 1) / L + 1) = a m := by
+  have hdiv_mod := Nat.div_add_mod (m - 1) L
+  set q := (m - 1) / L
+  set r₀ := (m - 1) % L
+  have hr₀ : r₀ < L := Nat.mod_lt (m - 1) hL
+  have hm_eq : m = q * L + (r₀ + 1) := by
+    have hmul : L * q = q * L := Nat.mul_comm L q
+    omega
+  have hidx : m + q + 1 = q * (L + 1) + (r₀ + 1) + 1 := by
+    calc
+      m + q + 1 = q * L + (r₀ + 1) + q + 1 := by rw [hm_eq]
+      _ = q * (L + 1) + (r₀ + 1) + 1 := by ring
+  rw [hidx, insertOneEvery_block_offset L q a (by omega) (by omega), ← hm_eq]
+
+/-- Shift equivariance of `insertOneEvery` by one or more full `(L + 1)`-blocks. -/
+private lemma insertOneEvery_shift_blocks (L q : ℕ) (a : ℕ → ℕ) {j : ℕ} (hj : 1 ≤ j) :
+    insertOneEvery L a (q * (L + 1) + j) = insertOneEvery L (fun i ↦ a (q * L + i)) j := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj
+  have hk : q * (L + 1) + (k + 1) = (k + (L + 1) * q) + 1 := by ring
+  rw [hk, insertOneEvery_succ, insertOneEvery_succ, Nat.add_mul_mod_self_left,
+    Nat.add_mul_div_left _ _ (Nat.succ_pos L)]
+  split_ifs with hmod
+  · rfl
+  · congr 1
+    ring
+
+/-- If `a` and `a'` agree on `1 .. m`, then `insertOneEvery L a` and `insertOneEvery L a'` agree
+on `1 .. m + m / L + 1`. -/
+private lemma insertOneEvery_congr_prefix {L : ℕ} (hL : 1 ≤ L) {a a' : ℕ → ℕ} {m : ℕ}
+    (heq : ∀ i, 1 ≤ i → i ≤ m → a i = a' i) :
+    ∀ j, 1 ≤ j → j ≤ m + m / L + 1 → insertOneEvery L a j = insertOneEvery L a' j := by
+  intro j hj1 hjN
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj1
+  rw [insertOneEvery_succ, insertOneEvery_succ]
+  split_ifs with hmod
+  · rfl
+  · set qk := k / (L + 1)
+    set rk := k % (L + 1)
+    have hrk_lt : rk < L + 1 := Nat.mod_lt k (Nat.succ_pos L)
+    have hrk1 : 1 ≤ rk := by omega
+    have hk_eq : k = qk * L + rk + qk := by
+      have hdm := Nat.div_add_mod k (L + 1)
+      calc
+        k = (L + 1) * qk + rk := hdm.symm
+        _ = qk * L + rk + qk := by ring
+    refine heq (qk * L + rk) (by omega) ?_
+    by_contra hgt
+    have hm_le : m ≤ qk * L + (rk - 1) := by omega
+    have hdiv_eq : (qk * L + (rk - 1)) / L = qk := by
+      rw [show qk * L + (rk - 1) = (rk - 1) + L * qk by ring,
+        Nat.add_mul_div_left _ _ hL, Nat.div_eq_of_lt (by omega), zero_add]
+    have hm_div : m / L ≤ qk := (Nat.div_le_div_right hm_le).trans_eq hdiv_eq
+    omega
+
+/-- At index `(m + m / L + 1) + 2`, `insertOneEvery L a` is either `1` or `a (m + 2)`. -/
+private lemma insertOneEvery_slot_add_two {L : ℕ} (hL : 1 ≤ L) (a : ℕ → ℕ) (m : ℕ) :
+    insertOneEvery L a (m + m / L + 3) = 1 ∨
+      insertOneEvery L a (m + m / L + 3) = a (m + 2) := by
+  have hdm := Nat.div_add_mod m L
+  set q := m / L
+  set r₀ := m % L
+  have hr₀ : r₀ < L := Nat.mod_lt m hL
+  have hm_eq : m = q * L + r₀ := by
+    have hmul : L * q = q * L := Nat.mul_comm L q
+    omega
+  by_cases hlast : r₀ + 2 = L + 1
+  · left
+    have hidx : m + q + 3 = ((q + 1) * (L + 1)) + 1 := by
+      calc
+        m + q + 3 = q * L + r₀ + q + 3 := by rw [hm_eq]
+        _ = q * L + q + (r₀ + 2) + 1 := by ring
+        _ = q * L + q + (L + 1) + 1 := by rw [hlast]
+        _ = (q + 1) * (L + 1) + 1 := by ring
+    rw [hidx, insertOneEvery_succ, Nat.mul_mod_left]
+    simp
+  · right
+    have hr2_le : r₀ + 2 ≤ L := by omega
+    have hidx : m + q + 3 = q * (L + 1) + (r₀ + 2) + 1 := by
+      calc
+        m + q + 3 = q * L + r₀ + q + 3 := by rw [hm_eq]
+        _ = q * (L + 1) + (r₀ + 2) + 1 := by ring
+    rw [hidx, insertOneEvery_block_offset L q a (by omega) hr2_le]
+    congr 1
+    omega
+
+/-- Left-inverse identity: `blockExtractMap L (blockInsertMap L x) = x` for every irrational
+`x ∈ (0, 1)` when `1 ≤ L`. -/
+theorem blockExtractMap_blockInsertMap {L : ℕ} (hL : 1 ≤ L) {x : ℝ}
+    (hx : x ∈ Set.Ioo (0 : ℝ) 1) (hirr : Irrational x) :
+    blockExtractMap L (blockInsertMap L x) = x := by
+  have hIco : x ∈ Set.Ico (0 : ℝ) 1 := ⟨hx.1.le, hx.2⟩
+  have hd : ∀ n, 1 ≤ n → 1 ≤ cfDigit x n :=
+    (irrational_iff_forall_one_le_cfDigit hIco).mp hirr
+  have hb : ∀ j, 1 ≤ j → 1 ≤ insertOneEvery L (cfDigit x) j := one_le_insertOneEvery hd
+  rw [blockExtractMap_def, blockInsertMap_def]
+  have hcongr :
+      infEvalInt 0
+          (fun m ↦ if m = 0 then 0
+            else cfDigit (infEvalInt 0 (insertOneEvery L (cfDigit x))) (m + (m - 1) / L + 1)) =
+        infEvalInt 0 (cfDigit x) := by
+    refine infEvalInt_congr_pos_aux 0 fun m hm ↦ ?_
+    have hm0 : m ≠ 0 := by omega
+    have hslot_pos : 1 ≤ m + (m - 1) / L + 1 := Nat.succ_le_succ (Nat.zero_le _)
+    simp only [hm0, ↓reduceIte]
+    rw [cfDigit_infEvalInt_zero hb hslot_pos, insertOneEvery_slot hL _ hm]
+  rw [hcongr]
+  exact (eq_infEvalInt_of_one_le_cfDigit hIco hd).symm
+
+end CombinatoricsAndLeftInverse
+
+/-! ### Prefix-Sum Identity and Strict Prefix-Average Reduction -/
+
+section PrefixSums
+
+private lemma insertCount_le (L N : ℕ) : (N + L) / (L + 1) ≤ N := by
+  rcases N with _ | k
+  · simp [Nat.div_eq_of_lt (Nat.lt_succ_self L)]
+  · refine Nat.div_le_of_le_mul ?_
+    calc
+      k + 1 + L ≤ k + 1 + L * (k + 1) :=
+        Nat.add_le_add_left (Nat.le_mul_of_pos_right L (Nat.succ_pos k)) (k + 1)
+      _ = (L + 1) * (k + 1) := by ring
+
+/-- Exact prefix-sum decomposition of `insertOneEvery L a` over `1 .. N` into `(N + L) / (L + 1)`
+inserted `1`'s and the first `N - (N + L) / (L + 1)` entries of `a`. -/
+theorem sum_Icc_insertOneEvery_eq (L : ℕ) (a : ℕ → ℕ) (N : ℕ) :
+    ∑ j ∈ Finset.Icc 1 N, insertOneEvery L a j =
+      (N + L) / (L + 1) + ∑ i ∈ Finset.Icc 1 (N - (N + L) / (L + 1)), a i := by
+  induction N with
+  | zero =>
+    rw [Nat.zero_add, Nat.div_eq_of_lt (Nat.lt_succ_self L)]
+    simp
+  | succ n ih =>
+    rw [Finset.sum_Icc_succ_top (by omega), ih, insertOneEvery_succ]
+    have hnext : (n + 1 + L) / (L + 1) = n / (L + 1) + 1 := by
+      rw [show n + 1 + L = n + (L + 1) by omega, Nat.add_div_right n (Nat.succ_pos L)]
+    rw [hnext]
+    set q := n / (L + 1)
+    set r := n % (L + 1)
+    have hr_lt : r < L + 1 := Nat.mod_lt n (Nat.succ_pos L)
+    have hn_eq : n = r + (L + 1) * q := (Nat.div_add_mod n (L + 1)).symm.trans (by ring)
+    have hmul_q : (L + 1) * q = q * L + q := by ring
+    have hmul_q1 : (L + 1) * (q + 1) = q * L + q + L + 1 := by ring
+    split_ifs with hmod
+    · have hc_prev : (n + L) / (L + 1) = q := by
+        rw [hn_eq, hmod, zero_add, show (L + 1) * q + L = L + (L + 1) * q by ring,
+          Nat.add_mul_div_left _ _ (Nat.succ_pos L), Nat.div_eq_of_lt (Nat.lt_succ_self L),
+          zero_add]
+      have hsub_eq : n + 1 - (q + 1) = n - q := by omega
+      rw [hc_prev, hsub_eq]
+      ring
+    · have hr1 : 1 ≤ r := by omega
+      have hc_prev : (n + L) / (L + 1) = q + 1 := by
+        have hrew : n + L = (r - 1) + (L + 1) * (q + 1) := by
+          omega
+        rw [hrew, Nat.add_mul_div_left _ _ (Nat.succ_pos L),
+          Nat.div_eq_of_lt (by omega : r - 1 < L + 1), zero_add]
+      have hm_prev : n - (q + 1) + 1 = q * L + r := by
+        omega
+      have hsub_succ : n + 1 - (q + 1) = q * L + r := by
+        omega
+      have hpos_m : 1 ≤ q * L + r := by omega
+      rw [hc_prev, hsub_succ, ← hm_prev, Finset.sum_Icc_succ_top (by omega), add_assoc]
+
+/-- Strict prefix-average reduction: if `1 < α < β`, `(L : ℝ) * (β - α) < α - 1`, and every
+nonempty prefix sum of `a` is at most `m * β`, then every nonempty prefix sum of
+`insertOneEvery L a` is strictly less than `N * α`. -/
+theorem sum_Icc_insertOneEvery_lt {L : ℕ} {α β : ℝ} (hα : 1 < α) (hαβ : α < β)
+    (hgap : (L : ℝ) * (β - α) < α - 1) {a : ℕ → ℕ}
+    (hsum : ∀ m, 1 ≤ m → (∑ i ∈ Finset.Icc 1 m, (a i : ℝ)) ≤ (m : ℝ) * β)
+    {N : ℕ} (hN : 1 ≤ N) :
+    (∑ j ∈ Finset.Icc 1 N, (insertOneEvery L a j : ℝ)) < (N : ℝ) * α := by
+  have hcast : (∑ j ∈ Finset.Icc 1 N, (insertOneEvery L a j : ℝ)) =
+      (((N + L) / (L + 1) : ℕ) : ℝ) +
+        ∑ i ∈ Finset.Icc 1 (N - (N + L) / (L + 1)), (a i : ℝ) := by
+    exact_mod_cast sum_Icc_insertOneEvery_eq L a N
+  rw [hcast]
+  set c := (N + L) / (L + 1)
+  set m := N - c
+  have hc_le : c ≤ N := insertCount_le L N
+  have hc1 : 1 ≤ c := by
+    refine (Nat.le_div_iff_mul_le (Nat.succ_pos L)).mpr ?_
+    omega
+  have hcm : c + m = N := Nat.add_sub_of_le hc_le
+  have hm_le : m ≤ c * L := by
+    have hlt : N + L < (L + 1) * (c + 1) := Nat.lt_mul_div_succ (N + L) (Nat.succ_pos L)
+    have hmul_c1 : (L + 1) * (c + 1) = c * L + c + L + 1 := by ring
+    omega
+  rcases Nat.eq_zero_or_pos m with hm0 | hm_pos
+  · rw [hm0]
+    have hN_eq : N = c := by omega
+    rw [hN_eq]
+    simp only [Finset.Icc_eq_empty (by omega : ¬ 1 ≤ 0), Finset.sum_empty, add_zero]
+    exact lt_mul_of_one_lt_right (Nat.cast_pos.mpr hc1) hα
+  · have hsum_m : (∑ i ∈ Finset.Icc 1 m, (a i : ℝ)) ≤ (m : ℝ) * β := hsum m hm_pos
+    have hm_real : (m : ℝ) ≤ (c : ℝ) * (L : ℝ) := by exact_mod_cast hm_le
+    have hc_pos : (0 : ℝ) < (c : ℝ) := Nat.cast_pos.mpr hc1
+    have hN_real : (N : ℝ) = (c : ℝ) + (m : ℝ) := by exact_mod_cast hcm.symm
+    have hmul1 : (m : ℝ) * (β - α) ≤ ((c : ℝ) * (L : ℝ)) * (β - α) :=
+      mul_le_mul_of_nonneg_right hm_real (sub_pos.mpr hαβ).le
+    have hmul2 : (c : ℝ) * ((L : ℝ) * (β - α)) < (c : ℝ) * (α - 1) :=
+      mul_lt_mul_of_pos_left hgap hc_pos
+    rw [hN_real]
+    linarith
+
+/-- Image inclusion: `blockInsertMap L` maps the non-strict `≤ β` prefix-average continued-fraction
+set into the strict `< α` prefix-average continued-fraction set whenever `1 < α < β` and
+`(L : ℝ) * (β - α) < α - 1`. -/
+theorem blockInsertMap_image_prefixAvgLe_subset {L : ℕ} {α β : ℝ} (hα : 1 < α) (hαβ : α < β)
+    (hgap : (L : ℝ) * (β - α) < α - 1) :
+    blockInsertMap L '' { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+      (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) ≤ (n : ℝ) * β) ∧
+      x = infEvalInt 0 a } ⊆
+    { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+      (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) < (n : ℝ) * α) ∧
+      x = infEvalInt 0 a } := by
+  rintro _ ⟨x, ⟨a, ha, hsum, rfl⟩, rfl⟩
+  have hdig : ∀ i, 1 ≤ i → cfDigit (infEvalInt 0 a) i = a i :=
+    fun i hi ↦ cfDigit_infEvalInt_zero ha hi
+  have hd : ∀ i, 1 ≤ i → 1 ≤ cfDigit (infEvalInt 0 a) i := by
+    intro i hi
+    rw [hdig i hi]
+    exact ha i hi
+  have hsum_d : ∀ m, 1 ≤ m →
+      (∑ i ∈ Finset.Icc 1 m, (cfDigit (infEvalInt 0 a) i : ℝ)) ≤ (m : ℝ) * β := by
+    intro m hm
+    have hcongr : (∑ i ∈ Finset.Icc 1 m, (cfDigit (infEvalInt 0 a) i : ℝ)) =
+        ∑ i ∈ Finset.Icc 1 m, (a i : ℝ) :=
+      Finset.sum_congr rfl fun i hi ↦ by rw [hdig i (Finset.mem_Icc.mp hi).1]
+    rw [hcongr]
+    exact hsum m hm
+  refine ⟨insertOneEvery L (cfDigit (infEvalInt 0 a)), one_le_insertOneEvery hd, ?_, ?_⟩
+  · exact fun N hN ↦ sum_Icc_insertOneEvery_lt hα hαβ hgap hsum_d hN
+  · rw [blockInsertMap_def]
+
+end PrefixSums
+
+/-! ### Continuant Growth and Exponential Denominator Bounds -/
+
+section ContinuantBounds
+
+private lemma map_range_insertOneEvery_zero_block (L : ℕ) (a : ℕ → ℕ) {r : ℕ} (hrL : r ≤ L) :
+    ((List.range (r + 1)).map fun k ↦ insertOneEvery L a (k + 1)) =
+      1 :: (List.range r).map fun i ↦ a (i + 1) := by
+  rw [List.range_succ_eq_map, List.map_cons, List.map_map]
+  congr 1
+  refine List.map_congr_left fun i hi ↦ ?_
+  have hi_lt : i < r := List.mem_range.mp hi
+  simpa [Function.comp_def] using insertOneEvery_block_offset L 0 a (by omega) (by omega)
+
+private lemma continuant_insertOneEvery_blocks_le (L : ℕ) :
+    ∀ (q : ℕ) (u : List ℕ) (a : ℕ → ℕ) (r : ℕ),
+      (∀ x ∈ u, 1 ≤ x) → (∀ i, 1 ≤ i → 1 ≤ a i) → r ≤ L →
+      continuant (u ++ (List.range (q * (L + 1) + r + 1)).map
+          (fun k ↦ insertOneEvery L a (k + 1))) ≤
+        2 ^ (q + 1) * continuant (u ++ (List.range (q * L + r)).map (fun i ↦ a (i + 1)))
+  | 0, u, a, r, hu, ha, hrL => by
+    simp only [Nat.zero_mul, Nat.zero_add, pow_one]
+    rw [map_range_insertOneEvery_zero_block L a hrL]
+    have hv : ∀ x ∈ (List.range r).map (fun i ↦ a (i + 1)), 1 ≤ x := by
+      rintro x hx
+      rcases List.mem_map.mp hx with ⟨i, _, rfl⟩
+      exact ha (i + 1) (by omega)
+    simpa using continuant_insert_le (a := (1 : ℕ)) (Nat.zero_le 1) hu hv
+  | q + 1, u, a, r, hu, ha, hrL => by
+    set v₀ : List ℕ := (List.range L).map fun i ↦ a (i + 1)
+    set a' : ℕ → ℕ := fun i ↦ a (L + i)
+    set w : List ℕ :=
+      (List.range (q * (L + 1) + r + 1)).map fun k ↦ insertOneEvery L a' (k + 1)
+    have hv₀ : ∀ x ∈ v₀, 1 ≤ x := by
+      rintro x hx
+      rcases List.mem_map.mp hx with ⟨i, _, rfl⟩
+      exact ha (i + 1) (by omega)
+    have ha' : ∀ i, 1 ≤ i → 1 ≤ a' i := fun i hi ↦ ha (L + i) (by omega)
+    have hw : ∀ x ∈ w, 1 ≤ x := by
+      rintro x hx
+      rcases List.mem_map.mp hx with ⟨k, _, rfl⟩
+      exact one_le_insertOneEvery ha' (k + 1) (by omega)
+    have hsplit_ins :
+        ((List.range ((q + 1) * (L + 1) + r + 1)).map fun k ↦ insertOneEvery L a (k + 1)) =
+          (1 :: v₀) ++ w := by
+      rw [show (q + 1) * (L + 1) + r + 1 = (L + 1) + (q * (L + 1) + r + 1) by ring,
+        List.range_add, List.map_append, map_range_insertOneEvery_zero_block L a le_rfl,
+        List.map_map]
+      congr 1
+      refine List.map_congr_left fun k _ ↦ ?_
+      dsimp only [Function.comp_def, a']
+      have hidx1 : L + 1 + k + 1 = 1 * (L + 1) + (k + 1) := by omega
+      rw [hidx1, insertOneEvery_shift_blocks L 1 a (j := k + 1) (by omega)]
+      simp only [Nat.one_mul]
+    have hsplit_orig :
+        ((List.range ((q + 1) * L + r)).map fun i ↦ a (i + 1)) =
+          v₀ ++ (List.range (q * L + r)).map (fun i ↦ a' (i + 1)) := by
+      rw [show (q + 1) * L + r = L + (q * L + r) by ring, List.range_add, List.map_append,
+        List.map_map]
+      congr 1
+    have hv₀w : ∀ x ∈ v₀ ++ w, 1 ≤ x :=
+      fun x hx ↦ (List.mem_append.mp hx).elim (hv₀ x) (hw x)
+    have huv₀ : ∀ x ∈ u ++ v₀, 1 ≤ x :=
+      fun x hx ↦ (List.mem_append.mp hx).elim (hu x) (hv₀ x)
+    rw [hsplit_ins, hsplit_orig, show u ++ ((1 :: v₀) ++ w) = u ++ 1 :: (v₀ ++ w) by simp]
+    have hdel : continuant (u ++ 1 :: (v₀ ++ w)) ≤ 2 * continuant ((u ++ v₀) ++ w) := by
+      rw [List.append_assoc]
+      simpa using continuant_insert_le (a := (1 : ℕ)) (Nat.zero_le 1) hu hv₀w
+    have hih := continuant_insertOneEvery_blocks_le L q (u ++ v₀) a' r huv₀ ha' hrL
+    calc
+      continuant (u ++ 1 :: (v₀ ++ w)) ≤ 2 * continuant ((u ++ v₀) ++ w) := hdel
+      _ ≤ 2 * (2 ^ (q + 1) *
+            continuant ((u ++ v₀) ++ (List.range (q * L + r)).map (fun i ↦ a' (i + 1)))) :=
+          Nat.mul_le_mul_left 2 hih
+      _ = 2 ^ (q + 2) *
+            continuant (u ++ (v₀ ++ (List.range (q * L + r)).map (fun i ↦ a' (i + 1)))) := by
+          rw [List.append_assoc, pow_succ']
+          ring
+
+/-- Continuant denominator bound under `insertOneEvery`: for `1 ≤ L` and `1 ≤ a i`,
+`cfDenSeq (insertOneEvery L a) (m + m / L + 1) ≤ 2 ^ (m / L + 1) * cfDenSeq a m`. -/
+theorem cfDenSeq_insertOneEvery_le {L : ℕ} (hL : 1 ≤ L) {a : ℕ → ℕ}
+    (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (m : ℕ) :
+    cfDenSeq (insertOneEvery L a) (m + m / L + 1) ≤ 2 ^ (m / L + 1) * cfDenSeq a m := by
+  have hdm := Nat.div_add_mod m L
+  set q := m / L
+  set r := m % L
+  have hr_lt : r < L := Nat.mod_lt m hL
+  have hm_eq : q * L + r = m := by
+    have hmul : L * q = q * L := Nat.mul_comm L q
+    omega
+  have hN_eq : m + q + 1 = q * (L + 1) + r + 1 := by
+    calc
+      m + q + 1 = (q * L + r) + q + 1 := by rw [hm_eq]
+      _ = q * (L + 1) + r + 1 := by ring
+  rw [hN_eq, ← hm_eq, cfDenSeq_eq_continuant, cfDenSeq_eq_continuant]
+  simpa using continuant_insertOneEvery_blocks_le L q [] a r (by simp) ha hr_lt.le
+
+/-- Khintchine exponential denominator bound `(2 : ℝ) ^ m ≤ 4 * (cfDenSeq a m : ℝ) ^ 2` for every
+`m : ℕ` when `1 ≤ a i` (`i ≥ 1`). -/
+theorem two_pow_le_four_mul_cfDenSeq_sq {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (m : ℕ) :
+    (2 : ℝ) ^ m ≤ 4 * (cfDenSeq a m : ℝ) ^ 2 := by
+  have hhalf : 2 ^ (m / 2) ≤ cfDenSeq a m := by
+    rw [cfDenSeq_def]
+    exact two_pow_half_le_cfDen fun j _ ↦ ha (j + 1) (by omega)
+  have hsq : 2 ^ (2 * (m / 2)) ≤ (cfDenSeq a m) ^ 2 := by
+    calc
+      2 ^ (2 * (m / 2)) = (2 ^ (m / 2)) ^ 2 := by rw [Nat.mul_comm, Nat.pow_mul]
+      _ ≤ (cfDenSeq a m) ^ 2 := Nat.pow_le_pow_left hhalf 2
+  have hm_le : m ≤ 2 * (m / 2) + 1 := by omega
+  have hnat : 2 ^ m ≤ 4 * (cfDenSeq a m) ^ 2 := by
+    calc
+      2 ^ m ≤ 2 ^ (2 * (m / 2) + 1) := Nat.pow_le_pow_right (by omega) hm_le
+      _ = 2 * 2 ^ (2 * (m / 2)) := by rw [pow_succ']
+      _ ≤ 4 * 2 ^ (2 * (m / 2)) := Nat.mul_le_mul_right _ (by omega)
+      _ ≤ 4 * (cfDenSeq a m) ^ 2 := Nat.mul_le_mul_left 4 hsq
+  exact_mod_cast hnat
+
+/-- Block-scaled exponential bound `(2 : ℝ) ^ (m / L) ≤ 4 * (cfDenSeq a m : ℝ) ^ (2 / (L : ℝ))`
+for `1 ≤ L` and `1 ≤ a i` (`i ≥ 1`). -/
+theorem two_pow_div_le_four_mul_cfDenSeq_rpow {L : ℕ} (hL : 1 ≤ L) {a : ℕ → ℕ}
+    (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (m : ℕ) :
+    (2 : ℝ) ^ (m / L) ≤ 4 * (cfDenSeq a m : ℝ) ^ (2 / (L : ℝ)) := by
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  have hL_ge : (1 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+  have hinv_le : 1 / (L : ℝ) ≤ 1 := div_le_one_of_le₀ hL_ge hL_pos.le
+  set Q : ℝ := (cfDenSeq a m : ℝ)
+  have hQ_pos : 0 < Q := Nat.cast_pos.mpr (cfDenSeq_pos fun j hj _ ↦ ha j hj)
+  have hpowL : ((2 : ℝ) ^ (m / L)) ^ L ≤ 4 * Q ^ 2 := by
+    have hle_m : (m / L) * L ≤ m := Nat.div_mul_le_self m L
+    have h2 : ((2 : ℝ) ^ (m / L)) ^ L ≤ (2 : ℝ) ^ m := by
+      rw [← pow_mul]
+      exact pow_le_pow_right₀ (by norm_num) hle_m
+    exact h2.trans (two_pow_le_four_mul_cfDenSeq_sq ha m)
+  have hrpow := Real.rpow_le_rpow (by positivity) hpowL (by positivity : (0 : ℝ) ≤ 1 / (L : ℝ))
+  have hlhs : (((2 : ℝ) ^ (m / L)) ^ L) ^ (1 / (L : ℝ)) = (2 : ℝ) ^ (m / L) := by
+    rw [← Real.rpow_natCast ((2 : ℝ) ^ (m / L)) L, ← Real.rpow_mul (by positivity),
+      mul_one_div_cancel hL_pos.ne', Real.rpow_one]
+  have h4 : (4 : ℝ) ^ (1 / (L : ℝ)) ≤ 4 := by
+    calc
+      (4 : ℝ) ^ (1 / (L : ℝ)) ≤ (4 : ℝ) ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by norm_num) hinv_le
+      _ = 4 := Real.rpow_one 4
+  have hQ2 : (Q ^ 2) ^ (1 / (L : ℝ)) = Q ^ (2 / (L : ℝ)) := by
+    rw [← Real.rpow_natCast Q 2, ← Real.rpow_mul hQ_pos.le]
+    congr 1
+    ring
+  rw [hlhs, Real.mul_rpow (by norm_num) (by positivity), hQ2] at hrpow
+  exact hrpow.trans (mul_le_mul_of_nonneg_right h4 (by positivity))
+
+end ContinuantBounds
+
+/-! ### Anti-Hölder Separation and Hausdorff Dimension Comparison -/
+
+section HolderAndDimension
+
+private lemma add_two_le_succ_mul_two_pow_div {L : ℕ} (hL : 1 ≤ L) (m : ℕ) :
+    m + 2 ≤ (L + 1) * 2 ^ (m / L) := by
+  have hlt : m < L * (m / L + 1) := Nat.lt_mul_div_succ m hL
+  have hpow : m / L + 1 ≤ 2 ^ (m / L) := Nat.lt_two_pow_self
+  have h1 : 1 ≤ 2 ^ (m / L) := Nat.one_le_two_pow
+  calc
+    m + 2 ≤ L * (m / L + 1) + 1 := by omega
+    _ ≤ L * 2 ^ (m / L) + 2 ^ (m / L) := Nat.add_le_add (Nat.mul_le_mul_left L hpow) h1
+    _ = (L + 1) * 2 ^ (m / L) := by ring
+
+private lemma sep_lower_of_lt {b b' : ℕ → ℕ} {N : ℕ}
+    (hb : ∀ j, 1 ≤ j → 1 ≤ b j) (hb' : ∀ j, 1 ≤ j → 1 ≤ b' j)
+    (heq : ∀ j, 1 ≤ j → j ≤ N → b j = b' j) (hlt : b (N + 1) < b' (N + 1))
+    {M : ℝ} (hM1 : (b (N + 1) : ℝ) ≤ M) (hM2 : (b' (N + 1) : ℝ) ≤ M)
+    (hM3 : (b' (N + 2) : ℝ) ≤ M) :
+    1 / (4 * (cfDenSeq b N : ℝ) ^ 2 * (M + 1) ^ 3) ≤ |infEvalInt 0 b - infEvalInt 0 b'| := by
+  have hbN : ∀ j, 1 ≤ j → j ≤ N → 1 ≤ b j := fun j hj _ ↦ hb j hj
+  have hb_tail : ∀ i, 1 ≤ i → 1 ≤ b (N + i) := fun i hi ↦ hb (N + i) (by omega)
+  have hb'_tail : ∀ i, 1 ≤ i → 1 ≤ b' (N + i) := fun i hi ↦ hb' (N + i) (by omega)
+  have hb_tail2 : ∀ i, 1 ≤ i → 1 ≤ b (N + 1 + i) := fun i hi ↦ hb (N + 1 + i) (by omega)
+  have hb'_tail2 : ∀ i, 1 ≤ i → 1 ≤ b' (N + 1 + i) := fun i hi ↦ hb' (N + 1 + i) (by omega)
+  have hM_ge : 1 ≤ M :=
+    (show (1 : ℝ) ≤ b (N + 1) by exact_mod_cast hb (N + 1) (by omega)).trans hM1
+  have hM1_pos : 0 < M + 1 := by linarith
+  set t := infEvalInt 0 (fun i ↦ b (N + i))
+  set t' := infEvalInt 0 (fun i ↦ b' (N + i))
+  set u := infEvalInt 0 (fun i ↦ b (N + 1 + i))
+  set u' := infEvalInt 0 (fun i ↦ b' (N + 1 + i))
+  have ht_pos : 0 < t := infEvalInt_zero_pos hb_tail
+  have ht_lt1 : t < 1 := infEvalInt_zero_lt_one hb_tail
+  have ht'_pos : 0 < t' := infEvalInt_zero_pos hb'_tail
+  have ht'_lt1 : t' < 1 := infEvalInt_zero_lt_one hb'_tail
+  have hu_pos : 0 < u := infEvalInt_zero_pos hb_tail2
+  have hu_lt1 : u < 1 := infEvalInt_zero_lt_one hb_tail2
+  have hu'_pos : 0 < u' := infEvalInt_zero_pos hb'_tail2
+  have hu'_lt1 : u' < 1 := infEvalInt_zero_lt_one hb'_tail2
+  have ht_eq : t = ((b (N + 1) : ℝ) + u)⁻¹ := by
+    have hrec := infEvalInt_zero_eq_gaussBranch hb_tail
+    have hsh : infEvalInt 0 (fun i ↦ b (N + (i + 1))) = u := by
+      refine infEvalInt_congr_pos_aux 0 fun i _ ↦ ?_
+      congr 1
+      omega
+    dsimp only [t]
+    rw [hrec, hsh, gaussBranch_eq_inv]
+  have ht'_eq : t' = ((b' (N + 1) : ℝ) + u')⁻¹ := by
+    have hrec := infEvalInt_zero_eq_gaussBranch hb'_tail
+    have hsh : infEvalInt 0 (fun i ↦ b' (N + (i + 1))) = u' := by
+      refine infEvalInt_congr_pos_aux 0 fun i _ ↦ ?_
+      congr 1
+      omega
+    dsimp only [t']
+    rw [hrec, hsh, gaussBranch_eq_inv]
+  have hu'_lo : (M + 1)⁻¹ ≤ u' := by
+    have hinv := inv_add_one_lt_infEvalInt_zero hb'_tail2
+    rw [show N + 1 + 1 = N + 2 by omega] at hinv
+    have h1 : (0 : ℝ) < (b' (N + 2) : ℝ) + 1 := by
+      have : (1 : ℝ) ≤ b' (N + 2) := by exact_mod_cast hb' (N + 2) (by omega)
+      linarith
+    exact (inv_anti₀ h1 (by linarith)).trans hinv.le
+  have hstep : (b (N + 1) : ℝ) + 1 ≤ (b' (N + 1) : ℝ) := by
+    exact_mod_cast Nat.succ_le_of_lt hlt
+  set D₁ := (b (N + 1) : ℝ) + u
+  set D₂ := (b' (N + 1) : ℝ) + u'
+  have hD₁_pos : 0 < D₁ := by
+    have : (1 : ℝ) ≤ b (N + 1) := by exact_mod_cast hb (N + 1) (by omega)
+    linarith
+  have hD₂_pos : 0 < D₂ := by linarith
+  have hD_prod : D₁ * D₂ ≤ (M + 1) ^ 2 := by
+    have h1 : D₁ ≤ M + 1 := by linarith
+    have h2 : D₂ ≤ M + 1 := by linarith
+    nlinarith
+  have hD_diff : (M + 1)⁻¹ ≤ D₂ - D₁ := by linarith
+  have htt' : 1 / (M + 1) ^ 3 ≤ t - t' := by
+    have hsub_inv : t - t' = (D₂ - D₁) / (D₁ * D₂) := by
+      rw [ht_eq, ht'_eq]
+      field_simp [hD₁_pos.ne', hD₂_pos.ne']
+    rw [hsub_inv]
+    calc
+      1 / (M + 1) ^ 3 = (M + 1)⁻¹ / (M + 1) ^ 2 := by
+        field_simp [hM1_pos.ne']
+      _ ≤ (M + 1)⁻¹ / (D₁ * D₂) :=
+        div_le_div_of_nonneg_left (inv_nonneg.mpr hM1_pos.le) (mul_pos hD₁_pos hD₂_pos) hD_prod
+      _ ≤ (D₂ - D₁) / (D₁ * D₂) :=
+        div_le_div_of_nonneg_right hD_diff (mul_pos hD₁_pos hD₂_pos).le
+  have hparam_b : infEvalInt 0 b = cylinderParamEval b N t := by
+    rw [infEvalInt_zero_eq_foldr hb N, ← cylinderParamEval_eq_foldr hbN ht_pos.le]
+  have hparam_b' : infEvalInt 0 b' = cylinderParamEval b N t' := by
+    rw [infEvalInt_zero_eq_foldr hb' N,
+      ← cylinderParamEval_eq_foldr (fun j hj _ ↦ hb' j hj) ht'_pos.le,
+      cylinderParamEval_congr heq]
+  have hdiff := cylinderParamEval_sub hbN ht'_pos.le ht_pos.le
+  set QN : ℝ := (cfDenSeq b N : ℝ)
+  set QNp : ℝ := (cfDenPrev b N : ℝ)
+  have hQN_pos : 0 < QN := Nat.cast_pos.mpr (cfDenSeq_pos hbN)
+  have hQNp_nonneg : 0 ≤ QNp := Nat.cast_nonneg _
+  have hQNp_le : QNp ≤ QN := Nat.cast_le.mpr (cfDenPrev_le_cfDenSeq hbN)
+  set Pden := (QN + t * QNp) * (QN + t' * QNp)
+  have hPden_pos : 0 < Pden := mul_pos (by positivity) (by positivity)
+  have hPden_le : Pden ≤ 4 * QN ^ 2 := by
+    have htQ : t * QNp ≤ QN := (mul_le_of_le_one_left hQNp_nonneg ht_lt1.le).trans hQNp_le
+    have ht'Q : t' * QNp ≤ QN := (mul_le_of_le_one_left hQNp_nonneg ht'_lt1.le).trans hQNp_le
+    have h1 : QN + t * QNp ≤ 2 * QN := by linarith
+    have h2 : QN + t' * QNp ≤ 2 * QN := by linarith
+    calc
+      Pden = (QN + t * QNp) * (QN + t' * QNp) := rfl
+      _ ≤ (2 * QN) * (2 * QN) := mul_le_mul h1 h2 (by positivity) (by positivity)
+      _ = 4 * QN ^ 2 := by ring
+  have habs_eq : |infEvalInt 0 b - infEvalInt 0 b'| = (t - t') / Pden := by
+    have htt'_nonneg : 0 ≤ t - t' := (by positivity : (0 : ℝ) ≤ 1 / (M + 1) ^ 3).trans htt'
+    rw [hparam_b, hparam_b', hdiff, abs_div, abs_mul, abs_pow, abs_neg, abs_one, one_pow,
+      one_mul, abs_of_nonneg htt'_nonneg, abs_of_pos hPden_pos]
+  rw [habs_eq]
+  calc
+    1 / (4 * QN ^ 2 * (M + 1) ^ 3) = (1 / (M + 1) ^ 3) / (4 * QN ^ 2) := by
+      field_simp [hQN_pos.ne', hM1_pos.ne']
+    _ ≤ (1 / (M + 1) ^ 3) / Pden :=
+      div_le_div_of_nonneg_left (by positivity) hPden_pos hPden_le
+    _ ≤ (t - t') / Pden := div_le_div_of_nonneg_right htt' hPden_pos.le
+
+private lemma single_digit_le_mul_beta {a : ℕ → ℕ} {β : ℝ} (hβ : 1 ≤ β)
+    (hsum : ∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) ≤ (n : ℝ) * β)
+    {k n : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) :
+    (a k : ℝ) ≤ (n : ℝ) * β := by
+  have hsingle : (a k : ℝ) ≤ ∑ i ∈ Finset.Icc 1 k, (a i : ℝ) :=
+    Finset.single_le_sum (fun _ _ ↦ Nat.cast_nonneg _) (Finset.mem_Icc.mpr ⟨hk1, le_rfl⟩)
+  have hmono : (k : ℝ) * β ≤ (n : ℝ) * β :=
+    mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hkn) (by linarith)
+  exact (hsingle.trans (hsum k hk1)).trans hmono
+
+private lemma denom_product_rpow_bound {L : ℕ} (hL : 1 ≤ L) {β : ℝ} (hβ : 1 ≤ β)
+    {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (m : ℕ) :
+    4 * (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ^ 2 *
+        (((m + 2 : ℕ) : ℝ) * β + 1) ^ 3 ≤
+      (16384 * (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3) *
+        ((cfDenSeq a m : ℝ) ^ 2) ^ (1 + 6 / (L : ℝ)) := by
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  set Q : ℝ := (cfDenSeq a m : ℝ)
+  have hQ1 : 1 ≤ Q := Nat.one_le_cast.mpr (one_le_cfDenSeq (a := a) (n := m) fun j hj _ ↦ ha j hj)
+  have hQ_pos : 0 < Q := by linarith
+  have h2q : (2 : ℝ) ^ (m / L) ≤ 4 * Q ^ (2 / (L : ℝ)) :=
+    two_pow_div_le_four_mul_cfDenSeq_rpow hL ha m
+  have hden_le : (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ≤
+      8 * Q * Q ^ (2 / (L : ℝ)) := by
+    have hnat : (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ≤
+        2 * (2 : ℝ) ^ (m / L) * Q := by
+      have h : (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ≤
+          ((2 ^ (m / L + 1) * cfDenSeq a m : ℕ) : ℝ) :=
+        Nat.cast_le.mpr (cfDenSeq_insertOneEvery_le hL ha m)
+      rw [pow_succ'] at h
+      push_cast at h
+      exact h
+    calc
+      (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ≤ 2 * (2 : ℝ) ^ (m / L) * Q := hnat
+      _ ≤ 2 * (4 * Q ^ (2 / (L : ℝ))) * Q := by gcongr
+      _ = 8 * Q * Q ^ (2 / (L : ℝ)) := by ring
+  have hden_sq :
+      4 * (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ^ 2 ≤
+        256 * Q ^ 2 * Q ^ (4 / (L : ℝ)) := by
+    have hsq : (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ^ 2 ≤
+        (8 * Q * Q ^ (2 / (L : ℝ))) ^ 2 :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) hden_le 2
+    have hrpow_sq : (Q ^ (2 / (L : ℝ))) ^ 2 = Q ^ (4 / (L : ℝ)) := by
+      rw [← Real.rpow_natCast (Q ^ (2 / (L : ℝ))) 2, ← Real.rpow_mul hQ_pos.le]
+      congr 1
+      ring
+    calc
+      4 * (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ^ 2 ≤
+          4 * (8 * Q * Q ^ (2 / (L : ℝ))) ^ 2 := mul_le_mul_of_nonneg_left hsq (by norm_num)
+      _ = 256 * Q ^ 2 * (Q ^ (2 / (L : ℝ))) ^ 2 := by ring
+      _ = 256 * Q ^ 2 * Q ^ (4 / (L : ℝ)) := by rw [hrpow_sq]
+  have hpoly_base : ((m + 2 : ℕ) : ℝ) * β + 1 ≤
+      (((L + 1 : ℕ) : ℝ) * β + 1) * (2 : ℝ) ^ (m / L) := by
+    have hm2 : ((m + 2 : ℕ) : ℝ) ≤ ((L + 1 : ℕ) : ℝ) * (2 : ℝ) ^ (m / L) := by
+      exact_mod_cast add_two_le_succ_mul_two_pow_div hL m
+    have h1pow : (1 : ℝ) ≤ (2 : ℝ) ^ (m / L) := one_le_pow₀ (by norm_num)
+    calc
+      ((m + 2 : ℕ) : ℝ) * β + 1 ≤
+          (((L + 1 : ℕ) : ℝ) * (2 : ℝ) ^ (m / L)) * β + (2 : ℝ) ^ (m / L) :=
+        add_le_add (mul_le_mul_of_nonneg_right hm2 (by linarith)) h1pow
+      _ = (((L + 1 : ℕ) : ℝ) * β + 1) * (2 : ℝ) ^ (m / L) := by ring
+  have hpoly_cube : (((m + 2 : ℕ) : ℝ) * β + 1) ^ 3 ≤
+      64 * (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3 * Q ^ (6 / (L : ℝ)) := by
+    have hc1 : (((m + 2 : ℕ) : ℝ) * β + 1) ^ 3 ≤
+        ((((L + 1 : ℕ) : ℝ) * β + 1) * (2 : ℝ) ^ (m / L)) ^ 3 :=
+      pow_le_pow_left₀ (by positivity) hpoly_base 3
+    have hc2 : ((2 : ℝ) ^ (m / L)) ^ 3 ≤ (4 * Q ^ (2 / (L : ℝ))) ^ 3 :=
+      pow_le_pow_left₀ (by positivity) h2q 3
+    have hrpow_cube : (Q ^ (2 / (L : ℝ))) ^ 3 = Q ^ (6 / (L : ℝ)) := by
+      rw [← Real.rpow_natCast (Q ^ (2 / (L : ℝ))) 3, ← Real.rpow_mul hQ_pos.le]
+      congr 1
+      ring
+    have hLβ_nonneg : 0 ≤ (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3 := by positivity
+    calc
+      (((m + 2 : ℕ) : ℝ) * β + 1) ^ 3 ≤
+          (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3 * ((2 : ℝ) ^ (m / L)) ^ 3 := by
+        simpa only [mul_pow] using hc1
+      _ ≤ (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3 * (4 * Q ^ (2 / (L : ℝ))) ^ 3 :=
+        mul_le_mul_of_nonneg_left hc2 hLβ_nonneg
+      _ = 64 * (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3 * (Q ^ (2 / (L : ℝ))) ^ 3 := by ring
+      _ = 64 * (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3 * Q ^ (6 / (L : ℝ)) := by rw [hrpow_cube]
+  have hQ_exp : Q ^ 2 * Q ^ (4 / (L : ℝ)) * Q ^ (6 / (L : ℝ)) ≤
+      (Q ^ 2) ^ (1 + 6 / (L : ℝ)) := by
+    have hcomb : Q ^ (4 / (L : ℝ)) * Q ^ (6 / (L : ℝ)) = Q ^ (10 / (L : ℝ)) := by
+      rw [← Real.rpow_add hQ_pos]
+      congr 1
+      ring
+    have h10_le_12 : 10 / (L : ℝ) ≤ 12 / (L : ℝ) :=
+      div_le_div_of_nonneg_right (by norm_num) hL_pos.le
+    have hle12 : Q ^ (10 / (L : ℝ)) ≤ Q ^ (12 / (L : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le hQ1 h10_le_12
+    have hrhs : (Q ^ 2) ^ (1 + 6 / (L : ℝ)) = Q ^ 2 * Q ^ (12 / (L : ℝ)) := by
+      rw [← Real.rpow_two Q, ← Real.rpow_mul hQ_pos.le,
+        show (2 : ℝ) * (1 + 6 / (L : ℝ)) = (2 : ℝ) + 12 / (L : ℝ) by ring,
+        Real.rpow_add hQ_pos]
+    rw [mul_assoc, hcomb, hrhs]
+    exact mul_le_mul_of_nonneg_left hle12 (by positivity)
+  have hprod := mul_le_mul hden_sq hpoly_cube (by positivity) (by positivity)
+  calc
+    4 * (cfDenSeq (insertOneEvery L a) (m + m / L + 1) : ℝ) ^ 2 * (((m + 2 : ℕ) : ℝ) * β + 1) ^ 3 ≤
+        (256 * Q ^ 2 * Q ^ (4 / (L : ℝ))) *
+          (64 * (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3 * Q ^ (6 / (L : ℝ))) := hprod
+    _ = (16384 * (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3) *
+          (Q ^ 2 * Q ^ (4 / (L : ℝ)) * Q ^ (6 / (L : ℝ))) := by ring
+    _ ≤ (16384 * (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3) * (Q ^ 2) ^ (1 + 6 / (L : ℝ)) :=
+      mul_le_mul_of_nonneg_left hQ_exp (by positivity)
+
+/-- Anti-Hölder bound: for `1 ≤ L` and any real threshold `β`, `blockExtractMap L` is Hölder
+continuous of exponent `(L : ℝ≥0) / ((L : ℝ≥0) + 6)` on the `blockInsertMap L`-image of the
+non-strict `≤ β` prefix-average continued-fraction set. -/
+theorem exists_holderOnWith_blockExtractMap {L : ℕ} (hL : 1 ≤ L) (β : ℝ) :
+    ∃ C : ℝ≥0, HolderOnWith C ((L : ℝ≥0) / ((L : ℝ≥0) + 6)) (blockExtractMap L)
+      (blockInsertMap L '' { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+        (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) ≤ (n : ℝ) * β) ∧
+        x = infEvalInt 0 a }) := by
+  set S_le : Set ℝ := { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+    (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) ≤ (n : ℝ) * β) ∧
+    x = infEvalInt 0 a }
+  set r : ℝ≥0 := (L : ℝ≥0) / ((L : ℝ≥0) + 6)
+  rcases lt_or_ge β 1 with hβ | hβ
+  · have hemp : S_le = ∅ := by
+      refine Set.eq_empty_iff_forall_notMem.mpr fun x ⟨a, ha, hsum, _⟩ ↦ ?_
+      have h1 := hsum 1 le_rfl
+      have ha1 : (1 : ℝ) ≤ a 1 := by exact_mod_cast ha 1 le_rfl
+      simp only [Finset.Icc_self, Finset.sum_singleton, Nat.cast_one, one_mul] at h1
+      linarith
+    rw [hemp, Set.image_empty]
+    exact ⟨0, holderOnWith_empty 0 r (blockExtractMap L)⟩
+  · have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+    have hr_coe : (r : ℝ) = (L : ℝ) / ((L : ℝ) + 6) := by
+      simp [r]
+    have hr_pos : 0 < (r : ℝ) := by
+      rw [hr_coe]
+      positivity
+    set K₀ : ℝ := 16384 * (((L + 1 : ℕ) : ℝ) * β + 1) ^ 3
+    have hK₀_pos : 0 < K₀ := by
+      dsimp only [K₀]
+      have : (0 : ℝ) < ((L + 1 : ℕ) : ℝ) * β + 1 := by positivity
+      positivity
+    set C : ℝ≥0 := ⟨K₀ ^ (r : ℝ), Real.rpow_nonneg hK₀_pos.le (r : ℝ)⟩
+    refine ⟨C, fun u hu v hv ↦ ?_⟩
+    rcases hu with ⟨x, ⟨a₀, ha₀, hsum₀, rfl⟩, rfl⟩
+    rcases hv with ⟨y, ⟨a₁, ha₁, hsum₁, rfl⟩, rfl⟩
+    set x₀ := infEvalInt 0 a₀
+    set y₀ := infEvalInt 0 a₁
+    have hx_inv : blockExtractMap L (blockInsertMap L x₀) = x₀ :=
+      blockExtractMap_blockInsertMap hL
+        ⟨infEvalInt_zero_pos ha₀, infEvalInt_zero_lt_one ha₀⟩ (irrational_infEvalInt 0 ha₀)
+    have hy_inv : blockExtractMap L (blockInsertMap L y₀) = y₀ :=
+      blockExtractMap_blockInsertMap hL
+        ⟨infEvalInt_zero_pos ha₁, infEvalInt_zero_lt_one ha₁⟩ (irrational_infEvalInt 0 ha₁)
+    suffices hdist : dist (blockExtractMap L (blockInsertMap L x₀))
+          (blockExtractMap L (blockInsertMap L y₀)) ≤
+        (C : ℝ) * dist (blockInsertMap L x₀) (blockInsertMap L y₀) ^ (r : ℝ) by
+      rw [edist_dist, edist_dist]
+      calc
+        ENNReal.ofReal (dist (blockExtractMap L (blockInsertMap L x₀))
+            (blockExtractMap L (blockInsertMap L y₀))) ≤
+          ENNReal.ofReal ((C : ℝ) *
+            dist (blockInsertMap L x₀) (blockInsertMap L y₀) ^ (r : ℝ)) :=
+          ENNReal.ofReal_le_ofReal hdist
+        _ = (C : ℝ≥0∞) *
+            (ENNReal.ofReal (dist (blockInsertMap L x₀) (blockInsertMap L y₀))) ^ (r : ℝ) := by
+          rw [ENNReal.ofReal_mul C.coe_nonneg, ENNReal.ofReal_coe_nnreal,
+            ENNReal.ofReal_rpow_of_nonneg dist_nonneg r.coe_nonneg]
+    rw [hx_inv, hy_inv]
+    by_cases hxy : x₀ = y₀
+    · rw [hxy, dist_self]
+      positivity
+    · set a := cfDigit x₀
+      set a' := cfDigit y₀
+      have ha_eq : ∀ i, 1 ≤ i → a i = a₀ i := fun i hi ↦ cfDigit_infEvalInt_zero ha₀ hi
+      have ha'_eq : ∀ i, 1 ≤ i → a' i = a₁ i := fun i hi ↦ cfDigit_infEvalInt_zero ha₁ hi
+      have ha : ∀ i, 1 ≤ i → 1 ≤ a i := fun i hi ↦ (ha_eq i hi).symm ▸ ha₀ i hi
+      have ha' : ∀ i, 1 ≤ i → 1 ≤ a' i := fun i hi ↦ (ha'_eq i hi).symm ▸ ha₁ i hi
+      have hsum_a : ∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) ≤ (n : ℝ) * β := by
+        intro n hn
+        have hcongr : (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) = ∑ i ∈ Finset.Icc 1 n, (a₀ i : ℝ) :=
+          Finset.sum_congr rfl fun i hi ↦ by rw [ha_eq i (Finset.mem_Icc.mp hi).1]
+        rw [hcongr]
+        exact hsum₀ n hn
+      have hsum_a' : ∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a' i : ℝ)) ≤ (n : ℝ) * β := by
+        intro n hn
+        have hcongr : (∑ i ∈ Finset.Icc 1 n, (a' i : ℝ)) = ∑ i ∈ Finset.Icc 1 n, (a₁ i : ℝ) :=
+          Finset.sum_congr rfl fun i hi ↦ by rw [ha'_eq i (Finset.mem_Icc.mp hi).1]
+        rw [hcongr]
+        exact hsum₁ n hn
+      have hx₀_eq : x₀ = infEvalInt 0 a :=
+        infEvalInt_congr_pos_aux 0 fun i hi ↦ (ha_eq i hi).symm
+      have hy₀_eq : y₀ = infEvalInt 0 a' :=
+        infEvalInt_congr_pos_aux 0 fun i hi ↦ (ha'_eq i hi).symm
+      have hex : ∃ m : ℕ, a (m + 1) ≠ a' (m + 1) := by
+        by_contra hall
+        refine hxy (hx₀_eq.trans ((infEvalInt_congr_pos_aux 0 fun i hi ↦ ?_).trans hy₀_eq.symm))
+        obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hi
+        by_contra hne
+        exact hall ⟨k, hne⟩
+      set m := Nat.find hex
+      have hne_m : a (m + 1) ≠ a' (m + 1) := Nat.find_spec hex
+      have heq_m : ∀ j, 1 ≤ j → j ≤ m → a j = a' j := by
+        intro j hj1 hjm
+        have hmin := Nat.find_min hex (m := j - 1) (by omega)
+        rw [show j - 1 + 1 = j by omega] at hmin
+        omega
+      have hxy_upper : dist x₀ y₀ ≤ 1 / (cfDenSeq a m : ℝ) ^ 2 := by
+        have hx_cyl : x₀ ∈ closedCylinder a m := hx₀_eq ▸ infEvalInt_zero_mem_closedCylinder ha m
+        have hy_cyl : y₀ ∈ closedCylinder a m := by
+          rw [closedCylinder_congr heq_m, hy₀_eq]
+          exact infEvalInt_zero_mem_closedCylinder ha' m
+        exact (Metric.dist_le_diam_of_mem (isCompact_closedCylinder a m).isBounded
+          hx_cyl hy_cyl).trans (diam_closedCylinder_le_one_div_sq fun j hj _ ↦ ha j hj)
+      set b := insertOneEvery L a
+      set b' := insertOneEvery L a'
+      set N := m + m / L + 1
+      set M : ℝ := ((m + 2 : ℕ) : ℝ) * β
+      have hb : ∀ j, 1 ≤ j → 1 ≤ b j := one_le_insertOneEvery ha
+      have hb' : ∀ j, 1 ≤ j → 1 ≤ b' j := one_le_insertOneEvery ha'
+      have hb_eq : ∀ j, 1 ≤ j → j ≤ N → b j = b' j := insertOneEvery_congr_prefix hL heq_m
+      have hb_N1 : b (N + 1) = a (m + 1) := by
+        dsimp only [b, N]
+        have hidx_eq : m + m / L + 1 + 1 = (m + 1) + ((m + 1) - 1) / L + 1 := by
+          rw [Nat.add_sub_cancel]
+          omega
+        rw [hidx_eq]
+        exact insertOneEvery_slot hL a (by omega)
+      have hb'_N1 : b' (N + 1) = a' (m + 1) := by
+        dsimp only [b', N]
+        have hidx_eq : m + m / L + 1 + 1 = (m + 1) + ((m + 1) - 1) / L + 1 := by
+          rw [Nat.add_sub_cancel]
+          omega
+        rw [hidx_eq]
+        exact insertOneEvery_slot hL a' (by omega)
+      have hb_M1 : (b (N + 1) : ℝ) ≤ M := by
+        rw [hb_N1]
+        exact single_digit_le_mul_beta hβ hsum_a (by omega) (by omega)
+      have hb'_M1 : (b' (N + 1) : ℝ) ≤ M := by
+        rw [hb'_N1]
+        exact single_digit_le_mul_beta hβ hsum_a' (by omega) (by omega)
+      have hb_M2 : (b (N + 2) : ℝ) ≤ M := by
+        rcases insertOneEvery_slot_add_two hL a m with h1 | ha2
+        · dsimp only [b, N]
+          rw [show m + m / L + 1 + 2 = m + m / L + 3 by omega, h1, Nat.cast_one]
+          have hm2 : (2 : ℝ) ≤ ((m + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ m + 2)
+          dsimp only [M]
+          nlinarith
+        · dsimp only [b, N]
+          rw [show m + m / L + 1 + 2 = m + m / L + 3 by omega, ha2]
+          exact single_digit_le_mul_beta hβ hsum_a (by omega) le_rfl
+      have hb'_M2 : (b' (N + 2) : ℝ) ≤ M := by
+        rcases insertOneEvery_slot_add_two hL a' m with h1 | ha'2
+        · dsimp only [b', N]
+          rw [show m + m / L + 1 + 2 = m + m / L + 3 by omega, h1, Nat.cast_one]
+          have hm2 : (2 : ℝ) ≤ ((m + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ m + 2)
+          dsimp only [M]
+          nlinarith
+        · dsimp only [b', N]
+          rw [show m + m / L + 1 + 2 = m + m / L + 3 by omega, ha'2]
+          exact single_digit_le_mul_beta hβ hsum_a' (by omega) le_rfl
+      have hsep_N :
+          1 / (4 * (cfDenSeq b N : ℝ) ^ 2 * (M + 1) ^ 3) ≤
+            dist (blockInsertMap L x₀) (blockInsertMap L y₀) := by
+        rw [Real.dist_eq, blockInsertMap_def, blockInsertMap_def]
+        have hbN_ne : b (N + 1) ≠ b' (N + 1) := by
+          rw [hb_N1, hb'_N1]
+          exact hne_m
+        rcases lt_or_gt_of_ne hbN_ne with hlt | hgt
+        · exact sep_lower_of_lt hb hb' hb_eq hlt hb_M1 hb'_M1 hb'_M2
+        · rw [abs_sub_comm, cfDenSeq_congr hb_eq]
+          exact sep_lower_of_lt hb' hb (fun j h1 h2 ↦ (hb_eq j h1 h2).symm) hgt
+            hb'_M1 hb_M1 hb_M2
+      set Q : ℝ := (cfDenSeq a m : ℝ)
+      have hQ_pos : 0 < Q := Nat.cast_pos.mpr (cfDenSeq_pos fun j hj _ ↦ ha j hj)
+      have hprod_le := denom_product_rpow_bound hL hβ ha m
+      have hsep_Q :
+          1 / (K₀ * (Q ^ 2) ^ (1 + 6 / (L : ℝ))) ≤
+            dist (blockInsertMap L x₀) (blockInsertMap L y₀) := by
+        have hM1_pos : 0 < M + 1 := by
+          dsimp only [M]
+          positivity
+        have hQN_pos : (0 : ℝ) < cfDenSeq b N :=
+          Nat.cast_pos.mpr (cfDenSeq_pos fun j hj _ ↦ hb j hj)
+        exact (one_div_le_one_div_of_le (by positivity) hprod_le).trans hsep_N
+      have hmul_K₀ :
+          ((Q ^ 2) ^ (1 + 6 / (L : ℝ)))⁻¹ ≤
+            K₀ * dist (blockInsertMap L x₀) (blockInsertMap L y₀) := by
+        have h1 : ((Q ^ 2) ^ (1 + 6 / (L : ℝ)))⁻¹ =
+            K₀ * (1 / (K₀ * (Q ^ 2) ^ (1 + 6 / (L : ℝ)))) := by
+          field_simp [hK₀_pos.ne']
+        rw [h1]
+        exact mul_le_mul_of_nonneg_left hsep_Q hK₀_pos.le
+      have hexp_inv : (1 + 6 / (L : ℝ)) * (r : ℝ) = 1 := by
+        rw [hr_coe]
+        have hL6 : (L : ℝ) + 6 ≠ 0 := by positivity
+        field_simp [hL_pos.ne', hL6]
+      have hrpow_lhs :
+          ((((Q ^ 2) ^ (1 + 6 / (L : ℝ)))⁻¹) ^ (r : ℝ)) = 1 / Q ^ 2 := by
+        rw [← Real.inv_rpow (by positivity), ← Real.rpow_mul (by positivity), hexp_inv,
+          Real.rpow_one, one_div]
+      have hrpow_ineq :=
+        Real.rpow_le_rpow (by positivity) hmul_K₀ hr_pos.le
+      rw [hrpow_lhs, Real.mul_rpow hK₀_pos.le dist_nonneg] at hrpow_ineq
+      exact hxy_upper.trans hrpow_ineq
+
+/-- Multiplicative Hausdorff dimension bound for bounded-digit-average continued-fraction sets:
+if `1 ≤ L`, `1 < α < β`, and `(L : ℝ) * (β - α) < α - 1`, then the Hausdorff dimension of the
+non-strict `≤ β` prefix-average set is at most `(1 + 6 / L)` times that of the strict `< α`
+prefix-average set. -/
+theorem dimH_prefixAvgLe_le_mul_dimH_prefixAvgLt {L : ℕ} (hL : 1 ≤ L) {α β : ℝ}
+    (hα : 1 < α) (hαβ : α < β) (hgap : (L : ℝ) * (β - α) < α - 1) :
+    dimH { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+      (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) ≤ (n : ℝ) * β) ∧
+      x = infEvalInt 0 a } ≤
+    ENNReal.ofReal (1 + 6 / (L : ℝ)) *
+      dimH { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+        (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) < (n : ℝ) * α) ∧
+        x = infEvalInt 0 a } := by
+  set S_le : Set ℝ := { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+    (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) ≤ (n : ℝ) * β) ∧
+    x = infEvalInt 0 a }
+  set S_lt : Set ℝ := { x : ℝ | ∃ a : ℕ → ℕ, (∀ i, 1 ≤ i → 1 ≤ a i) ∧
+    (∀ n, 1 ≤ n → (∑ i ∈ Finset.Icc 1 n, (a i : ℝ)) < (n : ℝ) * α) ∧
+    x = infEvalInt 0 a }
+  set T : Set ℝ := blockInsertMap L '' S_le
+  set r : ℝ≥0 := (L : ℝ≥0) / ((L : ℝ≥0) + 6)
+  have hL_pos_nn : (0 : ℝ≥0) < (L : ℝ≥0) := Nat.cast_pos.mpr hL
+  have hr_pos : 0 < r := div_pos hL_pos_nn (by positivity)
+  obtain ⟨C, hHold⟩ := exists_holderOnWith_blockExtractMap hL β
+  have hsub_inv : S_le ⊆ blockExtractMap L '' T := by
+    rintro x hx
+    rcases hx with ⟨a, ha, hsum, rfl⟩
+    refine ⟨blockInsertMap L (infEvalInt 0 a), ⟨infEvalInt 0 a, ⟨a, ha, hsum, rfl⟩, rfl⟩, ?_⟩
+    exact blockExtractMap_blockInsertMap hL
+      ⟨infEvalInt_zero_pos ha, infEvalInt_zero_lt_one ha⟩ (irrational_infEvalInt 0 ha)
+  have hT_sub : T ⊆ S_lt := blockInsertMap_image_prefixAvgLe_subset hα hαβ hgap
+  have hL_pos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr hL
+  have hr_inv : ((r : ℝ≥0∞))⁻¹ = ENNReal.ofReal (1 + 6 / (L : ℝ)) := by
+    have hr_real : (r : ℝ) = (L : ℝ) / ((L : ℝ) + 6) := by simp [r]
+    have hr_real_pos : 0 < (r : ℝ) := by
+      rw [hr_real]
+      positivity
+    rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_inv_of_pos hr_real_pos, hr_real, inv_div,
+      add_div, div_self hL_pos.ne']
+  calc
+    dimH S_le ≤ dimH (blockExtractMap L '' T) := dimH_mono hsub_inv
+    _ ≤ dimH T / (r : ℝ≥0∞) := hHold.dimH_image_le hr_pos
+    _ ≤ dimH S_lt / (r : ℝ≥0∞) := ENNReal.div_le_div_right (dimH_mono hT_sub) (r : ℝ≥0∞)
+    _ = ENNReal.ofReal (1 + 6 / (L : ℝ)) * dimH S_lt := by
+      rw [div_eq_mul_inv, mul_comm, hr_inv]
+
+end HolderAndDimension
+
+end GenContFract

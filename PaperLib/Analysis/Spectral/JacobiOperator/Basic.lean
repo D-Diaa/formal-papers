@@ -1,0 +1,456 @@
+module
+
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import TauCeti.Analysis.InnerProductSpace.Compression
+
+import TauCeti.Analysis.InnerProductSpace.ContinuousFunctionalCalculus
+import TauCeti.Analysis.Normed.Lp.Diagonal.Positive
+import TauCeti.Analysis.Normed.Lp.Reindex
+
+/-!
+# Whole-Line and Half-Line Jacobi Operators, Self-Adjointness, and Norm Bounds
+
+Foundations for bounded whole-line Jacobi and discrete Schrödinger operators on
+$\ell^2(\mathbb{Z}; \mathbb{C})$ and their half-line compressions on
+$\ell^2(\mathbb{Z}_{\ge 0}; \mathbb{C})$: the unitary bilateral shift, isometric half-line
+inclusion and orthogonal restriction, formal Jacobi difference expression, self-adjointness,
+sharp operator-norm bounds, compact real spectra, and operator-level non-vacuity and separation
+witnesses.
+
+## Main declarations
+
+- `bilateralShift`, `adjoint_bilateralShift`, `halfLineInclusion`, `halfLineRestriction`:
+  unitary bilateral shift and half-line inclusion/restriction pair.
+- `formalDiff`, `jacobiOperator`, `discreteSchrodinger`, `halfLineJacobi`: formal difference
+  expression, bounded whole-line Jacobi and discrete Schrödinger operators, and half-line
+  compression.
+- `isSelfAdjoint_jacobiOperator`, `isSelfAdjoint_halfLineJacobi`,
+  `max_norm_le_norm_jacobiOperator`, `norm_jacobiOperator_le`, `norm_halfLineJacobi_le`:
+  self-adjointness and sharp operator-norm bounds.
+- `spectrum_real_jacobiOperator_nonempty`, `isCompact_spectrum_real_jacobiOperator`,
+  `spectrum_real_jacobiOperator_subset_Icc`, `spectrum_complex_jacobiOperator_eq_image_real`,
+  `spectrum_real_halfLineJacobi_nonempty`, `isCompact_spectrum_real_halfLineJacobi`,
+  `spectrum_real_halfLineJacobi_subset_Icc`, `spectrum_complex_halfLineJacobi_eq_image_real`:
+  nonempty compact real spectra and spectral interval bounds.
+- `discreteSchrodinger_zero_ne_zero`, `norm_discreteSchrodinger_zero_bounds`,
+  `jacobiOperator_zero_one_eq_id`, `discreteSchrodinger_zero_ne_jacobiOperator_zero_one`:
+  operator-level non-vacuity and separation witnesses.
+-/
+
+public section
+
+noncomputable section
+
+open scoped ENNReal InnerProductSpace
+
+namespace JacobiOperator
+
+/-! ### Bilateral Shift, Half-Line Compression, and Jacobi Operators -/
+
+private lemma memℓp_shift (ψ : lp (fun _ : ℤ ↦ ℂ) 2) (d : ℤ) : Memℓp (fun n : ℤ ↦ ψ (n + d)) 2 := by
+  have h := (lp.memℓp ψ).indicator_comp (s := Set.univ) (g := fun n : ℤ ↦ n + d)
+    fun _ _ _ _ h ↦ add_right_cancel h
+  rwa [Set.indicator_univ] at h
+
+/-- The unitary bilateral left-shift operator $S$ on $\ell^2(\mathbb{Z}; \mathbb{C})$ acting by
+$(S\psi)_n = \psi_{n+1}$, with inverse right-shift $(S^{-1}\psi)_n = \psi_{n-1}$. -/
+def bilateralShift : lp (fun _ : ℤ ↦ ℂ) 2 ≃ₗᵢ[ℂ] lp (fun _ : ℤ ↦ ℂ) 2 :=
+  LinearIsometryEquiv.ofBounds
+    { toFun := fun ψ ↦ ⟨fun n ↦ ψ (n + 1), memℓp_shift ψ 1⟩
+      invFun := fun ψ ↦ ⟨fun n ↦ ψ (n - 1), by
+        change Memℓp (fun n : ℤ ↦ ψ (n - 1)) 2
+        simpa only [sub_eq_add_neg] using memℓp_shift ψ (-1)⟩
+      left_inv := fun ψ ↦ by ext n; simp
+      right_inv := fun ψ ↦ by ext n; simp
+      map_add' := fun ϕ ψ ↦ by ext n; rfl
+      map_smul' := fun c ψ ↦ by ext n; rfl }
+    (fun ψ ↦ lp.norm_le_of_forall_eq_indicator_comp
+      (s := Set.univ) (g := fun n : ℤ ↦ n + 1) (fun _ _ _ _ h ↦ add_right_cancel h)
+      fun n ↦ by simp)
+    (fun ψ ↦ lp.norm_le_of_forall_eq_indicator_comp
+      (s := Set.univ) (g := fun n : ℤ ↦ n - 1) (fun _ _ _ _ h ↦ sub_left_inj.mp h)
+      fun n ↦ by simp)
+
+/-- Definitional equality for the underlying sequence of `bilateralShift`. -/
+lemma bilateralShift_def (ψ : lp (fun _ : ℤ ↦ ℂ) 2) :
+    (bilateralShift ψ : ℤ → ℂ) = fun n ↦ ψ (n + 1) := by rfl
+
+/-- Coordinate evaluation of the left-shift `(bilateralShift ψ) n = ψ (n + 1)`. -/
+@[simp, grind =] lemma bilateralShift_apply (ψ : lp (fun _ : ℤ ↦ ℂ) 2) (n : ℤ) :
+    bilateralShift ψ n = ψ (n + 1) := by rfl
+
+/-- Coordinate evaluation of the right-shift `(bilateralShift.symm ψ) n = ψ (n - 1)`. -/
+@[simp, grind =] lemma bilateralShift_symm_apply (ψ : lp (fun _ : ℤ ↦ ℂ) 2) (n : ℤ) :
+    bilateralShift.symm ψ n = ψ (n - 1) := by rfl
+
+/-- The Hilbert-space adjoint of `bilateralShift` is `bilateralShift.symm`. -/
+@[simp] theorem adjoint_bilateralShift :
+    ContinuousLinearMap.adjoint bilateralShift.toLinearIsometry.toContinuousLinearMap =
+      bilateralShift.symm.toLinearIsometry.toContinuousLinearMap := by
+  refine ((ContinuousLinearMap.eq_adjoint_iff _ _).2 fun ϕ ψ ↦ ?_).symm
+  simp only [LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
+  rw [← inner_conj_symm, ← bilateralShift.inner_map_eq_flip ψ ϕ, inner_conj_symm]
+
+private lemma injOn_natAbs_nonneg : Set.InjOn Int.natAbs {n : ℤ | 0 ≤ n} := by
+  intro a ha b hb hab
+  have ha' : (a.natAbs : ℤ) = a := Int.ofNat_natAbs_of_nonneg ha
+  have hb' : (b.natAbs : ℤ) = b := Int.ofNat_natAbs_of_nonneg hb; rw [← ha', ← hb', hab]
+
+private lemma memℓp_zeroExtend (ψ : lp (fun _ : ℕ ↦ ℂ) 2) :
+    Memℓp (fun n : ℤ ↦ if 0 ≤ n then ψ n.natAbs else 0) 2 := by
+  convert (lp.memℓp ψ).indicator_comp injOn_natAbs_nonneg using 1
+  ext n; simp [Set.indicator]
+
+/-- Isometric inclusion $\iota_{\ge 0} : \ell^2(\mathbb{Z}_{\ge 0}; \mathbb{C}) \to
+\ell^2(\mathbb{Z}; \mathbb{C})$ extending by $0$ on negative integers. -/
+def halfLineInclusion : lp (fun _ : ℕ ↦ ℂ) 2 →ₗᵢ[ℂ] lp (fun _ : ℤ ↦ ℂ) 2 where
+  toFun ψ := ⟨fun n : ℤ ↦ if 0 ≤ n then ψ n.natAbs else 0, memℓp_zeroExtend ψ⟩
+  map_add' ϕ ψ := by
+    ext n; simp only [lp.coeFn_add, Pi.add_apply]; by_cases hn : 0 ≤ n <;> simp [hn]
+  map_smul' c ψ := by
+    ext n; simp only [lp.coeFn_smul, Pi.smul_apply]; by_cases hn : 0 ≤ n <;> simp [hn]
+  norm_map' ψ := le_antisymm
+    (lp.norm_le_of_forall_eq_indicator_comp injOn_natAbs_nonneg
+      fun n ↦ by simp [Set.indicator])
+    (lp.norm_le_of_forall_eq_indicator_comp (s := Set.univ) (g := (Nat.cast : ℕ → ℤ))
+      (fun _ _ _ _ h ↦ Nat.cast_injective h) fun k ↦ by simp)
+
+/-- Definitional coordinate formula for `halfLineInclusion`. -/
+lemma halfLineInclusion_def (ψ : lp (fun _ : ℕ ↦ ℂ) 2) (n : ℤ) :
+    halfLineInclusion ψ n = if 0 ≤ n then ψ n.natAbs else 0 := by rfl
+
+/-- Evaluation of `halfLineInclusion ψ` at a nonnegative integer site `(k : ℤ)`. -/
+@[simp, grind =] lemma halfLineInclusion_apply_natCast (ψ : lp (fun _ : ℕ ↦ ℂ) 2) (k : ℕ) :
+    halfLineInclusion ψ (k : ℤ) = ψ k := by simp [halfLineInclusion_def]
+
+/-- Evaluation of `halfLineInclusion ψ` at site `0`. -/
+@[simp, grind =] lemma halfLineInclusion_apply_zero (ψ : lp (fun _ : ℕ ↦ ℂ) 2) :
+    halfLineInclusion ψ 0 = ψ 0 := halfLineInclusion_apply_natCast ψ 0
+
+/-- Evaluation of `halfLineInclusion ψ` at site `1`. -/
+@[simp, grind =] lemma halfLineInclusion_apply_one (ψ : lp (fun _ : ℕ ↦ ℂ) 2) :
+    halfLineInclusion ψ 1 = ψ 1 := halfLineInclusion_apply_natCast ψ 1
+
+/-- Evaluation of `halfLineInclusion ψ` at any negative integer site vanishes. -/
+@[simp, grind =] lemma halfLineInclusion_apply_neg {n : ℤ} (hn : n < 0) (ψ : lp (fun _ : ℕ ↦ ℂ) 2) :
+    halfLineInclusion ψ n = 0 := by
+  rw [halfLineInclusion_def, ite_eq_right_iff]; exact fun h ↦ absurd h (not_le.mpr hn)
+
+private lemma halfLineInclusion_single (k : ℕ) (c : ℂ) :
+    halfLineInclusion (lp.single 2 k c) = lp.single 2 (k : ℤ) c := by
+  ext n
+  by_cases hn : 0 ≤ n
+  · lift n to ℕ using hn
+    rw [halfLineInclusion_apply_natCast]
+    by_cases hnk : n = k
+    · subst hnk; simp
+    · rw [lp.single_apply_ne (E := fun _ : ℕ ↦ ℂ) 2 k c hnk,
+        lp.single_apply_ne (E := fun _ : ℤ ↦ ℂ) 2 (k : ℤ) c (Nat.cast_injective.ne hnk)]
+  · rw [halfLineInclusion_apply_neg (not_le.mp hn), lp.single_apply_ne _ _ _ (by omega)]
+
+/-- The orthogonal restriction $\Pi_{\ge 0} := \iota_{\ge 0}^* : \ell^2(\mathbb{Z}; \mathbb{C}) \to
+\ell^2(\mathbb{Z}_{\ge 0}; \mathbb{C})$. -/
+def halfLineRestriction : lp (fun _ : ℤ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
+  ContinuousLinearMap.adjoint halfLineInclusion.toContinuousLinearMap
+
+/-- Definitional equality for `halfLineRestriction`. -/
+lemma halfLineRestriction_def : halfLineRestriction =
+      ContinuousLinearMap.adjoint halfLineInclusion.toContinuousLinearMap := by rfl
+
+/-- Coordinate evaluation of `halfLineRestriction ψ` at site `k : ℕ`. -/
+@[simp, grind =]
+theorem halfLineRestriction_apply (ψ : lp (fun _ : ℤ ↦ ℂ) 2) (k : ℕ) :
+    halfLineRestriction ψ k = ψ (k : ℤ) := by
+  have h1 : ⟪lp.single 2 k (1 : ℂ), halfLineRestriction ψ⟫_ℂ = halfLineRestriction ψ k := by
+    simp [lp.inner_single_left]
+  rw [← h1, halfLineRestriction_def, ContinuousLinearMap.adjoint_inner_right]
+  change ⟪halfLineInclusion (lp.single 2 k (1 : ℂ)), ψ⟫_ℂ = _
+  rw [halfLineInclusion_single]; simp [lp.inner_single_left]
+
+/-- The formal Jacobi difference expression $(\tau_{a,b} u)_n = a_n u_{n+1} + b_n u_n + a_{n-1}
+u_{n-1}$ on $\mathbb{C}^{\mathbb{Z}}$. -/
+def formalDiff (a b : ℤ → ℝ) (u : ℤ → ℂ) : ℤ → ℂ :=
+  fun n ↦ (a n : ℂ) * u (n + 1) + (b n : ℂ) * u n + (a (n - 1) : ℂ) * u (n - 1)
+
+/-- Definitional equality for `formalDiff`. -/
+lemma formalDiff_def (a b : ℤ → ℝ) (u : ℤ → ℂ) : formalDiff a b u =
+      fun n ↦ (a n : ℂ) * u (n + 1) + (b n : ℂ) * u n + (a (n - 1) : ℂ) * u (n - 1) := by rfl
+
+/-- Coordinate evaluation of the formal Jacobi difference expression `formalDiff a b u n`. -/
+@[simp, grind =] lemma formalDiff_apply (a b : ℤ → ℝ) (u : ℤ → ℂ) (n : ℤ) : formalDiff a b u n =
+      (a n : ℂ) * u (n + 1) + (b n : ℂ) * u n + (a (n - 1) : ℂ) * u (n - 1) := by rfl
+
+private def realToComplexLpInfty (c : lp (fun _ : ℤ ↦ ℝ) ⊤) : lp (fun _ : ℤ ↦ ℂ) ⊤ :=
+  ⟨fun n ↦ (c n : ℂ), memℓp_infty ⟨‖c‖, by
+    rintro _ ⟨n, rfl⟩; simpa using lp.norm_apply_le_norm ENNReal.top_ne_zero c n⟩⟩
+
+@[simp] private lemma realToComplexLpInfty_apply (c : lp (fun _ : ℤ ↦ ℝ) ⊤) (n : ℤ) :
+    realToComplexLpInfty c n = (c n : ℂ) := by rfl
+
+private lemma norm_realToComplexLpInfty (c : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    ‖realToComplexLpInfty c‖ = ‖c‖ := le_antisymm
+    (lp.norm_le_of_forall_le (norm_nonneg c) fun n ↦ by
+      simpa using lp.norm_apply_le_norm ENNReal.top_ne_zero c n)
+    (lp.norm_le_of_forall_le (norm_nonneg _) fun n ↦ by
+      simpa using lp.norm_apply_le_norm ENNReal.top_ne_zero (realToComplexLpInfty c) n)
+
+private lemma isSelfAdjoint_diagonalCLM_real (c : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    IsSelfAdjoint (lp.diagonalCLM (p := 2) (realToComplexLpInfty c)) :=
+  (lp.isSelfAdjoint_diagonalCLM_iff _).2 fun _ ↦ by simp
+
+/-- The bounded whole-line Jacobi operator $J_{a,b} \in \mathcal{B}(\ell^2(\mathbb{Z}; \mathbb{C}))$
+associated with bounded real sequences $a, b \in \ell^\infty(\mathbb{Z}; \mathbb{R})$. -/
+def jacobiOperator (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) : lp (fun _ : ℤ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℤ ↦ ℂ) 2 :=
+  lp.diagonalCLM (p := 2) (realToComplexLpInfty a) ∘L
+      bilateralShift.toLinearIsometry.toContinuousLinearMap +
+    lp.diagonalCLM (p := 2) (realToComplexLpInfty b) +
+    bilateralShift.symm.toLinearIsometry.toContinuousLinearMap ∘L
+      lp.diagonalCLM (p := 2) (realToComplexLpInfty a)
+
+/-- Coordinate evaluation of the whole-line Jacobi operator `jacobiOperator a b ψ n`. -/
+@[simp, grind =] lemma jacobiOperator_apply (a b : lp (fun _ : ℤ ↦ ℝ) ⊤)
+    (ψ : lp (fun _ : ℤ ↦ ℂ) 2) (n : ℤ) : jacobiOperator a b ψ n =
+      (a n : ℂ) * ψ (n + 1) + (b n : ℂ) * ψ n + (a (n - 1) : ℂ) * ψ (n - 1) := by
+  simp [jacobiOperator]
+
+/-- Agreement of `jacobiOperator a b ψ` with the formal difference expression `formalDiff a b ψ`.
+-/
+lemma jacobiOperator_def (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) (ψ : lp (fun _ : ℤ ↦ ℂ) 2) (n : ℤ) :
+    jacobiOperator a b ψ n = formalDiff a b ψ n := jacobiOperator_apply a b ψ n
+
+/-- The discrete Schrödinger operator $H_V := J_{\mathbf{1}, V}$ on $\ell^2(\mathbb{Z}; \mathbb{C})$
+with potential $V \in \ell^\infty(\mathbb{Z}; \mathbb{R})$. -/
+def discreteSchrodinger (V : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    lp (fun _ : ℤ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℤ ↦ ℂ) 2 := jacobiOperator 1 V
+
+/-- Definitional equality for `discreteSchrodinger`. -/
+lemma discreteSchrodinger_def (V : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    discreteSchrodinger V = jacobiOperator 1 V := by rfl
+
+/-- Coordinate evaluation of the discrete Schrödinger operator `discreteSchrodinger V ψ n`. -/
+@[simp, grind =] lemma discreteSchrodinger_apply (V : lp (fun _ : ℤ ↦ ℝ) ⊤)
+    (ψ : lp (fun _ : ℤ ↦ ℂ) 2) (n : ℤ) :
+    discreteSchrodinger V ψ n = ψ (n + 1) + (V n : ℂ) * ψ n + ψ (n - 1) := by
+  simp [discreteSchrodinger_def]
+
+/-- The half-line Jacobi operator $J_{a,b}^+ := \Pi_{\ge 0} J_{a,b} \iota_{\ge 0} \in
+\mathcal{B}(\ell^2(\mathbb{Z}_{\ge 0}; \mathbb{C}))$. -/
+def halfLineJacobi (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
+  (jacobiOperator a b).compression halfLineInclusion.toContinuousLinearMap
+
+/-- Definitional equality for `halfLineJacobi`. -/
+lemma halfLineJacobi_def (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) : halfLineJacobi a b =
+      (jacobiOperator a b).compression halfLineInclusion.toContinuousLinearMap := by rfl
+
+/-- Boundary-site evaluation `(halfLineJacobi a b ψ) 0` on the half-line. -/
+@[simp, grind =] lemma halfLineJacobi_apply_zero (a b : lp (fun _ : ℤ ↦ ℝ) ⊤)
+    (ψ : lp (fun _ : ℕ ↦ ℂ) 2) :
+    halfLineJacobi a b ψ 0 = (a 0 : ℂ) * ψ 1 + (b 0 : ℂ) * ψ 0 := by
+  rw [halfLineJacobi_def, ContinuousLinearMap.compression_apply, ← halfLineRestriction_def,
+    halfLineRestriction_apply]
+  simp [jacobiOperator_apply, halfLineInclusion_apply_neg (by omega : (-1 : ℤ) < 0)]
+
+/-- Interior-site evaluation `(halfLineJacobi a b ψ) (k + 1)` on the half-line. -/
+@[simp, grind =] lemma halfLineJacobi_apply_succ (a b : lp (fun _ : ℤ ↦ ℝ) ⊤)
+    (ψ : lp (fun _ : ℕ ↦ ℂ) 2) (k : ℕ) :
+    halfLineJacobi a b ψ (k + 1) =
+      (a (k + 1 : ℕ) : ℂ) * ψ (k + 2) + (b (k + 1 : ℕ) : ℂ) * ψ (k + 1) + (a k : ℂ) * ψ k := by
+  rw [halfLineJacobi_def, ContinuousLinearMap.compression_apply, ← halfLineRestriction_def,
+    halfLineRestriction_apply, jacobiOperator_apply]
+  change (a (k + 1 : ℕ) : ℂ) * halfLineInclusion ψ (((k + 1 : ℕ) : ℤ) + 1) +
+      (b (k + 1 : ℕ) : ℂ) * halfLineInclusion ψ ((k + 1 : ℕ) : ℤ) +
+      (a (((k + 1 : ℕ) : ℤ) - 1) : ℂ) * halfLineInclusion ψ (((k + 1 : ℕ) : ℤ) - 1) = _
+  have h1 : ((k + 1 : ℕ) : ℤ) + 1 = ((k + 2 : ℕ) : ℤ) := by push_cast; ring
+  have h2 : ((k + 1 : ℕ) : ℤ) - 1 = (k : ℤ) := by push_cast; ring
+  rw [h1, h2, halfLineInclusion_apply_natCast, halfLineInclusion_apply_natCast,
+    halfLineInclusion_apply_natCast]
+
+/-! ### Self-Adjointness, Sharp Norm Bounds, and Compact Real Spectrum -/
+
+/-- Every whole-line Jacobi operator $J_{a,b}$ is self-adjoint on $\ell^2(\mathbb{Z}; \mathbb{C})$.
+-/
+theorem isSelfAdjoint_jacobiOperator (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    IsSelfAdjoint (jacobiOperator a b) := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff']
+  have ha : ContinuousLinearMap.adjoint (lp.diagonalCLM (p := 2) (realToComplexLpInfty a)) =
+      lp.diagonalCLM (p := 2) (realToComplexLpInfty a) := isSelfAdjoint_diagonalCLM_real a
+  have hb : ContinuousLinearMap.adjoint (lp.diagonalCLM (p := 2) (realToComplexLpInfty b)) =
+      lp.diagonalCLM (p := 2) (realToComplexLpInfty b) := isSelfAdjoint_diagonalCLM_real b
+  have hSinv : ContinuousLinearMap.adjoint
+      bilateralShift.symm.toLinearIsometry.toContinuousLinearMap =
+      bilateralShift.toLinearIsometry.toContinuousLinearMap := by
+    rw [← adjoint_bilateralShift, ContinuousLinearMap.adjoint_adjoint]
+  simp only [jacobiOperator, map_add, ContinuousLinearMap.adjoint_comp, ha, hb,
+    adjoint_bilateralShift, hSinv]
+  abel
+
+/-- Every half-line Jacobi operator $J_{a,b}^+$ is self-adjoint on $\ell^2(\mathbb{Z}_{\ge 0};
+\mathbb{C})$. -/
+theorem isSelfAdjoint_halfLineJacobi (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    IsSelfAdjoint (halfLineJacobi a b) := by
+  rw [halfLineJacobi_def, ContinuousLinearMap.compression_def]
+  exact (isSelfAdjoint_jacobiOperator a b).adjoint_conj halfLineInclusion.toContinuousLinearMap
+
+/-- Lower bound $\max\{\|a\|_\infty, \|b\|_\infty\} \le \|J_{a,b}\|$ on the operator norm of
+`jacobiOperator a b`. -/
+theorem max_norm_le_norm_jacobiOperator (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    max ‖a‖ ‖b‖ ≤ ‖jacobiOperator a b‖ := by
+  have hp2 : (0 : ℝ≥0∞) < 2 := by norm_num
+  refine max_le (lp.norm_le_of_forall_le (norm_nonneg _) fun k ↦ ?_)
+    (lp.norm_le_of_forall_le (norm_nonneg _) fun k ↦ ?_)
+  · let δk : lp (fun _ : ℤ ↦ ℂ) 2 := lp.single 2 k 1
+    have hnormδ : ‖δk‖ = 1 := by simp [δk, lp.norm_single hp2]
+    have heval : jacobiOperator a b δk (k + 1) = (a k : ℂ) := by
+      have h1 : k + 1 + 1 ≠ k := by omega
+      have h2 : k + 1 ≠ k := by omega
+      have h3 : k + 1 - 1 = k := by omega
+      rw [jacobiOperator_apply, h3, lp.single_apply_ne (E := fun _ : ℤ ↦ ℂ) 2 k 1 h1,
+        lp.single_apply_ne (E := fun _ : ℤ ↦ ℂ) 2 k 1 h2]
+      simp [δk]
+    calc ‖a k‖ = ‖jacobiOperator a b δk (k + 1)‖ := by rw [heval, Complex.norm_real]
+      _ ≤ ‖jacobiOperator a b δk‖ := lp.norm_apply_le_norm hp2.ne' _ (k + 1)
+      _ ≤ ‖jacobiOperator a b‖ * ‖δk‖ := (jacobiOperator a b).le_opNorm δk
+      _ = ‖jacobiOperator a b‖ := by rw [hnormδ, mul_one]
+  · let δk : lp (fun _ : ℤ ↦ ℂ) 2 := lp.single 2 k 1
+    have hnormδ : ‖δk‖ = 1 := by simp [δk, lp.norm_single hp2]
+    have heval : jacobiOperator a b δk k = (b k : ℂ) := by
+      have h1 : k + 1 ≠ k := by omega
+      have h2 : k - 1 ≠ k := by omega
+      rw [jacobiOperator_apply, lp.single_apply_ne (E := fun _ : ℤ ↦ ℂ) 2 k 1 h1,
+        lp.single_apply_ne (E := fun _ : ℤ ↦ ℂ) 2 k 1 h2]
+      simp [δk]
+    calc ‖b k‖ = ‖jacobiOperator a b δk k‖ := by rw [heval, Complex.norm_real]
+      _ ≤ ‖jacobiOperator a b δk‖ := lp.norm_apply_le_norm hp2.ne' _ k
+      _ ≤ ‖jacobiOperator a b‖ * ‖δk‖ := (jacobiOperator a b).le_opNorm δk
+      _ = ‖jacobiOperator a b‖ := by rw [hnormδ, mul_one]
+
+/-- Sharp upper bound $\|J_{a,b}\| \le \|b\|_\infty + 2\|a\|_\infty$ on the operator norm of
+`jacobiOperator a b`. -/
+theorem norm_jacobiOperator_le (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    ‖jacobiOperator a b‖ ≤ ‖b‖ + 2 * ‖a‖ := by
+  let Ma := lp.diagonalCLM (p := 2) (realToComplexLpInfty a)
+  let Mb := lp.diagonalCLM (p := 2) (realToComplexLpInfty b)
+  let S := bilateralShift.toLinearIsometry.toContinuousLinearMap
+  let Sinv := bilateralShift.symm.toLinearIsometry.toContinuousLinearMap
+  have hMa : ‖Ma‖ = ‖a‖ := by simp [Ma, norm_realToComplexLpInfty]
+  have hMb : ‖Mb‖ = ‖b‖ := by simp [Mb, norm_realToComplexLpInfty]
+  have hS : ‖S‖ ≤ 1 := bilateralShift.toLinearIsometry.norm_toContinuousLinearMap_le
+  have hSinv : ‖Sinv‖ ≤ 1 := bilateralShift.symm.toLinearIsometry.norm_toContinuousLinearMap_le
+  have h1 : ‖Ma ∘L S‖ ≤ ‖a‖ := (ContinuousLinearMap.opNorm_comp_le Ma S).trans
+    (by rw [hMa]; exact mul_le_of_le_one_right (norm_nonneg a) hS)
+  have h2 : ‖Sinv ∘L Ma‖ ≤ ‖a‖ := (ContinuousLinearMap.opNorm_comp_le Sinv Ma).trans
+    (by rw [hMa]; exact mul_le_of_le_one_left (norm_nonneg a) hSinv)
+  change ‖Ma ∘L S + Mb + Sinv ∘L Ma‖ ≤ ‖b‖ + 2 * ‖a‖
+  calc ‖Ma ∘L S + Mb + Sinv ∘L Ma‖ ≤ ‖Ma ∘L S + Mb‖ + ‖Sinv ∘L Ma‖ := norm_add_le _ _
+    _ ≤ ‖Ma ∘L S‖ + ‖Mb‖ + ‖Sinv ∘L Ma‖ := by gcongr; exact norm_add_le _ _
+    _ ≤ ‖b‖ + 2 * ‖a‖ := by linarith
+
+/-- Compressing `jacobiOperator a b` to the half-line satisfies $\|J_{a,b}^+\| \le \|J_{a,b}\|$. -/
+theorem norm_halfLineJacobi_le (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    ‖halfLineJacobi a b‖ ≤ ‖jacobiOperator a b‖ := by
+  let ι := halfLineInclusion.toContinuousLinearMap
+  have hι : ‖ι‖ ≤ 1 := halfLineInclusion.norm_toContinuousLinearMap_le
+  have hι_adj : ‖ContinuousLinearMap.adjoint ι‖ ≤ 1 := by rwa [LinearIsometryEquiv.norm_map]
+  rw [halfLineJacobi_def, ContinuousLinearMap.compression_def]
+  calc ‖ContinuousLinearMap.adjoint ι ∘L jacobiOperator a b ∘L ι‖
+      ≤ ‖ContinuousLinearMap.adjoint ι‖ * ‖jacobiOperator a b ∘L ι‖ :=
+        ContinuousLinearMap.opNorm_comp_le _ _
+    _ ≤ 1 * (‖jacobiOperator a b‖ * ‖ι‖) :=
+        mul_le_mul hι_adj (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _) zero_le_one
+    _ ≤ 1 * (‖jacobiOperator a b‖ * 1) := by gcongr
+    _ = ‖jacobiOperator a b‖ := by ring
+
+private lemma nontrivial_l2_int : Nontrivial (lp (fun _ : ℤ ↦ ℂ) 2) :=
+  ⟨⟨lp.single (E := fun _ : ℤ ↦ ℂ) 2 (0 : ℤ) (1 : ℂ), 0, fun h ↦ by
+    have h0 : lp.single (E := fun _ : ℤ ↦ ℂ) 2 (0 : ℤ) (1 : ℂ) 0 = 0 := congr($h 0); simp at h0⟩⟩
+
+private lemma nontrivial_l2_nat : Nontrivial (lp (fun _ : ℕ ↦ ℂ) 2) :=
+  ⟨⟨lp.single (E := fun _ : ℕ ↦ ℂ) 2 (0 : ℕ) (1 : ℂ), 0, fun h ↦ by
+    have h0 : lp.single (E := fun _ : ℕ ↦ ℂ) 2 (0 : ℕ) (1 : ℂ) 0 = 0 := congr($h 0); simp at h0⟩⟩
+
+private lemma spectrum_real_subset_Icc_of_norm_le {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] [Nontrivial H] {T : H →L[ℂ] H}
+    (hT : IsSelfAdjoint T) {r : ℝ} (hr : ‖T‖ ≤ r) : spectrum ℝ T ⊆ Set.Icc (-r) r := fun x hx ↦ by
+  have hxC : (x : ℂ) ∈ spectrum ℂ T := hT.spectrumRestricts.algebraMap_image ▸ ⟨x, hx, rfl⟩
+  exact Set.mem_Icc.mpr (abs_le.mp (by
+    simpa [Complex.norm_real] using (spectrum.norm_le_norm_of_mem hxC).trans hr))
+
+/-- The real spectrum of `jacobiOperator a b` is nonempty. -/
+theorem spectrum_real_jacobiOperator_nonempty (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    (spectrum ℝ (jacobiOperator a b)).Nonempty := by
+  have : Nontrivial (lp (fun _ : ℤ ↦ ℂ) 2) := nontrivial_l2_int
+  exact ContinuousFunctionalCalculus.spectrum_nonempty (jacobiOperator a b)
+    (isSelfAdjoint_jacobiOperator a b)
+
+/-- The real spectrum of `jacobiOperator a b` is compact. -/
+theorem isCompact_spectrum_real_jacobiOperator (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    IsCompact (spectrum ℝ (jacobiOperator a b)) :=
+  ContinuousFunctionalCalculus.isCompact_spectrum (jacobiOperator a b)
+
+/-- The real spectrum of `jacobiOperator a b` lies in $[-\|b\|_\infty - 2\|a\|_\infty,\,
+\|b\|_\infty + 2\|a\|_\infty]$. -/
+theorem spectrum_real_jacobiOperator_subset_Icc (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    spectrum ℝ (jacobiOperator a b) ⊆ Set.Icc (-‖b‖ - 2 * ‖a‖) (‖b‖ + 2 * ‖a‖) := by
+  have : Nontrivial (lp (fun _ : ℤ ↦ ℂ) 2) := nontrivial_l2_int
+  have hsub := spectrum_real_subset_Icc_of_norm_le (isSelfAdjoint_jacobiOperator a b)
+    (norm_jacobiOperator_le a b)
+  rwa [show -(‖b‖ + 2 * ‖a‖) = -‖b‖ - 2 * ‖a‖ by ring] at hsub
+
+/-- The complex spectrum of `jacobiOperator a b` equals the image of its real spectrum. -/
+theorem spectrum_complex_jacobiOperator_eq_image_real (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    spectrum ℂ (jacobiOperator a b) = ((↑) : ℝ → ℂ) '' spectrum ℝ (jacobiOperator a b) :=
+  (isSelfAdjoint_jacobiOperator a b).spectrumRestricts.algebraMap_image.symm
+
+/-- The real spectrum of `halfLineJacobi a b` is nonempty. -/
+theorem spectrum_real_halfLineJacobi_nonempty (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    (spectrum ℝ (halfLineJacobi a b)).Nonempty := by
+  have : Nontrivial (lp (fun _ : ℕ ↦ ℂ) 2) := nontrivial_l2_nat
+  exact ContinuousFunctionalCalculus.spectrum_nonempty (halfLineJacobi a b)
+    (isSelfAdjoint_halfLineJacobi a b)
+
+/-- The real spectrum of `halfLineJacobi a b` is compact. -/
+theorem isCompact_spectrum_real_halfLineJacobi (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    IsCompact (spectrum ℝ (halfLineJacobi a b)) :=
+  ContinuousFunctionalCalculus.isCompact_spectrum (halfLineJacobi a b)
+
+/-- The real spectrum of `halfLineJacobi a b` lies in $[-\|b\|_\infty - 2\|a\|_\infty,\,
+\|b\|_\infty + 2\|a\|_\infty]$. -/
+theorem spectrum_real_halfLineJacobi_subset_Icc (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    spectrum ℝ (halfLineJacobi a b) ⊆ Set.Icc (-‖b‖ - 2 * ‖a‖) (‖b‖ + 2 * ‖a‖) := by
+  have : Nontrivial (lp (fun _ : ℕ ↦ ℂ) 2) := nontrivial_l2_nat
+  have hsub := spectrum_real_subset_Icc_of_norm_le (isSelfAdjoint_halfLineJacobi a b)
+    ((norm_halfLineJacobi_le a b).trans (norm_jacobiOperator_le a b))
+  rwa [show -(‖b‖ + 2 * ‖a‖) = -‖b‖ - 2 * ‖a‖ by ring] at hsub
+
+/-- The complex spectrum of `halfLineJacobi a b` equals the image of its real spectrum. -/
+theorem spectrum_complex_halfLineJacobi_eq_image_real (a b : lp (fun _ : ℤ ↦ ℝ) ⊤) :
+    spectrum ℂ (halfLineJacobi a b) = ((↑) : ℝ → ℂ) '' spectrum ℝ (halfLineJacobi a b) :=
+  (isSelfAdjoint_halfLineJacobi a b).spectrumRestricts.algebraMap_image.symm
+
+/-! ### Non-Vacuity and Separation Witnesses -/
+
+/-- The free discrete Laplacian `discreteSchrodinger 0` is nonzero. -/
+theorem discreteSchrodinger_zero_ne_zero : discreteSchrodinger 0 ≠ 0 := fun h ↦ by
+  have h1 : discreteSchrodinger 0 (lp.single 2 (0 : ℤ) (1 : ℂ)) (1 : ℤ) = 0 := by rw [h]; rfl
+  simp [discreteSchrodinger_apply] at h1
+
+/-- Concrete norm bounds $1 \le \|H_0\| \le 2$ for the free discrete Laplacian. -/
+theorem norm_discreteSchrodinger_zero_bounds :
+    1 ≤ ‖discreteSchrodinger 0‖ ∧ ‖discreteSchrodinger 0‖ ≤ 2 := by
+  have hnorm1 : ‖(1 : lp (fun _ : ℤ ↦ ℝ) ⊤)‖ = 1 := norm_one
+  exact ⟨by simpa [discreteSchrodinger_def, hnorm1] using max_norm_le_norm_jacobiOperator 1 0,
+    by simpa [discreteSchrodinger_def, hnorm1] using norm_jacobiOperator_le 1 0⟩
+
+/-- Pure on-site unit potential `jacobiOperator 0 1` equals the identity operator. -/
+theorem jacobiOperator_zero_one_eq_id :
+    jacobiOperator 0 1 = ContinuousLinearMap.id ℂ (lp (fun _ : ℤ ↦ ℂ) 2) := by
+  ext ψ n; simp [jacobiOperator_apply]
+
+/-- Separation between the free discrete Laplacian and pure on-site identity potential. -/
+theorem discreteSchrodinger_zero_ne_jacobiOperator_zero_one :
+    discreteSchrodinger 0 ≠ jacobiOperator 0 1 := fun h ↦ by
+  have h0 : discreteSchrodinger 0 (lp.single 2 (0 : ℤ) (1 : ℂ)) (0 : ℤ) =
+      jacobiOperator 0 1 (lp.single 2 (0 : ℤ) (1 : ℂ)) (0 : ℤ) := congr($h _ 0)
+  simp [discreteSchrodinger_apply, jacobiOperator_zero_one_eq_id] at h0
+
+end JacobiOperator

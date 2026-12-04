@@ -1,0 +1,1487 @@
+module
+
+public import PaperLib.NumberTheory.NumericalSemigroup.PseudoFrobenius
+public import Mathlib.Logic.Relation
+
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+
+/-!
+# Factorization Invariants, Delta Sets, Betti Elements, and Catenary Degrees
+
+This module develops minimal-generator factorization invariants for additive submonoids
+`S : AddSubmonoid ℕ` (in particular, numerical semigroups `S.IsNumericalSemigroup`):
+
+1. **Tuple factorizations, length sets, and delta sets** (`tupleFactorizations`,
+   `tupleLengthSet`, `tupleDeltaSet`), finiteness, sumset subadditivity, and identification
+   with `S.lengthSet` and `S.deltaSet` on injective enumerations of `S.minimalGenerators`.
+2. **Minimal-generator factorizations and distance** (`factorizations`, `factLength`,
+   `factDist`), finiteness, nonemptiness, metric/translation laws, and `two_le_factDist_of_ne`.
+3. **Delta sets** (`deltaSetAt`, `deltaSet`, `finLengthSet`), boundary values, nonemptiness
+   for `S ≠ ⊤`, and `deltaSet_closure_pair`.
+4. **Support-overlap graphs, Betti elements, and catenary degrees** (`SupportAdj`,
+   `SupportConnected`, `bettiElements`, `catenaryChain`, `catenaryDegreeAt`, `catenarySet`,
+   `catenaryDegree`), finiteness/nonemptiness, Betti reductions for `max Δ(S)` and `c(S)`,
+   the sharp bound `sSup S.deltaSet + 2 ≤ S.catenaryDegree`, and explicit formulas on
+   `⟨a, b⟩` and `⟨3, 4, 5⟩`.
+-/
+
+@[expose] public section
+
+namespace AddSubmonoid
+
+section TupleFactorizations
+
+/-- The set `Z(g; s)` of tuple factorizations `u : ι → ℕ` of `s : ℕ` with respect to `g : ι → ℕ`. -/
+def tupleFactorizations {ι : Type*} [Fintype ι] (g : ι → ℕ) (s : ℕ) : Set (ι → ℕ) :=
+  {u : ι → ℕ | ∑ i, u i * g i = s}
+
+/-- Definitional unfolding of `AddSubmonoid.tupleFactorizations`. -/
+theorem tupleFactorizations_def {ι : Type*} [Fintype ι] (g : ι → ℕ) (s : ℕ) :
+    tupleFactorizations g s = {u : ι → ℕ | ∑ i, u i * g i = s} := rfl
+
+@[simp, grind =]
+theorem mem_tupleFactorizations_iff {ι : Type*} [Fintype ι] {g : ι → ℕ} {s : ℕ} {u : ι → ℕ} :
+    u ∈ tupleFactorizations g s ↔ ∑ i, u i * g i = s := Iff.rfl
+
+/-- The set of factorization lengths of `s : ℕ` with respect to a finite tuple `g : ι → ℕ`. -/
+def tupleLengthSet {ι : Type*} [Fintype ι] (g : ι → ℕ) (s : ℕ) : Set ℕ :=
+  {l : ℕ | ∃ u : ι → ℕ, ∑ i, u i = l ∧ ∑ i, u i * g i = s}
+
+/-- Definitional unfolding of `AddSubmonoid.tupleLengthSet`. -/
+theorem tupleLengthSet_def {ι : Type*} [Fintype ι] (g : ι → ℕ) (s : ℕ) :
+    tupleLengthSet g s = {l : ℕ | ∃ u : ι → ℕ, ∑ i, u i = l ∧ ∑ i, u i * g i = s} := rfl
+
+@[simp, grind =]
+theorem mem_tupleLengthSet_iff {ι : Type*} [Fintype ι] {g : ι → ℕ} {s l : ℕ} :
+    l ∈ tupleLengthSet g s ↔ ∃ u : ι → ℕ, ∑ i, u i = l ∧ ∑ i, u i * g i = s := Iff.rfl
+
+/-- For any positive tuple `g : ι → ℕ`, `tupleFactorizations g s` is finite. -/
+theorem finite_tupleFactorizations {ι : Type*} [Fintype ι] {g : ι → ℕ} (hg : ∀ i, 0 < g i)
+    (s : ℕ) : (tupleFactorizations g s).Finite :=
+  (Set.Finite.pi (fun _ : ι ↦ Set.finite_le_nat s)).subset fun u hu i _ ↦
+    (Nat.le_mul_of_pos_right (u i) (hg i)).trans <|
+      (Finset.single_le_sum (f := fun j ↦ u j * g j) (fun _ _ ↦ Nat.zero_le _)
+        (Finset.mem_univ i)).trans_eq hu
+
+/-- For any positive tuple `g : ι → ℕ`, `tupleLengthSet g s` is finite. -/
+theorem finite_tupleLengthSet {ι : Type*} [Fintype ι] {g : ι → ℕ} (hg : ∀ i, 0 < g i) (s : ℕ) :
+    (tupleLengthSet g s).Finite :=
+  ((finite_tupleFactorizations hg s).image (fun u ↦ ∑ i, u i)).subset fun _ ⟨u, h1, h2⟩ ↦
+    ⟨u, h2, h1⟩
+
+/-- Sumset subadditivity of `tupleLengthSet`. -/
+theorem add_mem_tupleLengthSet {ι : Type*} [Fintype ι] {g : ι → ℕ} {s t l₁ l₂ : ℕ}
+    (hl₁ : l₁ ∈ tupleLengthSet g s) (hl₂ : l₂ ∈ tupleLengthSet g t) :
+    l₁ + l₂ ∈ tupleLengthSet g (s + t) := by
+  rcases hl₁ with ⟨u, rfl, rfl⟩; rcases hl₂ with ⟨v, rfl, rfl⟩
+  exact ⟨fun i ↦ u i + v i, Finset.sum_add_distrib,
+    by simp_rw [Nat.add_mul]; exact Finset.sum_add_distrib⟩
+
+/-- Image-sumset form of subadditivity for `AddSubmonoid.tupleLengthSet`. -/
+theorem tupleLengthSet_add_subset {ι : Type*} [Fintype ι] (g : ι → ℕ) (s t : ℕ) :
+    Set.image2 (· + ·) (tupleLengthSet g s) (tupleLengthSet g t) ⊆ tupleLengthSet g (s + t) := by
+  rintro _ ⟨_, hl₁, _, hl₂, rfl⟩; exact add_mem_tupleLengthSet hl₁ hl₂
+
+/-- The delta set `Δ(g)` of consecutive factorization-length differences for `g : ι → ℕ`. -/
+def tupleDeltaSet {ι : Type*} [Fintype ι] (g : ι → ℕ) : Set ℕ :=
+  {δ : ℕ | 0 < δ ∧ ∃ s l₁ l₂,
+    l₁ ∈ tupleLengthSet g s ∧ l₂ ∈ tupleLengthSet g s ∧
+      l₁ < l₂ ∧ (∀ l ∈ tupleLengthSet g s, l ≤ l₁ ∨ l₂ ≤ l) ∧ δ = l₂ - l₁}
+
+/-- Definitional unfolding of `AddSubmonoid.tupleDeltaSet`. -/
+theorem tupleDeltaSet_def {ι : Type*} [Fintype ι] (g : ι → ℕ) :
+    tupleDeltaSet g =
+      {δ : ℕ | 0 < δ ∧ ∃ s l₁ l₂,
+        l₁ ∈ tupleLengthSet g s ∧ l₂ ∈ tupleLengthSet g s ∧
+          l₁ < l₂ ∧ (∀ l ∈ tupleLengthSet g s, l ≤ l₁ ∨ l₂ ≤ l) ∧ δ = l₂ - l₁} := rfl
+
+@[grind =]
+theorem mem_tupleDeltaSet_iff {ι : Type*} [Fintype ι] {g : ι → ℕ} {δ : ℕ} :
+    δ ∈ tupleDeltaSet g ↔
+      0 < δ ∧ ∃ s l₁ l₂,
+        l₁ ∈ tupleLengthSet g s ∧ l₂ ∈ tupleLengthSet g s ∧
+          l₁ < l₂ ∧ (∀ l ∈ tupleLengthSet g s, l ≤ l₁ ∨ l₂ ≤ l) ∧ δ = l₂ - l₁ := Iff.rfl
+
+/-- For any injective enumeration `a : ι → ℕ` of `S.minimalGenerators`, `tupleLengthSet a s`
+coincides with `S.lengthSet s`. -/
+theorem tupleLengthSet_eq_lengthSet {S : AddSubmonoid ℕ} {ι : Type*} [Fintype ι] {a : ι → ℕ}
+    (ha_inj : Function.Injective a) (ha_range : Set.range a = S.minimalGenerators) (s : ℕ) :
+    tupleLengthSet a s = S.lengthSet s := by
+  ext l; rw [mem_tupleLengthSet_iff, mem_lengthSet_iff_of_range_eq ha_inj ha_range s l]
+
+end TupleFactorizations
+
+section FactorizationsAndDistance
+
+/-- The set `Z_S(s)` of minimal-generator factorizations `u : ℕ →₀ ℕ` of `s : ℕ` in `S`. -/
+def factorizations (S : AddSubmonoid ℕ) (s : ℕ) : Set (ℕ →₀ ℕ) :=
+  {u : ℕ →₀ ℕ | (u.support : Set ℕ) ⊆ S.minimalGenerators ∧ u.sum (fun x c ↦ c * x) = s}
+
+/-- Definitional unfolding of `AddSubmonoid.factorizations`. -/
+theorem factorizations_def (S : AddSubmonoid ℕ) (s : ℕ) :
+    S.factorizations s =
+      {u : ℕ →₀ ℕ | (u.support : Set ℕ) ⊆ S.minimalGenerators ∧ u.sum (fun x c ↦ c * x) = s} := rfl
+
+/-- Membership characterization for `AddSubmonoid.factorizations`. -/
+@[simp, grind =]
+theorem mem_factorizations_iff {S : AddSubmonoid ℕ} {s : ℕ} {u : ℕ →₀ ℕ} :
+    u ∈ S.factorizations s ↔
+      (u.support : Set ℕ) ⊆ S.minimalGenerators ∧ u.sum (fun x c ↦ c * x) = s := Iff.rfl
+
+/-- The length `|u| = ∑ x, u x` of a factorization `u : ℕ →₀ ℕ`. -/
+def factLength (u : ℕ →₀ ℕ) : ℕ := u.sum (fun _ c ↦ c)
+
+/-- Definitional unfolding of `AddSubmonoid.factLength`. -/
+theorem factLength_def (u : ℕ →₀ ℕ) : factLength u = u.sum (fun _ c ↦ c) := rfl
+
+/-- The factorization distance `d(u, v) = max |u| |v| - |u ⊓ v|` on `ℕ →₀ ℕ`. -/
+noncomputable def factDist (u v : ℕ →₀ ℕ) : ℕ :=
+  max (factLength u) (factLength v) - factLength (u ⊓ v)
+
+/-- Definitional unfolding of `AddSubmonoid.factDist`. -/
+theorem factDist_def (u v : ℕ →₀ ℕ) :
+    factDist u v = max (factLength u) (factLength v) - factLength (u ⊓ v) := rfl
+
+/-- Characterization of `S.lengthSet s` as the image of `S.factorizations s` under `factLength`. -/
+theorem mem_lengthSet_iff_exists_factorizations (S : AddSubmonoid ℕ) {s l : ℕ} :
+    l ∈ S.lengthSet s ↔ ∃ u ∈ S.factorizations s, factLength u = l := by
+  rw [mem_lengthSet_iff]
+  exact exists_congr fun u ↦ by simp only [mem_factorizations_iff, factLength_def]; tauto
+
+/-- The zero factorization has length `0`. -/
+@[simp, grind =]
+theorem factLength_zero : factLength 0 = 0 := by simp [factLength_def]
+
+/-- A single-atom factorization `Finsupp.single x c` has length `c`. -/
+@[simp, grind =]
+theorem factLength_single (x c : ℕ) : factLength (Finsupp.single x c) = c := by
+  simp [factLength_def]
+
+/-- Factorization length is additive: `factLength (u + v) = factLength u + factLength v`. -/
+@[simp, grind =]
+theorem factLength_add (u v : ℕ →₀ ℕ) : factLength (u + v) = factLength u + factLength v :=
+  Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
+
+private lemma sub_add_inf_eq (u v : ℕ →₀ ℕ) : (u - v) + (u ⊓ v) = u := by
+  ext x; simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.tsub_apply, Finsupp.inf_apply]; omega
+
+/-- Decomposition identity `factLength (u - v) + factLength (u ⊓ v) = factLength u`. -/
+theorem factLength_sub_inf_add_inf (u v : ℕ →₀ ℕ) :
+    factLength (u - v) + factLength (u ⊓ v) = factLength u := by
+  rw [← factLength_add, sub_add_inf_eq]
+
+/-- Maximum-difference formula `factDist u v = max (factLength (u - v)) (factLength (v - u))`. -/
+theorem factDist_eq_max_sub (u v : ℕ →₀ ℕ) :
+    factDist u v = max (factLength (u - v)) (factLength (v - u)) := by
+  have := factLength_sub_inf_add_inf u v
+  have := (inf_comm v u) ▸ factLength_sub_inf_add_inf v u
+  rw [factDist_def]; omega
+
+/-- Symmetry of `factDist`: `factDist u v = factDist v u`. -/
+theorem factDist_comm (u v : ℕ →₀ ℕ) : factDist u v = factDist v u := by
+  rw [factDist_def, factDist_def, max_comm, inf_comm]
+
+/-- Self-distance vanishes: `factDist u u = 0`. -/
+@[simp, grind =]
+theorem factDist_self (u : ℕ →₀ ℕ) : factDist u u = 0 := by simp [factDist_def]
+
+private lemma factLength_eq_zero_iff {u : ℕ →₀ ℕ} : factLength u = 0 ↔ u = 0 := by
+  rw [factLength_def, Finsupp.sum, Finset.sum_eq_zero_iff]
+  refine ⟨fun h ↦ Finsupp.ext fun x ↦ ?_, by rintro rfl x hx; simp at hx⟩
+  exact if hx : x ∈ u.support then h x hx else Finsupp.notMem_support_iff.mp hx
+
+/-- Definiteness of `factDist`: `factDist u v = 0 ↔ u = v`. -/
+@[simp, grind =]
+theorem factDist_eq_zero_iff {u v : ℕ →₀ ℕ} : factDist u v = 0 ↔ u = v := by
+  rw [factDist_eq_max_sub, Nat.max_eq_zero_iff, factLength_eq_zero_iff,
+    factLength_eq_zero_iff, tsub_eq_zero_iff_le, tsub_eq_zero_iff_le]
+  exact le_antisymm_iff.symm
+
+/-- Translation invariance of `factDist`: `factDist (u + w) (v + w) = factDist u v`. -/
+@[simp, grind =]
+theorem factDist_add_right (u v w : ℕ →₀ ℕ) : factDist (u + w) (v + w) = factDist u v := by
+  have hsub : ∀ a b : ℕ →₀ ℕ, (a + w) - (b + w) = a - b := fun a b ↦ Finsupp.ext fun x ↦ by
+    simp only [Finsupp.tsub_apply, Finsupp.coe_add, Pi.add_apply]; omega
+  rw [factDist_eq_max_sub, factDist_eq_max_sub, hsub u v, hsub v u]
+
+/-- Distance is bounded by maximum length: `factDist u v ≤ max (factLength u) (factLength v)`. -/
+theorem factDist_le_max_factLength (u v : ℕ →₀ ℕ) :
+    factDist u v ≤ max (factLength u) (factLength v) := Nat.sub_le _ _
+
+/-- For disjoint supports, `factDist u v = max (factLength u) (factLength v)`. -/
+theorem factDist_eq_of_disjoint {u v : ℕ →₀ ℕ} (h : Disjoint u.support v.support) :
+    factDist u v = max (factLength u) (factLength v) := by
+  have hinf : u ⊓ v = 0 := by
+    rw [← Finsupp.support_eq_empty, Finsupp.support_inf]
+    exact Finset.disjoint_iff_inter_eq_empty.mp h
+  rw [factDist_def, hinf, factLength_zero, Nat.sub_zero]
+
+/-- Every minimal-generator factorization `u ∈ S.factorizations s` satisfies `factLength u ≤ s`. -/
+theorem factLength_le_of_mem_factorizations {S : AddSubmonoid ℕ} {s : ℕ} {u : ℕ →₀ ℕ}
+    (hu : u ∈ S.factorizations s) : factLength u ≤ s := by
+  rcases hu with ⟨hsupp, rfl⟩
+  exact Finset.sum_le_sum fun x hx ↦ Nat.le_mul_of_pos_right (u x)
+    ((isMinimalGenerator_iff S x).mp (hsupp (Finset.mem_coe.mpr hx))).2.1
+
+/-- For every `s : ℕ`, `S.factorizations s` is finite. -/
+theorem finite_factorizations (S : AddSubmonoid ℕ) (s : ℕ) : (S.factorizations s).Finite := by
+  let _ : Finite S.minimalGenerators := S.finite_minimalGenerators
+  refine (Set.toFinite (Set.univ : Set (S.minimalGenerators → Set.Iic s))).of_injOn
+    (f := fun (u : ℕ →₀ ℕ) (g : S.minimalGenerators) ↦
+      ⟨min (u g.1) s, Set.mem_Iic.mpr (min_le_right _ _)⟩)
+    (fun _ _ ↦ Set.mem_univ _) fun u₁ hu₁ u₂ hu₂ hfg ↦ Finsupp.ext fun x ↦ ?_
+  by_cases hx : x ∈ S.minimalGenerators
+  · have hval := congrArg Subtype.val (congrFun hfg ⟨x, hx⟩)
+    have hle : ∀ u ∈ S.factorizations s, u x ≤ s := fun u hu ↦
+      if hxs : x ∈ u.support then (Finset.single_le_sum (f := fun y ↦ u y)
+        (fun _ _ ↦ Nat.zero_le _) hxs).trans (factLength_le_of_mem_factorizations hu)
+      else (Finsupp.notMem_support_iff.mp hxs).symm ▸ Nat.zero_le s
+    simpa only [min_eq_left (hle u₁ hu₁), min_eq_left (hle u₂ hu₂)] using hval
+  · rw [Finsupp.notMem_support_iff.mp fun h ↦ hx (hu₁.1 (Finset.mem_coe.mpr h)),
+      Finsupp.notMem_support_iff.mp fun h ↦ hx (hu₂.1 (Finset.mem_coe.mpr h))]
+
+@[simp, grind =]
+theorem factorizations_nonempty_iff (S : AddSubmonoid ℕ) {s : ℕ} :
+    (S.factorizations s).Nonempty ↔ s ∈ S := by
+  rw [← S.lengthSet_nonempty_iff]
+  exact ⟨fun ⟨u, hu⟩ ↦ ⟨factLength u, (S.mem_lengthSet_iff_exists_factorizations).mpr ⟨u, hu, rfl⟩⟩,
+    fun ⟨_, hl⟩ ↦ let ⟨u, hu, _⟩ := (S.mem_lengthSet_iff_exists_factorizations).mp hl; ⟨u, hu⟩⟩
+
+@[simp, grind =]
+theorem factorizations_zero (S : AddSubmonoid ℕ) : S.factorizations 0 = {0} := by
+  ext u; rw [Set.mem_singleton_iff]
+  exact ⟨fun hu ↦ factLength_eq_zero_iff.mp (Nat.eq_zero_of_le_zero
+    (factLength_le_of_mem_factorizations hu)), fun h ↦ h ▸ by simp [factorizations_def]⟩
+
+/-- Length-difference bound `|(factLength u : ℤ) - factLength v| ≤ factDist u v`. -/
+theorem natAbs_sub_factLength_le_factDist (u v : ℕ →₀ ℕ) :
+    Int.natAbs ((factLength u : ℤ) - factLength v) ≤ factDist u v := by
+  have := factLength_sub_inf_add_inf u v
+  have := (inf_comm v u) ▸ factLength_sub_inf_add_inf v u
+  rw [factDist_eq_max_sub]; omega
+
+private lemma factLength_tsub_triangle (u v w : ℕ →₀ ℕ) :
+    factLength (u - w) ≤ factLength (u - v) + factLength (v - w) :=
+  (Finset.sum_le_sum fun x _ ↦ by
+    simp only [Finsupp.tsub_apply, Finsupp.coe_add, Pi.add_apply]; omega).trans <|
+  (Finset.sum_le_sum_of_ne_zero fun x _ hx ↦ Finsupp.mem_support_iff.mpr hx).trans_eq
+    (factLength_add _ _)
+
+/-- Triangle inequality for `AddSubmonoid.factDist`. -/
+theorem factDist_triangle (u v w : ℕ →₀ ℕ) : factDist u w ≤ factDist u v + factDist v w := by
+  have := factLength_tsub_triangle u v w; have := factLength_tsub_triangle w v u
+  rw [factDist_eq_max_sub u w, factDist_eq_max_sub u v, factDist_eq_max_sub v w]; omega
+
+private lemma eq_single_one_of_factLength_eq_one {u : ℕ →₀ ℕ} (hu : factLength u = 1) :
+    ∃ x ∈ u.support, u = Finsupp.single x 1 := by
+  obtain ⟨x, hx⟩ := Finsupp.support_nonempty_iff.mpr fun (h0 : u = 0) ↦ by rw [h0] at hu; simp at hu
+  have hx_pos : 0 < u x := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hx)
+  have hx_le : u x ≤ 1 := hu ▸ Finset.single_le_sum (f := fun y ↦ u y) (fun _ _ ↦ Nat.zero_le _) hx
+  refine ⟨x, hx, Finsupp.ext fun y ↦ ?_⟩
+  rcases eq_or_ne y x with rfl | hyx
+  · rw [Finsupp.single_eq_same]; omega
+  · rw [Finsupp.single_eq_of_ne hyx]; by_contra hy0
+    have hsum : u x + u y ≤ factLength u :=
+      Finset.add_le_sum (fun _ _ ↦ Nat.zero_le _) hx (Finsupp.mem_support_iff.mpr hy0) hyx.symm
+    omega
+
+private lemma sum_mul_add (u v : ℕ →₀ ℕ) :
+    (u + v).sum (fun x c ↦ c * x) = u.sum (fun x c ↦ c * x) + v.sum (fun x c ↦ c * x) :=
+  Finsupp.sum_add_index' (fun _ ↦ zero_mul _) (fun _ _ _ ↦ add_mul _ _ _)
+
+private lemma sum_mul_single (x c : ℕ) : (Finsupp.single x c).sum (fun z k ↦ k * z) = c * x := by
+  simp
+
+private lemma two_le_factLength_sub_of_ne {S : AddSubmonoid ℕ} {s : ℕ} {b c : ℕ →₀ ℕ}
+    (hb : b ∈ S.factorizations s) (hc : c ∈ S.factorizations s) (hne : b ≠ c) :
+    2 ≤ factLength (b - c) := by
+  have hb_eq := sub_add_inf_eq b c; have hc_eq := (inf_comm c b) ▸ sub_add_inf_eq c b
+  have hsum : (b - c).sum (fun x k ↦ k * x) = (c - b).sum (fun x k ↦ k * x) := by
+    have h1 := congrArg (fun f : ℕ →₀ ℕ ↦ f.sum fun x k ↦ k * x) hb_eq
+    have h2 := congrArg (fun f : ℕ →₀ ℕ ↦ f.sum fun x k ↦ k * x) hc_eq
+    rw [sum_mul_add, hb.2] at h1; rw [sum_mul_add, hc.2] at h2; omega
+  have hdisj : Disjoint (b - c).support (c - b).support :=
+    Finset.disjoint_left.mpr fun x hxb hxc ↦ by
+      rw [Finsupp.mem_support_iff, Finsupp.tsub_apply] at hxb hxc; omega
+  have hsum_pos : ∀ w : ℕ →₀ ℕ, (w.support : Set ℕ) ⊆ S.minimalGenerators → w ≠ 0 →
+      0 < w.sum (fun x k ↦ k * x) := fun w hw hne0 ↦ by
+    obtain ⟨g, hg⟩ := Finsupp.support_nonempty_iff.mpr hne0
+    have hg_pos := ((isMinimalGenerator_iff S g).mp (hw (Finset.mem_coe.mpr hg))).2.1
+    exact lt_of_lt_of_le (Nat.mul_pos (Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hg)) hg_pos)
+      (Finset.single_le_sum (f := fun a ↦ w a * a) (fun _ _ ↦ Nat.zero_le _) hg)
+  have hsupp_b : ((b - c).support : Set ℕ) ⊆ S.minimalGenerators :=
+    (Finset.coe_subset.mpr Finsupp.support_tsub).trans hb.1
+  have hsupp_c : ((c - b).support : Set ℕ) ⊆ S.minimalGenerators :=
+    (Finset.coe_subset.mpr Finsupp.support_tsub).trans hc.1
+  have hcb_ne0 : c - b ≠ 0 := fun h0 ↦ by
+    rw [h0, Finsupp.sum_zero_index] at hsum
+    have hbc0 : b - c = 0 := by by_contra hne0; have := hsum_pos _ hsupp_b hne0; omega
+    exact hne (hb_eq.symm.trans (by rw [hbc0, ← h0]; exact hc_eq))
+  have hbc_ne0 : b - c ≠ 0 := fun h0 ↦ by
+    rw [h0, Finsupp.sum_zero_index] at hsum; have := hsum_pos _ hsupp_c hcb_ne0; omega
+  have hbc_pos : 1 ≤ factLength (b - c) :=
+    Nat.pos_of_ne_zero (factLength_eq_zero_iff.not.mpr hbc_ne0)
+  by_contra! hlt
+  obtain ⟨g₀, hg₀_supp, hg₀_eq⟩ :=
+    eq_single_one_of_factLength_eq_one (by omega : factLength (b - c) = 1)
+  have hg₀_min : g₀ ∈ S.minimalGenerators := hsupp_b (Finset.mem_coe.mpr hg₀_supp)
+  rw [hg₀_eq, sum_mul_single, one_mul] at hsum
+  obtain ⟨g₁, hg₁_supp⟩ := Finsupp.support_nonempty_iff.mpr hcb_ne0
+  have hg₁_min : g₁ ∈ S.minimalGenerators := hsupp_c (Finset.mem_coe.mpr hg₁_supp)
+  have hgne : g₀ ≠ g₁ := fun heq ↦ Finset.disjoint_left.mp hdisj hg₀_supp (heq ▸ hg₁_supp)
+  have h1g₁ : 1 ≤ (c - b) g₁ := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hg₁_supp)
+  have hsum_split := congrArg (fun f : ℕ →₀ ℕ ↦ f.sum fun x k ↦ k * x)
+    (tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr h1g₁))
+  rw [sum_mul_add, sum_mul_single, one_mul, ← hsum] at hsum_split
+  let y' := (c - b) - Finsupp.single g₁ 1
+  have hy'_supp : (y'.support : Set ℕ) ⊆ S.minimalGenerators :=
+    (Finset.coe_subset.mpr Finsupp.support_tsub).trans hsupp_c
+  have hy'_ne0 : y' ≠ 0 := fun h0 ↦ hgne <| by
+    rw [show (c - b) - Finsupp.single g₁ 1 = 0 from h0, Finsupp.sum_zero_index,
+      zero_add] at hsum_split; exact hsum_split.symm
+  have hy'_mem : y'.sum (fun x k ↦ k * x) ∈ S := S.sum_mem fun x hx ↦ by
+    simpa [smul_eq_mul] using
+      S.nsmul_mem ((isMinimalGenerator_iff S x).mp (hy'_supp (Finset.mem_coe.mpr hx))).1 (y' x)
+  exact ((isMinimalGenerator_iff S g₀).mp hg₀_min).2.2 _ hy'_mem g₁
+    ((isMinimalGenerator_iff S g₁).mp hg₁_min).1 (hsum_pos y' hy'_supp hy'_ne0)
+    ((isMinimalGenerator_iff S g₁).mp hg₁_min).2.1 hsum_split.symm
+
+/-- Any two distinct minimal-generator factorizations `u ≠ v` of `s : ℕ` have distance ≥ `2`. -/
+theorem two_le_factDist_of_ne {S : AddSubmonoid ℕ} {s : ℕ} {u v : ℕ →₀ ℕ}
+    (hu : u ∈ S.factorizations s) (hv : v ∈ S.factorizations s) (hne : u ≠ v) :
+    2 ≤ factDist u v := by
+  rw [factDist_eq_max_sub]; exact le_max_of_le_left (two_le_factLength_sub_of_ne hu hv hne)
+
+end FactorizationsAndDistance
+
+section DeltaSets
+
+/-- The local delta set `Δ_S(s)` of consecutive factorization-length differences at `s : ℕ`. -/
+def deltaSetAt (S : AddSubmonoid ℕ) (s : ℕ) : Set ℕ :=
+  {δ : ℕ | 0 < δ ∧ ∃ l₁ l₂,
+    l₁ ∈ S.lengthSet s ∧ l₂ ∈ S.lengthSet s ∧
+      l₁ < l₂ ∧ (∀ l ∈ S.lengthSet s, l ≤ l₁ ∨ l₂ ≤ l) ∧ δ = l₂ - l₁}
+
+/-- The delta set `Δ(S) = ⋃ s, Δ_S(s)` of an additive submonoid `S ≤ ℕ`. -/
+def deltaSet (S : AddSubmonoid ℕ) : Set ℕ := ⋃ s : ℕ, S.deltaSetAt s
+
+/-- Definitional unfolding of `AddSubmonoid.deltaSetAt`. -/
+theorem deltaSetAt_def (S : AddSubmonoid ℕ) (s : ℕ) :
+    S.deltaSetAt s =
+      {δ : ℕ | 0 < δ ∧ ∃ l₁ l₂,
+        l₁ ∈ S.lengthSet s ∧ l₂ ∈ S.lengthSet s ∧
+          l₁ < l₂ ∧ (∀ l ∈ S.lengthSet s, l ≤ l₁ ∨ l₂ ≤ l) ∧ δ = l₂ - l₁} := rfl
+
+@[grind =]
+theorem mem_deltaSetAt_iff {S : AddSubmonoid ℕ} {s δ : ℕ} :
+    δ ∈ S.deltaSetAt s ↔
+      0 < δ ∧ ∃ l₁ l₂,
+        l₁ ∈ S.lengthSet s ∧ l₂ ∈ S.lengthSet s ∧
+          l₁ < l₂ ∧ (∀ l ∈ S.lengthSet s, l ≤ l₁ ∨ l₂ ≤ l) ∧ δ = l₂ - l₁ := Iff.rfl
+
+/-- Open-interval disjointness characterization of `AddSubmonoid.deltaSetAt`. -/
+theorem mem_deltaSetAt_iff_disjoint {S : AddSubmonoid ℕ} {s δ : ℕ} :
+    δ ∈ S.deltaSetAt s ↔
+      ∃ l₁ l₂, l₁ ∈ S.lengthSet s ∧ l₂ ∈ S.lengthSet s ∧ l₁ < l₂ ∧
+        Disjoint (S.lengthSet s) (Set.Ioo l₁ l₂) ∧ δ = l₂ - l₁ := by
+  rw [mem_deltaSetAt_iff]
+  refine ⟨fun ⟨_, l₁, l₂, hl₁, hl₂, hlt, hconsec, hδ⟩ ↦
+      ⟨l₁, l₂, hl₁, hl₂, hlt, Set.disjoint_left.mpr fun l hl hmem ↦ by
+        rw [Set.mem_Ioo] at hmem; rcases hconsec l hl with hle | hle <;> omega, hδ⟩,
+    fun ⟨l₁, l₂, hl₁, hl₂, hlt, hdisj, hδ⟩ ↦
+      ⟨hδ ▸ Nat.sub_pos_of_lt hlt, l₁, l₂, hl₁, hl₂, hlt, fun l hl ↦ by
+        have hnot := Set.disjoint_left.mp hdisj hl; rw [Set.mem_Ioo] at hnot; omega, hδ⟩⟩
+
+/-- Definitional unfolding of `AddSubmonoid.deltaSet`. -/
+theorem deltaSet_def (S : AddSubmonoid ℕ) : S.deltaSet = ⋃ s : ℕ, S.deltaSetAt s := rfl
+
+@[grind =]
+theorem mem_deltaSet_iff {S : AddSubmonoid ℕ} {δ : ℕ} :
+    δ ∈ S.deltaSet ↔ ∃ s : ℕ, δ ∈ S.deltaSetAt s := Set.mem_iUnion
+
+/-- Every local delta set `S.deltaSetAt s` is contained in `S.deltaSet`. -/
+theorem deltaSetAt_subset_deltaSet (S : AddSubmonoid ℕ) (s : ℕ) :
+    S.deltaSetAt s ⊆ S.deltaSet := Set.subset_iUnion S.deltaSetAt s
+
+/-- Every element of `S.deltaSet` is strictly positive. -/
+theorem pos_of_mem_deltaSet {S : AddSubmonoid ℕ} {δ : ℕ} (h : δ ∈ S.deltaSet) : 0 < δ :=
+  (mem_deltaSet_iff.mp h).choose_spec.1
+
+/-- For any injective enumeration `a : ι → ℕ` of `S.minimalGenerators`, `tupleDeltaSet a`
+coincides with `S.deltaSet`. -/
+theorem tupleDeltaSet_eq_deltaSet {S : AddSubmonoid ℕ} {ι : Type*} [Fintype ι] {a : ι → ℕ}
+    (ha_inj : Function.Injective a) (ha_range : Set.range a = S.minimalGenerators) :
+    tupleDeltaSet a = S.deltaSet := by
+  ext δ; rw [mem_tupleDeltaSet_iff, mem_deltaSet_iff]
+  simp_rw [mem_deltaSetAt_iff, tupleLengthSet_eq_lengthSet ha_inj ha_range]
+  exact ⟨fun ⟨hpos, s, hs⟩ ↦ ⟨s, hpos, hs⟩, fun ⟨s, hpos, hs⟩ ↦ ⟨hpos, s, hs⟩⟩
+
+/-- For every `s : ℕ`, `S.lengthSet s` is finite (since `S.lengthSet s ⊆ Set.Iic s`). -/
+theorem finite_lengthSet (S : AddSubmonoid ℕ) (s : ℕ) : (S.lengthSet s).Finite :=
+  (Set.finite_le_nat s).subset fun _ hl ↦
+    let ⟨_, hu, h⟩ := (mem_lengthSet_iff_exists_factorizations S).mp hl
+    h ▸ factLength_le_of_mem_factorizations hu
+
+/-- Finite-set view of `S.lengthSet s`. -/
+noncomputable def finLengthSet (S : AddSubmonoid ℕ) (s : ℕ) : Finset ℕ :=
+  (S.finite_lengthSet s).toFinset
+
+@[simp, grind =]
+theorem mem_finLengthSet_iff {S : AddSubmonoid ℕ} {s l : ℕ} :
+    l ∈ S.finLengthSet s ↔ l ∈ S.lengthSet s := (S.finite_lengthSet s).mem_toFinset
+
+/-- The local delta set at `0` is empty. -/
+@[simp, grind =]
+theorem deltaSetAt_zero (S : AddSubmonoid ℕ) : S.deltaSetAt 0 = ∅ := by
+  ext δ; rw [mem_deltaSetAt_iff, lengthSet_zero]
+  simp only [Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false, not_and, not_exists]
+  rintro _ _ _ rfl rfl hlt; exact (lt_irrefl _ hlt).elim
+
+/-- The full semigroup `⊤ : AddSubmonoid ℕ` has empty delta set. -/
+@[simp, grind =]
+theorem deltaSet_top : (⊤ : AddSubmonoid ℕ).deltaSet = ∅ := by
+  ext δ; rw [mem_deltaSet_iff]
+  simp only [mem_deltaSetAt_iff, lengthSet_top, Set.mem_singleton_iff, Set.mem_empty_iff_false,
+    iff_false, not_exists, not_and]
+  rintro _ _ _ _ rfl rfl hlt; exact (lt_irrefl _ hlt).elim
+
+private lemma eq_zero_of_mem_factorizations_bot {s : ℕ} {w : ℕ →₀ ℕ}
+    (hw : w ∈ (⊥ : AddSubmonoid ℕ).factorizations s) : w = 0 :=
+  Finsupp.support_eq_empty.mp <| Finset.eq_empty_of_forall_notMem fun x hx ↦ by
+    have hm := (isMinimalGenerator_iff ⊥ x).mp (hw.1 (Finset.mem_coe.mpr hx))
+    rw [mem_bot] at hm; omega
+
+/-- The trivial submonoid `⊥ : AddSubmonoid ℕ` has empty delta set. -/
+@[simp, grind =]
+theorem deltaSet_bot : (⊥ : AddSubmonoid ℕ).deltaSet = ∅ := by
+  ext δ; rw [mem_deltaSet_iff]
+  simp only [mem_deltaSetAt_iff, Set.mem_empty_iff_false, iff_false, not_exists, not_and]
+  rintro _ _ _ _ hl₁ hl₂ hlt
+  obtain ⟨u₁, hu₁, rfl⟩ := (mem_lengthSet_iff_exists_factorizations ⊥).mp hl₁
+  obtain ⟨u₂, hu₂, rfl⟩ := (mem_lengthSet_iff_exists_factorizations ⊥).mp hl₂
+  rw [eq_zero_of_mem_factorizations_bot hu₁, eq_zero_of_mem_factorizations_bot hu₂] at hlt
+  exact (lt_irrefl 0 hlt).elim
+
+/-- Every numerical semigroup `S ≠ ⊤` has a nonempty delta set. -/
+theorem deltaSet_nonempty_of_ne_top {S : AddSubmonoid ℕ} (hS : S.IsNumericalSemigroup)
+    (hne : S ≠ ⊤) : S.deltaSet.Nonempty := by
+  have hcard : 1 < S.minimalGenerators.ncard := by
+    have h2 := two_le_embeddingDimension hS hne; rw [embeddingDimension_def] at h2; omega
+  obtain ⟨a, b, ha, hb, hab⟩ := (Set.one_lt_ncard_iff S.finite_minimalGenerators).mp hcard
+  have hla : b ∈ S.finLengthSet (a * b) := mem_finLengthSet_iff.mpr <|
+    (S.mem_lengthSet_iff_exists_factorizations).mpr ⟨Finsupp.single a b,
+      ⟨fun _ hx ↦ (Finset.mem_singleton.mp (Finsupp.support_single_subset hx)) ▸ ha,
+        by rw [sum_mul_single, mul_comm]⟩, factLength_single a b⟩
+  have hlb : a ∈ S.finLengthSet (a * b) := mem_finLengthSet_iff.mpr <|
+    (S.mem_lengthSet_iff_exists_factorizations).mpr ⟨Finsupp.single b a,
+      ⟨fun _ hx ↦ (Finset.mem_singleton.mp (Finsupp.support_single_subset hx)) ▸ hb,
+        sum_mul_single b a⟩, factLength_single b a⟩
+  let L := S.finLengthSet (a * b)
+  let l₁ := L.min' ⟨b, hla⟩
+  have hB : (L.filter (l₁ < ·)).Nonempty := by
+    rcases lt_or_gt_of_ne hab with hlt | hgt
+    · exact ⟨b, Finset.mem_filter.mpr ⟨hla, lt_of_le_of_lt (L.min'_le a hlb) hlt⟩⟩
+    · exact ⟨a, Finset.mem_filter.mpr ⟨hlb, lt_of_le_of_lt (L.min'_le b hla) hgt⟩⟩
+  let l₂ := (L.filter (l₁ < ·)).min' hB
+  have hl₂ := Finset.mem_filter.mp ((L.filter (l₁ < ·)).min'_mem hB)
+  refine ⟨l₂ - l₁, mem_deltaSet_iff.mpr ⟨a * b, Nat.sub_pos_of_lt hl₂.2, l₁, l₂,
+    mem_finLengthSet_iff.mp (L.min'_mem ⟨b, hla⟩), mem_finLengthSet_iff.mp hl₂.1, hl₂.2,
+    fun l hl ↦ ?_, rfl⟩⟩
+  rcases eq_or_lt_of_le (L.min'_le l (mem_finLengthSet_iff.mpr hl)) with heq | hlt
+  · exact Or.inl heq.ge
+  · exact Or.inr ((L.filter (l₁ < ·)).min'_le l
+      (Finset.mem_filter.mpr ⟨mem_finLengthSet_iff.mpr hl, hlt⟩))
+
+private lemma mem_closure_pair_nat_iff {a b z : ℕ} :
+    z ∈ closure ({a, b} : Set ℕ) ↔ ∃ m n : ℕ, m * a + n * b = z := by
+  rw [mem_closure_pair]; simp_rw [smul_eq_mul]
+
+private lemma minimalGenerators_closure_pair_of_lt {a b : ℕ} (ha : 1 < a) (hab_lt : a < b)
+    (hab : a.Coprime b) : (closure ({a, b} : Set ℕ)).minimalGenerators = {a, b} := by
+  apply Set.Subset.antisymm (minimalGenerators_subset_of_closure_eq rfl)
+  have hle_a : ∀ u₁ u₂ : ℕ, 0 < u₁ * a + u₂ * b → a ≤ u₁ * a + u₂ * b := fun u₁ u₂ hpos ↦ by
+    rcases eq_or_ne u₁ 0 with rfl | hu₁
+    · have := Nat.le_mul_of_pos_left b (Nat.pos_of_mul_pos_right (by simpa using hpos)); omega
+    · have := Nat.le_mul_of_pos_left a (Nat.pos_of_ne_zero hu₁); omega
+  rintro x (hxa | hxb)
+  · rw [hxa]; refine (isMinimalGenerator_iff _ _).mpr ⟨subset_closure (by simp), by omega,
+      fun u hu v hv hup hvp heq ↦ ?_⟩
+    obtain ⟨u₁, u₂, rfl⟩ := mem_closure_pair_nat_iff.mp hu
+    obtain ⟨v₁, v₂, rfl⟩ := mem_closure_pair_nat_iff.mp hv
+    have := hle_a u₁ u₂ hup; have := hle_a v₁ v₂ hvp; omega
+  · rw [hxb]; refine (isMinimalGenerator_iff _ _).mpr ⟨subset_closure (by simp), by omega,
+      fun u hu v hv hup hvp heq ↦ ?_⟩
+    obtain ⟨u₁, u₂, rfl⟩ := mem_closure_pair_nat_iff.mp hu
+    obtain ⟨v₁, v₂, rfl⟩ := mem_closure_pair_nat_iff.mp hv
+    have := hle_a u₁ u₂ hup; have := hle_a v₁ v₂ hvp
+    have hu2 : u₂ = 0 := by
+      by_contra h; have := Nat.le_mul_of_pos_left b (Nat.pos_of_ne_zero h); omega
+    have hv2 : v₂ = 0 := by
+      by_contra h; have := Nat.le_mul_of_pos_left b (Nat.pos_of_ne_zero h); omega
+    subst hu2 hv2
+    have hdvd : a ∣ b := ⟨u₁ + v₁, by rw [mul_comm a (u₁ + v₁), Nat.add_mul]; omega⟩
+    exact absurd (Nat.dvd_one.mp ((Nat.dvd_gcd dvd_rfl hdvd).trans (by rw [hab]))) (by omega)
+
+private lemma mem_lengthSet_closure_pair_iff {a b : ℕ} (ha : 1 < a) (hab_lt : a < b)
+    (hab : a.Coprime b) (s l : ℕ) :
+    l ∈ (closure ({a, b} : Set ℕ)).lengthSet s ↔ ∃ x y : ℕ, x + y = l ∧ x * a + y * b = s := by
+  let f : Fin 2 → ℕ := ![a, b]
+  have hinj : Function.Injective f := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp [f] at hij ⊢ <;> omega
+  have hrange : Set.range f = (closure ({a, b} : Set ℕ)).minimalGenerators := by
+    rw [minimalGenerators_closure_pair_of_lt ha hab_lt hab]; ext z; simp [f, or_comm]
+  rw [mem_lengthSet_iff_of_range_eq hinj hrange s l]
+  exact ⟨fun ⟨u, hl, hs⟩ ↦
+      ⟨u 0, u 1, by simpa [Fin.sum_univ_two] using hl, by simpa [f, Fin.sum_univ_two] using hs⟩,
+    fun ⟨x, y, hl, hs⟩ ↦
+      ⟨![x, y], by simpa [Fin.sum_univ_two] using hl, by simpa [f, Fin.sum_univ_two] using hs⟩⟩
+
+private lemma length_mul_eq_closure_pair {a b s x y : ℕ} (hab_lt : a < b)
+    (hxy : x * a + y * b = s) : (x + y) * b = s + x * (b - a) := by
+  have := Nat.mul_sub_left_distrib x b a; have := Nat.mul_le_mul_left x hab_lt.le
+  have := Nat.add_mul x y b; omega
+
+/-- For coprime integers `1 < a < b`, the delta set of `⟨a, b⟩` is `{b - a}`. -/
+theorem deltaSet_closure_pair {a b : ℕ} (ha : 1 < a) (hab_lt : a < b) (hab : a.Coprime b) :
+    (closure ({a, b} : Set ℕ)).deltaSet = {b - a} := by
+  ext δ; rw [mem_deltaSet_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨s, _, l₁, l₂, hl₁, hl₂, hlt, hconsec, rfl⟩
+    obtain ⟨x₁, y₁, rfl, hxy₁⟩ := (mem_lengthSet_closure_pair_iff ha hab_lt hab s l₁).mp hl₁
+    obtain ⟨x₂, y₂, rfl, hxy₂⟩ := (mem_lengthSet_closure_pair_iff ha hab_lt hab s l₂).mp hl₂
+    have hm₁ := length_mul_eq_closure_pair hab_lt hxy₁
+    have hm₂ := length_mul_eq_closure_pair hab_lt hxy₂
+    obtain ⟨ha_pos, hb_pos, hba_pos⟩ : 0 < a ∧ 0 < b ∧ 0 < b - a := by omega
+    have hx_lt : x₁ < x₂ := Nat.lt_of_mul_lt_mul_right
+      (by have := Nat.mul_lt_mul_of_pos_right hlt hb_pos; omega : x₁ * (b - a) < x₂ * (b - a))
+    have hy_lt : y₂ < y₁ := Nat.lt_of_mul_lt_mul_right
+      (by have := Nat.mul_lt_mul_of_pos_right hx_lt ha_pos; omega : y₂ * b < y₁ * b)
+    have hd_eq : (x₂ - x₁) * a = (y₁ - y₂) * b := by rw [Nat.sub_mul, Nat.sub_mul]; omega
+    have hb_le : b ≤ x₂ - x₁ := Nat.le_of_dvd (by omega)
+      (hab.symm.dvd_of_dvd_mul_left ⟨y₁ - y₂, by rw [mul_comm a, hd_eq, mul_comm]⟩)
+    have hdx_eq : x₂ - x₁ = b := by
+      by_contra hne
+      have hba_lt := Nat.mul_lt_mul_of_pos_right (by omega : b < x₂ - x₁) ha_pos
+      have ha_lt_dy : a < y₁ - y₂ :=
+        Nat.lt_of_mul_lt_mul_right (by rw [mul_comm b a] at hba_lt; omega : a * b < (y₁ - y₂) * b)
+      have hxy' : (x₁ + b) * a + (y₁ - a) * b = s := by
+        rw [Nat.add_mul, Nat.sub_mul]
+        have := mul_comm b a; have := Nat.mul_le_mul_right b (by omega : a ≤ y₁); omega
+      have hm' := length_mul_eq_closure_pair hab_lt hxy'
+      have hlt₂ : x₁ + b + (y₁ - a) < x₂ + y₂ := Nat.lt_of_mul_lt_mul_right
+        (by have := Nat.mul_lt_mul_of_pos_right (by omega : x₁ + b < x₂) hba_pos
+            omega : (x₁ + b + (y₁ - a)) * b < (x₂ + y₂) * b)
+      rcases hconsec (x₁ + b + (y₁ - a))
+        ((mem_lengthSet_closure_pair_iff ha hab_lt hab s _).mpr ⟨x₁ + b, y₁ - a, rfl, hxy'⟩)
+        with hle | hle <;> omega
+    have hdy_eq : y₁ - y₂ = a := Nat.eq_of_mul_eq_mul_right hb_pos
+      (by rw [← hd_eq, hdx_eq, mul_comm] : (y₁ - y₂) * b = a * b)
+    omega
+  · rintro rfl
+    refine ⟨a * b, Nat.sub_pos_of_lt hab_lt, a, b,
+      (mem_lengthSet_closure_pair_iff ha hab_lt hab (a * b) a).mpr ⟨0, a, zero_add a, by simp⟩,
+      (mem_lengthSet_closure_pair_iff ha hab_lt hab (a * b) b).mpr
+        ⟨b, 0, add_zero b, by simp [mul_comm]⟩,
+      hab_lt, fun l hl ↦ ?_, rfl⟩
+    obtain ⟨x, y, rfl, hxy⟩ := (mem_lengthSet_closure_pair_iff ha hab_lt hab (a * b) l).mp hl
+    have hbx : b ∣ x := hab.symm.dvd_of_dvd_mul_left ⟨a - y, by
+      have : y * b ≤ a * b := by omega
+      rw [mul_comm b (a - y), Nat.sub_mul, mul_comm a x]; omega⟩
+    rcases eq_or_ne x 0 with rfl | hx0
+    · have : y = a := Nat.eq_of_mul_eq_mul_right (by omega : 0 < b) (by simpa using hxy); omega
+    · have hmul := length_mul_eq_closure_pair hab_lt hxy
+      have := Nat.mul_le_mul_right (b - a) (Nat.le_of_dvd (Nat.pos_of_ne_zero hx0) hbx)
+      have : a * b + b * (b - a) = b * b := by
+        rw [mul_comm a b, ← Nat.mul_add, Nat.add_sub_cancel' hab_lt.le]
+      exact Or.inr (Nat.le_of_mul_le_mul_right (by omega : b * b ≤ (x + y) * b) (by omega))
+
+end DeltaSets
+
+section BettiAndCatenary
+
+/-- Support-overlap adjacency between two minimal-generator factorizations of `s : ℕ`. -/
+def SupportAdj (S : AddSubmonoid ℕ) (s : ℕ) (u v : ℕ →₀ ℕ) : Prop :=
+  u ∈ S.factorizations s ∧ v ∈ S.factorizations s ∧ ¬ Disjoint u.support v.support
+
+/-- Unfolding characterization of `AddSubmonoid.SupportAdj`. -/
+@[grind =]
+theorem supportAdj_iff {S : AddSubmonoid ℕ} {s : ℕ} {u v : ℕ →₀ ℕ} :
+    S.SupportAdj s u v ↔
+      u ∈ S.factorizations s ∧ v ∈ S.factorizations s ∧ ¬ Disjoint u.support v.support := Iff.rfl
+
+/-- Reflexive-transitive closure of `S.SupportAdj s` on minimal-generator factorizations of `s`. -/
+def SupportConnected (S : AddSubmonoid ℕ) (s : ℕ) : (ℕ →₀ ℕ) → (ℕ →₀ ℕ) → Prop :=
+  Relation.ReflTransGen (S.SupportAdj s)
+
+/-- Definitional unfolding of `AddSubmonoid.SupportConnected`. -/
+theorem supportConnected_def (S : AddSubmonoid ℕ) (s : ℕ) :
+    S.SupportConnected s = Relation.ReflTransGen (S.SupportAdj s) := rfl
+
+/-- The set of *Betti elements* of `S`: elements `s ∈ S` admitting two factorizations that are
+not connected in the support-overlap graph. -/
+def bettiElements (S : AddSubmonoid ℕ) : Set ℕ :=
+  {s : ℕ | s ∈ S ∧ ∃ u ∈ S.factorizations s, ∃ v ∈ S.factorizations s,
+    ¬ S.SupportConnected s u v}
+
+/-- Definitional unfolding of `AddSubmonoid.bettiElements`. -/
+theorem bettiElements_def (S : AddSubmonoid ℕ) :
+    S.bettiElements =
+      {s : ℕ | s ∈ S ∧ ∃ u ∈ S.factorizations s, ∃ v ∈ S.factorizations s,
+        ¬ S.SupportConnected s u v} := rfl
+
+/-- Membership characterization for `AddSubmonoid.bettiElements`. -/
+@[grind =]
+theorem mem_bettiElements_iff {S : AddSubmonoid ℕ} {s : ℕ} :
+    s ∈ S.bettiElements ↔
+      s ∈ S ∧ ∃ u ∈ S.factorizations s, ∃ v ∈ S.factorizations s,
+        ¬ S.SupportConnected s u v := Iff.rfl
+
+/-- `N`-catenary chain relation on minimal-generator factorizations of `s : ℕ`. -/
+def catenaryChain (S : AddSubmonoid ℕ) (s N : ℕ) : (ℕ →₀ ℕ) → (ℕ →₀ ℕ) → Prop :=
+  Relation.ReflTransGen
+    (fun u v ↦ u ∈ S.factorizations s ∧ v ∈ S.factorizations s ∧ factDist u v ≤ N)
+
+/-- Definitional unfolding of `AddSubmonoid.catenaryChain`. -/
+theorem catenaryChain_def (S : AddSubmonoid ℕ) (s N : ℕ) :
+    S.catenaryChain s N =
+      Relation.ReflTransGen
+        (fun u v ↦ u ∈ S.factorizations s ∧ v ∈ S.factorizations s ∧ factDist u v ≤ N) := rfl
+
+/-- The local catenary degree `c_S(s)` of `s : ℕ` in `S`. -/
+noncomputable def catenaryDegreeAt (S : AddSubmonoid ℕ) (s : ℕ) : ℕ :=
+  sInf {N : ℕ | ∀ u ∈ S.factorizations s, ∀ v ∈ S.factorizations s, S.catenaryChain s N u v}
+
+/-- Definitional unfolding of `AddSubmonoid.catenaryDegreeAt`. -/
+theorem catenaryDegreeAt_def (S : AddSubmonoid ℕ) (s : ℕ) :
+    S.catenaryDegreeAt s =
+      sInf {N : ℕ | ∀ u ∈ S.factorizations s, ∀ v ∈ S.factorizations s,
+        S.catenaryChain s N u v} := rfl
+
+/-- The set `{c_S(s) | s ∈ S}` of local catenary degrees of `S`. -/
+def catenarySet (S : AddSubmonoid ℕ) : Set ℕ :=
+  {S.catenaryDegreeAt s | s ∈ S}
+
+/-- Definitional unfolding of `AddSubmonoid.catenarySet`. -/
+theorem catenarySet_def (S : AddSubmonoid ℕ) :
+    S.catenarySet = {S.catenaryDegreeAt s | s ∈ S} := rfl
+
+/-- Membership characterization for `AddSubmonoid.catenarySet`. -/
+@[simp, grind =]
+theorem mem_catenarySet_iff {S : AddSubmonoid ℕ} {N : ℕ} :
+    N ∈ S.catenarySet ↔ ∃ s ∈ S, S.catenaryDegreeAt s = N := Iff.rfl
+
+/-- The catenary degree `c(S) = sup {c_S(s) | s ∈ S}` of `S : AddSubmonoid ℕ`. -/
+noncomputable def catenaryDegree (S : AddSubmonoid ℕ) : ℕ :=
+  sSup S.catenarySet
+
+/-- Definitional unfolding of `AddSubmonoid.catenaryDegree`. -/
+theorem catenaryDegree_def (S : AddSubmonoid ℕ) :
+    S.catenaryDegree = sSup S.catenarySet := rfl
+
+private lemma catenaryChain_mono {S : AddSubmonoid ℕ} {s M N : ℕ} (hMN : M ≤ N)
+    {u v : ℕ →₀ ℕ} (h : S.catenaryChain s M u v) : S.catenaryChain s N u v :=
+  Relation.ReflTransGen.mono (fun _ _ ⟨ha, hb, hd⟩ ↦ ⟨ha, hb, hd.trans hMN⟩) _ _ h
+
+/-- Every pair `u, v ∈ S.factorizations s` is joined by a `S.catenaryDegreeAt s`-chain. -/
+theorem catenaryDegreeAt_spec (S : AddSubmonoid ℕ) (s : ℕ) :
+    ∀ u ∈ S.factorizations s, ∀ v ∈ S.factorizations s,
+      S.catenaryChain s (S.catenaryDegreeAt s) u v := by
+  have hs_mem :
+      s ∈ {N : ℕ | ∀ u ∈ S.factorizations s, ∀ v ∈ S.factorizations s,
+        S.catenaryChain s N u v} :=
+    fun u hu v hv ↦ Relation.ReflTransGen.single ⟨hu, hv,
+      (factDist_le_max_factLength u v).trans
+        (max_le (factLength_le_of_mem_factorizations hu)
+          (factLength_le_of_mem_factorizations hv))⟩
+  exact Nat.sInf_mem ⟨s, hs_mem⟩
+
+/-- Upper-bound characterization for `S.catenaryDegreeAt s`. -/
+theorem catenaryDegreeAt_le_iff {S : AddSubmonoid ℕ} {s N : ℕ} :
+    S.catenaryDegreeAt s ≤ N ↔
+      ∀ u ∈ S.factorizations s, ∀ v ∈ S.factorizations s, S.catenaryChain s N u v :=
+  ⟨fun h u hu v hv ↦ catenaryChain_mono h (S.catenaryDegreeAt_spec s u hu v hv),
+    fun h ↦ Nat.sInf_le h⟩
+
+/-- The local catenary degree at `0` is `0`. -/
+@[simp, grind =]
+theorem catenaryDegreeAt_zero (S : AddSubmonoid ℕ) : S.catenaryDegreeAt 0 = 0 := by
+  rw [← Nat.le_zero, catenaryDegreeAt_le_iff]
+  intro u hu v hv
+  exact Relation.ReflTransGen.single ⟨hu, hv, (factDist_le_max_factLength u v).trans
+    (max_le (factLength_le_of_mem_factorizations hu) (factLength_le_of_mem_factorizations hv))⟩
+
+private lemma eq_single_one_of_mem_factorizations_top {s : ℕ} {w : ℕ →₀ ℕ}
+    (hw : w ∈ (⊤ : AddSubmonoid ℕ).factorizations s) : w = Finsupp.single 1 s := by
+  have hsupp : w.support ⊆ {1} := fun x hx ↦ by
+    simpa using (minimalGenerators_top ▸ hw.1 (Finset.mem_coe.mpr hx) : x ∈ ({1} : Set ℕ))
+  have hsum : w.sum (fun x c ↦ c * x) = w 1 := by
+    rw [Finsupp.sum_of_support_subset w hsupp _ (fun _ _ ↦ by simp)]; simp
+  have hw1 : w 1 = s := hsum.symm.trans hw.2
+  ext x
+  rcases eq_or_ne x 1 with rfl | hx1
+  · simp [hw1]
+  · simp [Finsupp.notMem_support_iff.mp (fun hx ↦ hx1 (Finset.mem_singleton.mp (hsupp hx))),
+      Finsupp.single_eq_of_ne hx1]
+
+/-- Every element `s : ℕ` of `⊤ : AddSubmonoid ℕ` has local catenary degree `0`. -/
+@[simp, grind =]
+theorem catenaryDegreeAt_top (s : ℕ) : (⊤ : AddSubmonoid ℕ).catenaryDegreeAt s = 0 := by
+  rw [← Nat.le_zero, catenaryDegreeAt_le_iff]
+  intro u hu v hv
+  rw [eq_single_one_of_mem_factorizations_top hu, eq_single_one_of_mem_factorizations_top hv]
+  exact Relation.ReflTransGen.refl
+
+/-- Every element `s : ℕ` of `⊥ : AddSubmonoid ℕ` has local catenary degree `0`. -/
+@[simp, grind =]
+theorem catenaryDegreeAt_bot (s : ℕ) : (⊥ : AddSubmonoid ℕ).catenaryDegreeAt s = 0 := by
+  rw [← Nat.le_zero, catenaryDegreeAt_le_iff]
+  intro u hu v hv
+  rw [eq_zero_of_mem_factorizations_bot hu, eq_zero_of_mem_factorizations_bot hv]
+  exact Relation.ReflTransGen.refl
+
+/-- `0` always belongs to `S.catenarySet`. -/
+theorem zero_mem_catenarySet (S : AddSubmonoid ℕ) : 0 ∈ S.catenarySet :=
+  ⟨0, S.zero_mem, S.catenaryDegreeAt_zero⟩
+
+private lemma sub_single_mem_factorizations {S : AddSubmonoid ℕ} {s : ℕ} {u : ℕ →₀ ℕ}
+    (hu : u ∈ S.factorizations s) {g c : ℕ} (hgc : c ≤ u g) :
+    c * g ≤ s ∧
+      u - Finsupp.single g c ∈ S.factorizations (s - c * g) ∧
+      factLength (u - Finsupp.single g c) = factLength u - c := by
+  have heq : (u - Finsupp.single g c) + Finsupp.single g c = u :=
+    tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hgc)
+  have hsum := congrArg (fun f : ℕ →₀ ℕ ↦ f.sum fun x k ↦ k * x) heq
+  rw [sum_mul_add, sum_mul_single, hu.2] at hsum
+  have hlen := congrArg factLength heq
+  rw [factLength_add, factLength_single] at hlen
+  exact ⟨by omega, ⟨(Finset.coe_subset.mpr Finsupp.support_tsub).trans hu.1, by omega⟩, by omega⟩
+
+private lemma add_single_mem_factorizations {S : AddSubmonoid ℕ} {s : ℕ} {u : ℕ →₀ ℕ}
+    (hu : u ∈ S.factorizations s) {g c : ℕ} (hg : g ∈ S.minimalGenerators) :
+    u + Finsupp.single g c ∈ S.factorizations (s + c * g) ∧
+      factLength (u + Finsupp.single g c) = factLength u + c := by
+  refine ⟨⟨fun x hx ↦ ?_, by rw [sum_mul_add, sum_mul_single, hu.2]⟩,
+    by rw [factLength_add, factLength_single]⟩
+  rcases Finset.mem_union.mp (Finsupp.support_add (Finset.mem_coe.mp hx)) with hx' | hx'
+  · exact hu.1 hx'
+  · rwa [Finset.mem_singleton.mp (Finsupp.support_single_subset hx')]
+
+/-- Every Betti element is strictly positive (`1 ≤ b`). -/
+theorem pos_of_mem_bettiElements {S : AddSubmonoid ℕ} {b : ℕ} (hb : b ∈ S.bettiElements) :
+    1 ≤ b := by
+  by_contra! hlt
+  have hb0 : b = 0 := by omega
+  subst hb0; rcases hb with ⟨_, u, hu, v, hv, hnconn⟩
+  rw [factorizations_zero, Set.mem_singleton_iff] at hu hv
+  subst hu hv; exact hnconn Relation.ReflTransGen.refl
+
+/-- Every `b ∈ S.bettiElements` satisfies
+`b ≤ S.minimalGenerators.ncard * (sSup S.minimalGenerators) ^ 2`. -/
+theorem le_of_mem_bettiElements {S : AddSubmonoid ℕ} {b : ℕ} (hb : b ∈ S.bettiElements) :
+    b ≤ S.minimalGenerators.ncard * (sSup S.minimalGenerators) ^ 2 := by
+  by_contra! hgt
+  rcases hb with ⟨_, u, hu, v, hv, hnconn⟩
+  have huv_ne : u ≠ v := fun heq ↦ hnconn (heq ▸ Relation.ReflTransGen.refl)
+  have hdisj : Disjoint u.support v.support := by
+    by_contra hnot; exact hnconn (Relation.ReflTransGen.single ⟨hu, hv, hnot⟩)
+  have hv_ne0 : v ≠ 0 := fun h0 ↦ by
+    have hb0 : b = 0 := hv.2.symm.trans (by simp [h0]); subst hb0
+    rw [factorizations_zero, Set.mem_singleton_iff] at hu; exact huv_ne (hu.trans h0.symm)
+  obtain ⟨g₂, hg₂_supp⟩ := Finsupp.support_nonempty_iff.mpr hv_ne0
+  have hg₂_min : g₂ ∈ S.minimalGenerators := hv.1 (Finset.mem_coe.mpr hg₂_supp)
+  have hg₂_le := le_csSup S.finite_minimalGenerators.bddAbove hg₂_min
+  have hex_g₁ : ∃ g₁ ∈ u.support, sSup S.minimalGenerators < u g₁ := by
+    by_contra! hle_all
+    have hsum_le : b ≤ ∑ _g₁ ∈ u.support, (sSup S.minimalGenerators) ^ 2 := by
+      rw [← hu.2, Finsupp.sum]
+      refine Finset.sum_le_sum fun g₁ hg₁ ↦ (sq (sSup S.minimalGenerators)).symm ▸
+        Nat.mul_le_mul (hle_all g₁ hg₁)
+          (le_csSup S.finite_minimalGenerators.bddAbove (hu.1 (Finset.mem_coe.mpr hg₁)))
+    rw [Finset.sum_const, smul_eq_mul] at hsum_le
+    have hcard_le : u.support.card ≤ S.minimalGenerators.ncard := by
+      rw [← Set.ncard_coe_finset]; exact Set.ncard_le_ncard hu.1 S.finite_minimalGenerators
+    have := Nat.mul_le_mul_right ((sSup S.minimalGenerators) ^ 2) hcard_le; omega
+  obtain ⟨g₁, hg₁_supp, hg₁_gt⟩ := hex_g₁
+  have hg₁_pos : 0 < g₁ :=
+    ((isMinimalGenerator_iff S g₁).mp (hu.1 (Finset.mem_coe.mpr hg₁_supp))).2.1
+  have hgne : g₁ ≠ g₂ := fun heq ↦ Finset.disjoint_left.mp hdisj hg₁_supp (heq ▸ hg₂_supp)
+  obtain ⟨_, hsub_fact, _⟩ := sub_single_mem_factorizations hu (lt_of_le_of_lt hg₂_le hg₁_gt).le
+  obtain ⟨hadd_fact, _⟩ := add_single_mem_factorizations hsub_fact (c := g₁) hg₂_min
+  have hsum_eq : b - g₂ * g₁ + g₁ * g₂ = b := by have := mul_comm g₁ g₂; omega
+  let u' := u - Finsupp.single g₁ g₂ + Finsupp.single g₂ g₁
+  have hu' : u' ∈ S.factorizations b := hsum_eq ▸ hadd_fact
+  have hu'g₁ : 0 < u' g₁ := by simp [u', hgne]; omega
+  have hu'g₂ : 0 < u' g₂ := by simp [u', hgne.symm]; omega
+  exact hnconn ((Relation.ReflTransGen.single ⟨hu, hu', Finset.not_disjoint_iff.mpr
+      ⟨g₁, hg₁_supp, Finsupp.mem_support_iff.mpr hu'g₁.ne'⟩⟩).trans
+    (Relation.ReflTransGen.single ⟨hu', hv, Finset.not_disjoint_iff.mpr
+      ⟨g₂, Finsupp.mem_support_iff.mpr hu'g₂.ne', hg₂_supp⟩⟩))
+
+/-- For every `S : AddSubmonoid ℕ`, `S.bettiElements` is finite. -/
+theorem finite_bettiElements (S : AddSubmonoid ℕ) : S.bettiElements.Finite :=
+  (Set.finite_le_nat (S.minimalGenerators.ncard * (sSup S.minimalGenerators) ^ 2)).subset
+    fun _ hb ↦ le_of_mem_bettiElements hb
+
+/-- The full semigroup `⊤ : AddSubmonoid ℕ` has no Betti elements. -/
+@[simp, grind =]
+theorem bettiElements_top : (⊤ : AddSubmonoid ℕ).bettiElements = ∅ := by
+  ext s; simp only [mem_bettiElements_iff, Set.mem_empty_iff_false, iff_false, not_and, not_exists]
+  intro _ u hu v hv
+  rw [eq_single_one_of_mem_factorizations_top hu, eq_single_one_of_mem_factorizations_top hv]
+  exact not_not.mpr Relation.ReflTransGen.refl
+
+/-- The trivial submonoid `⊥ : AddSubmonoid ℕ` has no Betti elements. -/
+@[simp, grind =]
+theorem bettiElements_bot : (⊥ : AddSubmonoid ℕ).bettiElements = ∅ := by
+  ext s; simp only [mem_bettiElements_iff, Set.mem_empty_iff_false, iff_false, not_and, not_exists]
+  intro _ u hu v hv
+  rw [eq_zero_of_mem_factorizations_bot hu, eq_zero_of_mem_factorizations_bot hv]
+  exact not_not.mpr Relation.ReflTransGen.refl
+
+/-- Every numerical semigroup `S ≠ ⊤` has at least one Betti element. -/
+theorem bettiElements_nonempty_of_ne_top {S : AddSubmonoid ℕ} (hS : S.IsNumericalSemigroup)
+    (hne : S ≠ ⊤) : S.bettiElements.Nonempty := by
+  classical
+  have hcard : 1 < S.minimalGenerators.ncard := by
+    have h2 := two_le_embeddingDimension hS hne; rw [embeddingDimension_def] at h2; omega
+  obtain ⟨g₁, g₂, hg₁, hg₂, hgne⟩ := (Set.one_lt_ncard_iff S.finite_minimalGenerators).mp hcard
+  have hg₁_pos : 0 < g₁ := ((isMinimalGenerator_iff S g₁).mp hg₁).2.1
+  have hg₂_pos : 0 < g₂ := ((isMinimalGenerator_iff S g₂).mp hg₂).2.1
+  let P : ℕ → Prop := fun b ↦
+    0 < b ∧ ∃ u ∈ S.factorizations b, ∃ v ∈ S.factorizations b, u ≠ v
+  have hEx : ∃ b, P b := by
+    refine ⟨g₁ * g₂, Nat.mul_pos hg₁_pos hg₂_pos, Finsupp.single g₁ g₂,
+      ⟨fun x hx ↦ (Finset.mem_singleton.mp (Finsupp.support_single_subset hx)) ▸ hg₁,
+        by rw [sum_mul_single, mul_comm]⟩, Finsupp.single g₂ g₁,
+      ⟨fun x hx ↦ (Finset.mem_singleton.mp (Finsupp.support_single_subset hx)) ▸ hg₂,
+        sum_mul_single g₂ g₁⟩, fun heq ↦ ?_⟩
+    have hval := congrArg (fun f : ℕ →₀ ℕ ↦ f g₁) heq
+    rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne hgne] at hval; omega
+  let b := Nat.find hEx
+  obtain ⟨hb_pos, u, hu, v, hv, huv⟩ := Nat.find_spec hEx
+  have hconn_eq : ∀ a c : ℕ →₀ ℕ, S.SupportConnected b a c → a = c := by
+    intro a c hconn
+    induction hconn with
+    | refl => rfl
+    | @tail y z _ hbc ih =>
+      subst ih; by_contra hne_az
+      obtain ⟨g, hga, hgz⟩ := Finset.not_disjoint_iff.mp hbc.2.2
+      have hg_pos : 0 < g :=
+        ((isMinimalGenerator_iff S g).mp (hbc.1.1 (Finset.mem_coe.mpr hga))).2.1
+      have h1a : 1 ≤ a g := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hga)
+      have h1z : 1 ≤ z g := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hgz)
+      obtain ⟨hg_le, ha', _⟩ := sub_single_mem_factorizations hbc.1 h1a
+      obtain ⟨_, hz', _⟩ := sub_single_mem_factorizations hbc.2.1 h1z
+      rw [one_mul] at hg_le ha' hz'
+      have hne' : a - Finsupp.single g 1 ≠ z - Finsupp.single g 1 := fun heq ↦ hne_az <| by
+        have h := congrArg (· + Finsupp.single g 1) heq
+        rwa [Finsupp.sub_add_single_one_cancel (Finsupp.mem_support_iff.mp hga),
+          Finsupp.sub_add_single_one_cancel (Finsupp.mem_support_iff.mp hgz)] at h
+      have hbg_pos : 0 < b - g := by
+        by_contra h0; have heq0 : b - g = 0 := by omega
+        rw [heq0, factorizations_zero, Set.mem_singleton_iff] at ha' hz'
+        exact hne' (ha'.trans hz'.symm)
+      exact Nat.find_min hEx (Nat.sub_lt_self hg_pos hg_le) ⟨hbg_pos, _, ha', _, hz', hne'⟩
+  exact ⟨b, (S.factorizations_nonempty_iff).mp ⟨u, hu⟩, u, hu, v, hv,
+    fun hc ↦ huv (hconn_eq u v hc)⟩
+
+private lemma exists_reflTransGen_crossing {S : AddSubmonoid ℕ} {s l₁ l₂ : ℕ}
+    {R : (ℕ →₀ ℕ) → (ℕ →₀ ℕ) → Prop}
+    (hR : ∀ a b, R a b → a ∈ S.factorizations s ∧ b ∈ S.factorizations s)
+    (hlt : l₁ < l₂) (hconsec : ∀ l ∈ S.lengthSet s, l ≤ l₁ ∨ l₂ ≤ l)
+    {u v : ℕ →₀ ℕ} (hconn : Relation.ReflTransGen R u v)
+    (hu : factLength u ≤ l₁) (hv : l₂ ≤ factLength v) :
+    ∃ b c : ℕ →₀ ℕ, R b c ∧ factLength b ≤ l₁ ∧ l₂ ≤ factLength c := by
+  induction hconn with
+  | refl => omega
+  | tail _ hbc ih =>
+    have hbl : factLength _ ∈ S.lengthSet s :=
+      (mem_lengthSet_iff_exists_factorizations S).mpr ⟨_, (hR _ _ hbc).1, rfl⟩
+    rcases hconsec _ hbl with hle | hge
+    · exact ⟨_, _, hbc, hle, hv⟩
+    · exact ih hge
+
+/-- **Chapman–García-Sánchez–Llena Betti dominance for delta sets**: every local delta element
+`δ ∈ S.deltaSetAt s` is bounded above by some `δ' ∈ S.deltaSetAt b` with `b ∈ S.bettiElements`. -/
+theorem exists_bettiElement_delta_ge (S : AddSubmonoid ℕ) :
+    ∀ s : ℕ, ∀ δ ∈ S.deltaSetAt s, ∃ b ∈ S.bettiElements, ∃ δ' ∈ S.deltaSetAt b, δ ≤ δ' := by
+  intro s; induction s using Nat.strong_induction_on with
+  | ind s ih =>
+    intro δ hδ
+    by_cases hs_betti : s ∈ S.bettiElements
+    · exact ⟨s, hs_betti, δ, hδ, le_rfl⟩
+    · rcases (mem_deltaSetAt_iff.mp hδ) with ⟨_, l₁, l₂, hl₁, hl₂, hlt, hconsec, rfl⟩
+      have hsS : s ∈ S := (lengthSet_nonempty_iff S).mp ⟨l₁, hl₁⟩
+      obtain ⟨u, hu, rfl⟩ := (mem_lengthSet_iff_exists_factorizations S).mp hl₁
+      obtain ⟨v, hv, rfl⟩ := (mem_lengthSet_iff_exists_factorizations S).mp hl₂
+      have hconn : S.SupportConnected s u v := by
+        by_contra hnconn; exact hs_betti ⟨hsS, u, hu, v, hv, hnconn⟩
+      obtain ⟨b₀, c₀, hadj, hb₀_le, hc₀_ge⟩ := exists_reflTransGen_crossing
+        (fun _ _ h ↦ ⟨h.1, h.2.1⟩) hlt hconsec hconn le_rfl le_rfl
+      obtain ⟨g, hg_b₀, hg_c₀⟩ := Finset.not_disjoint_iff.mp hadj.2.2
+      have hg_min : g ∈ S.minimalGenerators := hadj.1.1 (Finset.mem_coe.mpr hg_b₀)
+      have hg_pos : 0 < g := ((isMinimalGenerator_iff S g).mp hg_min).2.1
+      have h1_b₀ : 1 ≤ b₀ g := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hg_b₀)
+      have h1_c₀ : 1 ≤ c₀ g := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hg_c₀)
+      obtain ⟨hg_le_s, hb₁_fact, hb₁_len⟩ := sub_single_mem_factorizations hadj.1 h1_b₀
+      obtain ⟨_, hc₁_fact, hc₁_len⟩ := sub_single_mem_factorizations hadj.2.1 h1_c₀
+      rw [one_mul] at hg_le_s hb₁_fact hc₁_fact
+      have hb₀_pos : 1 ≤ factLength b₀ :=
+        le_trans h1_b₀ (Finset.single_le_sum (f := fun x ↦ b₀ x) (fun _ _ ↦ Nat.zero_le _) hg_b₀)
+      let A := (S.finLengthSet (s - g)).filter (· ≤ factLength u - 1)
+      let B := (S.finLengthSet (s - g)).filter (factLength v - 1 ≤ ·)
+      have hA_ne : A.Nonempty := ⟨_, Finset.mem_filter.mpr ⟨mem_finLengthSet_iff.mpr
+        ((mem_lengthSet_iff_exists_factorizations S).mpr ⟨_, hb₁_fact, rfl⟩), by omega⟩⟩
+      have hB_ne : B.Nonempty := ⟨_, Finset.mem_filter.mpr ⟨mem_finLengthSet_iff.mpr
+        ((mem_lengthSet_iff_exists_factorizations S).mpr ⟨_, hc₁_fact, rfl⟩), by omega⟩⟩
+      let k₁ := A.max' hA_ne; let k₂ := B.min' hB_ne
+      have hk₁ := Finset.mem_filter.mp (A.max'_mem hA_ne)
+      have hk₂ := Finset.mem_filter.mp (B.min'_mem hB_ne)
+      have hk_lt : k₁ < k₂ := by omega
+      have hk_consec : ∀ l ∈ S.lengthSet (s - g), l ≤ k₁ ∨ k₂ ≤ l := fun l hl ↦ by
+        by_cases hl1 : l ≤ factLength u - 1
+        · exact Or.inl (A.le_max' l (Finset.mem_filter.mpr ⟨mem_finLengthSet_iff.mpr hl, hl1⟩))
+        · by_cases hl2 : factLength v - 1 ≤ l
+          · exact Or.inr (B.min'_le l (Finset.mem_filter.mpr ⟨mem_finLengthSet_iff.mpr hl, hl2⟩))
+          · obtain ⟨w, hw_fact, rfl⟩ := (mem_lengthSet_iff_exists_factorizations S).mp hl
+            obtain ⟨hw'_fact, hw'_len⟩ := add_single_mem_factorizations hw_fact (c := 1) hg_min
+            rw [show s - g + 1 * g = s by omega] at hw'_fact
+            have hl'_mem : factLength w + 1 ∈ S.lengthSet s :=
+              (mem_lengthSet_iff_exists_factorizations S).mpr ⟨_, hw'_fact, hw'_len⟩
+            rcases hconsec _ hl'_mem with hle | hge <;> omega
+      obtain ⟨b, hb_betti, δ', hδ', hle⟩ := ih (s - g) (Nat.sub_lt_self hg_pos hg_le_s) (k₂ - k₁)
+        ⟨Nat.sub_pos_of_lt hk_lt, k₁, k₂, mem_finLengthSet_iff.mp hk₁.1,
+          mem_finLengthSet_iff.mp hk₂.1, hk_lt, hk_consec, rfl⟩
+      exact ⟨b, hb_betti, δ', hδ', by omega⟩
+
+/-- Every `δ ∈ S.deltaSet` satisfies
+`δ ≤ S.minimalGenerators.ncard * (sSup S.minimalGenerators) ^ 2`. -/
+theorem le_of_mem_deltaSet {S : AddSubmonoid ℕ} {δ : ℕ} (hδ : δ ∈ S.deltaSet) :
+    δ ≤ S.minimalGenerators.ncard * (sSup S.minimalGenerators) ^ 2 := by
+  obtain ⟨s, hs⟩ := mem_deltaSet_iff.mp hδ
+  obtain ⟨b, hb_betti, δ', hδ', hδ_le⟩ := exists_bettiElement_delta_ge S s δ hs
+  obtain ⟨_, _, l₂, _, hl₂, _, _, rfl⟩ := mem_deltaSetAt_iff.mp hδ'
+  obtain ⟨u, hu, rfl⟩ := (mem_lengthSet_iff_exists_factorizations S).mp hl₂
+  have := factLength_le_of_mem_factorizations hu
+  have := le_of_mem_bettiElements hb_betti; omega
+
+/-- For every `S : AddSubmonoid ℕ`, `S.deltaSet` is finite. -/
+theorem finite_deltaSet (S : AddSubmonoid ℕ) : S.deltaSet.Finite :=
+  (Set.finite_le_nat (S.minimalGenerators.ncard * (sSup S.minimalGenerators) ^ 2)).subset
+    fun _ hδ ↦ le_of_mem_deltaSet hδ
+
+/-- **Chapman–García-Sánchez–Llena Betti characterization of `max Δ(S)`**. -/
+theorem sSup_deltaSet_eq_betti (S : AddSubmonoid ℕ) :
+    sSup S.deltaSet = sSup (⋃ b ∈ S.bettiElements, S.deltaSetAt b) := by
+  have hsub : (⋃ b ∈ S.bettiElements, S.deltaSetAt b) ⊆ S.deltaSet := fun _ hδ ↦
+    let ⟨b, _, hb⟩ := Set.mem_iUnion₂.mp hδ; deltaSetAt_subset_deltaSet S b hb
+  rcases S.deltaSet.eq_empty_or_nonempty with hemp | hne
+  · rw [hemp, Set.eq_empty_of_subset hsub hemp]
+  · refine le_antisymm (csSup_le hne fun δ hδ ↦ ?_) ?_
+    · obtain ⟨s, hs⟩ := mem_deltaSet_iff.mp hδ
+      obtain ⟨b, hb_betti, δ', hδ', hle⟩ := exists_bettiElement_delta_ge S s δ hs
+      exact hle.trans (le_csSup (S.finite_deltaSet.bddAbove.mono hsub)
+        (Set.mem_iUnion₂.mpr ⟨b, hb_betti, hδ'⟩))
+    · obtain ⟨δ₀, hδ₀⟩ := hne; obtain ⟨s₀, hs₀⟩ := mem_deltaSet_iff.mp hδ₀
+      obtain ⟨b₀, hb₀, δ₀', hδ₀', _⟩ := exists_bettiElement_delta_ge S s₀ δ₀ hs₀
+      exact csSup_le_csSup S.finite_deltaSet.bddAbove
+        ⟨δ₀', Set.mem_iUnion₂.mpr ⟨b₀, hb₀, hδ₀'⟩⟩ hsub
+
+private lemma catenaryChain_of_supportConnected {S : AddSubmonoid ℕ} {s N : ℕ}
+    (hstep : ∀ u v : ℕ →₀ ℕ, S.SupportAdj s u v → S.catenaryChain s N u v)
+    {u v : ℕ →₀ ℕ} (hconn : S.SupportConnected s u v) : S.catenaryChain s N u v := by
+  induction hconn using Relation.ReflTransGen.trans_induction_on with
+  | refl _ => exact Relation.ReflTransGen.refl
+  | single hadj => exact hstep _ _ hadj
+  | trans _ _ ih1 ih2 => exact Relation.ReflTransGen.trans ih1 ih2
+
+/-- **Betti bound on local catenary degrees**:
+`S.catenaryDegreeAt s ≤ sSup {S.catenaryDegreeAt b | b ∈ S.bettiElements}`. -/
+theorem catenaryDegreeAt_le_betti (S : AddSubmonoid ℕ) (s : ℕ) :
+    S.catenaryDegreeAt s ≤ sSup {S.catenaryDegreeAt b | b ∈ S.bettiElements} := by
+  set B_sup := sSup {S.catenaryDegreeAt b | b ∈ S.bettiElements}
+  have hB_bdd : BddAbove {S.catenaryDegreeAt b | b ∈ S.bettiElements} :=
+    (S.finite_bettiElements.image S.catenaryDegreeAt).bddAbove
+  induction s using Nat.strong_induction_on with
+  | ind s ih =>
+    by_cases hsS : s ∈ S
+    · by_cases hs_betti : s ∈ S.bettiElements
+      · exact le_csSup hB_bdd ⟨s, hs_betti, rfl⟩
+      · rw [catenaryDegreeAt_le_iff]; intro u hu v hv
+        have hconn : S.SupportConnected s u v := by
+          by_contra hnconn; exact hs_betti ⟨hsS, u, hu, v, hv, hnconn⟩
+        refine catenaryChain_of_supportConnected (fun u₀ v₀ hadj ↦ ?_) hconn
+        obtain ⟨g, hg_u, hg_v⟩ := Finset.not_disjoint_iff.mp hadj.2.2
+        have hg_min : g ∈ S.minimalGenerators := hadj.1.1 (Finset.mem_coe.mpr hg_u)
+        have hg_pos : 0 < g := ((isMinimalGenerator_iff S g).mp hg_min).2.1
+        have h1_u : 1 ≤ u₀ g := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hg_u)
+        have h1_v : 1 ≤ v₀ g := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hg_v)
+        obtain ⟨hg_le_s, hu₁_fact, _⟩ := sub_single_mem_factorizations hadj.1 h1_u
+        obtain ⟨_, hv₁_fact, _⟩ := sub_single_mem_factorizations hadj.2.1 h1_v
+        rw [one_mul] at hg_le_s hu₁_fact hv₁_fact
+        have hchain_sub := catenaryChain_mono (ih (s - g) (Nat.sub_lt_self hg_pos hg_le_s))
+          (S.catenaryDegreeAt_spec (s - g) _ hu₁_fact _ hv₁_fact)
+        have hchain_lift : S.catenaryChain s B_sup
+            ((u₀ - Finsupp.single g 1) + Finsupp.single g 1)
+            ((v₀ - Finsupp.single g 1) + Finsupp.single g 1) :=
+          Relation.ReflTransGen.lift (fun w ↦ w + Finsupp.single g 1) (fun a b ⟨ha, hb, hd⟩ ↦ by
+            obtain ⟨ha', _⟩ := add_single_mem_factorizations ha (c := 1) hg_min
+            obtain ⟨hb', _⟩ := add_single_mem_factorizations hb (c := 1) hg_min
+            rw [show s - g + 1 * g = s by omega] at ha' hb'
+            exact ⟨ha', hb', by rwa [factDist_add_right]⟩) _ _ hchain_sub
+        rwa [Finsupp.sub_add_single_one_cancel (Finsupp.mem_support_iff.mp hg_u),
+          Finsupp.sub_add_single_one_cancel (Finsupp.mem_support_iff.mp hg_v)] at hchain_lift
+    · rw [catenaryDegreeAt_le_iff]; intro u hu; exfalso
+      exact hsS (S.factorizations_nonempty_iff.mp ⟨u, hu⟩)
+
+/-- For every `S : AddSubmonoid ℕ`, `S.catenarySet` is finite. -/
+theorem finite_catenarySet (S : AddSubmonoid ℕ) : S.catenarySet.Finite :=
+  (Set.finite_le_nat (sSup {S.catenaryDegreeAt b | b ∈ S.bettiElements})).subset
+    fun _ ⟨s, _, hs⟩ ↦ hs ▸ S.catenaryDegreeAt_le_betti s
+
+/-- **Betti characterization of the catenary degree**. -/
+theorem catenaryDegree_eq_betti (S : AddSubmonoid ℕ) :
+    S.catenaryDegree = sSup {S.catenaryDegreeAt b | b ∈ S.bettiElements} := by
+  rw [catenaryDegree_def]
+  refine le_antisymm (csSup_le ⟨0, S.zero_mem_catenarySet⟩ fun _ ⟨s, _, hs⟩ ↦
+    hs ▸ S.catenaryDegreeAt_le_betti s) ?_
+  rcases ({S.catenaryDegreeAt b | b ∈ S.bettiElements} : Set ℕ).eq_empty_or_nonempty with h | hne
+  · simp [h]
+  · exact csSup_le_csSup S.finite_catenarySet.bddAbove hne fun _ ⟨b, hb, h⟩ ↦ ⟨b, hb.1, h⟩
+
+/-- Every local delta element `δ ∈ S.deltaSetAt s` satisfies `δ + 2 ≤ S.catenaryDegreeAt s`. -/
+theorem add_two_le_catenaryDegreeAt_of_mem_deltaSetAt {S : AddSubmonoid ℕ} {s δ : ℕ}
+    (hδ : δ ∈ S.deltaSetAt s) : δ + 2 ≤ S.catenaryDegreeAt s := by
+  obtain ⟨hpos, l₁, l₂, hl₁, hl₂, hlt, hconsec, rfl⟩ := mem_deltaSetAt_iff.mp hδ
+  obtain ⟨u, hu, rfl⟩ := (mem_lengthSet_iff_exists_factorizations S).mp hl₁
+  obtain ⟨v, hv, rfl⟩ := (mem_lengthSet_iff_exists_factorizations S).mp hl₂
+  obtain ⟨b, c, ⟨hb, hc, hdist⟩, hb_le, hc_ge⟩ := exists_reflTransGen_crossing
+    (fun _ _ h ↦ ⟨h.1, h.2.1⟩) hlt hconsec (S.catenaryDegreeAt_spec s u hu v hv) le_rfl le_rfl
+  have h2 : 2 ≤ factLength (b - c) :=
+    two_le_factLength_sub_of_ne hb hc fun heq ↦ by rw [heq] at hb_le; omega
+  have := factLength_sub_inf_add_inf b c
+  have := (inf_comm c b) ▸ factLength_sub_inf_add_inf c b
+  have := factDist_eq_max_sub b c; omega
+
+/-- Every local delta element `δ ∈ S.deltaSetAt s` satisfies `δ ≤ S.catenaryDegreeAt s`. -/
+theorem le_catenaryDegreeAt_of_mem_deltaSetAt {S : AddSubmonoid ℕ} {s δ : ℕ}
+    (hδ : δ ∈ S.deltaSetAt s) : δ ≤ S.catenaryDegreeAt s :=
+  le_trans (Nat.le_add_right δ 2) (add_two_le_catenaryDegreeAt_of_mem_deltaSetAt hδ)
+
+/-- Sharp inequality `max Δ(S) + 2 ≤ c(S)` whenever `Δ(S)` is nonempty. -/
+theorem sSup_deltaSet_add_two_le_catenaryDegree {S : AddSubmonoid ℕ} (hne : S.deltaSet.Nonempty) :
+    sSup S.deltaSet + 2 ≤ S.catenaryDegree := by
+  obtain ⟨s, hs⟩ := mem_deltaSet_iff.mp (Nat.sSup_mem hne S.finite_deltaSet.bddAbove)
+  have hsS : s ∈ S :=
+    let ⟨_, l₁, _, hl₁, _⟩ := mem_deltaSetAt_iff.mp hs; (lengthSet_nonempty_iff S).mp ⟨l₁, hl₁⟩
+  exact (add_two_le_catenaryDegreeAt_of_mem_deltaSetAt hs).trans
+    (le_csSup S.finite_catenarySet.bddAbove ⟨s, hsS, rfl⟩)
+
+/-- Fundamental inequality comparing the maximum delta-set invariant and the catenary degree. -/
+theorem sSup_deltaSet_le_catenaryDegree (S : AddSubmonoid ℕ) :
+    sSup S.deltaSet ≤ S.catenaryDegree := by
+  rcases S.deltaSet.eq_empty_or_nonempty with hemp | hne
+  · simp [hemp]
+  · exact le_trans (Nat.le_add_right _ 2) (sSup_deltaSet_add_two_le_catenaryDegree hne)
+
+end BettiAndCatenary
+
+section Witnesses
+
+private lemma two_fact_betti_catenary {S : AddSubmonoid ℕ} {s : ℕ} {u v : ℕ →₀ ℕ}
+    (hs : s ∈ S) (hfact : S.factorizations s = {u, v}) (hdisj : Disjoint u.support v.support)
+    (hne : u ≠ v) :
+    s ∈ S.bettiElements ∧ S.catenaryDegreeAt s = max (factLength u) (factLength v) := by
+  have hu : u ∈ S.factorizations s := by rw [hfact]; simp
+  have hv : v ∈ S.factorizations s := by rw [hfact]; simp
+  have hdist := factDist_eq_of_disjoint hdisj
+  have hstep_eq : ∀ {R : (ℕ →₀ ℕ) → (ℕ →₀ ℕ) → Prop},
+      (∀ x y, R x y → x ∈ S.factorizations s ∧ y ∈ S.factorizations s ∧
+        (x = u ∧ y = v ∨ x = v ∧ y = u → False)) →
+      ∀ x y, Relation.ReflTransGen R x y → x = y := fun hR x y hc ↦ by
+    induction hc with
+    | refl => rfl
+    | tail _ hstep ih =>
+      rcases hR _ _ hstep with ⟨h1, h2, hforb⟩
+      rw [hfact, Set.mem_insert_iff, Set.mem_singleton_iff] at h1 h2
+      rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
+      · exact ih.trans (h1.trans h2.symm)
+      · exact (hforb (Or.inl ⟨h1, h2⟩)).elim
+      · exact (hforb (Or.inr ⟨h1, h2⟩)).elim
+      · exact ih.trans (h1.trans h2.symm)
+  refine ⟨⟨hs, u, hu, v, hv, fun hc ↦ hne (hstep_eq (fun x y h ↦ ⟨h.1, h.2.1, fun hor ↦ by
+    rcases hor with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact h.2.2 hdisj
+    · exact h.2.2 hdisj.symm⟩) u v hc)⟩, le_antisymm ?_ ?_⟩
+  · rw [catenaryDegreeAt_le_iff]; intro x hx y hy
+    rw [hfact, Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+    · exact Relation.ReflTransGen.refl
+    · exact Relation.ReflTransGen.single ⟨hu, hv, hdist.le⟩
+    · exact Relation.ReflTransGen.single ⟨hv, hu, by rw [factDist_comm]; exact hdist.le⟩
+    · exact Relation.ReflTransGen.refl
+  · by_contra! hlt
+    exact hne (hstep_eq (fun x y h ↦ ⟨h.1, h.2.1, fun hor ↦ by
+      have hd := h.2.2; rcases hor with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · omega
+      · rw [factDist_comm] at hd; omega⟩) u v (S.catenaryDegreeAt_spec s u hu v hv))
+
+private lemma mem_fact_pair_iff {a b : ℕ} (ha : 1 < a) (hab_lt : a < b) (hab : a.Coprime b)
+    (s : ℕ) (w : ℕ →₀ ℕ) :
+    w ∈ (closure ({a, b} : Set ℕ)).factorizations s ↔
+      w = Finsupp.single a (w a) + Finsupp.single b (w b) ∧ w a * a + w b * b = s := by
+  have hne : a ≠ b := hab_lt.ne
+  rw [mem_factorizations_iff, minimalGenerators_closure_pair_of_lt ha hab_lt hab]
+  constructor
+  · rintro ⟨hsupp, rfl⟩
+    have hw : w = Finsupp.single a (w a) + Finsupp.single b (w b) := Finsupp.ext fun x ↦ by
+      rcases eq_or_ne x a with rfl | hxa; · simp [Finsupp.single_eq_of_ne hne]
+      rcases eq_or_ne x b with rfl | hxb; · simp [Finsupp.single_eq_of_ne hne.symm]
+      have hxnot : x ∉ w.support := fun hx ↦ by
+        rcases (by simpa using hsupp (Finset.mem_coe.mpr hx) : x = a ∨ x = b) <;> contradiction
+      simp [Finsupp.notMem_support_iff.mp hxnot, Finsupp.single_eq_of_ne hxa,
+        Finsupp.single_eq_of_ne hxb]
+    exact ⟨hw, by conv_rhs => rw [hw]; rw [sum_mul_add, sum_mul_single, sum_mul_single]⟩
+  · rintro ⟨hw, hsum⟩
+    refine ⟨fun x hx ↦ ?_, by rw [hw, sum_mul_add, sum_mul_single, sum_mul_single, hsum]⟩
+    rw [hw] at hx
+    rcases Finset.mem_union.mp (Finsupp.support_add (Finset.mem_coe.mp hx)) with h | h <;>
+      simp [Finset.mem_singleton.mp (Finsupp.support_single_subset h)]
+
+/-- At `s = a * b`, the factorizations of `⟨a, b⟩` are `{single a b, single b a}`. -/
+theorem factorizations_closure_pair_mul {a b : ℕ} (ha : 1 < a) (hab_lt : a < b)
+    (hab : a.Coprime b) :
+    (closure ({a, b} : Set ℕ)).factorizations (a * b) =
+      {Finsupp.single a b, Finsupp.single b a} := by
+  have hne : a ≠ b := hab_lt.ne; ext w
+  rw [mem_fact_pair_iff ha hab_lt hab, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨hw, hsum⟩
+    have hbx : b ∣ w a := hab.symm.dvd_of_dvd_mul_left ⟨a - w b, by
+      have : w b * b ≤ a * b := by omega
+      rw [mul_comm b (a - w b), Nat.sub_mul, mul_comm a (w a)]; omega⟩
+    rcases eq_or_ne (w a) 0 with h0 | hne0
+    · right
+      have hwb : w b = a := Nat.eq_of_mul_eq_mul_right (by omega : 0 < b) (by simpa [h0] using hsum)
+      rw [hw, h0, hwb, Finsupp.single_zero, zero_add]
+    · have hba_le : b * a ≤ w a * a := Nat.mul_le_mul_right a (Nat.le_of_dvd (by omega) hbx)
+      have hwb : w b = 0 := by
+        by_contra hw0; have := Nat.mul_pos (Nat.pos_of_ne_zero hw0) (by omega : 0 < b)
+        rw [mul_comm b a] at hba_le; omega
+      have hwa : w a = b := Nat.eq_of_mul_eq_mul_right (by omega : 0 < a)
+        (by rw [hwb, zero_mul, add_zero] at hsum; rw [hsum, mul_comm])
+      left; rw [hw, hwa, hwb, Finsupp.single_zero, add_zero]
+  · rintro (rfl | rfl)
+    · exact ⟨by simp [Finsupp.single_eq_of_ne hne.symm],
+        by simp [Finsupp.single_eq_of_ne hne.symm, mul_comm]⟩
+    · exact ⟨by simp [Finsupp.single_eq_of_ne hne], by simp [Finsupp.single_eq_of_ne hne]⟩
+
+private lemma pair_mul_betti_and_catenary {a b : ℕ} (ha : 1 < a) (hab_lt : a < b)
+    (hab : a.Coprime b) :
+    a * b ∈ (closure ({a, b} : Set ℕ)).bettiElements ∧
+      (closure ({a, b} : Set ℕ)).catenaryDegreeAt (a * b) = b := by
+  have hdisj : Disjoint (Finsupp.single a b).support (Finsupp.single b a).support := by
+    rw [Finsupp.support_single a (by omega), Finsupp.support_single b (by omega)]
+    exact Finset.disjoint_singleton.mpr hab_lt.ne
+  have hne : Finsupp.single a b ≠ Finsupp.single b a := fun heq ↦ by
+    have hval := congrArg (fun f : ℕ →₀ ℕ ↦ f a) heq
+    rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne hab_lt.ne] at hval; omega
+  simpa [factLength_single, max_eq_left hab_lt.le] using two_fact_betti_catenary
+    (mem_closure_pair_nat_iff.mpr ⟨0, a, by simp⟩)
+    (factorizations_closure_pair_mul ha hab_lt hab) hdisj hne
+
+private lemma supportConnected_symm {S : AddSubmonoid ℕ} {s : ℕ} {u v : ℕ →₀ ℕ}
+    (h : S.SupportConnected s u v) : S.SupportConnected s v u := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hbc ih =>
+    exact Relation.ReflTransGen.trans
+      (Relation.ReflTransGen.single ⟨hbc.2.1, hbc.1, fun h ↦ hbc.2.2 h.symm⟩) ih
+
+private lemma supportConnected_pair_gt {a b s : ℕ} (ha : 1 < a) (hab_lt : a < b)
+    (hab : a.Coprime b) (hs : a * b < s) {u v : ℕ →₀ ℕ}
+    (hu : u ∈ (closure ({a, b} : Set ℕ)).factorizations s)
+    (hv : v ∈ (closure ({a, b} : Set ℕ)).factorizations s) (hua : u a = 0) (hvb : v b = 0) :
+    (closure ({a, b} : Set ℕ)).SupportConnected s u v := by
+  obtain ⟨_, hu_sum⟩ := (mem_fact_pair_iff ha hab_lt hab s u).mp hu
+  obtain ⟨_, hv_sum⟩ := (mem_fact_pair_iff ha hab_lt hab s v).mp hv
+  rw [hua, zero_mul, zero_add] at hu_sum; rw [hvb, zero_mul, add_zero] at hv_sum
+  have hub_gt : a < u b := Nat.lt_of_mul_lt_mul_right (by omega : a * b < u b * b)
+  have hva_pos : 0 < v a := by
+    by_contra h0; rw [show v a = 0 by omega, zero_mul] at hv_sum; omega
+  let w := Finsupp.single a b + Finsupp.single b (u b - a)
+  have hwa : w a = b := by simp [w, Finsupp.single_eq_of_ne hab_lt.ne]
+  have hwb : w b = u b - a := by simp [w, Finsupp.single_eq_of_ne hab_lt.ne.symm]
+  have hw : w ∈ (closure ({a, b} : Set ℕ)).factorizations s :=
+    (mem_fact_pair_iff ha hab_lt hab s w).mpr ⟨by rw [hwa, hwb], by
+      rw [hwa, hwb, mul_comm b a, Nat.sub_mul]
+      have : a * b ≤ u b * b := Nat.mul_le_mul_right b hub_gt.le; omega⟩
+  exact (Relation.ReflTransGen.single ⟨hu, hw, Finset.not_disjoint_iff.mpr
+    ⟨b, Finsupp.mem_support_iff.mpr (by omega), Finsupp.mem_support_iff.mpr (by omega)⟩⟩).trans
+    (Relation.ReflTransGen.single ⟨hw, hv, Finset.not_disjoint_iff.mpr
+    ⟨a, Finsupp.mem_support_iff.mpr (by omega), Finsupp.mem_support_iff.mpr hva_pos.ne'⟩⟩)
+
+/-- For coprime `1 < a < b`, the Betti set of `⟨a, b⟩` is `{a * b}`. -/
+theorem bettiElements_closure_pair {a b : ℕ} (ha : 1 < a) (hab_lt : a < b) (hab : a.Coprime b) :
+    (closure ({a, b} : Set ℕ)).bettiElements = {a * b} := by
+  ext s; rw [Set.mem_singleton_iff]
+  refine ⟨fun hs ↦ ?_, fun hs ↦ hs ▸ (pair_mul_betti_and_catenary ha hab_lt hab).1⟩
+  by_contra hne; rcases hs with ⟨_, u, hu, v, hv, hnconn⟩
+  obtain ⟨hu_eq, hu_sum⟩ := (mem_fact_pair_iff ha hab_lt hab s u).mp hu
+  obtain ⟨hv_eq, hv_sum⟩ := (mem_fact_pair_iff ha hab_lt hab s v).mp hv
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have hua_eq : u a = v a := by
+      by_contra hne_a
+      have hlt_wlog : ∀ x y : ℕ →₀ ℕ, x a * a + x b * b = s → y a * a + y b * b = s →
+          x a < y a → False := fun x y hxs hys hxy ↦ by
+        have hxa_lt := Nat.mul_lt_mul_of_pos_right hxy (by omega : 0 < a)
+        have hxb_gt : y b < x b := Nat.lt_of_mul_lt_mul_right (by omega : y b * b < x b * b)
+        have hdiff : (y a - x a) * a = (x b - y b) * b := by rw [Nat.sub_mul, Nat.sub_mul]; omega
+        have hdvd : b ∣ y a - x a :=
+          hab.symm.dvd_of_dvd_mul_left ⟨x b - y b, by rw [mul_comm a, hdiff, mul_comm]⟩
+        have hb_le : b ≤ y a := le_trans (Nat.le_of_dvd (by omega) hdvd) (Nat.sub_le _ _)
+        have hba : a * b ≤ y a * a := mul_comm a b ▸ Nat.mul_le_mul_right a hb_le; omega
+      rcases lt_or_gt_of_ne hne_a with h1 | h2
+      · exact hlt_wlog u v hu_sum hv_sum h1
+      · exact hlt_wlog v u hv_sum hu_sum h2
+    have hub_eq : u b = v b :=
+      Nat.eq_of_mul_eq_mul_right (by omega : 0 < b) (by rw [hua_eq] at hu_sum; omega)
+    exact hnconn (by rw [hu_eq, hv_eq, hua_eq, hub_eq]; exact Relation.ReflTransGen.refl)
+  · by_cases h1 : 0 < u a ∧ 0 < v a
+    · exact hnconn (Relation.ReflTransGen.single ⟨hu, hv, Finset.not_disjoint_iff.mpr
+        ⟨a, Finsupp.mem_support_iff.mpr h1.1.ne', Finsupp.mem_support_iff.mpr h1.2.ne'⟩⟩)
+    · by_cases h2 : 0 < u b ∧ 0 < v b
+      · exact hnconn (Relation.ReflTransGen.single ⟨hu, hv, Finset.not_disjoint_iff.mpr
+          ⟨b, Finsupp.mem_support_iff.mpr h2.1.ne', Finsupp.mem_support_iff.mpr h2.2.ne'⟩⟩)
+      · by_cases hua : u a = 0
+        · have hub_pos : 0 < u b := by
+            by_contra h0; rw [hua, show u b = 0 by omega] at hu_sum; omega
+          exact hnconn (supportConnected_pair_gt ha hab_lt hab hgt hu hv hua (by omega))
+        · have hva : v a = 0 := by omega
+          have hvb_pos : 0 < v b := by
+            by_contra h0; rw [hva, show v b = 0 by omega] at hv_sum; omega
+          exact hnconn (supportConnected_symm
+            (supportConnected_pair_gt ha hab_lt hab hgt hv hu hva (by omega)))
+
+/-- For coprime `1 < a < b`, the local catenary degree of `⟨a, b⟩` at `a * b` is `b`. -/
+theorem catenaryDegreeAt_closure_pair_mul {a b : ℕ} (ha : 1 < a) (hab_lt : a < b)
+    (hab : a.Coprime b) : (closure ({a, b} : Set ℕ)).catenaryDegreeAt (a * b) = b :=
+  (pair_mul_betti_and_catenary ha hab_lt hab).2
+
+/-- For coprime `1 < a < b`, the catenary degree of `⟨a, b⟩` is `b`. -/
+theorem catenaryDegree_closure_pair {a b : ℕ} (ha : 1 < a) (hab_lt : a < b) (hab : a.Coprime b) :
+    (closure ({a, b} : Set ℕ)).catenaryDegree = b := by
+  rw [catenaryDegree_eq_betti, bettiElements_closure_pair ha hab_lt hab]
+  have hset : {(closure ({a, b} : Set ℕ)).catenaryDegreeAt s | s ∈ ({a * b} : Set ℕ)} = {b} := by
+    ext x; simp [catenaryDegreeAt_closure_pair_mul ha hab_lt hab]
+  rw [hset, csSup_singleton]
+
+private lemma mem_fact_345_iff (s : ℕ) (w : ℕ →₀ ℕ) :
+    w ∈ (closure ({3, 4, 5} : Set ℕ)).factorizations s ↔
+      w = Finsupp.single 3 (w 3) + Finsupp.single 4 (w 4) + Finsupp.single 5 (w 5) ∧
+        3 * w 3 + 4 * w 4 + 5 * w 5 = s := by
+  have hmin : (closure ({3, 4, 5} : Set ℕ)).minimalGenerators = {3, 4, 5} := by
+    apply Set.Subset.antisymm (minimalGenerators_subset_of_closure_eq rfl)
+    rintro x (rfl | rfl | rfl) <;> exact (isMinimalGenerator_iff _ _).mpr
+      ⟨subset_closure (by simp), by decide, fun a ha b hb _ _ _ ↦ by
+        rw [mem_closure_three_four_five_iff] at ha hb; omega⟩
+  rw [mem_factorizations_iff, hmin]
+  constructor
+  · rintro ⟨hsupp, rfl⟩
+    have hw : w = Finsupp.single 3 (w 3) + Finsupp.single 4 (w 4) + Finsupp.single 5 (w 5) :=
+      Finsupp.ext fun x ↦ by
+        rcases eq_or_ne x 3 with rfl | h3; · simp [Finsupp.single_eq_of_ne]
+        rcases eq_or_ne x 4 with rfl | h4; · simp [Finsupp.single_eq_of_ne]
+        rcases eq_or_ne x 5 with rfl | h5; · simp [Finsupp.single_eq_of_ne]
+        have hxnot : x ∉ w.support := fun hx ↦ by
+          rcases (by simpa using hsupp (Finset.mem_coe.mpr hx) : x = 3 ∨ x = 4 ∨ x = 5) with
+            rfl | rfl | rfl <;> contradiction
+        simp [Finsupp.notMem_support_iff.mp hxnot, Finsupp.single_eq_of_ne h3,
+          Finsupp.single_eq_of_ne h4, Finsupp.single_eq_of_ne h5]
+    refine ⟨hw, ?_⟩
+    conv_rhs => rw [hw]
+    rw [sum_mul_add, sum_mul_add, sum_mul_single, sum_mul_single, sum_mul_single]; omega
+  · rintro ⟨hw, hsum⟩
+    refine ⟨fun x hx ↦ ?_, by
+      rw [hw, sum_mul_add, sum_mul_add, sum_mul_single, sum_mul_single, sum_mul_single]; omega⟩
+    rw [hw] at hx
+    rcases Finset.mem_union.mp (Finsupp.support_add (Finset.mem_coe.mp hx)) with h12 | h3
+    · rcases Finset.mem_union.mp (Finsupp.support_add h12) with h | h <;>
+        simp [Finset.mem_singleton.mp (Finsupp.support_single_subset h)]
+    · simp [Finset.mem_singleton.mp (Finsupp.support_single_subset h3)]
+
+private lemma mk_fact_345 {a b c s : ℕ} (hsum : 3 * a + 4 * b + 5 * c = s) :
+    Finsupp.single 3 a + Finsupp.single 4 b + Finsupp.single 5 c ∈
+      (closure ({3, 4, 5} : Set ℕ)).factorizations s := by
+  rw [mem_fact_345_iff]; simp [Finsupp.single_eq_of_ne, hsum]
+
+private lemma betti_catenary_345_small :
+    (8 ∈ (closure ({3, 4, 5} : Set ℕ)).bettiElements ∧
+        (closure ({3, 4, 5} : Set ℕ)).catenaryDegreeAt 8 = 2) ∧
+      (9 ∈ (closure ({3, 4, 5} : Set ℕ)).bettiElements ∧
+        (closure ({3, 4, 5} : Set ℕ)).catenaryDegreeAt 9 = 3) ∧
+      (10 ∈ (closure ({3, 4, 5} : Set ℕ)).bettiElements ∧
+        (closure ({3, 4, 5} : Set ℕ)).catenaryDegreeAt 10 = 3) := by
+  have hdisj : ∀ p q r a b c : ℕ, p ≠ q → p ≠ r →
+      Disjoint (Finsupp.single p a).support (Finsupp.single q b + Finsupp.single r c).support :=
+    fun p q r a b c hpq hpr ↦ Finset.disjoint_left.mpr fun x h1 h2 ↦ by
+      rw [Finsupp.mem_support_iff] at h1 h2
+      have hxp : x = p := by by_contra h; exact h1 (Finsupp.single_eq_of_ne h)
+      subst hxp; simp [Finsupp.single_eq_of_ne hpq, Finsupp.single_eq_of_ne hpr] at h2
+  have h8 : (closure ({3, 4, 5} : Set ℕ)).factorizations 8 =
+      {Finsupp.single 4 2, Finsupp.single 3 1 + Finsupp.single 5 1} := by
+    ext w; rw [mem_fact_345_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
+    refine ⟨fun ⟨hw, hs⟩ ↦ ?_, by rintro (rfl | rfl) <;> simp [Finsupp.single_eq_of_ne]⟩
+    have : w 3 ≤ 2 ∧ w 4 ≤ 2 ∧ w 5 ≤ 1 := by omega
+    rcases this with ⟨_, _, _⟩
+    interval_cases w 3 <;> interval_cases w 4 <;> interval_cases w 5 <;>
+      first | omega | (rw [hw]; simp)
+  have h9 : (closure ({3, 4, 5} : Set ℕ)).factorizations 9 =
+      {Finsupp.single 3 3, Finsupp.single 4 1 + Finsupp.single 5 1} := by
+    ext w; rw [mem_fact_345_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
+    refine ⟨fun ⟨hw, hs⟩ ↦ ?_, by rintro (rfl | rfl) <;> simp [Finsupp.single_eq_of_ne]⟩
+    have : w 3 ≤ 3 ∧ w 4 ≤ 2 ∧ w 5 ≤ 1 := by omega
+    rcases this with ⟨_, _, _⟩
+    interval_cases w 3 <;> interval_cases w 4 <;> interval_cases w 5 <;>
+      first | omega | (rw [hw]; simp)
+  have h10 : (closure ({3, 4, 5} : Set ℕ)).factorizations 10 =
+      {Finsupp.single 5 2, Finsupp.single 3 2 + Finsupp.single 4 1} := by
+    ext w; rw [mem_fact_345_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
+    refine ⟨fun ⟨hw, hs⟩ ↦ ?_, by rintro (rfl | rfl) <;> simp [Finsupp.single_eq_of_ne]⟩
+    have : w 3 ≤ 3 ∧ w 4 ≤ 2 ∧ w 5 ≤ 2 := by omega
+    rcases this with ⟨_, _, _⟩
+    interval_cases w 3 <;> interval_cases w 4 <;> interval_cases w 5 <;>
+      first | omega | (rw [hw]; simp)
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [factLength_add, factLength_single] using two_fact_betti_catenary
+      ((mem_closure_three_four_five_iff 8).mpr (Or.inr (by decide))) h8
+      (hdisj 4 3 5 2 1 1 (by decide) (by decide))
+      (fun h ↦ by have := congrArg (fun f : ℕ →₀ ℕ ↦ f 4) h; simp at this)
+  · simpa [factLength_add, factLength_single] using two_fact_betti_catenary
+      ((mem_closure_three_four_five_iff 9).mpr (Or.inr (by decide))) h9
+      (hdisj 3 4 5 3 1 1 (by decide) (by decide))
+      (fun h ↦ by have := congrArg (fun f : ℕ →₀ ℕ ↦ f 3) h; simp at this)
+  · simpa [factLength_add, factLength_single] using two_fact_betti_catenary
+      ((mem_closure_three_four_five_iff 10).mpr (Or.inr (by decide))) h10
+      (hdisj 5 3 4 2 2 1 (by decide) (by decide))
+      (fun h ↦ by have := congrArg (fun f : ℕ →₀ ℕ ↦ f 5) h; simp at this)
+
+/-- The Betti set of `⟨3, 4, 5⟩` is `{8, 9, 10}`. -/
+theorem bettiElements_closure_three_four_five :
+    (closure ({3, 4, 5} : Set ℕ)).bettiElements = {8, 9, 10} := by
+  obtain ⟨⟨hb8, _⟩, ⟨hb9, _⟩, ⟨hb10, _⟩⟩ := betti_catenary_345_small
+  ext s; simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+  refine ⟨fun hs ↦ ?_, by rintro (rfl | rfl | rfl) <;> assumption⟩
+  by_contra hne; rcases hs with ⟨_, u, hu, v, hv, hnconn⟩
+  obtain ⟨hu_eq, hu_sum⟩ := (mem_fact_345_iff s u).mp hu
+  obtain ⟨hv_eq, hv_sum⟩ := (mem_fact_345_iff s v).mp hv
+  by_cases hs7 : s ≤ 7
+  · have huniq : ∀ x y z a b c : ℕ, 3 * x + 4 * y + 5 * z = s → 3 * a + 4 * b + 5 * c = s →
+        x = a ∧ y = b ∧ z = c := by
+      intro x y z a b c h1 h2
+      have hsol : ∀ p q r : ℕ, 3 * p + 4 * q + 5 * r = s →
+          p = (if s = 3 then 1 else if s = 6 then 2 else if s = 7 then 1 else 0) ∧
+          q = (if s = 4 ∨ s = 7 then 1 else 0) ∧ r = (if s = 5 then 1 else 0) := by
+        intro p q r hp
+        have : p ≤ 2 ∧ q ≤ 1 ∧ r ≤ 1 := by omega
+        rcases this with ⟨_, _, _⟩
+        interval_cases p <;> interval_cases q <;> interval_cases r <;>
+          first | omega | (subst hp; decide)
+      obtain ⟨hx, hy, hz⟩ := hsol x y z h1; obtain ⟨ha, hb, hc⟩ := hsol a b c h2
+      exact ⟨hx.trans ha.symm, hy.trans hb.symm, hz.trans hc.symm⟩
+    obtain ⟨h3, h4, h5⟩ := huniq (u 3) (u 4) (u 5) (v 3) (v 4) (v 5) hu_sum hv_sum
+    exact hnconn (by rw [hu_eq, hv_eq, h3, h4, h5]; exact Relation.ReflTransGen.refl)
+  · have hs11 : 11 ≤ s := by omega
+    have hto3 : ∀ w ∈ (closure ({3, 4, 5} : Set ℕ)).factorizations s,
+        ∃ z ∈ (closure ({3, 4, 5} : Set ℕ)).factorizations s,
+          0 < z 3 ∧ (closure ({3, 4, 5} : Set ℕ)).SupportConnected s w z := fun w hw ↦ by
+      obtain ⟨_, hw_sum⟩ := (mem_fact_345_iff s w).mp hw
+      by_cases h3 : 0 < w 3; · exact ⟨w, hw, h3, Relation.ReflTransGen.refl⟩
+      have hstep : ∀ a b c g : ℕ, 0 < a → 0 < w g →
+          0 < ((Finsupp.single 3 a + Finsupp.single 4 b + Finsupp.single 5 c : ℕ →₀ ℕ) g) →
+          3 * a + 4 * b + 5 * c = s →
+          ∃ z ∈ (closure ({3, 4, 5} : Set ℕ)).factorizations s,
+            0 < z 3 ∧ (closure ({3, 4, 5} : Set ℕ)).SupportConnected s w z :=
+        fun a b c g ha hwg hzg hsum ↦
+          ⟨_, mk_fact_345 hsum, by simpa [Finsupp.single_eq_of_ne] using ha,
+            Relation.ReflTransGen.single ⟨hw, mk_fact_345 hsum, Finset.not_disjoint_iff.mpr
+              ⟨g, Finsupp.mem_support_iff.mpr hwg.ne', Finsupp.mem_support_iff.mpr hzg.ne'⟩⟩⟩
+      by_cases h5 : 2 ≤ w 5
+      · by_cases h4 : 0 < w 4
+        · exact hstep 2 (w 4 + 1) (w 5 - 2) 4 (by omega) h4 (by simp) (by omega)
+        · exact hstep 2 (w 4 + 1) (w 5 - 2) 5 (by omega) (by omega) (by simp; omega) (by omega)
+      · by_cases h5pos : 0 < w 5
+        · exact hstep 3 (w 4 - 1) (w 5 - 1) 4 (by omega) (by omega) (by simp; omega) (by omega)
+        · exact hstep 1 (w 4 - 2) 1 4 (by omega) (by omega) (by simp; omega) (by omega)
+    obtain ⟨zu, hzu, hzu3, hcu⟩ := hto3 u hu; obtain ⟨zv, hzv, hzv3, hcv⟩ := hto3 v hv
+    exact hnconn ((hcu.trans (Relation.ReflTransGen.single ⟨hzu, hzv, Finset.not_disjoint_iff.mpr
+      ⟨3, Finsupp.mem_support_iff.mpr hzu3.ne', Finsupp.mem_support_iff.mpr hzv3.ne'⟩⟩)).trans
+      (supportConnected_symm hcv))
+
+/-- The catenary degree of `⟨3, 4, 5⟩` is `3`. -/
+theorem catenaryDegree_closure_three_four_five :
+    (closure ({3, 4, 5} : Set ℕ)).catenaryDegree = 3 := by
+  obtain ⟨⟨_, hc8⟩, ⟨_, hc9⟩, ⟨_, hc10⟩⟩ := betti_catenary_345_small
+  rw [catenaryDegree_eq_betti, bettiElements_closure_three_four_five]
+  have hset :
+      {(closure ({3, 4, 5} : Set ℕ)).catenaryDegreeAt b | b ∈ ({8, 9, 10} : Set ℕ)} = {2, 3} := by
+    ext x; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    exact ⟨by rintro ⟨b, rfl | rfl | rfl, rfl⟩; exacts [Or.inl hc8, Or.inr hc9, Or.inr hc10],
+      by rintro (rfl | rfl); exacts [⟨8, Or.inl rfl, hc8⟩, ⟨9, Or.inr (Or.inl rfl), hc9⟩]⟩
+  rw [hset]
+  exact le_antisymm (csSup_le (by simp) (by rintro x (rfl | rfl) <;> omega))
+    (le_csSup (Set.Finite.bddAbove (by simp)) (by simp))
+
+/-- The catenary set of `⟨3, 4, 5⟩` is `{0, 2, 3}`. -/
+theorem catenarySet_closure_three_four_five :
+    (closure ({3, 4, 5} : Set ℕ)).catenarySet = {0, 2, 3} := by
+  obtain ⟨⟨_, hc8⟩, ⟨_, hc9⟩, _⟩ := betti_catenary_345_small
+  ext N; simp only [mem_catenarySet_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨s, hs, rfl⟩
+    have hle : (closure ({3, 4, 5} : Set ℕ)).catenaryDegreeAt s ≤ 3 :=
+      (le_csSup (closure ({3, 4, 5} : Set ℕ)).finite_catenarySet.bddAbove ⟨s, hs, rfl⟩).trans_eq
+        catenaryDegree_closure_three_four_five
+    by_cases h1 : (closure ({3, 4, 5} : Set ℕ)).catenaryDegreeAt s = 1
+    · exfalso
+      have hne0 : ¬ ∀ u ∈ (closure ({3, 4, 5} : Set ℕ)).factorizations s,
+          ∀ v ∈ (closure ({3, 4, 5} : Set ℕ)).factorizations s,
+            (closure ({3, 4, 5} : Set ℕ)).catenaryChain s 0 u v := by
+        rw [← catenaryDegreeAt_le_iff]; omega
+      push Not at hne0; obtain ⟨u, hu, v, hv, hnc⟩ := hne0
+      have h0 : ∀ a b : ℕ →₀ ℕ,
+          (closure ({3, 4, 5} : Set ℕ)).catenaryChain s 1 a b → a = b := fun a b hc ↦ by
+        induction hc with
+        | refl => rfl
+        | @tail x y _ hstep ih =>
+          by_cases hxy : x = y
+          · exact ih.trans hxy
+          · have := two_le_factDist_of_ne hstep.1 hstep.2.1 hxy; have := hstep.2.2; omega
+      exact hnc ((h0 u v (h1 ▸ (closure ({3, 4, 5} : Set ℕ)).catenaryDegreeAt_spec s u hu v hv)) ▸
+        Relation.ReflTransGen.refl)
+    · omega
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨0, zero_mem _, catenaryDegreeAt_zero _⟩
+    · exact ⟨8, (mem_closure_three_four_five_iff 8).mpr (Or.inr (by decide)), hc8⟩
+    · exact ⟨9, (mem_closure_three_four_five_iff 9).mpr (Or.inr (by decide)), hc9⟩
+
+/-- The delta set of `⟨3, 4, 5⟩` is `{1}`. -/
+theorem deltaSet_closure_three_four_five : (closure ({3, 4, 5} : Set ℕ)).deltaSet = {1} := by
+  have hne : (closure ({3, 4, 5} : Set ℕ)).deltaSet.Nonempty :=
+    deltaSet_nonempty_of_ne_top isNumericalSemigroup_closure_three_four_five fun htop ↦ by
+      have h1 : (1 : ℕ) ∈ closure ({3, 4, 5} : Set ℕ) := htop ▸ trivial
+      rw [mem_closure_three_four_five_iff] at h1; omega
+  have hle : sSup (closure ({3, 4, 5} : Set ℕ)).deltaSet + 2 ≤ 3 :=
+    (sSup_deltaSet_add_two_le_catenaryDegree hne).trans_eq catenaryDegree_closure_three_four_five
+  ext δ; rw [Set.mem_singleton_iff]
+  refine ⟨fun hδ ↦ ?_, fun h ↦ h ▸ ?_⟩
+  · have := pos_of_mem_deltaSet hδ
+    have := le_csSup (closure ({3, 4, 5} : Set ℕ)).finite_deltaSet.bddAbove hδ; omega
+  · obtain ⟨δ₀, hδ₀⟩ := hne; have := pos_of_mem_deltaSet hδ₀
+    have := le_csSup (closure ({3, 4, 5} : Set ℕ)).finite_deltaSet.bddAbove hδ₀
+    rwa [show δ₀ = 1 by omega] at hδ₀
+
+end Witnesses
+
+end AddSubmonoid
